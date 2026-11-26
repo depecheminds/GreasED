@@ -1,0 +1,206 @@
+"""Recherche de l'outil « gw » et exécution des commandes en arrière-plan."""
+
+import importlib.util
+import json
+import os
+import queue
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+
+EST_WINDOWS = sys.platform.startswith("win")
+
+
+# --- Configuration -------------------------------------------------------------
+
+def _fichier_config():
+    base = os.environ.get("APPDATA") if EST_WINDOWS else None
+    base = base or os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
+    return os.path.join(base, "GreasED", "reglages.json")
+
+
+def charger_config():
+    try:
+        with open(_fichier_config(), encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def enregistrer_config(config):
+    chemin = _fichier_config()
+    try:
+        os.makedirs(os.path.dirname(chemin), exist_ok=True)
+        with open(chemin, "w", encoding="utf-8") as f:
+            json.dump(config, f, indent=2, ensure_ascii=False)
+    except OSError:
+        pass
+
+
+# --- Localisation de gw ---------------------------------------------------------
+
+def _dossier_application():
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def trouver_gw(chemin_config=""):
+    """Renvoie (préfixe de commande, description) ou (None, explication)."""
+    if chemin_config:
+        if os.path.isfile(chemin_config):
+            return [os.path.abspath(chemin_config)], f"exécutable choisi : {chemin_config}"
+        return None, (f"L'exécutable choisi dans les réglages (« {chemin_config} ») "
+                      "n'existe plus. Sélectionnez-le de nouveau.")
+    for nom in (("gw.exe", "gw") if EST_WINDOWS else ("gw",)):
+        local = os.path.join(_dossier_application(), nom)
+        if os.path.isfile(local):
+            return [local], f"exécutable trouvé à côté de GreasED : {local}"
+    trouve = shutil.which("gw")
+    if trouve:
+        return [trouve], f"exécutable trouvé dans le PATH : {trouve}"
+    if importlib.util.find_spec("greaseweazle") is not None:
+        return ([sys.executable, "-c",
+                 "import sys; from greaseweazle.cli import main; sys.exit(main())"],
+                "module Python « greaseweazle » de l'interpréteur courant")
+    return None, AIDE_INSTALLATION
+
+
+AIDE_INSTALLATION = """Greaseweazle (l'outil « gw ») est introuvable.
+
+Pour l'installer :
+• Windows : téléchargez l'archive greaseweazle-tools-…-win.zip depuis
+  https://github.com/keirf/Greaseweazle/releases, décompressez-la, puis
+  cliquez sur « Choisir gw… » et sélectionnez le fichier gw.exe.
+  Vous pouvez aussi placer gw.exe dans le même dossier que GreasED.
+• Linux / macOS : installez les outils avec pip, par exemple
+  « pipx install git+https://github.com/keirf/greaseweazle@latest »,
+  puis vérifiez que la commande gw fonctionne dans un terminal.
+  Sous Linux, installez aussi la règle udev indiquée dans le wiki
+  pour pouvoir accéder à l'appareil sans être administrateur."""
+
+
+def lire_version(prefixe, delai=30):
+    """Lance « gw info » pour obtenir la version des outils (sans appareil requis)."""
+    try:
+        r = subprocess.run(list(prefixe) + ["info"], stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                           timeout=delai, env=_env(), **_options_processus())
+    except (OSError, subprocess.TimeoutExpired):
+        return None, ""
+    sortie = r.stdout.decode("utf-8", "replace")
+    m = re.search(r"Host Tools:\s*(\S+)", sortie)
+    return (m.group(1) if m else None), sortie
+
+
+def lister_profils(prefixe, delai=30):
+    """Relit la liste des profils dans « gw read --help ». Liste vide si échec."""
+    try:
+        r = subprocess.run(list(prefixe) + ["read", "--help"], stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                           timeout=delai, env=_env(), **_options_processus())
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return extraire_profils(r.stdout.decode("utf-8", "replace"))
+
+
+def extraire_profils(texte_aide):
+    if "FORMAT options:" not in texte_aide:
+        return []
+    bloc = texte_aide.split("FORMAT options:", 1)[1]
+    noms = []
+    for ligne in bloc.splitlines():
+        for mot in ligne.split():
+            if re.match(r"^[a-z0-9_][\w.,-]*$", mot, re.I):
+                noms.append(mot)
+    return sorted(set(noms))
+
+
+# --- Exécution -------------------------------------------------------------------
+
+def _env():
+    env = dict(os.environ)
+    env["PYTHONUNBUFFERED"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    return env
+
+
+def _options_processus():
+    if EST_WINDOWS:
+        return {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
+    return {"start_new_session": True}
+
+
+def texte_commande(args):
+    """Représentation lisible (et copiable) de la commande, pour le journal."""
+    if EST_WINDOWS:
+        return subprocess.list2cmdline(args)
+    import shlex
+    return " ".join(shlex.quote(a) for a in args)
+
+
+class Execution:
+    """Lance une commande et transmet chaque ligne produite via une file."""
+
+    def __init__(self, args):
+        self.args = list(args)
+        self.file = queue.Queue()
+        self.processus = None
+        self.arret_demande = False
+        self._fil = threading.Thread(target=self._executer, daemon=True)
+
+    def demarrer(self):
+        self._fil.start()
+
+    def _executer(self):
+        try:
+            self.processus = subprocess.Popen(
+                self.args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL, env=_env(), bufsize=0, **_options_processus())
+        except OSError as err:
+            self.file.put(("erreur_lancement", str(err)))
+            self.file.put(("fin", -1))
+            return
+        tampon = b""
+        while True:
+            bloc = self.processus.stdout.read(256)
+            if not bloc:
+                break
+            tampon += bloc
+            morceaux = re.split(rb"\r\n|\n|\r", tampon)
+            tampon = morceaux.pop()
+            for m in morceaux:
+                self.file.put(("ligne", m.decode("utf-8", "replace")))
+        if tampon:
+            self.file.put(("ligne", tampon.decode("utf-8", "replace")))
+        self.processus.stdout.close()
+        code = self.processus.wait()
+        self.file.put(("fin", code))
+
+    def arreter(self):
+        """Demande l'arrêt. Sous Linux/macOS, Ctrl+C est simulé pour que gw
+        désélectionne proprement le lecteur ; sous Windows le processus est tué."""
+        p = self.processus
+        if not p or p.poll() is not None:
+            return
+        self.arret_demande = True
+        try:
+            if EST_WINDOWS:
+                p.terminate()
+            else:
+                os.killpg(p.pid, signal.SIGINT)
+                threading.Timer(5.0, self._tuer_si_besoin).start()
+        except OSError:
+            pass
+
+    def _tuer_si_besoin(self):
+        p = self.processus
+        if p and p.poll() is None:
+            try:
+                p.kill()
+            except OSError:
+                pass

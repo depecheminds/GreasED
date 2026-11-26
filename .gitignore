@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.scp
+*.img
+*.adf
+*.hfe
+journal-greased.txt

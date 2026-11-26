@@ -1,0 +1,170 @@
+"""Tests sans matériel : python3 -m unittest discover -s tests"""
+import os
+import stat
+import sys
+import tempfile
+import time
+import unittest
+
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RACINE)
+
+from greased import analyse, commandes, execution, formats  # noqa: E402
+
+FAUX = os.path.join(RACINE, "tests", "faux_gw.py")
+GW = [sys.executable, FAUX]
+
+
+class TestCommandes(unittest.TestCase):
+
+    def setUp(self):
+        self.dossier = tempfile.mkdtemp()
+
+    def test_lecture_simple(self):
+        f = os.path.join(self.dossier, "pc.img")
+        a = commandes.lire(["gw"], f, "A", "ibm.1440")
+        self.assertEqual(a, ["gw", "read", "--drive", "A", "--format", "ibm.1440", f])
+
+    def test_lecture_options_avancees(self):
+        f = os.path.join(self.dossier, "c64.scp")
+        a = commandes.lire(["gw"], f, "b", "", revs="5", retries="4", seek_retries="2",
+                           cylindres="0-39", faces="0", pas="2", raw=False, device="COM3")
+        self.assertEqual(a, ["gw", "read", "--device", "COM3", "--drive", "B", "--revs", "5",
+                             "--retries", "4", "--seek-retries", "2",
+                             "--tracks", "c=0-39:h=0:step=2", f])
+
+    def test_profil_obligatoire_pour_img(self):
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.lire(["gw"], os.path.join(self.dossier, "x.img"), "A", "")
+
+    def test_adf_sans_profil_accepte(self):
+        a = commandes.lire(["gw"], os.path.join(self.dossier, "x.adf"), "0", "")
+        self.assertNotIn("--format", a)
+
+    def test_refus_injection(self):
+        for mauvais in ("ibm.1440;rm -rf /", "--raw", "a b"):
+            with self.assertRaises(commandes.ErreurParametre):
+                commandes.lire(["gw"], os.path.join(self.dossier, "x.img"), "A", mauvais)
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.lire(["gw"], os.path.join(self.dossier, "x.scp::index=1"), "A", "")
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.lire(["gw"], os.path.join(self.dossier, "x.scp"), "A", "", device="--force")
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.lire(["gw"], os.path.join(self.dossier, "x.scp"), "Z", "")
+
+    def test_extension_lecture_seule(self):
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.lire(["gw"], os.path.join(self.dossier, "x.ipf"), "A", "")
+
+    def test_pistes_invalides(self):
+        for c in ("0-", "80-10", "abc", "0-999"):
+            with self.assertRaises(commandes.ErreurParametre):
+                commandes.specification_pistes(c, "", None)
+
+    def test_ecriture(self):
+        f = os.path.join(self.dossier, "a.adf")
+        open(f, "wb").close()
+        a = commandes.ecrire(["gw"], f, "A", "", pre_erase=True, retries="5")
+        self.assertEqual(a, ["gw", "write", "--drive", "A", "--retries", "5", "--pre-erase", f])
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.ecrire(["gw"], os.path.join(self.dossier, "absent.adf"), "A", "")
+
+    def test_conversion(self):
+        src = os.path.join(self.dossier, "a.scp")
+        open(src, "wb").close()
+        dst = os.path.join(self.dossier, "a.img")
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.convertir(["gw"], src, dst, "")
+        a = commandes.convertir(["gw"], src, dst, "ibm.720")
+        self.assertEqual(a, ["gw", "convert", "--format", "ibm.720", src, dst])
+
+    def test_mise_a_jour(self):
+        self.assertEqual(commandes.mise_a_jour(["gw"]), ["gw", "update"])
+        self.assertEqual(commandes.mise_a_jour(["gw"], tag="v1.6", force=True),
+                         ["gw", "update", "--tag", "v1.6", "--force"])
+
+
+class TestAnalyse(unittest.TestCase):
+
+    def test_compter(self):
+        self.assertEqual(analyse.compter_pistes("c=0-79:h=0-1"), 160)
+        self.assertEqual(analyse.compter_pistes("c=0-39:h=0"), 40)
+        self.assertEqual(analyse.compter_pistes("c=0-7,9-12:h=0-1"), 24)
+
+    def test_progression(self):
+        p = analyse.Progression()
+        p.lire_ligne("Reading c=0-79:h=0-1 revs=3")
+        for c in range(40):
+            p.lire_ligne(f"T{c}.0: IBM MFM (18/18 sectors) from Raw Flux (1 flux in 2ms)")
+            p.lire_ligne(f"T{c}.1: IBM MFM (18/18 sectors) from Raw Flux (1 flux in 2ms)")
+        self.assertAlmostEqual(p.fraction, 0.5)
+
+    def test_traductions(self):
+        t = analyse.traduire("T3.1: IBM MFM (17/18 sectors) from Raw Flux (1 flux in 2ms) (Retry #0.2)")
+        self.assertEqual(t[1], "alerte")
+        self.assertIn("17/18 secteurs", t[0])
+        self.assertEqual(analyse.traduire("Command Failed: No Index")[1], "erreur")
+        self.assertIn("vérification", analyse.traduire("T3.0: Writing Track (Verify Failure: Retry #1)")[0])
+
+    def test_diagnostic(self):
+        titres = [f["titre"] for f in analyse.diagnostiquer("Command Failed: Track 0 not found")]
+        self.assertTrue(any("Track 0" in t for t in titres))
+        self.assertTrue(analyse.echec_detecte("Command Failed: No Index"))
+        self.assertFalse(analyse.echec_detecte("All tracks verified"))
+
+    def test_info(self):
+        lignes, absent = analyse.analyser_info("Host Tools: 1.23\nDevice:\n  Firmware: 1.6\n")
+        self.assertIn(("Firmware", "1.6"), lignes)
+        self.assertFalse(absent)
+
+    def test_profils(self):
+        self.assertEqual(formats.geometrie("ibm.1440"), (80, 2))
+        self.assertTrue(formats.profil_requis(".img"))
+        self.assertFalse(formats.profil_requis(".scp"))
+
+
+class TestExecution(unittest.TestCase):
+
+    def _executer(self, args, scenario="ok"):
+        os.environ["FAUX_GW_SCENARIO"] = scenario
+        ex = execution.Execution(args)
+        ex.demarrer()
+        lignes, code = [], None
+        debut = time.time()
+        while code is None and time.time() - debut < 30:
+            genre, val = ex.file.get(timeout=30)
+            if genre == "ligne":
+                lignes.append(val)
+            elif genre == "fin":
+                code = val
+        return lignes, code
+
+    def test_lecture_complete(self):
+        f = os.path.join(tempfile.mkdtemp(), "d.img")
+        lignes, code = self._executer(commandes.lire(GW, f, "A", "ibm.1440"))
+        self.assertEqual(code, 0)
+        self.assertTrue(lignes[0].startswith("Reading"))
+        self.assertTrue(os.path.exists(f))
+
+    def test_echec_no_index(self):
+        f = os.path.join(tempfile.mkdtemp(), "d.scp")
+        lignes, code = self._executer(commandes.lire(GW, f, "A", ""), "noindex")
+        self.assertEqual(code, 0)  # gw renvoie 0 ici : l'échec se lit dans la sortie
+        self.assertTrue(analyse.echec_detecte("\n".join(lignes)))
+
+    def test_profils_depuis_aide(self):
+        self.assertIn("ibm.1440", execution.lister_profils(GW))
+        self.assertEqual(execution.lire_version(GW)[0], "1.23")
+
+    def test_gw_introuvable(self):
+        prefixe, msg = execution.trouver_gw("/chemin/inexistant/gw")
+        self.assertIsNone(prefixe)
+        self.assertIn("Sélectionnez", msg)
+
+    def test_lancement_impossible(self):
+        lignes, code = self._executer(["/chemin/inexistant/gw", "info"])
+        self.assertEqual(code, -1)
+
+
+if __name__ == "__main__":
+    unittest.main()

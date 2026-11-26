@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Faux outil « gw » pour tester GreasED sans matériel.
+
+Il imite les messages de Greaseweazle v1.23. Le scénario se choisit avec la
+variable d'environnement FAUX_GW_SCENARIO : « ok » (défaut), « noindex »,
+« absent », « secteurs » (secteurs illisibles) ou « verify ».
+"""
+import os
+import sys
+import time
+
+SCENARIO = os.environ.get("FAUX_GW_SCENARIO", "ok")
+P = lambda *a: print(*a, file=sys.stderr, flush=True)  # gw écrit tout sur stderr
+PAUSE = float(os.environ.get("FAUX_GW_PAUSE", "0.01"))
+
+
+def fatal(msg):
+    P("** FATAL ERROR:")
+    P(msg)
+    sys.exit(1)
+
+
+def option(nom, defaut=None):
+    if nom in sys.argv:
+        return sys.argv[sys.argv.index(nom) + 1]
+    return defaut
+
+
+def main():
+    if len(sys.argv) < 2:
+        P("Usage: gw [--time] [action] [-h] ...")
+        return 1
+    action = sys.argv[1]
+    if "--help" in sys.argv:
+        P(f"usage: gw {action} [options] file")
+        if action == "read":
+            P("FORMAT options:")
+            P("  amiga.amigados     ibm.1440           ibm.720")
+            P("  atarist.720        commodore.1541     raw.250")
+        return 0
+    if action == "info":
+        P("Host Tools: 1.23")
+        P("Device:")
+        if SCENARIO == "absent":
+            P("  Not found")
+            return 0
+        P("  Port:     /dev/ttyACM0")
+        P("  Model:    Greaseweazle V4.1")
+        P("  MCU:      AT32F403A, 216MHz, 224kB SRAM")
+        P("  Firmware: 1.6")
+        P("  Serial:   GW00A1B2C3D4E5F6")
+        P("  USB:      Full Speed (12 Mbit/s), 128kB Buffer")
+        return 0
+    if SCENARIO == "absent":
+        fatal("Cannot find the Greaseweazle device")
+    if action == "read":
+        fmt = option("--format")
+        cyls, heads = (80, 2)
+        P(f"Reading c=0-{cyls - 1}:h=0-{heads - 1} revs=2")
+        if fmt:
+            P("Format " + fmt)
+        if SCENARIO == "noindex":
+            P("Command Failed: No Index")
+            return 0
+        for c in range(cyls):
+            for h in range(heads):
+                time.sleep(PAUSE)
+                if not fmt:
+                    P(f"T{c}.{h}: Raw Flux (165432 flux in 400.12ms)")
+                elif SCENARIO == "secteurs" and c == 41:
+                    P(f"T{c}.{h}: IBM MFM (16/18 sectors) from Raw Flux (165432 flux in 400.12ms)")
+                    P(f"T{c}.{h}: Giving up: 2 sectors missing")
+                else:
+                    P(f"T{c}.{h}: IBM MFM (18/18 sectors) from Raw Flux (165432 flux in 400.12ms)")
+        if fmt:
+            manque = 4 if SCENARIO == "secteurs" else 0
+            P(f"Found {2880 - manque} sectors of 2880 ({100 if not manque else 99}%)")
+        open(sys.argv[-1], "wb").write(b"\0" * 1024)
+        return 0
+    if action == "write":
+        P("Writing c=0-79:h=0-1")
+        for c in range(80):
+            for h in range(2):
+                time.sleep(PAUSE)
+                P(f"T{c}.{h}: Writing Track (Flux: 200.0ms period, 200.1 ms total, Write all)")
+                if SCENARIO == "verify" and c == 3:
+                    for r in (1, 2, 3):
+                        P(f"T{c}.{h}: Writing Track (Verify Failure: Retry #{r})")
+                    fatal(f"Failed to verify Track {c}.{h}")
+        P("All tracks verified")
+        return 0
+    if action == "convert":
+        P("Converting c=0-79:h=0-1 -> c=0-79:h=0-1")
+        for c in range(80):
+            for h in range(2):
+                P(f"T{c}.{h}: IBM MFM (18/18 sectors) from Raw Flux (165432 flux in 400.12ms)")
+        open(sys.argv[-1], "wb").write(b"\0" * 1024)
+        return 0
+    if action == "rpm":
+        for _ in range(int(option("--nr", "1"))):
+            P("200.012ms / 299.98rpm")
+        P("***")
+        P("FASTEST:  199.990ms / 300.02rpm")
+        P("Median:   200.012ms / 299.98rpm")
+        return 0
+    if action in ("seek", "reset"):
+        return 0
+    if action == "update":
+        P("Updating Greaseweazle V4.1 to version 1.6...")
+        P("Done.")
+        return 0
+    P(f"Unknown action {action}")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
