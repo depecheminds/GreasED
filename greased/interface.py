@@ -48,28 +48,20 @@ class CadreDefilant(ttk.Frame):
         super().__init__(parent)
         self.canvas = tk.Canvas(self, highlightthickness=0, borderwidth=0, background=CARTE)
         barre = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
-        self.interieur = ttk.Frame(self.canvas, padding=(26, 20, 26, 20))
+        self.interieur = ttk.Frame(self.canvas, padding=(22, 14, 22, 16))
         self._id = self.canvas.create_window((0, 0), window=self.interieur, anchor="nw")
-        self.canvas.configure(yscrollcommand=barre.set)
+        self.canvas.configure(yscrollcommand=barre.set, yscrollincrement=24)
         self.canvas.pack(side="left", fill="both", expand=True)
         barre.pack(side="right", fill="y")
         self.interieur.bind("<Configure>", lambda e: self.canvas.configure(
             scrollregion=self.canvas.bbox("all")))
         self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self._id, width=e.width))
-        self.interieur.bind("<Enter>", lambda e: self._molette(True))
-        self.interieur.bind("<Leave>", lambda e: self._molette(False))
 
-    def _molette(self, actif):
-        if actif:
-            self.canvas.bind_all("<MouseWheel>", self._defiler)
-            self.canvas.bind_all("<Button-4>", lambda e: self.canvas.yview_scroll(-3, "units"))
-            self.canvas.bind_all("<Button-5>", lambda e: self.canvas.yview_scroll(3, "units"))
-        else:
-            for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
-                self.canvas.unbind_all(seq)
-
-    def _defiler(self, e):
-        self.canvas.yview_scroll(int(-e.delta / 120) or (-1 if e.delta > 0 else 1), "units")
+    def defiler(self, pas):
+        haut, bas = self.canvas.yview()
+        if haut <= 0 and bas >= 1:
+            return  # tout est déjà visible
+        self.canvas.yview_scroll(pas, "units")
 
 
 def explication(parent, texte, **kw):
@@ -80,9 +72,9 @@ def explication(parent, texte, **kw):
 
 
 def etape(parent, numero, titre):
-    cadre = ttk.LabelFrame(parent, text=f"  {numero}  ·  {titre}  ", padding=(16, 10, 16, 14),
+    cadre = ttk.LabelFrame(parent, text=f"  {numero}  ·  {titre}  ", padding=(14, 8, 14, 10),
                            style="Carte.TLabelframe")
-    cadre.pack(fill="x", pady=(0, 14))
+    cadre.pack(fill="x", pady=(0, 10))
     cadre.columnconfigure(1, weight=1)
     return cadre
 
@@ -155,8 +147,7 @@ class Application:
     def __init__(self, racine):
         self.racine = racine
         racine.title(TITRE)
-        racine.geometry("1180x820")
-        racine.minsize(820, 600)
+        self._taille_fenetre()
         try:
             racine.tk.call("::msgcat::mclocale", "fr")
         except tk.TclError:
@@ -179,11 +170,56 @@ class Application:
         self.var_progression = tk.StringVar(value="")
 
         self._construire()
+        self._activer_molette()
         self.racine.protocol("WM_DELETE_WINDOW", self._quitter)
         self.racine.after(100, self.localiser_gw)
         self.racine.after(100, self._lire_file)
 
     # -- Mise en forme ----------------------------------------------------------
+    def _taille_fenetre(self):
+        """Fenêtre ajustée à l'écran (zoom Windows compris), agrandie sur les petits écrans."""
+        r = self.racine
+        lw, lh = r.winfo_screenwidth(), r.winfo_screenheight()
+        largeur, hauteur = min(1240, lw - 40), min(900, lh - 90)
+        r.minsize(min(760, lw - 40), min(520, lh - 90))
+        r.geometry(f"{largeur}x{hauteur}+{max((lw - largeur) // 2, 0)}+{max((lh - hauteur) // 2 - 20, 0)}")
+        if lh < 900 or lw < 1280:
+            try:
+                r.state("zoomed")  # Windows
+            except tk.TclError:
+                try:
+                    r.attributes("-zoomed", True)  # Linux
+                except tk.TclError:
+                    pass
+
+    def _molette(self, e):
+        """Molette : fait défiler la page sous le pointeur, quel que soit l'élément survolé."""
+        try:
+            w = self.racine.winfo_containing(e.x_root, e.y_root)
+        except (KeyError, tk.TclError):
+            return
+        if e.num == 4:
+            pas = -3
+        elif e.num == 5:
+            pas = 3
+        else:
+            pas = -3 if e.delta > 0 else 3
+        while w is not None:
+            if isinstance(w, (tk.Text, ttk.Treeview, tk.Listbox)):
+                return  # ces zones défilent elles-mêmes
+            if isinstance(w, CadreDefilant):
+                w.defiler(pas)
+                return
+            w = getattr(w, "master", None)
+
+    def _activer_molette(self):
+        r = self.racine
+        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            r.bind_all(seq, self._molette, add="+")
+            # Une liste déroulante ne doit pas changer de valeur sous la molette :
+            # la molette fait défiler la page à la place.
+            r.bind_class("TCombobox", seq, lambda e: (self._molette(e), "break")[1])
+
     def _styles(self):
         import tkinter.font as tkfont
         familles = set(tkfont.families(self.racine))
@@ -215,7 +251,7 @@ class Application:
         st.configure("Statut.TLabel", background=FOND, foreground=ENCRE, font=(P, 10, "bold"))
         st.configure("Compteur.TLabel", background=FOND, foreground=GRIS)
         st.configure("Aide.TLabel", background=CARTE, foreground=GRIS)
-        st.configure("Page.TLabel", background=CARTE, foreground=ENCRE, font=(P, 18, "bold"))
+        st.configure("Page.TLabel", background=CARTE, foreground=ENCRE, font=(P, 16, "bold"))
         st.configure("Danger.TLabel", background="#fef2f2", foreground=DANGER, font=(P, 10, "bold"))
 
         st.configure("Carte.TLabelframe", background=CARTE, bordercolor=BORD, relief="solid", borderwidth=1)
@@ -290,7 +326,7 @@ class Application:
         self.onglets.add(cd, text=titre)
         p = cd.interieur
         ttk.Label(p, text=titre, style="Page.TLabel").pack(anchor="w")
-        explication(p, sous_titre).pack(fill="x", pady=(2, 18))
+        explication(p, sous_titre).pack(fill="x", pady=(0, 12))
         return p
 
     def _choisir_page(self, index):
@@ -308,12 +344,12 @@ class Application:
 
     def _construire(self):
         P = self.police
-        haut = tk.Frame(self.racine, background=BANDEAU, padx=16, pady=10)
+        haut = tk.Frame(self.racine, background=BANDEAU, padx=14, pady=6)
         haut.pack(fill="x")
         self._logo(haut).pack(side="left", padx=(0, 12))
         titres = tk.Frame(haut, background=BANDEAU)
         titres.pack(side="left")
-        tk.Label(titres, text="GreasED", font=(P, 17, "bold"), fg="white", bg=BANDEAU).pack(anchor="w")
+        tk.Label(titres, text="GreasED", font=(P, 15, "bold"), fg="white", bg=BANDEAU).pack(anchor="w")
         tk.Label(titres, text="Sauvegarde et écriture de disquettes avec Greaseweazle",
                  font=(P, 9), fg="#94a3b8", bg=BANDEAU).pack(anchor="w")
         ttk.Button(haut, text="Choisir gw…", style="Sombre.TButton", command=self.choisir_gw).pack(side="right")
@@ -351,7 +387,7 @@ class Application:
         droite = tk.Frame(corps, background=FOND)
         droite.pack(side="left", fill="both", expand=True)
         panneau = ttk.PanedWindow(droite, orient="vertical")
-        panneau.pack(fill="both", expand=True, padx=14, pady=(14, 10))
+        panneau.pack(fill="both", expand=True, padx=10, pady=(10, 8))
 
         cadre_onglets = tk.Frame(panneau, background=CARTE, highlightthickness=1, highlightbackground=BORD)
         panneau.add(cadre_onglets, weight=5)
@@ -366,7 +402,7 @@ class Application:
         self._maj_navigation()
         self._remplir_profils()
 
-        bas = ttk.Frame(panneau, padding=(2, 10, 2, 0), style="Fond.TFrame")
+        bas = ttk.Frame(panneau, padding=(2, 6, 2, 0), style="Fond.TFrame")
         panneau.add(bas, weight=1)
         ligne = ttk.Frame(bas, style="Fond.TFrame")
         ligne.pack(fill="x")
@@ -375,8 +411,8 @@ class Application:
         self.bouton_arreter.pack(side="right")
         ttk.Label(ligne, textvariable=self.var_progression, style="Compteur.TLabel").pack(side="right", padx=12)
         self.barre = ttk.Progressbar(bas, mode="determinate", maximum=1000)
-        self.barre.pack(fill="x", pady=(8, 8))
-        self.mini_journal = tk.Text(bas, height=5, wrap="word", state="disabled", font="TkFixedFont",
+        self.barre.pack(fill="x", pady=(6, 6))
+        self.mini_journal = tk.Text(bas, height=3, wrap="word", state="disabled", font="TkFixedFont",
                                     background=CONSOLE, foreground=COULEURS["info"], relief="flat",
                                     padx=12, pady=8, highlightthickness=0, borderwidth=0)
         self.mini_journal.pack(fill="both", expand=True)
@@ -1102,7 +1138,7 @@ class Application:
 
     # -- Onglet Journal et aide --------------------------------------------------------------
     def _onglet_journal(self):
-        cadre = ttk.Frame(self.onglets, padding=(26, 20, 26, 20))
+        cadre = ttk.Frame(self.onglets, padding=(22, 14, 22, 16))
         self.onglets.add(cadre, text="Journal et aide")
         ttk.Label(cadre, text="Journal et aide", style="Page.TLabel").pack(anchor="w")
         explication(cadre, "Déroulement des opérations, détails techniques à copier en cas de problème, "
