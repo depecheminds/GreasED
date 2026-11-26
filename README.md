@@ -22,10 +22,13 @@ Aucune dépendance Python supplémentaire n'est nécessaire.
 
 ## Lancement
 
-```
-python lancer_greased.pyw          # Windows (ou double-clic sur le fichier)
-python3 lancer_greased.pyw         # Linux / macOS
-```
+- **Windows** : double-cliquez sur `lancer_greased.bat`. Il trouve Python, vérifie sa version
+  et affiche les erreurs éventuelles au lieu de se fermer sans rien dire.
+- **Linux / macOS** : `python3 lancer_greased.pyw`.
+
+Si GreasED ne démarre pas, le détail de l'erreur est enregistré dans `greased-erreur.txt`.
+Le Python du Microsoft Store convient s'il est réellement installé ; si taper `python` ouvre
+la boutique, Python n'est pas installé : utilisez l'installateur de python.org.
 
 Les réglages (chemin de `gw`, dernier dossier, lecteur, port) sont enregistrés dans
 `%APPDATA%\GreasED\reglages.json` (Windows) ou `~/.config/GreasED/reglages.json`.
