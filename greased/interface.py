@@ -11,8 +11,32 @@ from . import VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, form
 TITRE = "GreasED — interface pour Greaseweazle"
 SEPARATEUR = "─── Tous les profils disponibles ───"
 
-COULEURS = {"info": "#1f2937", "ok": "#166534", "alerte": "#9a5b00", "erreur": "#b91c1c",
-            "commande": "#1d4ed8", "titre": "#111827"}
+# Palette
+FOND = "#eef1f6"
+CARTE = "#ffffff"
+ENCRE = "#0f172a"
+GRIS = "#64748b"
+BORD = "#dbe1ea"
+ACCENT = "#4f46e5"
+ACCENT_SURVOL = "#4338ca"
+DANGER = "#dc2626"
+DANGER_SURVOL = "#b91c1c"
+BANDEAU = "#0f172a"
+LATERAL = "#111827"
+LATERAL_ACTIF = "#1e293b"
+CONSOLE = "#0b1220"
+
+# Couleurs du journal, façon terminal
+COULEURS = {"info": "#cbd5e1", "ok": "#4ade80", "alerte": "#fbbf24", "erreur": "#f87171",
+            "commande": "#93c5fd", "titre": "#ffffff"}
+
+PAGES = [
+    ("⤓", "Lire une disquette"),
+    ("⤒", "Écrire une disquette"),
+    ("⇄", "Convertir une image"),
+    ("⚙", "Appareil et outils"),
+    ("☰", "Journal et aide"),
+]
 
 
 # --- Petits composants réutilisables ---------------------------------------------
@@ -22,9 +46,9 @@ class CadreDefilant(ttk.Frame):
 
     def __init__(self, parent):
         super().__init__(parent)
-        self.canvas = tk.Canvas(self, highlightthickness=0, borderwidth=0)
+        self.canvas = tk.Canvas(self, highlightthickness=0, borderwidth=0, background=CARTE)
         barre = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
-        self.interieur = ttk.Frame(self.canvas, padding=12)
+        self.interieur = ttk.Frame(self.canvas, padding=(26, 20, 26, 20))
         self._id = self.canvas.create_window((0, 0), window=self.interieur, anchor="nw")
         self.canvas.configure(yscrollcommand=barre.set)
         self.canvas.pack(side="left", fill="both", expand=True)
@@ -56,8 +80,9 @@ def explication(parent, texte, **kw):
 
 
 def etape(parent, numero, titre):
-    cadre = ttk.LabelFrame(parent, text=f"  {numero}. {titre}  ", padding=10)
-    cadre.pack(fill="x", pady=(0, 10))
+    cadre = ttk.LabelFrame(parent, text=f"  {numero}  ·  {titre}  ", padding=(16, 10, 16, 14),
+                           style="Carte.TLabelframe")
+    cadre.pack(fill="x", pady=(0, 14))
     cadre.columnconfigure(1, weight=1)
     return cadre
 
@@ -130,7 +155,7 @@ class Application:
     def __init__(self, racine):
         self.racine = racine
         racine.title(TITRE)
-        racine.geometry("1000x780")
+        racine.geometry("1180x820")
         racine.minsize(820, 600)
         try:
             racine.tk.call("::msgcat::mclocale", "fr")
@@ -160,48 +185,212 @@ class Application:
 
     # -- Mise en forme ----------------------------------------------------------
     def _styles(self):
+        import tkinter.font as tkfont
+        familles = set(tkfont.families(self.racine))
+        base = next((f for f in ("Segoe UI", "Inter", "Cantarell", "DejaVu Sans") if f in familles), None)
+        mono = next((f for f in ("Cascadia Mono", "Consolas", "DejaVu Sans Mono") if f in familles), None)
+        for nom in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont"):
+            try:
+                f = tkfont.nametofont(nom)
+                if base:
+                    f.configure(family=base)
+                f.configure(size=10)
+            except tk.TclError:
+                pass
+        if mono:
+            tkfont.nametofont("TkFixedFont").configure(family=mono, size=10)
+        self.police = base or "TkDefaultFont"
+        P = self.police
+        self.racine.configure(background=FOND)
+
         st = ttk.Style()
-        if "vista" not in st.theme_names() and "clam" in st.theme_names():
-            st.theme_use("clam")
-        st.configure("Aide.TLabel", foreground="#4b5563")
-        st.configure("Titre.TLabel", font=("TkDefaultFont", 13, "bold"))
-        st.configure("Danger.TLabel", foreground="#b91c1c", font=("TkDefaultFont", 10, "bold"))
-        st.configure("Horizontal.TProgressbar", background="#2563eb", troughcolor="#e5e7eb")
-        st.configure("Action.TButton", font=("TkDefaultFont", 10, "bold"), padding=(12, 6))
+        st.theme_use("clam")
+        st.configure(".", background=CARTE, foreground=ENCRE, bordercolor=BORD,
+                     lightcolor=BORD, darkcolor=BORD, troughcolor="#e2e8f0",
+                     focuscolor=ACCENT, selectbackground=ACCENT, selectforeground="white")
+        st.configure("TFrame", background=CARTE)
+        st.configure("Fond.TFrame", background=FOND)
+        st.configure("TLabel", background=CARTE, foreground=ENCRE)
+        st.configure("Fond.TLabel", background=FOND, foreground=ENCRE)
+        st.configure("Statut.TLabel", background=FOND, foreground=ENCRE, font=(P, 10, "bold"))
+        st.configure("Compteur.TLabel", background=FOND, foreground=GRIS)
+        st.configure("Aide.TLabel", background=CARTE, foreground=GRIS)
+        st.configure("Page.TLabel", background=CARTE, foreground=ENCRE, font=(P, 18, "bold"))
+        st.configure("Danger.TLabel", background="#fef2f2", foreground=DANGER, font=(P, 10, "bold"))
+
+        st.configure("Carte.TLabelframe", background=CARTE, bordercolor=BORD, relief="solid", borderwidth=1)
+        st.configure("Carte.TLabelframe.Label", background=CARTE, foreground=ACCENT, font=(P, 11, "bold"))
+
+        st.configure("TButton", background="#f1f5f9", foreground=ENCRE, bordercolor=BORD,
+                     lightcolor="#f8fafc", darkcolor="#e2e8f0", padding=(12, 6), relief="flat")
+        st.map("TButton", background=[("disabled", "#f8fafc"), ("pressed", "#cbd5e1"), ("active", "#e2e8f0")],
+               foreground=[("disabled", "#94a3b8")])
+        for nom, coul, survol in (("Primaire", ACCENT, ACCENT_SURVOL), ("Danger", DANGER, DANGER_SURVOL)):
+            st.configure(f"{nom}.TButton", background=coul, foreground="white", bordercolor=coul,
+                         lightcolor=coul, darkcolor=coul, padding=(22, 9), font=(P, 11, "bold"))
+            st.map(f"{nom}.TButton", background=[("disabled", "#cbd5e1"), ("pressed", survol), ("active", survol)],
+                   bordercolor=[("active", survol)], lightcolor=[("active", survol)],
+                   darkcolor=[("active", survol)], foreground=[("disabled", "#f8fafc")])
+        st.configure("Sombre.TButton", background="#1e293b", foreground="#e2e8f0", bordercolor="#334155",
+                     lightcolor="#1e293b", darkcolor="#1e293b", padding=(12, 6))
+        st.map("Sombre.TButton", background=[("active", "#334155")])
+        st.configure("Toolbutton", background=CARTE, foreground=ACCENT, font=(P, 10, "bold"),
+                     padding=(0, 4), borderwidth=0, relief="flat")
+        st.map("Toolbutton", background=[("active", CARTE), ("selected", CARTE)])
+
+        st.configure("TEntry", fieldbackground="white", padding=6, insertcolor=ENCRE)
+        st.map("TEntry", bordercolor=[("focus", ACCENT)], lightcolor=[("focus", ACCENT)])
+        st.configure("TCombobox", fieldbackground="white", padding=6, arrowcolor=GRIS, background="#f8fafc")
+        st.map("TCombobox", fieldbackground=[("readonly", "white")], bordercolor=[("focus", ACCENT)],
+               lightcolor=[("focus", ACCENT)], selectbackground=[("readonly", "white")],
+               selectforeground=[("readonly", ENCRE)])
+        self.racine.option_add("*TCombobox*Listbox.font", (P, 10))
+        self.racine.option_add("*TCombobox*Listbox.selectBackground", ACCENT)
+        st.configure("TCheckbutton", background=CARTE, indicatorbackground="white",
+                     indicatorforeground="white", padding=(0, 2))
+        st.map("TCheckbutton", indicatorbackground=[("selected", ACCENT)], background=[("active", CARTE)])
+
+        st.configure("Treeview", background="white", fieldbackground="white", rowheight=26, bordercolor=BORD)
+        st.configure("Treeview.Heading", background="#f1f5f9", foreground=GRIS, font=(P, 10, "bold"), relief="flat")
+        st.map("Treeview", background=[("selected", "#e0e7ff")], foreground=[("selected", ENCRE)])
+
+        st.configure("Horizontal.TProgressbar", background=ACCENT, troughcolor="#dbe1ea",
+                     bordercolor="#dbe1ea", lightcolor=ACCENT, darkcolor=ACCENT, thickness=10)
+        st.configure("Vertical.TScrollbar", background="#e2e8f0", troughcolor=CARTE, bordercolor=CARTE,
+                     arrowcolor=GRIS, lightcolor="#e2e8f0", darkcolor="#e2e8f0")
+        st.configure("TPanedwindow", background=FOND)
+        st.configure("Sash", sashthickness=6, gripcount=0, background=FOND)
+
+        st.configure("Cache.TNotebook", background=CARTE, borderwidth=0, tabmargins=0)
+        st.layout("Cache.TNotebook.Tab", [])
+        st.configure("TNotebook", background=CARTE, bordercolor=BORD)
+        st.configure("TNotebook.Tab", background="#e2e8f0", foreground=GRIS, padding=(14, 6), bordercolor=BORD)
+        st.map("TNotebook.Tab", background=[("selected", CARTE)], foreground=[("selected", ACCENT)])
+
+    def _etat_gw(self, texte, niveau):
+        couleurs = {"ok": ("#14532d", "#86efac"), "attente": ("#422006", "#fcd34d"),
+                    "erreur": ("#450a0a", "#fca5a5")}
+        fond, texte_coul = couleurs[niveau]
+        self.var_etat_gw.set(f"  ●  {texte}  ")
+        self.pastille.configure(background=fond, foreground=texte_coul)
+
+    def _logo(self, parent):
+        """Petite disquette dessinée (dessin original)."""
+        c = tk.Canvas(parent, width=40, height=40, background=BANDEAU, highlightthickness=0)
+        c.create_polygon(4, 4, 30, 4, 36, 10, 36, 36, 4, 36, fill=ACCENT, outline="")
+        c.create_rectangle(11, 4, 27, 15, fill="#c7d2fe", outline="")
+        c.create_rectangle(22, 6, 25, 13, fill=ACCENT, outline="")
+        c.create_rectangle(9, 21, 31, 36, fill="white", outline="")
+        c.create_line(12, 26, 28, 26, fill="#cbd5e1")
+        c.create_line(12, 30, 25, 30, fill="#cbd5e1")
+        return c
+
+    def _page(self, titre, sous_titre):
+        cd = CadreDefilant(self.onglets)
+        self.onglets.add(cd, text=titre)
+        p = cd.interieur
+        ttk.Label(p, text=titre, style="Page.TLabel").pack(anchor="w")
+        explication(p, sous_titre).pack(fill="x", pady=(2, 18))
+        return p
+
+    def _choisir_page(self, index):
+        self.onglets.select(index)
+
+    def _maj_navigation(self, _evt=None):
+        actif = self.onglets.index("current")
+        for i, (ligne, barre, lab) in enumerate(self.navigation):
+            sel = i == actif
+            fond = LATERAL_ACTIF if sel else LATERAL
+            for w in (ligne, lab):
+                w.configure(background=fond)
+            barre.configure(background=ACCENT if sel else LATERAL)
+            lab.configure(foreground="white" if sel else "#94a3b8")
 
     def _construire(self):
-        haut = ttk.Frame(self.racine, padding=(12, 8))
+        P = self.police
+        haut = tk.Frame(self.racine, background=BANDEAU, padx=16, pady=10)
         haut.pack(fill="x")
-        ttk.Label(haut, text="GreasED", style="Titre.TLabel").pack(side="left")
-        ttk.Label(haut, textvariable=self.var_etat_gw, style="Aide.TLabel").pack(side="left", padx=12)
-        ttk.Button(haut, text="Choisir gw…", command=self.choisir_gw).pack(side="right")
+        self._logo(haut).pack(side="left", padx=(0, 12))
+        titres = tk.Frame(haut, background=BANDEAU)
+        titres.pack(side="left")
+        tk.Label(titres, text="GreasED", font=(P, 17, "bold"), fg="white", bg=BANDEAU).pack(anchor="w")
+        tk.Label(titres, text="Sauvegarde et écriture de disquettes avec Greaseweazle",
+                 font=(P, 9), fg="#94a3b8", bg=BANDEAU).pack(anchor="w")
+        ttk.Button(haut, text="Choisir gw…", style="Sombre.TButton", command=self.choisir_gw).pack(side="right")
+        self.pastille = tk.Label(haut, textvariable=self.var_etat_gw, font=(P, 9, "bold"), padx=6, pady=4)
+        self.pastille.pack(side="right", padx=12)
+        self._etat_gw("Recherche de Greaseweazle…", "attente")
 
-        panneau = ttk.PanedWindow(self.racine, orient="vertical")
-        panneau.pack(fill="both", expand=True, padx=8)
+        corps = tk.Frame(self.racine, background=FOND)
+        corps.pack(fill="both", expand=True)
 
-        self.onglets = ttk.Notebook(panneau)
-        panneau.add(self.onglets, weight=5)
+        lateral = tk.Frame(corps, background=LATERAL, width=220)
+        lateral.pack(side="left", fill="y")
+        lateral.pack_propagate(False)
+        tk.Frame(lateral, background=LATERAL, height=14).pack(fill="x")
+        self.navigation = []
+        for i, (icone, nom) in enumerate(PAGES):
+            ligne = tk.Frame(lateral, background=LATERAL, cursor="hand2")
+            ligne.pack(fill="x", pady=1)
+            barre = tk.Frame(ligne, background=LATERAL, width=4)
+            barre.pack(side="left", fill="y")
+            lab = tk.Label(ligne, text=f"  {icone}   {nom}", anchor="w", font=(P, 11),
+                           fg="#94a3b8", bg=LATERAL, padx=10, pady=11, cursor="hand2")
+            lab.pack(side="left", fill="x", expand=True)
+            for w in (ligne, lab):
+                w.bind("<Button-1>", lambda e, n=i: self._choisir_page(n))
+                w.bind("<Enter>", lambda e, n=i: self._survol(n, True))
+                w.bind("<Leave>", lambda e, n=i: self._survol(n, False))
+            self.navigation.append((ligne, barre, lab))
+        tk.Label(lateral, text=f"GreasED {VERSION}", font=(P, 8), fg="#475569", bg=LATERAL,
+                 anchor="w", padx=18, pady=(0)).pack(side="bottom", fill="x", pady=(0, 12))
+        tk.Label(lateral, text="By Emmanuel D.", font=(P, 9, "italic"), fg="#a5b4fc", bg=LATERAL,
+                 anchor="w", padx=18).pack(side="bottom", fill="x")
+        tk.Frame(lateral, background="#1f2937", height=1).pack(side="bottom", fill="x", padx=18, pady=(0, 10))
+
+        droite = tk.Frame(corps, background=FOND)
+        droite.pack(side="left", fill="both", expand=True)
+        panneau = ttk.PanedWindow(droite, orient="vertical")
+        panneau.pack(fill="both", expand=True, padx=14, pady=(14, 10))
+
+        cadre_onglets = tk.Frame(panneau, background=CARTE, highlightthickness=1, highlightbackground=BORD)
+        panneau.add(cadre_onglets, weight=5)
+        self.onglets = ttk.Notebook(cadre_onglets, style="Cache.TNotebook")
+        self.onglets.pack(fill="both", expand=True)
         self._onglet_lire()
         self._onglet_ecrire()
         self._onglet_convertir()
         self._onglet_appareil()
         self._onglet_journal()
+        self.onglets.bind("<<NotebookTabChanged>>", self._maj_navigation)
+        self._maj_navigation()
         self._remplir_profils()
 
-        bas = ttk.Frame(panneau, padding=(4, 6))
+        bas = ttk.Frame(panneau, padding=(2, 10, 2, 0), style="Fond.TFrame")
         panneau.add(bas, weight=1)
-        ligne = ttk.Frame(bas)
+        ligne = ttk.Frame(bas, style="Fond.TFrame")
         ligne.pack(fill="x")
-        self.barre = ttk.Progressbar(ligne, mode="determinate", maximum=1000)
-        self.barre.pack(side="left", fill="x", expand=True)
-        ttk.Label(ligne, textvariable=self.var_progression, width=18).pack(side="left", padx=8)
-        self.bouton_arreter = ttk.Button(ligne, text="Arrêter", command=self.arreter, state="disabled")
-        self.bouton_arreter.pack(side="left")
-        ttk.Label(bas, textvariable=self.var_statut).pack(fill="x", pady=(4, 2))
-        self.mini_journal = tk.Text(bas, height=5, wrap="word", state="disabled", font="TkFixedFont")
+        ttk.Label(ligne, textvariable=self.var_statut, style="Statut.TLabel").pack(side="left")
+        self.bouton_arreter = ttk.Button(ligne, text="■  Arrêter", command=self.arreter, state="disabled")
+        self.bouton_arreter.pack(side="right")
+        ttk.Label(ligne, textvariable=self.var_progression, style="Compteur.TLabel").pack(side="right", padx=12)
+        self.barre = ttk.Progressbar(bas, mode="determinate", maximum=1000)
+        self.barre.pack(fill="x", pady=(8, 8))
+        self.mini_journal = tk.Text(bas, height=5, wrap="word", state="disabled", font="TkFixedFont",
+                                    background=CONSOLE, foreground=COULEURS["info"], relief="flat",
+                                    padx=12, pady=8, highlightthickness=0, borderwidth=0)
         self.mini_journal.pack(fill="both", expand=True)
         for niveau, couleur in COULEURS.items():
             self.mini_journal.tag_configure(niveau, foreground=couleur)
+
+    def _survol(self, index, dedans):
+        if index == self.onglets.index("current"):
+            return
+        ligne, barre, lab = self.navigation[index]
+        fond = "#172033" if dedans else LATERAL
+        for w in (ligne, lab, barre):
+            w.configure(background=fond)
+        lab.configure(foreground="#e2e8f0" if dedans else "#94a3b8")
 
     # -- Sélecteurs communs -----------------------------------------------------------
     def _selecteur_lecteur(self, cadre, ligne, variable):
@@ -260,7 +449,8 @@ class Application:
         """Section repliable : les options avancées n'encombrent pas le parcours principal."""
         conteneur = ttk.Frame(parent)
         conteneur.pack(fill="x", pady=(0, 10))
-        interieur = ttk.LabelFrame(conteneur, text=f"  {texte}  ", padding=10)
+        interieur = ttk.LabelFrame(conteneur, text=f"  {texte}  ", padding=(16, 10, 16, 14),
+                                   style="Carte.TLabelframe")
         interieur.columnconfigure(2, weight=1)
         var = tk.BooleanVar(value=False)
 
@@ -313,11 +503,8 @@ class Application:
 
     # -- Onglet Lire -----------------------------------------------------------------
     def _onglet_lire(self):
-        cd = CadreDefilant(self.onglets)
-        self.onglets.add(cd, text="  Lire une disquette  ")
-        p = cd.interieur
-        explication(p, "Copie le contenu d'une disquette vers un fichier image sur votre ordinateur. "
-                    "La disquette n'est pas modifiée.").pack(fill="x", pady=(0, 10))
+        p = self._page("Lire une disquette", "Copie le contenu d'une disquette vers un fichier image sur "
+                       "votre ordinateur. La disquette n'est pas modifiée.")
 
         self.l_drive = tk.StringVar()
         c = etape(p, 1, "Choisir le lecteur")
@@ -378,7 +565,7 @@ class Application:
                    "Pour la face B d'une disquette « flippy » retournée dans le lecteur.")
         self._champ_densel(a, 8, self.l_densel)
 
-        b = ttk.Button(p, text="Lire la disquette…", style="Action.TButton", command=self.lancer_lecture)
+        b = ttk.Button(p, text="Lire la disquette  →", style="Primaire.TButton", command=self.lancer_lecture)
         b.pack(anchor="e", pady=(4, 0))
         self.boutons_action.append(b)
 
@@ -475,11 +662,11 @@ class Application:
 
     # -- Onglet Écrire ------------------------------------------------------------------
     def _onglet_ecrire(self):
-        cd = CadreDefilant(self.onglets)
-        self.onglets.add(cd, text="  Écrire une disquette  ")
-        p = cd.interieur
-        ttk.Label(p, text="⚠ Attention : l'écriture efface et remplace définitivement le contenu "
-                  "actuel de la disquette.", style="Danger.TLabel").pack(anchor="w", pady=(0, 10))
+        p = self._page("Écrire une disquette", "Copie un fichier image sur une disquette.")
+        alerte = tk.Frame(p, background="#fef2f2", highlightthickness=1, highlightbackground="#fecaca")
+        alerte.pack(fill="x", pady=(0, 16))
+        ttk.Label(alerte, text="⚠  L'écriture efface et remplace définitivement le contenu actuel de la "
+                  "disquette.", style="Danger.TLabel", padding=(14, 10)).pack(anchor="w")
 
         c = etape(p, 1, "Choisir le fichier image à écrire")
         self.e_fichier = tk.StringVar()
@@ -533,7 +720,7 @@ class Application:
         explication(c, "Vérifiez que la disquette n'est pas protégée en écriture et qu'elle ne contient "
                     "rien d'important. Conseil : lisez-la d'abord vers un fichier .scp pour en garder "
                     "une copie.").grid(row=1, column=0, sticky="we", pady=(6, 0))
-        b = ttk.Button(p, text="Écrire sur la disquette…", style="Action.TButton", command=self.lancer_ecriture)
+        b = ttk.Button(p, text="Écrire sur la disquette  →", style="Danger.TButton", command=self.lancer_ecriture)
         b.pack(anchor="e", pady=(4, 0))
         self.boutons_action.append(b)
 
@@ -628,12 +815,9 @@ class Application:
 
     # -- Onglet Convertir ------------------------------------------------------------------
     def _onglet_convertir(self):
-        cd = CadreDefilant(self.onglets)
-        self.onglets.add(cd, text="  Convertir une image  ")
-        p = cd.interieur
-        explication(p, "Transforme un fichier image en un autre format, sans lecteur ni disquette. "
-                    "Exemple typique : une archive flux .scp vers une image de secteurs .img ou .adf "
-                    "pour un émulateur, ou vers .hfe pour un Gotek.").pack(fill="x", pady=(0, 10))
+        p = self._page("Convertir une image", "Transforme un fichier image en un autre format, sans "
+                       "lecteur ni disquette. Exemple typique : une archive flux .scp vers une image de "
+                       "secteurs .img ou .adf pour un émulateur, ou vers .hfe pour un Gotek.")
 
         c = etape(p, 1, "Fichier d'entrée")
         self.c_entree = tk.StringVar()
@@ -670,7 +854,7 @@ class Application:
         self.c_cyl, self.c_faces, self.c_pas = tk.StringVar(), tk.StringVar(), tk.StringVar(value="1")
         self._champs_pistes(a, 0, self.c_cyl, self.c_faces, self.c_pas)
 
-        b = ttk.Button(p, text="Convertir…", style="Action.TButton", command=self.lancer_conversion)
+        b = ttk.Button(p, text="Convertir  →", style="Primaire.TButton", command=self.lancer_conversion)
         b.pack(anchor="e", pady=(4, 0))
         self.boutons_action.append(b)
 
@@ -748,9 +932,8 @@ class Application:
 
     # -- Onglet Appareil et outils ------------------------------------------------------------
     def _onglet_appareil(self):
-        cd = CadreDefilant(self.onglets)
-        self.onglets.add(cd, text="  Appareil et outils  ")
-        p = cd.interieur
+        p = self._page("Appareil et outils", "Vérifier l'installation, interroger l'appareil, tester un "
+                       "lecteur et mettre à jour le firmware.")
 
         c = etape(p, 1, "Outil Greaseweazle (gw)")
         self.lbl_gw = explication(c, "")
@@ -770,7 +953,7 @@ class Application:
                     "onglets.").grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
         f = ttk.Frame(c)
         f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        b = ttk.Button(f, text="Détecter l'appareil", command=self.detecter)
+        b = ttk.Button(f, text="Détecter l'appareil", style="Primaire.TButton", command=self.detecter)
         b.pack(side="left")
         self.boutons_action.append(b)
         self.tableau_info = ttk.Treeview(c, columns=("valeur",), height=7)
@@ -826,7 +1009,7 @@ class Application:
                         variable=self.m_force).grid(row=5, column=0, columnspan=2, sticky="w", pady=2)
         ttk.Checkbutton(c, text="Mettre à jour le chargeur d'amorçage (--bootloader) — experts seulement, "
                         "risque plus élevé", variable=self.m_boot).grid(row=6, column=0, columnspan=2, sticky="w")
-        b = ttk.Button(c, text="Mettre à jour le firmware…", command=self.mettre_a_jour)
+        b = ttk.Button(c, text="Mettre à jour le firmware…", style="Danger.TButton", command=self.mettre_a_jour)
         b.grid(row=7, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
@@ -919,8 +1102,11 @@ class Application:
 
     # -- Onglet Journal et aide --------------------------------------------------------------
     def _onglet_journal(self):
-        cadre = ttk.Frame(self.onglets, padding=8)
-        self.onglets.add(cadre, text="  Journal et aide  ")
+        cadre = ttk.Frame(self.onglets, padding=(26, 20, 26, 20))
+        self.onglets.add(cadre, text="Journal et aide")
+        ttk.Label(cadre, text="Journal et aide", style="Page.TLabel").pack(anchor="w")
+        explication(cadre, "Déroulement des opérations, détails techniques à copier en cas de problème, "
+                    "pistes de dépannage et explication des termes.").pack(fill="x", pady=(2, 14))
         sous = ttk.Notebook(cadre)
         sous.pack(fill="both", expand=True)
 
@@ -935,9 +1121,9 @@ class Application:
         ttk.Button(barre, text="Effacer", command=self.effacer_journal).pack(side="right")
         panneau = ttk.PanedWindow(j, orient="vertical")
         panneau.pack(fill="both", expand=True)
-        f1 = ttk.LabelFrame(panneau, text="  Déroulement (en français)  ", padding=4)
+        f1 = ttk.LabelFrame(panneau, text="  Déroulement (en français)  ", padding=6, style="Carte.TLabelframe")
         f2 = ttk.LabelFrame(panneau, text="  Détails techniques : commandes exécutées et sortie brute "
-                            "de Greaseweazle (non traduite)  ", padding=4)
+                            "de Greaseweazle (non traduite)  ", padding=6, style="Carte.TLabelframe")
         panneau.add(f1, weight=3)
         panneau.add(f2, weight=2)
         self.journal = self._zone_texte(f1)
@@ -960,14 +1146,16 @@ class Application:
     def _zone_texte(self, parent):
         f = ttk.Frame(parent)
         f.pack(fill="both", expand=True)
-        t = tk.Text(f, wrap="word", state="disabled", font="TkFixedFont", height=8)
+        t = tk.Text(f, wrap="word", state="disabled", font="TkFixedFont", height=8, background=CONSOLE,
+                    foreground=COULEURS["info"], relief="flat", padx=12, pady=8, borderwidth=0,
+                    highlightthickness=0, insertbackground="white")
         s = ttk.Scrollbar(f, command=t.yview)
         t.configure(yscrollcommand=s.set)
         t.pack(side="left", fill="both", expand=True)
         s.pack(side="right", fill="y")
         for niveau, couleur in COULEURS.items():
             t.tag_configure(niveau, foreground=couleur)
-        t.tag_configure("titre", font=("TkDefaultFont", 10, "bold"))
+        t.tag_configure("titre", font=(self.police, 11, "bold"))
         return t
 
     def _ecrire(self, zone, texte, niveau="info", defiler=True):
@@ -1032,11 +1220,11 @@ class Application:
     def localiser_gw(self):
         self.prefixe, desc = execution.trouver_gw(self.config.get("gw", ""))
         if self.prefixe is None:
-            self.var_etat_gw.set("Greaseweazle introuvable — cliquez sur « Choisir gw… »")
+            self._etat_gw("Greaseweazle introuvable — cliquez sur « Choisir gw… »", "erreur")
             self.lbl_gw.configure(text=desc)
             self.journaliser("Greaseweazle (gw) est introuvable. Voir l'onglet Appareil et outils.", "erreur")
             return
-        self.var_etat_gw.set("Vérification de Greaseweazle…")
+        self._etat_gw("Vérification de Greaseweazle…", "attente")
         self.lbl_gw.configure(text=f"Utilisé : {desc}\nVérification de la version…")
         prefixe = list(self.prefixe)
 
@@ -1048,7 +1236,7 @@ class Application:
 
     def _gw_verifie(self, desc, version, profils, sortie):
         if not version:
-            self.var_etat_gw.set("⚠ gw ne répond pas correctement")
+            self._etat_gw("gw ne répond pas correctement", "erreur")
             self.lbl_gw.configure(text=f"{desc}\n⚠ Impossible d'obtenir la version : ce fichier n'est "
                                   "peut-être pas l'outil Greaseweazle, ou il est endommagé.\n\n"
                                   + execution.AIDE_INSTALLATION)
@@ -1057,7 +1245,7 @@ class Application:
             return
         self.version_gw = version
         self.profils_disponibles = profils
-        self.var_etat_gw.set(f"Greaseweazle {version} prêt")
+        self._etat_gw(f"Greaseweazle {version} prêt", "ok")
         remarque = ""
         if version.split("+")[0] != VERSION_GW_REFERENCE:
             remarque = (f"\nRemarque : GreasED a été préparé avec la version {VERSION_GW_REFERENCE}. "
