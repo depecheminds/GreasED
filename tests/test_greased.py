@@ -161,6 +161,16 @@ class TestExecution(unittest.TestCase):
         self.assertIsNone(prefixe)
         self.assertIn("Sélectionnez", msg)
 
+    def test_gw_exe_incomplet(self):
+        d = tempfile.mkdtemp()
+        seul = os.path.join(d, "gw.exe")
+        open(seul, "wb").close()
+        self.assertTrue(execution.gw_exe_incomplet(seul))
+        open(os.path.join(d, "python311.dll"), "wb").close()
+        os.mkdir(os.path.join(d, "lib"))
+        self.assertFalse(execution.gw_exe_incomplet(seul))
+        self.assertIn("DLL", execution.expliquer_code(-1073741515))
+
     def test_lancement_impossible(self):
         lignes, code = self._executer(["/chemin/inexistant/gw", "info"])
         self.assertEqual(code, -1)

@@ -1357,6 +1357,10 @@ class Application:
             self.barre["value"] = 0
             self.var_statut.set(f"{self._titre} : ÉCHEC (code {code}). Voir Journal et aide.")
             self.journaliser(f"✖ Échec (code de retour {code}).", "erreur")
+            cause = execution.expliquer_code(code)
+            if cause:
+                self.journaliser(f"Cause probable : {cause}.", "erreur")
+                sortie += f"\nCause probable : {cause}."
             self.derniere_erreur = (f"Opération : {self._titre}\nCommande : "
                                     f"{execution.texte_commande(ex.args) if ex else ''}\n"
                                     f"Code de retour : {code}\n\nSortie de Greaseweazle :\n{sortie}")

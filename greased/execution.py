@@ -49,20 +49,67 @@ def _dossier_application():
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def gw_exe_incomplet(chemin):
+    """Sous Windows, gw.exe (application « gelée ») ne marche qu'avec la DLL Python
+    et le dossier lib livrés à côté de lui dans l'archive officielle."""
+    if not (EST_WINDOWS or chemin.lower().endswith(".exe")):
+        return False
+    dossier = os.path.dirname(os.path.abspath(chemin))
+    try:
+        dll = any(re.match(r"python3\d*\.dll$", f, re.I) for f in os.listdir(dossier))
+    except OSError:
+        return True
+    return not (dll and os.path.isdir(os.path.join(dossier, "lib")))
+
+
+MESSAGE_INCOMPLET = ("Ce gw.exe a été copié seul, sans les fichiers qui l'accompagnent dans "
+                     "l'archive Greaseweazle (python311.dll, dossier lib…). Il ne peut pas "
+                     "fonctionner. Sélectionnez le gw.exe qui se trouve dans le dossier "
+                     "décompressé complet (par exemple greaseweazle-1.23).")
+
+
+def _candidats_voisins():
+    """gw.exe dans les dossiers « greaseweazle-* » voisins de GreasED."""
+    app = _dossier_application()
+    trouves = []
+    for base in (app, os.path.dirname(app)):
+        try:
+            noms = sorted(os.listdir(base), reverse=True)
+        except OSError:
+            continue
+        for n in noms:
+            if n.lower().startswith("greaseweazle"):
+                for exe in ("gw.exe", "gw"):
+                    c = os.path.join(base, n, exe)
+                    if os.path.isfile(c):
+                        trouves.append(c)
+    return trouves
+
+
 def trouver_gw(chemin_config=""):
     """Renvoie (préfixe de commande, description) ou (None, explication)."""
     if chemin_config:
-        if os.path.isfile(chemin_config):
-            return [os.path.abspath(chemin_config)], f"exécutable choisi : {chemin_config}"
-        return None, (f"L'exécutable choisi dans les réglages (« {chemin_config} ») "
-                      "n'existe plus. Sélectionnez-le de nouveau.")
-    for nom in (("gw.exe", "gw") if EST_WINDOWS else ("gw",)):
-        local = os.path.join(_dossier_application(), nom)
-        if os.path.isfile(local):
-            return [local], f"exécutable trouvé à côté de GreasED : {local}"
+        if not os.path.isfile(chemin_config):
+            return None, (f"L'exécutable choisi dans les réglages (« {chemin_config} ») "
+                          "n'existe plus. Sélectionnez-le de nouveau.")
+        if EST_WINDOWS and gw_exe_incomplet(chemin_config):
+            return None, MESSAGE_INCOMPLET + f"\n\nFichier en cause : {chemin_config}"
+        return [os.path.abspath(chemin_config)], f"exécutable choisi : {chemin_config}"
+    ignores = []
+    candidats = [os.path.join(_dossier_application(), n)
+                 for n in (("gw.exe", "gw") if EST_WINDOWS else ("gw",))]
+    candidats += _candidats_voisins()
+    for c in candidats:
+        if os.path.isfile(c):
+            if EST_WINDOWS and gw_exe_incomplet(c):
+                ignores.append(c)
+                continue
+            return [c], f"exécutable trouvé automatiquement : {c}"
     trouve = shutil.which("gw")
-    if trouve:
+    if trouve and not (EST_WINDOWS and gw_exe_incomplet(trouve)):
         return [trouve], f"exécutable trouvé dans le PATH : {trouve}"
+    if ignores:
+        return None, MESSAGE_INCOMPLET + "\n\nFichier(s) ignoré(s) : " + ", ".join(ignores)
     if importlib.util.find_spec("greaseweazle") is not None:
         return ([sys.executable, "-c",
                  "import sys; from greaseweazle.cli import main; sys.exit(main())"],
@@ -128,6 +175,33 @@ def _env():
     env["PYTHONUNBUFFERED"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
     return env
+
+
+def _sans_boite_erreur_windows():
+    """Empêche Windows d'afficher ses propres fenêtres d'erreur (DLL introuvable…) pour
+    les processus lancés : l'erreur est alors signalée dans GreasED, en français."""
+    if EST_WINDOWS:
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetErrorMode(0x0001 | 0x0002 | 0x8000)
+        except Exception:
+            pass
+
+
+_sans_boite_erreur_windows()
+
+# Codes de sortie Windows courants quand un programme ne peut pas démarrer
+CODES_WINDOWS = {
+    0xC0000135: "un fichier DLL nécessaire est introuvable (gw.exe séparé de ses fichiers ?)",
+    0xC000007B: "programme incompatible avec ce Windows (32/64 bits)",
+    0xC0000142: "le programme n'a pas pu s'initialiser",
+}
+
+
+def expliquer_code(code):
+    if code is None:
+        return None
+    return CODES_WINDOWS.get(code & 0xFFFFFFFF)
 
 
 def _options_processus():
