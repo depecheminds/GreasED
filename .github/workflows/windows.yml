@@ -1,11 +1,13 @@
 # Construit GreasED.exe sur Windows et publie un zip prêt à l'emploi.
-# - Un tag « vX.Y.Z » poussé sur GitHub crée une version (release) avec le zip.
+# - Un tag « vX.Y.Z » poussé, ou une release publiée sur GitHub, y ajoute le zip.
 # - « Run workflow » dans l'onglet Actions produit le zip en simple artefact.
 name: Windows
 
 on:
   push:
     tags: ["v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
