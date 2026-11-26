@@ -9,6 +9,8 @@ sans taper une seule commande.
 GreasED ne traite pas les disquettes lui-même : il construit et lance les outils officiels `gw`,
 puis traduit et explique leurs résultats.
 
+![Lire une disquette](docs/captures/1-lire.jpg)
+
 ## Télécharger (Windows)
 
 Page **[Releases](../../releases)** du dépôt → fichier `GreasED-vX.Y.Z-windows.zip`.
@@ -32,6 +34,17 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 - **Journal et aide** : déroulement traduit, sortie brute de `gw`, copie des détails d'erreur,
   fiches de dépannage (No Index, Track 0 not found, Flux Overflow…), glossaire.
 - Explications détaillées repliables (ⓘ), réglages mémorisés d'une session à l'autre.
+
+## Captures d'écran
+
+| | |
+|---|---|
+| ![Lire une disquette](docs/captures/1-lire.jpg) | ![Écrire une disquette](docs/captures/2-ecrire.jpg) |
+| **Lire une disquette** | **Écrire une disquette** |
+| ![Convertir une image](docs/captures/3-convertir.jpg) | ![Appareil et outils](docs/captures/4-appareil.jpg) |
+| **Convertir une image** | **Appareil et outils** |
+| ![Journal et aide](docs/captures/5-journal.jpg) | |
+| **Journal et aide** | |
 
 ## Lancer depuis les sources
 
