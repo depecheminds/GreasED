@@ -5,7 +5,7 @@ Ces tableaux reprennent ce que Greaseweazle v1.23 déclare dans son code source
 guider l'utilisateur ; la décision finale reste celle de l'outil « gw ».
 """
 
-from .geometrie import GEOMETRIE_V123
+from .geometrie import DETAILS_V123, GEOMETRIE_V123
 
 # Catégories de fichiers image -------------------------------------------------
 
@@ -197,3 +197,58 @@ def geometrie(nom_profil: str):
 
 def tous_les_profils_connus():
     return sorted(GEOMETRIE_V123)
+
+
+CODAGES = {
+    "ibm.mfm": "MFM", "ibm.fm": "FM (simple densité)", "amiga.amigados": "MFM Amiga",
+    "c64.gcr": "GCR Commodore", "mac.gcr": "GCR Apple à vitesse variable par zone",
+    "apple2.gcr": "GCR Apple II", "hp.mmfm": "M²FM HP", "northstar": "secteurs matériels North Star",
+    "micropolis": "secteurs matériels Micropolis", "datageneral": "format Data General",
+    "ibm.scan": "détection automatique",
+}
+
+
+def _ko(octets):
+    ko = octets / 1024
+    texte = f"{ko:,.0f}" if ko == int(ko) else f"{ko:,.1f}"
+    return texte.replace(",", " ").replace(".", ",") + " Ko"
+
+
+def organisation(profil):
+    """Description factuelle tirée des définitions Greaseweazle, ou None."""
+    geo, det = GEOMETRIE_V123.get(profil), DETAILS_V123.get(profil)
+    if not geo or not det:
+        return None
+    codecs, secs, bps, debit, rpm, octets = det
+    morceaux = [f"{geo[0]} cylindres × {geo[1]} face(s)"]
+    if secs:
+        n = str(secs[0]) if secs[0] == secs[1] else f"{secs[0]} à {secs[1]}"
+        taille = f" de {bps} octets" if isinstance(bps, int) else (" de tailles variées" if bps else "")
+        zone = " (selon la zone)" if secs[0] != secs[1] else ""
+        morceaux.append(f"{n} secteurs{taille} par piste{zone}")
+    morceaux.append(" + ".join(CODAGES.get(c, c) for c in codecs))
+    if debit:
+        morceaux.append(f"{debit} kbit/s")
+    if rpm:
+        morceaux.append(f"{rpm} tours/min")
+    texte = " · ".join(morceaux)
+    if octets:
+        texte += f"  →  {_ko(octets)}"
+    return texte
+
+
+def disquette_auto(profil):
+    """Type de disquette déduit des définitions (densité, faces), pour les fiches sans détail."""
+    geo, det = GEOMETRIE_V123.get(profil), DETAILS_V123.get(profil)
+    if not geo or not det:
+        return None
+    debit = det[3]
+    densite = {125: "simple densité", 250: "double densité", 260: "double densité",
+               261: "double densité", 500: "haute densité", 1000: "extra-haute densité"}.get(debit)
+    if densite is None and "ibm.fm" in det[0]:
+        densite = "simple densité (FM)"
+    morceaux = [m for m in (densite, "double face" if geo[1] == 2 else "simple face",
+                            f"{geo[0]} pistes") for m in [m] if m]
+    if geo[0] == 77:
+        morceaux.append("format typique des disquettes 8\"")
+    return ", ".join(morceaux)

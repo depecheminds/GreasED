@@ -147,7 +147,7 @@ def info(prefixe, device="", bootloader=False):
 
 def lire(prefixe, fichier, drive, profil="", revs=None, retries=None,
          seek_retries=None, cylindres="", faces="", pas=None, raw=False,
-         device="", densel="", reverse=False):
+         device="", densel="", reverse=False, hard_sectors=False):
     chemin = _chemin(fichier, doit_exister=False, quoi="fichier de destination")
     ext = formats.extension(chemin)
     if not formats.peut_creer(ext):
@@ -173,13 +173,15 @@ def lire(prefixe, fichier, drive, profil="", revs=None, retries=None,
     args += _densel(densel)
     if reverse:
         args.append("--reverse")
+    if hard_sectors:
+        args.append("--hard-sectors")
     args.append(chemin)
     return args
 
 
 def ecrire(prefixe, fichier, drive, profil="", cylindres="", faces="", pas=None,
            no_verify=False, retries=None, pre_erase=False, erase_empty=False,
-           device="", densel="", reverse=False):
+           device="", densel="", reverse=False, hard_sectors=False):
     chemin = _chemin(fichier, doit_exister=True, quoi="fichier image")
     ext = formats.extension(chemin)
     args = list(prefixe) + ["write"] + _device(device) + ["--drive", _drive(drive)]
@@ -197,8 +199,15 @@ def ecrire(prefixe, fichier, drive, profil="", cylindres="", faces="", pas=None,
     args += _densel(densel)
     if reverse:
         args.append("--reverse")
+    if hard_sectors:
+        args.append("--hard-sectors")
     args.append(chemin)
     return args
+
+
+def secteurs_materiels(profil):
+    """Vrai pour les profils de disquettes à secteurs matériels (un trou d'index par secteur)."""
+    return bool(profil) and profil.startswith(("northstar.", "micropolis."))
 
 
 def convertir(prefixe, entree, sortie, profil="", cylindres="", faces="", pas=None):

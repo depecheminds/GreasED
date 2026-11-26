@@ -60,6 +60,9 @@ FAMILLES = [
          f"{_5} DD, double face, 40 pistes",
          "Disquette souple 5¼\", souvent avec anneau de renfort au centre, marquée « DS/DD ».",
          ".img"),
+        ("ibm.800", f"{_3} — 800 Ko (10 secteurs par piste)",
+         "PC avec formatage étendu ; aussi utilisé par le SAM Coupé et l'interface +D (images .mgt)",
+         f"{_3} DD, double face", "Disquettes DD formatées avec 10 secteurs au lieu de 9.", ".img"),
         ("ibm.320", f"{_5} — 320 Ko (DOS 1.1)", "tout premiers PC (MS-DOS 1.x)",
          f"{_5} double face, 8 secteurs par piste", "Disquettes du tout début des années 1980.", ".img"),
         ("ibm.180", f"{_5} simple face — 180 Ko", "premiers PC à lecteur simple face",
@@ -80,12 +83,12 @@ FAMILLES = [
          ".adf"),
     ]),
     ("atarist", "Atari ST, STE, Mega ST, Falcon", [
-        ("atarist.720", "Double face, 9 secteurs — 720 Ko (le plus courant)",
+        ("atarist.720", "Double face — 720 Ko (1040 ST, STE, Mega ST, Falcon… le plus courant)",
          "520 STF/STFM à lecteur double face, 1040 ST, STE, Mega ST, Falcon",
          f"{_3} DD, double face",
          "La majorité des disquettes Atari ST formatées sur un lecteur double face.",
          ".st"),
-        ("atarist.360", "Simple face, 9 secteurs — 360 Ko",
+        ("atarist.360", "Simple face — 360 Ko (premiers 520 ST / 520 STF, jeux compatibles)",
          "premiers 520 ST et 520 STF (lecteur simple face, SF354 externe…)",
          f"{_3} DD, une seule face utilisée",
          "Beaucoup de jeux étaient livrés en simple face pour fonctionner sur tous les ST. "
@@ -113,7 +116,8 @@ FAMILLES = [
         ("commodore.1541", f"{_5} simple face — 170 Ko (lecteur 1541)",
          "Commodore 64, VIC-20, C128 avec lecteur 1541",
          f"{_5} simple face, codage GCR Commodore",
-         "La quasi-totalité des disquettes C64. Lecture avec un lecteur 5¼\" de PC.",
+         "La quasi-totalité des disquettes C64. Les disquettes standard utilisent 35 pistes "
+         "(170 Ko) ; le profil lit jusqu'à 40 pistes pour les disquettes étendues.",
          ".d64"),
         ("commodore.1571", f"{_5} double face — 340 Ko (lecteur 1571)",
          "Commodore 128 avec lecteur 1571",
@@ -128,11 +132,20 @@ FAMILLES = [
          f"{_3} ED", "Nécessite un lecteur ED.", ".d4m"),
     ]),
     ("mac", "Apple Macintosh", [
-        ("mac.800", "Double face — 800 Ko", "Mac Plus, Mac SE, Mac II et suivants",
+        ("ibm.1440", "Haute densité — 1,44 Mo (Mac à lecteur SuperDrive)",
+         "Mac à lecteur SuperDrive : SE/30, Classic, LC, IIsi et suivants, PowerBook, iMac à lecteur externe",
+         f"{_3} HD, double face, codage MFM (le même que sur PC)",
+         "Logo « HD » et deux trous en bas. Le profil est celui des PC : seul le système de "
+         "fichiers (HFS) diffère, ce qui ne change rien pour la copie.",
+         ".img"),
+        ("mac.800", "Double face — 800 Ko (Mac 512Ke, Plus, SE, II, Classic, LC…)",
+         "Macintosh 512Ke, Plus, SE, II, et tous les Mac à lecteur SuperDrive (SE/30, Classic, "
+         "LC, IIsi, premiers PowerBook…), qui lisent et écrivent aussi ce format",
          f"{_3} DD, double face, codage GCR Apple",
          "Disquettes DD formatées sur Mac. Les disquettes HD 1,44 Mo du Mac se lisent avec le "
          "profil PC « 1,44 Mo ».", ".img"),
-        ("mac.400", "Simple face — 400 Ko", "Macintosh 128K et 512K",
+        ("mac.400", "Simple face — 400 Ko (Macintosh 128K, 512K)",
+         "Macintosh 128K et 512K ; ces disquettes restent lisibles par les lecteurs 800 Ko et SuperDrive",
          f"{_3} DD, simple face, codage GCR Apple", "Les toutes premières disquettes Mac (1984-1986).", ".img"),
     ]),
     ("apple2", "Apple II", [
@@ -153,9 +166,9 @@ FAMILLES = [
          ".scp"),
     ]),
     ("msx", "MSX", [
-        ("msx.2dd", f"Double face — 720 Ko", "MSX2 et MSX1 à lecteur double face",
+        ("msx.2dd", "Double face — 720 Ko (MSX2, MSX2+, turbo R)", "MSX2, MSX2+, MSX turbo R, et MSX1 à lecteur double face",
          f"{_3} DD, double face", "Le format MSX le plus courant.", ".img"),
-        ("msx.1dd", f"Simple face — 360 Ko", "MSX1 à lecteur simple face",
+        ("msx.1dd", "Simple face — 360 Ko (MSX1 à lecteur simple face)", "MSX1 à lecteur simple face",
          f"{_3} DD, simple face", "Premiers lecteurs MSX simple face.", ".img"),
         ("msx.2d", f"{_5} double face — 320 Ko", "MSX à lecteur 5¼\" (rare)", f"{_5} double face, 40 pistes",
          "Peu courant.", ".img"),
@@ -189,11 +202,11 @@ FAMILLES = [
         ("acorn.adfs.1600", "ADFS F — 1,6 Mo", "Archimedes et Risc PC à lecteur HD", f"{_3} HD", "", ".img"),
     ]),
     ("zx", "Sinclair ZX Spectrum (et interfaces disque)", [
-        ("zx.3dos.ss40", "Spectrum +3 — 180 Ko", "ZX Spectrum +3 (lecteur 3\" intégré)",
+        ("zx.3dos.ss40", "Spectrum +3, disquette 3\" — 180 Ko", "ZX Spectrum +3 (lecteur 3\" intégré)",
          "3\" simple face, 40 pistes", "Les disquettes 3\" nécessitent un lecteur 3\" adapté.", ".scp"),
         ("zx.3dos.ds80", "Spectrum +3, lecteur externe double face — 720 Ko", "ZX Spectrum +3",
          f"{_3} DD, double face", "", ".scp"),
-        ("zx.trdos.ds80", "TR-DOS (Beta Disk) — 640 Ko", "Spectrum avec Beta Disk, Pentagon, Scorpion",
+        ("zx.trdos.ds80", "TR-DOS / Beta Disk — 640 Ko (Pentagon, Scorpion)", "Spectrum avec Beta Disk, Pentagon, Scorpion",
          "double face, 80 pistes", "", ".img"),
         ("zx.plusd.ds80", "DISCiPLE / +D — 780 Ko", "Spectrum avec interface DISCiPLE ou +D",
          "double face, 80 pistes", "", ".mgt"),
@@ -220,10 +233,10 @@ FAMILLES = [
         ("coco.os9.40ds", "CoCo OS-9 — double face 40 pistes", "Tandy Color Computer sous OS-9", "", "", ".img"),
         ("coco.os9.80ss", "CoCo OS-9 — simple face 80 pistes", "Tandy Color Computer sous OS-9", "", "", ".img"),
         ("coco.os9.80ds", "CoCo OS-9 — double face 80 pistes", "Tandy Color Computer sous OS-9", "", "", ".img"),
-        ("dragon.40ss", "Dragon — simple face 40 pistes", "Dragon 32 / 64", "", "", ".img"),
-        ("dragon.40ds", "Dragon — double face 40 pistes", "Dragon 32 / 64", "", "", ".img"),
-        ("dragon.80ss", "Dragon — simple face 80 pistes", "Dragon 32 / 64", "", "", ".img"),
-        ("dragon.80ds", "Dragon — double face 80 pistes", "Dragon 32 / 64", "", "", ".img"),
+        ("dragon.40ss", "DragonDOS — simple face 40 pistes (le plus courant)", "Dragon 32 / 64 sous DragonDOS", "", "", ".img"),
+        ("dragon.40ds", "DragonDOS — double face 40 pistes", "Dragon 32 / 64 sous DragonDOS", "", "", ".img"),
+        ("dragon.80ss", "DragonDOS — simple face 80 pistes", "Dragon 32 / 64 sous DragonDOS", "", "", ".img"),
+        ("dragon.80ds", "DragonDOS — double face 80 pistes", "Dragon 32 / 64 sous DragonDOS", "", "", ".img"),
     ]),
     ("pc98", "NEC PC-98 et machines japonaises", [
         ("pc98.2hd", "2HD — 1,2 Mo", "NEC PC-9801 / PC-9821", "haute densité, 77 cylindres",
@@ -255,8 +268,8 @@ FAMILLES = [
         ("epson.qx10.logo", "Epson QX-10 — Logo Professor", "Epson QX-10", "", "", ".img"),
         ("occ1.dd", "Osborne 1 — double densité", "Osborne 1", f"{_5} simple face", "", ".img"),
         ("occ1.sd", "Osborne 1 — simple densité", "Osborne 1", f"{_5} simple face", "", ".img"),
-        ("tsc.flex.dsdd", "FLEX — double face", "machines sous TSC FLEX", "", "", ".img"),
-        ("tsc.flex.ssdd", "FLEX — simple face", "machines sous TSC FLEX", "", "", ".img"),
+        ("tsc.flex.dsdd", "FLEX — double face", "ordinateurs 6809 sous TSC FLEX (SWTPC…)", "", "", ".img"),
+        ("tsc.flex.ssdd", "FLEX — simple face", "ordinateurs 6809 sous TSC FLEX (SWTPC…)", "", "", ".img"),
         ("xerox.860.dssd", "Xerox 860 — double face", "Xerox 860", "", "", ".img"),
         ("xerox.860.ss", "Xerox 860 — simple face", "Xerox 860", "", "", ".img"),
         ("olivetti.m20", "Olivetti M20", "Olivetti M20", f"{_5}", "", ".img"),
@@ -264,6 +277,44 @@ FAMILLES = [
         ("dec.rx02", "DEC RX02", "DEC PDP-11 / VAX avec lecteur RX02", "8\" simple face", "", ".img"),
         ("eagle.ssqd.400", "Eagle — simple face, 400 Ko", "Eagle Computer", f"{_5}", "", ".img"),
         ("eagle.dsqd.800", "Eagle — double face, 800 Ko", "Eagle Computer", f"{_5}", "", ".img"),
+        ("hp.mmfm.9885", "HP 9885 — 8\"", "calculateurs et ordinateurs HP série 9800 avec lecteur HP 9885",
+         "8\" simple face, codage M²FM propre à HP", "", ".img"),
+        ("hp.mmfm.9895", "HP 9895 / 7902 — 8\"", "ordinateurs HP avec lecteur HP 9895 ou 7902",
+         "8\" double face, codage M²FM propre à HP", "", ".img"),
+        ("datageneral.2f", "Data General", "mini-ordinateurs Data General", "8\", 77 cylindres", "", ".scp"),
+        ("mm1.os9.80dshd_32", "IMS MM/1 (OS-9/68K) — variante 32", "IMS MM/1", f"{_3} HD", "", ".img"),
+        ("mm1.os9.80dshd_33", "IMS MM/1 (OS-9/68K) — variante 33", "IMS MM/1", f"{_3} HD", "", ".img"),
+        ("mm1.os9.80dshd_36", "IMS MM/1 (OS-9/68K) — variante 36", "IMS MM/1", f"{_3} HD", "", ".img"),
+        ("mm1.os9.80dshd_37", "IMS MM/1 (OS-9/68K) — variante 37", "IMS MM/1", f"{_3} HD", "", ".img"),
+    ]),
+    ("s100", "Systèmes S-100 à secteurs matériels (North Star, Micropolis)", [
+        ("northstar.fm.ss", "North Star — simple densité, simple face", "North Star Horizon et systèmes S-100 North Star",
+         f"{_5} à 10 secteurs matériels (trous d'index)", "Disquettes « hard-sectored » : un trou par secteur.", ".scp"),
+        ("northstar.fm.ds", "North Star — simple densité, double face", "North Star Horizon et systèmes S-100",
+         f"{_5} à secteurs matériels", "", ".scp"),
+        ("northstar.mfm.ss", "North Star — double densité, simple face", "North Star Horizon et systèmes S-100",
+         f"{_5} à secteurs matériels", "", ".scp"),
+        ("northstar.mfm.ds", "North Star — double densité, double face", "North Star Horizon et systèmes S-100",
+         f"{_5} à secteurs matériels", "", ".scp"),
+        ("micropolis.48tpi.ss", "Micropolis 48 tpi — simple face", "systèmes à lecteur Micropolis (Vector Graphic…)",
+         f"{_5} à 16 secteurs matériels, 48 pistes par pouce", "Disquettes « hard-sectored ».", ".scp"),
+        ("micropolis.48tpi.ds", "Micropolis 48 tpi — double face", "systèmes à lecteur Micropolis", "", "", ".scp"),
+        ("micropolis.100tpi.ss", "Micropolis 100 tpi — simple face", "systèmes à lecteur Micropolis",
+         f"{_5} à secteurs matériels, 100 pistes par pouce", "", ".scp"),
+        ("micropolis.100tpi.ds", "Micropolis 100 tpi — double face", "systèmes à lecteur Micropolis", "", "", ".scp"),
+        ("micropolis.48tpi.ss.275", "Micropolis 48 tpi — simple face, variante 275", "systèmes à lecteur Micropolis", "", "", ".scp"),
+        ("micropolis.48tpi.ds.275", "Micropolis 48 tpi — double face, variante 275", "systèmes à lecteur Micropolis", "", "", ".scp"),
+        ("micropolis.100tpi.ss.275", "Micropolis 100 tpi — simple face, variante 275", "systèmes à lecteur Micropolis", "", "", ".scp"),
+        ("micropolis.100tpi.ds.275", "Micropolis 100 tpi — double face, variante 275", "systèmes à lecteur Micropolis", "", "", ".scp"),
+    ]),
+    ("luxor", "Luxor ABC (ABC 80, 800, 802, 806…)", [
+        ("luxor.80", "Luxor — 80 Ko, simple densité", "Luxor ABC", f"{_5} simple face", "", ".img"),
+        ("luxor.160", "Luxor — 160 Ko", "Luxor ABC", f"{_5} simple face", "", ".img"),
+        ("luxor.320", "Luxor — 320 Ko", "Luxor ABC", f"{_5} double face", "", ".img"),
+        ("luxor.640", "Luxor — 640 Ko", "Luxor ABC", "double face, 80 pistes", "", ".img"),
+        ("luxor.1000.data", "Luxor 1000 — données", "Luxor ABC (système 1000)", "", "", ".img"),
+        ("luxor.1000.program", "Luxor 1000 — programmes", "Luxor ABC (système 1000)", "", "", ".img"),
+        ("luxor.1000.abcnet", "Luxor 1000 — ABCnet", "Luxor ABC (réseau ABCnet)", "", "", ".img"),
     ]),
     ("brut", "Flux brut à débit fixe (usage avancé)", [
         ("raw.250", "Débit 250 kbit/s (double densité)", "toutes machines DD", "DD",
@@ -278,7 +329,7 @@ FAMILLES = [
 PAR_PROFIL = {}
 for _fid, _fnom, _formats in FAMILLES:
     for _entree in _formats:
-        PAR_PROFIL.setdefault(_entree[0], (_fid, _entree))
+        PAR_PROFIL.setdefault(_entree[0], (_fid, _entree))  # 1re famille = famille principale
 
 
 def famille(fid):

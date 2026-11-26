@@ -120,7 +120,7 @@ class SelecteurProfil(ttk.Frame):
         cadre.grid(row=2, column=0, columnspan=2, sticky="we", pady=(8, 0))
         cadre.columnconfigure(1, weight=1)
         self._fiche = []
-        for i, titre in enumerate(("Machines", "Disquette", "Géométrie", "Repère", "Fichier conseillé")):
+        for i, titre in enumerate(("Machines", "Disquette", "Organisation", "Repère", "Fichier conseillé")):
             tk.Label(cadre, text=titre, bg="#f5f7ff", fg="#4338ca", font=("TkDefaultFont", 9, "bold"),
                      anchor="nw").grid(row=i, column=0, sticky="nw", padx=(12, 10), pady=(6 if i == 0 else 1, 1))
             val = tk.Label(cadre, text="", bg="#f5f7ff", fg=ENCRE, anchor="w", justify="left")
@@ -190,25 +190,32 @@ class SelecteurProfil(ttk.Frame):
         self._maj_fiche()
         self.event_generate("<<ComboboxSelected>>")
 
+    def _entree_courante(self, p):
+        """Fiche du profil dans la famille affichée (un même profil peut servir à plusieurs machines)."""
+        fam = machines.famille(self._fid())
+        if fam:
+            for e in fam[2]:
+                if e[0] == p:
+                    return e
+        return machines.entree(p)
+
     def _maj_fiche(self):
         p = self.get()
-        e = machines.entree(p) if p is not None else None
-        geo = formats.geometrie(p) if p else None
-        valeurs = ["—"] * 5
-        if e:
-            valeurs = [e[2] or "—", e[3] or "—", "", e[4] or "—", e[5]]
-        elif p:
-            valeurs = ["(profil technique sans fiche détaillée)", "—", "", "—", machines.extension_conseillee(p)]
-        if geo:
-            valeurs[2] = f"{geo[0]} cylindres, {geo[1]} face(s) — profil gw « {p} »"
-        elif p == "":
-            valeurs[2] = "aucune (flux brut)"
+        e = self._entree_courante(p) if p is not None else None
+        machines_txt = (e[2] if e else "") or "—"
+        disquette = (e[3] if e else "") or formats.disquette_auto(p) or "—"
+        orga = formats.organisation(p) if p else None
+        if p == "":
+            orga = "aucune : le signal est enregistré tel quel"
         elif p == "ibm.scan":
-            valeurs[2] = "détectée automatiquement"
-        else:
-            valeurs[2] = "—"
+            orga = "détectée automatiquement, piste par piste"
+        if orga and p:
+            orga += f"   (profil gw « {p} »)"
+        repere = (e[4] if e else "") or "—"
         if p and not self._existe(p):
-            valeurs[3] = "⚠ Ce profil n'existe pas dans la version de gw installée."
+            repere = "⚠ Ce profil n'existe pas dans la version de gw installée."
+        valeurs = [machines_txt, disquette, orga or "—", repere,
+                   (e[5] if e else machines.extension_conseillee(p)) if p is not None else "—"]
         for w, v in zip(self._fiche, valeurs):
             w.configure(text=v)
 
@@ -842,6 +849,10 @@ class Application:
         self._case(a, 7, "Inverser les pistes (--reverse)", self.l_reverse,
                    "Pour la face B d'une disquette « flippy » retournée dans le lecteur.")
         self._champ_densel(a, 8, self.l_densel)
+        self.l_hard = tk.BooleanVar()
+        self._case(a, 9, "Secteurs matériels (--hard-sectors)", self.l_hard,
+                   "Pour les disquettes « hard-sectored » (un trou d'index par secteur : North Star, "
+                   "Micropolis…). Cochée automatiquement quand vous choisissez un tel format.")
 
         b = ttk.Button(p, text="Lire la disquette  →", style="Primaire.TButton", command=self.lancer_lecture)
         b.pack(anchor="e", pady=(4, 0))
@@ -867,6 +878,8 @@ class Application:
 
     def _maj_profil_lecture(self, changer_ext):
         nom = self._profil_depuis_affichage(self.l_profil_cb.get())
+        if hasattr(self, "l_hard") and nom is not None:
+            self.l_hard.set(commandes.secteurs_materiels(nom))
         texte = "" if nom is not None else self._description_profil(None)
         self.l_profil_aide.configure(text=texte)
         (self.l_profil_aide.grid if texte else self.l_profil_aide.grid_remove)()
@@ -966,7 +979,7 @@ class Application:
                                   self.l_revs.get(), self.l_retries.get(), self.l_seek.get(),
                                   self.l_cyl.get(), self.l_faces.get(), self.l_pas.get(),
                                   self.l_raw.get(), self.var_device.get(), self.l_densel.get(),
-                                  self.l_reverse.get())
+                                  self.l_reverse.get(), self.l_hard.get())
         except commandes.ErreurParametre as err:
             return info(self.racine, "Réglage à corriger", str(err))
         cat = formats.categorie(ext)
@@ -1103,6 +1116,10 @@ class Application:
         self._case(a, 7, "Inverser les pistes (--reverse)", self.e_reverse,
                    "Pour écrire la face B d'une disquette « flippy ».")
         self._champ_densel(a, 8, self.e_densel)
+        self.e_hard = tk.BooleanVar()
+        self._case(a, 9, "Secteurs matériels (--hard-sectors)", self.e_hard,
+                   "Pour les disquettes « hard-sectored » (North Star, Micropolis…). Cochée "
+                   "automatiquement quand vous choisissez un tel format.")
 
         c = etape(p, 4, "Confirmer")
         self.e_compris = tk.BooleanVar(value=False)
@@ -1153,6 +1170,8 @@ class Application:
     def _maj_fichier_ecriture(self):
         ext = formats.extension(self.e_fichier.get())
         nom = self._profil_depuis_affichage(self.e_profil_cb.get())
+        if hasattr(self, "e_hard") and nom is not None:
+            self.e_hard.set(commandes.secteurs_materiels(nom))
         if not ext:
             self.e_profil_aide.configure(text="Choisissez d'abord le fichier image.")
             return
@@ -1198,7 +1217,7 @@ class Application:
                                     self.e_cyl.get(), self.e_faces.get(), self.e_pas.get(),
                                     self.e_noverify.get(), self.e_retries.get(), self.e_preerase.get(),
                                     self.e_eraseempty.get(), self.var_device.get(), self.e_densel.get(),
-                                    self.e_reverse.get())
+                                    self.e_reverse.get(), self.e_hard.get())
         except commandes.ErreurParametre as err:
             return info(self.racine, "Réglage à corriger", str(err))
         chemin = args[-1]

@@ -78,6 +78,13 @@ class TestCommandes(unittest.TestCase):
         a = commandes.convertir(["gw"], src, dst, "ibm.720")
         self.assertEqual(a, ["gw", "convert", "--format", "ibm.720", src, dst])
 
+    def test_secteurs_materiels(self):
+        f = os.path.join(self.dossier, "ns.scp")
+        a = commandes.lire(["gw"], f, "0", "northstar.mfm.ds", hard_sectors=True)
+        self.assertEqual(a[-2:], ["--hard-sectors", f])
+        self.assertTrue(commandes.secteurs_materiels("micropolis.48tpi.ss"))
+        self.assertFalse(commandes.secteurs_materiels("ibm.1440"))
+
     def test_effacer_nettoyer(self):
         self.assertEqual(commandes.effacer(["gw"], "A"), ["gw", "erase", "--drive", "A"])
         self.assertEqual(commandes.effacer(["gw"], "B", hfreq=True), ["gw", "erase", "--drive", "B", "--hfreq"])
@@ -163,10 +170,17 @@ class TestMachines(unittest.TestCase):
                 self.assertTrue(e[0] == "" or e[0] in geometrie.GEOMETRIE_V123, e[0])
                 self.assertTrue(e[5] in formats.EXTENSIONS, e[5])
 
+    def test_organisation(self):
+        self.assertIn("18 secteurs de 512 octets", formats.organisation("ibm.1440"))
+        self.assertIn("1 440 Ko", formats.organisation("ibm.1440"))
+        self.assertIn("17 à 21 secteurs", formats.organisation("commodore.1541"))
+
     def test_famille(self):
         from greased import machines
         self.assertEqual(machines.famille_de("atarist.360"), "atarist")
-        self.assertEqual(machines.famille_de("northstar.fm.ss"), machines.TOUS)
+        self.assertEqual(machines.famille_de("northstar.fm.ss"), "s100")
+        self.assertEqual(machines.famille_de("ibm.1680"), machines.TOUS)
+        self.assertEqual(machines.famille_de("ibm.1440"), "pc")
         self.assertEqual(machines.extension_conseillee("commodore.1541"), ".d64")
 
 

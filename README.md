@@ -13,8 +13,11 @@ choix est expliqué en langage courant, et rien d'irréversible ne se fait sans 
 
 - **On part de ce que l'on connaît : l'ordinateur.** Pas besoin de savoir ce qu'est un profil
   `apple2.appledos.140` : on choisit « Apple II », puis « DOS 3.3 — 140 Ko ».
-- **Une fiche explique chaque format** : machines concernées, type de disquette (3½" ou 5¼",
-  densité, simple ou double face), géométrie, repères pour la reconnaître, fichier conseillé.
+- **Une fiche explique chaque format** : machines concernées (modèles précis : Macintosh 128K/512K,
+  1040 ST, MSX2, Pentagon…), type de disquette (3½" ou 5¼", densité, faces), organisation exacte
+  (secteurs, codage, débit, capacité, tirée des définitions officielles de Greaseweazle), repères
+  pour la reconnaître et fichier conseillé. Les 140 profils de Greaseweazle 1.23 sont classés
+  dans 20 familles de machines.
 - **Des valeurs sûres par défaut.** En cas de doute, « Je ne sais pas — copie universelle »
   produit une archive flux `.scp` qui garde tout et pourra être convertie plus tard.
 - **Le bon type de fichier est proposé automatiquement** selon le format, et en écriture le
