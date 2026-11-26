@@ -7,7 +7,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats, icone
+from . import VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats, icone, machines
 
 TITRE = "GreasED — interface pour Greaseweazle"
 SEPARATEUR = "─── Tous les profils disponibles ───"
@@ -98,6 +98,119 @@ def etape(parent, numero, titre):
     cadre.pack(fill="x", pady=(0, 10))
     cadre.columnconfigure(1, weight=1)
     return cadre
+
+
+class SelecteurProfil(ttk.Frame):
+    """Choix du profil en deux temps : ordinateur d'origine, puis format de disquette,
+    avec une fiche explicative. Émet <<ComboboxSelected>> quand le choix change."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.columnconfigure(1, weight=1)
+        self.disponibles_gw = []
+        self._formats = []  # [(profil, libellé)]
+        ttk.Label(self, text="Ordinateur d'origine :").grid(row=0, column=0, sticky="w", padx=(0, 8), pady=2)
+        self.cb_famille = ttk.Combobox(self, state="readonly", height=20,
+                                       values=[nom for _, nom, _ in machines.FAMILLES])
+        self.cb_famille.grid(row=0, column=1, sticky="we", pady=2)
+        ttk.Label(self, text="Format de la disquette :").grid(row=1, column=0, sticky="w", padx=(0, 8), pady=2)
+        self.cb_format = ttk.Combobox(self, state="readonly", height=20)
+        self.cb_format.grid(row=1, column=1, sticky="we", pady=2)
+        cadre = tk.Frame(self, background="#f5f7ff", highlightthickness=1, highlightbackground="#e0e7ff")
+        cadre.grid(row=2, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        cadre.columnconfigure(1, weight=1)
+        self._fiche = []
+        for i, titre in enumerate(("Machines", "Disquette", "Géométrie", "Repère", "Fichier conseillé")):
+            tk.Label(cadre, text=titre, bg="#f5f7ff", fg="#4338ca", font=("TkDefaultFont", 9, "bold"),
+                     anchor="nw").grid(row=i, column=0, sticky="nw", padx=(12, 10), pady=(6 if i == 0 else 1, 1))
+            val = tk.Label(cadre, text="", bg="#f5f7ff", fg=ENCRE, anchor="w", justify="left")
+            val.grid(row=i, column=1, sticky="we", padx=(0, 12), pady=(6 if i == 0 else 1, 1 if i < 4 else 8))
+            val.bind("<Configure>", lambda e, w=val: w.configure(wraplength=max(e.width - 10, 200)))
+            self._fiche.append(val)
+        self.cb_famille.bind("<<ComboboxSelected>>", lambda e: self._famille_choisie())
+        self.cb_format.bind("<<ComboboxSelected>>", lambda e: self._format_choisi())
+        self.set(machines.FAMILLES[0][2][0][0])
+
+    # -- données ---------------------------------------------------------------
+    def disponibles(self, liste):
+        """Liste des profils proposés par la version de gw installée (vide = inconnue)."""
+        actuel = self.get()
+        self.disponibles_gw = list(liste)
+        self.set(actuel if actuel is not None else "")
+
+    def _existe(self, profil):
+        return not profil or not self.disponibles_gw or profil in self.disponibles_gw
+
+    def _fid(self):
+        i = self.cb_famille.current()
+        return machines.FAMILLES[i][0] if i >= 0 else machines.INCONNU
+
+    def _remplir_formats(self, fid):
+        if fid == machines.TOUS:
+            tous = self.disponibles_gw or formats.tous_les_profils_connus()
+            self._formats = []
+            for p in sorted(tous):
+                e = machines.entree(p)
+                self._formats.append((p, f"{p}  —  {e[1]}" if e else p))
+        else:
+            self._formats = [(e[0], e[1]) for e in machines.famille(fid)[2] if self._existe(e[0])]
+        self.cb_format.configure(values=[lib for _, lib in self._formats])
+
+    # -- interface -------------------------------------------------------------
+    def get(self):
+        i = self.cb_format.current()
+        if i < 0 or i >= len(self._formats):
+            return None
+        return self._formats[i][0]
+
+    def set(self, profil):
+        fid = machines.famille_de(profil)
+        if profil and not self._existe(profil):
+            fid = machines.TOUS
+        idx = [f[0] for f in machines.FAMILLES].index(fid)
+        self.cb_famille.current(idx)
+        self._remplir_formats(fid)
+        noms = [p for p, _ in self._formats]
+        if profil in noms:
+            self.cb_format.current(noms.index(profil))
+        elif self._formats:
+            self.cb_format.current(0)
+        self._maj_fiche()
+
+    def _famille_choisie(self):
+        self._remplir_formats(self._fid())
+        if self._formats:
+            self.cb_format.current(0)
+        else:
+            self.cb_format.set("")
+        self._maj_fiche()
+        self.event_generate("<<ComboboxSelected>>")
+
+    def _format_choisi(self):
+        self._maj_fiche()
+        self.event_generate("<<ComboboxSelected>>")
+
+    def _maj_fiche(self):
+        p = self.get()
+        e = machines.entree(p) if p is not None else None
+        geo = formats.geometrie(p) if p else None
+        valeurs = ["—"] * 5
+        if e:
+            valeurs = [e[2] or "—", e[3] or "—", "", e[4] or "—", e[5]]
+        elif p:
+            valeurs = ["(profil technique sans fiche détaillée)", "—", "", "—", machines.extension_conseillee(p)]
+        if geo:
+            valeurs[2] = f"{geo[0]} cylindres, {geo[1]} face(s) — profil gw « {p} »"
+        elif p == "":
+            valeurs[2] = "aucune (flux brut)"
+        elif p == "ibm.scan":
+            valeurs[2] = "détectée automatiquement"
+        else:
+            valeurs[2] = "—"
+        if p and not self._existe(p):
+            valeurs[3] = "⚠ Ce profil n'existe pas dans la version de gw installée."
+        for w, v in zip(self._fiche, valeurs):
+            w.configure(text=v)
 
 
 class Dialogue(tk.Toplevel):
@@ -475,6 +588,8 @@ class Application:
         return valeurs + [SEPARATEUR] + tous
 
     def _profil_depuis_affichage(self, texte):
+        if texte is None:
+            return None
         for nom, lib, _ in formats.PROFILS_COURANTS:
             if texte == lib:
                 return nom
@@ -581,15 +696,16 @@ class Application:
                        ).grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
 
         c = etape(p, 2, "Choisir le type de disquette (profil de format)")
-        self.l_profil_cb = ttk.Combobox(c, state="readonly", width=70)
+        self.l_profil_cb = SelecteurProfil(c)
         self.l_profil_cb.grid(row=0, column=0, columnspan=2, sticky="we")
         self.l_profil_aide = explication(c, "")
         self.l_profil_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
-        aide_repliable(c, "Comment déterminer le profil ?",
-                       "Regardez l'étiquette (HD/DD, 1,44 Mo, 720 Ko) et l'ordinateur d'origine. Une "
-                       "disquette 3½\" HD a deux trous en bas (un de chaque côté), une DD n'en a qu'un. "
-                       "Si vous hésitez, choisissez « Aucun profil » avec une archive .scp : vous pourrez "
-                       "la convertir plus tard dans « Convertir une image »."
+        aide_repliable(c, "Comment choisir ?",
+                       "Choisissez d'abord l'ordinateur sur lequel la disquette était utilisée, puis le "
+                       "format : la fiche indique les machines concernées et comment reconnaître la "
+                       "disquette (étiquette HD/DD, capacité, simple ou double face). Une disquette 3½\" "
+                       "HD a deux trous en bas, une DD n'en a qu'un. En cas de doute, choisissez « Je ne "
+                       "sais pas » : la copie flux .scp garde tout et pourra être convertie plus tard."
                        ).grid(row=2, column=0, columnspan=2, sticky="we", pady=(6, 0))
         self.l_profil_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_profil_lecture(True))
 
@@ -657,11 +773,13 @@ class Application:
 
     def _maj_profil_lecture(self, changer_ext):
         nom = self._profil_depuis_affichage(self.l_profil_cb.get())
-        self.l_profil_aide.configure(text=self._description_profil(nom))
+        texte = "" if nom is not None else self._description_profil(None)
+        self.l_profil_aide.configure(text=texte)
+        (self.l_profil_aide.grid if texte else self.l_profil_aide.grid_remove)()
         if changer_ext and nom is not None:
-            conseil = next((e for n, _, e in formats.PROFILS_COURANTS if n == nom), None)
-            if conseil is None:
-                conseil = ".img" if nom and not nom.startswith("raw.") else ".scp"
+            conseil = machines.extension_conseillee(nom)
+            if conseil not in formats.extensions_creables():
+                conseil = ".img" if nom else ".scp"
             self.l_ext_cb.set(formats.libelle_extension(conseil))
             self._maj_ext_lecture()
 
@@ -720,18 +838,14 @@ class Application:
         self._maj_apercu_nom()
 
     def _remplir_profils(self):
-        valeurs = self._valeurs_profils()
         for cb in (getattr(self, "l_profil_cb", None), getattr(self, "e_profil_cb", None),
                    getattr(self, "c_profil_cb", None)):
             if cb is not None:
-                actuel = cb.get()
-                cb.configure(values=valeurs)
-                if not actuel:
-                    memo = self.config.get("profil_lecture") if cb is self.l_profil_cb else None
-                    if memo is not None and (memo in formats.LIBELLES_PROFILS or memo in valeurs):
-                        cb.set(formats.LIBELLES_PROFILS.get(memo, memo))
-                    else:
-                        cb.set(valeurs[0])
+                cb.disponibles(self.profils_disponibles)
+        memo = self.config.get("profil_lecture")
+        if memo is not None and not getattr(self, "_profil_memo_applique", False):
+            self._profil_memo_applique = True
+            self.l_profil_cb.set(memo)
         if self.l_ext_cb.get() == "":
             self._maj_profil_lecture(True)
         else:
@@ -822,7 +936,7 @@ class Application:
                                           "lire (.scp, .hfe, .img, .adf, .st, .d64…). Un .ipf exige en "
                                           "plus la bibliothèque CAPS.")
         self.e_fichier_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
-        self.e_fichier.trace_add("write", lambda *a: self._maj_fichier_ecriture())
+        self.e_fichier.trace_add("write", lambda *a: self._fichier_ecriture_change())
 
         self.e_drive = tk.StringVar()
         c = etape(p, 2, "Choisir le lecteur")
@@ -831,8 +945,8 @@ class Application:
                        "Même repérage que pour la lecture : A après la torsade du câble PC, B avant ; "
                        "0 ou 1 pour un bus Shugart.").grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
 
-        c = etape(p, 3, "Profil de format (si nécessaire)")
-        self.e_profil_cb = ttk.Combobox(c, state="readonly", width=70)
+        c = etape(p, 3, "Type de disquette (profil de format)")
+        self.e_profil_cb = SelecteurProfil(c)
         self.e_profil_cb.grid(row=0, column=0, columnspan=2, sticky="we")
         self.e_profil_aide = explication(c, "")
         self.e_profil_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
@@ -878,6 +992,32 @@ class Application:
             self.e_fichier.set(f)
             self.config["dossier_ecriture"] = os.path.dirname(f)
 
+    def _deviner_profil(self, chemin):
+        """Profil probable d'une image, d'après son extension et sa taille (ou None)."""
+        ext = formats.extension(chemin)
+        taille = self._taille(chemin)
+        if formats.categorie(ext) in (formats.FLUX, formats.PISTES):
+            return ""
+        if ext in formats.PROFIL_PAR_DEFAUT:
+            return formats.PROFIL_PAR_DEFAUT[ext]
+        if ext in (".st", ".msa"):
+            return {368640: "atarist.360", 409600: "atarist.400", 450560: "atarist.440",
+                    819200: "atarist.800", 901120: "atarist.880"}.get(taille, "atarist.720")
+        if ext in (".img", ".ima"):
+            return {1474560: "ibm.1440", 737280: "ibm.720", 1228800: "ibm.1200", 368640: "ibm.360",
+                    1720320: "ibm.dmf", 2949120: "ibm.2880", 327680: "ibm.320", 184320: "ibm.180",
+                    163840: "ibm.160"}.get(taille)
+        return None
+
+    def _fichier_ecriture_change(self):
+        self._profil_devine = None
+        if os.path.isfile(self.e_fichier.get()):
+            p = self._deviner_profil(self.e_fichier.get())
+            if p is not None:
+                self.e_profil_cb.set(p)
+                self._profil_devine = p
+        self._maj_fichier_ecriture()
+
     def _maj_fichier_ecriture(self):
         ext = formats.extension(self.e_fichier.get())
         nom = self._profil_depuis_affichage(self.e_profil_cb.get())
@@ -896,17 +1036,12 @@ class Application:
             lignes.append(f"Profil : facultatif. Sans choix, Greaseweazle utilise « "
                           f"{formats.PROFIL_PAR_DEFAUT[ext]} ».")
         else:
-            lignes.append("Profil : OBLIGATOIRE pour ce type d'image, car le fichier ne dit pas comment "
-                          "les secteurs sont organisés sur la disquette. Exemple : ibm.1440 pour une "
-                          "image PC de 1,44 Mo (taille du fichier : 1 474 560 octets).")
-            taille = self._taille(self.e_fichier.get())
-            conseil = {1474560: "ibm.1440", 737280: "ibm.720", 1228800: "ibm.1200",
-                       368640: "ibm.360", 1720320: "ibm.dmf", 2949120: "ibm.2880"}.get(taille)
-            if conseil:
-                lignes.append(f"D'après la taille du fichier ({taille:,} octets), le profil probable est "
-                              f"« {conseil} ».".replace(",", " "))
-        if nom:
-            lignes.append(self._description_profil(nom))
+            lignes.append("Format : OBLIGATOIRE pour ce type d'image, car le fichier ne dit pas comment "
+                          "les secteurs sont organisés sur la disquette. Choisissez l'ordinateur cible "
+                          "puis le format ci-dessus.")
+        if nom is not None and nom == getattr(self, "_profil_devine", None):
+            lignes.append("✔ Format présélectionné d'après le fichier : vérifiez qu'il correspond "
+                          "bien à la disquette et à la machine cible.")
         self.e_profil_aide.configure(text="\n".join(lignes))
 
     @staticmethod
@@ -993,7 +1128,7 @@ class Application:
         self.c_ext_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_conversion())
 
         c = etape(p, 3, "Profil de format")
-        self.c_profil_cb = ttk.Combobox(c, state="readonly", width=70)
+        self.c_profil_cb = SelecteurProfil(c)
         self.c_profil_cb.grid(row=0, column=0, columnspan=2, sticky="we")
         self.c_profil_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_conversion())
         self.c_aide = explication(c, "")
@@ -1040,9 +1175,6 @@ class Application:
             if cs in (formats.SECTEURS, formats.SECTEURS_PLUS) and cd == formats.FLUX:
                 lignes.append("Rappel : convertir des secteurs en flux ne récupère aucune information "
                               "perdue (protections, défauts).")
-        nom = self._profil_depuis_affichage(self.c_profil_cb.get())
-        if nom is not None and nom != formats.AUCUN_PROFIL:
-            lignes.append(self._description_profil(nom))
         self.c_aide.configure(text="\n".join(lignes) or "Choisissez le fichier d'entrée.")
 
     def lancer_conversion(self):

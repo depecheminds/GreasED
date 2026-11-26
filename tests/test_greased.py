@@ -138,6 +138,22 @@ class TestAnalyse(unittest.TestCase):
         self.assertFalse(formats.profil_requis(".scp"))
 
 
+class TestMachines(unittest.TestCase):
+
+    def test_profils_existent(self):
+        from greased import geometrie, machines
+        for fid, nom, entrees in machines.FAMILLES:
+            for e in entrees:
+                self.assertTrue(e[0] == "" or e[0] in geometrie.GEOMETRIE_V123, e[0])
+                self.assertTrue(e[5] in formats.EXTENSIONS, e[5])
+
+    def test_famille(self):
+        from greased import machines
+        self.assertEqual(machines.famille_de("atarist.360"), "atarist")
+        self.assertEqual(machines.famille_de("northstar.fm.ss"), machines.TOUS)
+        self.assertEqual(machines.extension_conseillee("commodore.1541"), ".d64")
+
+
 class TestExecution(unittest.TestCase):
 
     def _executer(self, args, scenario="ok"):

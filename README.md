@@ -24,10 +24,14 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 
 ## Fonctions
 
+- **Choix du format par machine** : on choisit l'ordinateur d'origine (PC, Amiga, Atari ST,
+  C64, Mac, Apple II, MSX, Thomson, BBC, Spectrum…) puis le format ; une fiche indique les
+  machines concernées, le type de disquette, la géométrie et le fichier conseillé.
 - **Lire une disquette** : choix guidé du lecteur, du profil de format et du type d'image,
   aperçu du nom de fichier, ajout de la date, **série de disquettes** numérotées (-001, -002…)
   avec enchaînement « disquette suivante », jamais d'écrasement d'un fichier existant.
-- **Écrire une disquette** : profil deviné d'après la taille de l'image, double confirmation.
+- **Écrire une disquette** : format présélectionné d'après l'extension et la taille de l'image,
+  double confirmation.
 - **Convertir une image** : par exemple `.scp` → `.img` / `.adf` / `.hfe`.
 - **Appareil et outils** : détection, mesure de vitesse du lecteur, retour en piste 0,
   effacement, nettoyage des têtes, réinitialisation, mise à jour du firmware.

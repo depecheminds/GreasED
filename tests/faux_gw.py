@@ -34,9 +34,12 @@ def main():
     if "--help" in sys.argv:
         P(f"usage: gw {action} [options] file")
         if action == "read":
+            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+            from greased.geometrie import GEOMETRIE_V123
             P("FORMAT options:")
-            P("  amiga.amigados     ibm.1440           ibm.720")
-            P("  atarist.720        commodore.1541     raw.250")
+            noms = sorted(GEOMETRIE_V123)
+            for i in range(0, len(noms), 3):
+                P("  " + "".join(f"{n:<28}" for n in noms[i:i + 3]))
         return 0
     if action == "info":
         P("Host Tools: 1.23")
