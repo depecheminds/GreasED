@@ -1,13 +1,20 @@
 # Construit GreasED.exe sur Windows et publie un zip prêt à l'emploi.
-# - Un tag « vX.Y.Z » poussé, ou une release publiée sur GitHub, y ajoute le zip.
-# - « Run workflow » dans l'onglet Actions produit le zip en simple artefact.
+#
+# À chaque envoi sur « main » qui touche l'application, le zip est construit.
+# Si le numéro de VERSION (greased/__init__.py) n'a pas encore de release,
+# la release « vX.Y.Z » est créée automatiquement avec le zip.
+# « Run workflow » (onglet Actions) permet aussi de lancer la construction à la main.
 name: Windows
 
 on:
   push:
-    tags: ["v*"]
-  release:
-    types: [published]
+    branches: [main]
+    paths:
+      - "greased/**"
+      - "lancer_greased.pyw"
+      - "assets/**"
+      - "LISEZMOI.txt"
+      - ".github/workflows/windows.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +36,20 @@ jobs:
 
       - name: Tests
         run: python -m unittest discover -s tests -v
+
+      - name: Version
+        id: version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Select-String -Path greased\__init__.py -Pattern '^VERSION = "(.+)"').Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+          gh release view "v$v" --repo $env:GITHUB_REPOSITORY *> $null
+          $nouvelle = if ($LASTEXITCODE -eq 0) { "non" } else { "oui" }
+          "nouvelle=$nouvelle" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $v - nouvelle release : $nouvelle"
+          $global:LASTEXITCODE = 0
 
       - name: Compilation de GreasED.exe
         run: |
@@ -52,7 +73,7 @@ jobs:
         id: zip
         shell: pwsh
         run: |
-          $nom = if ($env:GITHUB_REF_TYPE -eq "tag") { "GreasED-$env:GITHUB_REF_NAME-windows.zip" } else { "GreasED-dev-windows.zip" }
+          $nom = "GreasED-v${{ steps.version.outputs.version }}-windows.zip"
           Compress-Archive -Path dist\GreasED -DestinationPath $nom
           "nom=$nom" >> $env:GITHUB_OUTPUT
 
@@ -61,13 +82,18 @@ jobs:
           name: GreasED-windows
           path: ${{ steps.zip.outputs.nom }}
 
-      - name: Publication de la version
-        if: github.ref_type == 'tag'
+      - name: Publication de la release
+        if: steps.version.outputs.nouvelle == 'oui' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: GreasED v${{ steps.version.outputs.version }}
           files: ${{ steps.zip.outputs.nom }}
-          name: GreasED ${{ github.ref_name }}
           body: |
-            **Téléchargez `${{ steps.zip.outputs.nom }}`**, décompressez-le en entier, puis lancez `GreasED.exe`.
+            **Téléchargez `${{ steps.zip.outputs.nom }}`** (ci-dessous, rubrique Assets), décompressez-le
+            en entier, puis lancez `GreasED.exe`.
+
             Python n'est pas nécessaire ; les outils Greaseweazle ${{ env.GW_VERSION }} sont inclus.
-            Voir LISEZMOI.txt dans le zip.
+            Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » :
+            « Informations complémentaires » → « Exécuter quand même ». Voir LISEZMOI.txt dans le zip.

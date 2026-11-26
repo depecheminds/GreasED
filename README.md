@@ -70,8 +70,10 @@ python -m unittest discover -s tests
 
 ## Publier une nouvelle version
 
-Mettre à jour `VERSION` dans `greased/__init__.py`, puis créer et pousser un tag :
-`git tag v0.3.1 && git push origin v0.3.1`. GitHub Actions construit le zip et crée la release.
+Augmenter `VERSION` dans `greased/__init__.py` et pousser sur `main` : GitHub Actions
+(workflow « Windows ») lance les tests, construit `GreasED.exe`, y ajoute Greaseweazle 1.23
+(empreinte SHA-256 vérifiée) et crée la release `vX.Y.Z` avec le zip. Sans changement de
+version, le zip est seulement disponible comme artefact dans l'onglet Actions.
 
 ## Sécurité des opérations
 
