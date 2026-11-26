@@ -14,8 +14,9 @@ officielles `gw` (lecture, écriture, conversion…) puis interprète leur sorti
   - Debian/Ubuntu : `sudo apt install python3-tk`.
 - **Les outils Greaseweazle** (version de référence : 1.23) :
   - Windows : archive `greaseweazle-tools-…-win.zip` des
-    [releases officielles](https://github.com/keirf/Greaseweazle/releases). Placez `gw.exe`
-    à côté de GreasED, ou sélectionnez-le avec le bouton « Choisir gw… ».
+    [releases officielles](https://github.com/keirf/Greaseweazle/releases), décompressée en entier.
+    `gw.exe` ne fonctionne pas seul (il a besoin de `python3xx.dll` et du dossier `lib` livrés avec) :
+    laissez-le dans son dossier et sélectionnez-le avec le bouton « Choisir gw… ».
   - Linux/macOS : `gw` installé dans le PATH (voir le wiki Greaseweazle), plus la règle udev sous Linux.
 
 Aucune dépendance Python supplémentaire n'est nécessaire.

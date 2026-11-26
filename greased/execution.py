@@ -73,10 +73,11 @@ def trouver_gw(chemin_config=""):
 AIDE_INSTALLATION = """Greaseweazle (l'outil « gw ») est introuvable.
 
 Pour l'installer :
-• Windows : téléchargez l'archive greaseweazle-tools-…-win.zip depuis
-  https://github.com/keirf/Greaseweazle/releases, décompressez-la, puis
-  cliquez sur « Choisir gw… » et sélectionnez le fichier gw.exe.
-  Vous pouvez aussi placer gw.exe dans le même dossier que GreasED.
+• Windows : téléchargez l'archive Windows des outils depuis
+  https://github.com/keirf/Greaseweazle/releases et décompressez-la EN ENTIER.
+  gw.exe ne fonctionne pas seul : il a besoin des fichiers qui l'accompagnent
+  (python3xx.dll, dossier lib…). Laissez-le dans son dossier, puis cliquez sur
+  « Choisir gw… » et sélectionnez ce gw.exe.
 • Linux / macOS : installez les outils avec pip, par exemple
   « pipx install git+https://github.com/keirf/greaseweazle@latest »,
   puis vérifiez que la commande gw fonctionne dans un terminal.
