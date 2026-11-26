@@ -213,12 +213,83 @@ class SelecteurProfil(ttk.Frame):
             w.configure(text=v)
 
 
+class CartePistes(tk.Canvas):
+    """Carte des pistes en direct : une case par piste et par face, colorée selon le résultat."""
+
+    COULEURS = {"attente": "#1e293b", "ok": "#22c55e", "partiel": "#f59e0b",
+                "echec": "#ef4444", "fait": "#60a5fa"}
+    LARGEUR, HAUTEUR, ECART = 4, 13, 1
+
+    def __init__(self, parent):
+        super().__init__(parent, width=440, height=86, background=CONSOLE, highlightthickness=0)
+        self.cases = {}
+        self.cyl_max, self.faces = 79, [0, 1]
+        self.dessiner_vide("Carte des pistes : elle se remplit pendant les opérations.")
+
+    def dessiner_vide(self, texte):
+        self.delete("all")
+        self.cases = {}
+        self.create_text(12, 43, text=texte, anchor="w", fill="#64748b", font=("TkDefaultFont", 9))
+
+    def preparer(self, cyl_max, faces):
+        self.delete("all")
+        self.cases = {}
+        self.cyl_max, self.faces = cyl_max, faces
+        n = cyl_max + 1
+        pas = max(min((self.winfo_width() - 60) // n, 6), 3)
+        larg = pas - 1
+        for i, h in enumerate(faces):
+            y = 8 + i * (self.HAUTEUR + 4)
+            self.create_text(6, y + self.HAUTEUR // 2, text=f"Face {h}", anchor="w",
+                             fill="#94a3b8", font=("TkDefaultFont", 8))
+            for c in range(n):
+                x = 50 + c * pas
+                self.cases[(c, h)] = self.create_rectangle(
+                    x, y, x + larg, y + self.HAUTEUR, fill=self.COULEURS["attente"], width=0)
+        y = 8 + len(faces) * (self.HAUTEUR + 4) + 6
+        x = 50
+        for etat, lib in (("ok", "lue"), ("partiel", "difficile"), ("echec", "échec"),
+                          ("fait", "écrite / effacée")):
+            self.create_rectangle(x, y + 2, x + 8, y + 10, fill=self.COULEURS[etat], width=0)
+            t = self.create_text(x + 12, y + 6, text=lib, anchor="w", fill="#94a3b8", font=("TkDefaultFont", 8))
+            x = self.bbox(t)[2] + 14
+        self.create_text(50, y + 22, text=f"pistes 0 à {cyl_max}", anchor="w", fill="#64748b",
+                         font=("TkDefaultFont", 8))
+
+    def marquer(self, c, h, etat):
+        if (c, h) not in self.cases:
+            if c > self.cyl_max or h not in self.faces:
+                self.preparer(max(c, self.cyl_max), sorted(set(self.faces) | {h}))
+            else:
+                return
+        self.itemconfigure(self.cases[(c, h)], fill=self.COULEURS[etat])
+
+    def tout_verifie(self):
+        for item in self.cases.values():
+            if self.itemcget(item, "fill") == self.COULEURS["fait"]:
+                self.itemconfigure(item, fill=self.COULEURS["ok"])
+
+
+def ouvrir_dossier(dossier):
+    import subprocess
+    import sys
+    try:
+        if sys.platform.startswith("win"):
+            os.startfile(dossier)  # noqa: S606
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", dossier])
+        else:
+            subprocess.Popen(["xdg-open", dossier])
+    except OSError:
+        pass
+
+
 class Dialogue(tk.Toplevel):
     """Boîte de dialogue en français (les boîtes standard ne le sont pas partout)."""
 
     def __init__(self, parent, titre, texte, boutons=(("OK", True),), danger=False,
                  case_a_cocher=None, largeur=70, hauteur=None):
-        super().__init__(parent)
+        super().__init__(parent, background=CARTE)
         self.title(titre)
         self.transient(parent)
         self.resultat = None
@@ -230,7 +301,7 @@ class Dialogue(tk.Toplevel):
                      anchor="w").pack(fill="x", pady=(0, 8))
         lignes = texte.count("\n") + 1
         zone = tk.Text(cadre, wrap="word", width=largeur, height=hauteur or min(max(lignes + 1, 4), 24),
-                       relief="flat", background=self.cget("background"), font="TkDefaultFont")
+                       relief="flat", background=CARTE, font="TkDefaultFont", highlightthickness=0)
         zone.insert("1.0", texte)
         zone.configure(state="disabled")
         zone.pack(fill="both", expand=True)
@@ -553,10 +624,15 @@ class Application:
         ttk.Label(ligne, textvariable=self.var_progression, style="Compteur.TLabel").pack(side="right", padx=12)
         self.barre = ttk.Progressbar(bas, mode="determinate", maximum=1000)
         self.barre.pack(fill="x", pady=(6, 6))
-        self.mini_journal = tk.Text(bas, height=3, wrap="word", state="disabled", font="TkFixedFont",
+        zone = tk.Frame(bas, background=CONSOLE)
+        zone.pack(fill="both", expand=True)
+        self.carte = CartePistes(zone)
+        self.carte.pack(side="right", fill="y", padx=(0, 6), pady=4)
+        tk.Frame(zone, background="#1e293b", width=1).pack(side="right", fill="y", pady=8)
+        self.mini_journal = tk.Text(zone, height=4, wrap="word", state="disabled", font="TkFixedFont",
                                     background=CONSOLE, foreground=COULEURS["info"], relief="flat",
-                                    padx=12, pady=8, highlightthickness=0, borderwidth=0)
-        self.mini_journal.pack(fill="both", expand=True)
+                                    padx=12, pady=8, highlightthickness=0, borderwidth=0, width=40)
+        self.mini_journal.pack(side="left", fill="both", expand=True)
         for niveau, couleur in COULEURS.items():
             self.mini_journal.tag_configure(niveau, foreground=couleur)
 
@@ -771,6 +847,24 @@ class Application:
         b.pack(anchor="e", pady=(4, 0))
         self.boutons_action.append(b)
 
+        self.suite = tk.Frame(p, background="#f0fdf4", highlightthickness=1, highlightbackground="#bbf7d0")
+        self.suite_texte = tk.Label(self.suite, text="", bg="#f0fdf4", fg="#166534", anchor="w",
+                                    justify="left", font=(self.police, 10, "bold"))
+        self.suite_texte.pack(fill="x", padx=14, pady=(10, 4))
+        tk.Label(self.suite, text="Et maintenant ?", bg="#f0fdf4", fg="#166534", anchor="w").pack(
+            fill="x", padx=14)
+        boutons = tk.Frame(self.suite, background="#f0fdf4")
+        boutons.pack(fill="x", padx=14, pady=(6, 12))
+        ttk.Button(boutons, text="↗  Ouvrir le dossier",
+                   command=lambda: ouvrir_dossier(os.path.dirname(self._fichier_lu))).pack(side="left")
+        self.bouton_suite_conv = ttk.Button(boutons, text="⇄  Convertir ce fichier…",
+                                            command=self._suite_convertir)
+        self.bouton_suite_conv.pack(side="left", padx=6)
+        self.bouton_suite_ecr = ttk.Button(boutons, text="⤒  L'écrire sur une autre disquette…",
+                                           command=self._suite_ecrire)
+        self.bouton_suite_ecr.pack(side="left")
+        self._fichier_lu = ""
+
     def _maj_profil_lecture(self, changer_ext):
         nom = self._profil_depuis_affichage(self.l_profil_cb.get())
         texte = "" if nom is not None else self._description_profil(None)
@@ -903,8 +997,46 @@ class Application:
             "nom_lecture": self.l_nom.get().strip(), "ext_lecture": ext, "profil_lecture": nom,
             "date_lecture": self.l_date.get(), "serie_lecture": self.l_serie.get()})
         titre = "Lecture de la disquette" + (f" n° {numero}" if numero else "")
-        self.executer(args, titre, apres=(lambda code, sortie, n=numero: self._apres_serie(n, sortie))
-                      if numero else None)
+        self.suite.pack_forget()
+
+        def apres(code, sortie, n=numero, f=chemin):
+            self._proposer_suite(f)
+            if n:
+                self._apres_serie(n, sortie)
+        self.executer(args, titre, apres=apres)
+
+    def _proposer_suite(self, chemin):
+        """Après une lecture réussie : ouvrir le dossier, convertir ou écrire le fichier."""
+        if self._dernier_echec:
+            self.suite.pack_forget()
+            return
+        self._fichier_lu = chemin
+        existe = os.path.isfile(chemin)
+        incomplet = analyse.secteurs_illisibles("\n".join(self.sortie_courante))
+        texte = (f"✔ Disquette lue : {os.path.basename(chemin)}" if existe else
+                 f"✔ Disquette lue (fichiers créés dans {os.path.dirname(chemin)})")
+        if incomplet:
+            texte = texte.replace("✔", "⚠") + f"  —  {incomplet[0]} secteur(s) illisible(s)"
+        self.suite_texte.configure(text=texte, fg="#9a3412" if incomplet else "#166534")
+        for b in (self.bouton_suite_conv, self.bouton_suite_ecr):
+            b.state(["!disabled"] if existe else ["disabled"])
+        self.suite.pack(fill="x", pady=(14, 0))
+        self.racine.after(80, lambda: self.suite.master.master.yview_moveto(1.0))
+
+    def _suite_convertir(self):
+        f = self._fichier_lu
+        self.c_entree.set(f)
+        self.c_dossier.set(os.path.dirname(f))
+        self.c_nom.set(os.path.splitext(os.path.basename(f))[0])
+        p = self.l_profil_cb.get()
+        if p:
+            self.c_profil_cb.set(p)
+        self._maj_conversion()
+        self.onglets.select(2)
+
+    def _suite_ecrire(self):
+        self.e_fichier.set(self._fichier_lu)
+        self.onglets.select(1)
 
     def _apres_serie(self, numero, sortie):
         if self._dernier_echec:
@@ -1698,6 +1830,14 @@ class Application:
         self.sortie_courante.append(ligne)
         self._ecrire(self.brut, ligne, "info")
         self.progression.lire_ligne(ligne)
+        plage = analyse.plage_pistes(ligne)
+        if plage:
+            self.carte.preparer(*plage)
+        piste = analyse.etat_piste(ligne)
+        if piste:
+            self.carte.marquer(*piste)
+        if ligne.strip() == "All tracks verified":
+            self.carte.tout_verifie()
         tr = analyse.traduire(ligne)
         if tr:
             self.journaliser(tr[0], tr[1])
@@ -1742,6 +1882,19 @@ class Application:
                 texte += ("\n\nAucune cause connue n'a été reconnue. Consultez les détails techniques "
                           "dans l'onglet « Journal et aide ».")
             Dialogue(self.racine, f"{self._titre} — échec", texte, hauteur=16)
+        elif analyse.secteurs_illisibles(sortie):
+            manquants, total = analyse.secteurs_illisibles(sortie)
+            detail = f"{manquants} secteur(s) illisible(s)" + (f" sur {total}" if total else "")
+            self.barre["value"] = 1000
+            self.var_statut.set(f"{self._titre} : terminé, mais {detail}.")
+            self.journaliser(f"⚠ Terminé avec {detail}. Les pistes concernées sont en rouge sur la carte.",
+                             "alerte")
+            fiches = analyse.diagnostiquer(sortie)
+            self._afficher_depannage(fiches)
+            Dialogue(self.racine, f"{self._titre} — lecture incomplète",
+                     f"Le fichier a été créé, mais {detail} : leur contenu manque dans l'image.\n\n"
+                     "Les pistes en rouge sur la carte, en bas à droite, sont celles qui posent problème.\n\n"
+                     + "\n\n".join(analyse.texte_fiche(f) for f in fiches), hauteur=16)
         else:
             self.barre["value"] = 1000
             self.var_statut.set(f"{self._titre} : terminé avec succès.")

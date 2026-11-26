@@ -119,6 +119,9 @@ class TestAnalyse(unittest.TestCase):
         self.assertTrue(any("Track 0" in t for t in titres))
         self.assertTrue(analyse.echec_detecte("Command Failed: No Index"))
         self.assertFalse(analyse.echec_detecte("All tracks verified"))
+        self.assertFalse(analyse.echec_detecte("T41.0: Giving up: 2 sectors missing"))
+        self.assertEqual(analyse.secteurs_illisibles("Found 2876 sectors of 2880 (99%)"), (4, 2880))
+        self.assertIsNone(analyse.secteurs_illisibles("Found 2880 sectors of 2880 (100%)"))
 
     def test_effacement_traduit(self):
         p = analyse.Progression()
@@ -126,6 +129,19 @@ class TestAnalyse(unittest.TestCase):
         self.assertEqual(p.total, 164)
         self.assertIn("Effacement", analyse.traduire("Erasing c=0-81:h=0-1, revs=1")[0])
         self.assertIn("nettoyage", analyse.traduire("Pass 0: 9 0 19 10 ")[0])
+
+    def test_carte_pistes(self):
+        self.assertEqual(analyse.plage_pistes("Reading c=0-79:h=0-1 revs=3"), (79, [0, 1]))
+        self.assertEqual(analyse.plage_pistes("Writing c=0-39:h=0"), (39, [0]))
+        self.assertEqual(analyse.plage_pistes("Erasing c=0-81:h=0-1, revs=1"), (81, [0, 1]))
+        self.assertEqual(analyse.etat_piste("T3.1: IBM MFM (18/18 sectors) from Raw Flux (1 flux in 2ms)"),
+                         (3, 1, "ok"))
+        self.assertEqual(analyse.etat_piste("T41.0: IBM MFM (16/18 sectors) from Raw Flux (1 flux in 2ms)"),
+                         (41, 0, "partiel"))
+        self.assertEqual(analyse.etat_piste("T41.0: Giving up: 2 sectors missing"), (41, 0, "echec"))
+        self.assertEqual(analyse.etat_piste("T5.0: Writing Track (Flux: 200.0ms period)"), (5, 0, "fait"))
+        self.assertEqual(analyse.etat_piste("Failed to verify Track 3.0"), (3, 0, "echec"))
+        self.assertIsNone(analyse.etat_piste("Format ibm.1440"))
 
     def test_info(self):
         lignes, absent = analyse.analyser_info("Host Tools: 1.23\nDevice:\n  Firmware: 1.6\n")

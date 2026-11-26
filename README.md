@@ -2,14 +2,34 @@
 
 **Interface graphique en français pour [Greaseweazle](https://github.com/keirf/greaseweazle)** — by Emmanuel D.
 
-Lire une disquette vers un fichier image, écrire une image sur disquette, convertir des images,
-effacer une disquette, nettoyer les têtes, interroger l'appareil et mettre à jour son firmware,
-sans taper une seule commande.
+Greaseweazle est un excellent outil de préservation de disquettes, mais il s'utilise en ligne
+de commande, avec des dizaines de profils aux noms techniques (`atarist.360`, `zx.trdos.ds80`…).
+**GreasED le rend accessible à tous** : chaque opération est découpée en étapes numérotées, chaque
+choix est expliqué en langage courant, et rien d'irréversible ne se fait sans confirmation.
 
-GreasED ne traite pas les disquettes lui-même : il construit et lance les outils officiels `gw`,
-puis traduit et explique leurs résultats.
+## Un parcours guidé, pas à pas
 
-![Lire une disquette](docs/captures/1-lire.jpg)
+![Choix guidé du format : ordinateur d'origine, format, fiche explicative](docs/captures/0-choix-guide.jpg)
+
+- **On part de ce que l'on connaît : l'ordinateur.** Pas besoin de savoir ce qu'est un profil
+  `apple2.appledos.140` : on choisit « Apple II », puis « DOS 3.3 — 140 Ko ».
+- **Une fiche explique chaque format** : machines concernées, type de disquette (3½" ou 5¼",
+  densité, simple ou double face), géométrie, repères pour la reconnaître, fichier conseillé.
+- **Des valeurs sûres par défaut.** En cas de doute, « Je ne sais pas — copie universelle »
+  produit une archive flux `.scp` qui garde tout et pourra être convertie plus tard.
+- **Le bon type de fichier est proposé automatiquement** selon le format, et en écriture le
+  format est présélectionné d'après l'image choisie.
+- **Les explications détaillées sont à portée de clic** (ⓘ) sans encombrer la page.
+- **Un récapitulatif avant chaque opération** : ce qui va se passer, le résultat attendu et la
+  commande exacte. Écriture, effacement et mise à jour du firmware demandent une double
+  confirmation.
+- **Une carte des pistes en direct** montre l'état de chaque piste pendant la lecture ou
+  l'écriture (vert : lue, orange : difficile, rouge : échec) : on voit tout de suite si la
+  disquette est saine.
+- **« Et maintenant ? »** : après une lecture, un clic suffit pour ouvrir le dossier, convertir
+  le fichier ou l'écrire sur une autre disquette.
+- **Les erreurs sont traduites et expliquées** : « No Index », « Track 0 not found »… sont
+  accompagnées de causes possibles et de pistes de solution.
 
 ## Télécharger (Windows)
 
@@ -47,8 +67,8 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 | **Lire une disquette** | **Écrire une disquette** |
 | ![Convertir une image](docs/captures/3-convertir.jpg) | ![Appareil et outils](docs/captures/4-appareil.jpg) |
 | **Convertir une image** | **Appareil et outils** |
-| ![Journal et aide](docs/captures/5-journal.jpg) | |
-| **Journal et aide** | |
+| ![Journal et aide](docs/captures/5-journal.jpg) | ![Choix guidé du format](docs/captures/0-choix-guide.jpg) |
+| **Journal et aide** | **Choix guidé du format** |
 
 ## Lancer depuis les sources
 

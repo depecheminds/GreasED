@@ -92,6 +92,51 @@ class Progression:
         return ""
 
 
+def etat_piste(ligne):
+    """(cylindre, face, état) pour une ligne « Tc.h: … », sinon None.
+    États : « ok » (lue), « partiel » (secteurs manquants / nouvelle tentative),
+    « echec », « fait » (écrite, effacée, convertie ou flux capturé)."""
+    s = ligne.strip()
+    m = re.search(r"Failed to verify Track (\d+)\.(\d+)", s)
+    if m:
+        return int(m.group(1)), int(m.group(2)), "echec"
+    m = _RE_PISTE.match(s)
+    if not m:
+        return None
+    c, h, reste = int(m.group(1)), int(m.group(2)), m.group(3)
+    if reste.startswith("Giving up"):
+        etat = "echec"
+    elif "Verify Failure" in reste or reste.startswith("WARNING"):
+        etat = "partiel"
+    else:
+        sec = re.search(r"\((\d+)/(\d+) sectors\)", reste)
+        if sec:
+            etat = "ok" if sec.group(1) == sec.group(2) else "partiel"
+        elif reste.startswith(("Raw Flux", "Flux")):
+            etat = "ok"
+        else:
+            etat = "fait"
+    return c, h, etat
+
+
+def plage_pistes(ligne):
+    """(cylindre maximal, liste des faces) d'après « Reading/Writing/… c=…:h=… »."""
+    m = re.match(r"^(Reading|Writing|Converting|Erasing)\s+(c=[^,\s]+)", ligne.strip())
+    if not m:
+        return None
+    spec = m.group(2)
+    mc = re.search(r"c=([\d,\-/]+)", spec)
+    mh = re.search(r"h=([\d,\-]+)", spec)
+    if not mc:
+        return None
+    nombres = [int(x) for x in re.findall(r"\d+", re.sub(r"/\d+", "", mc.group(1)))]
+    faces = [0, 1]
+    if mh:
+        f = mh.group(1)
+        faces = [0, 1] if "-" in f or "," in f else [int(f)]
+    return (max(nombres) if nombres else 79), faces
+
+
 def traduire(ligne):
     """Traduit une ligne de gw en français. Renvoie (texte, niveau) ou None.
 
@@ -396,5 +441,16 @@ def texte_fiche(fiche):
 
 
 def echec_detecte(texte):
-    return bool(re.search(r"\*\* FATAL ERROR|Command Failed:|^ERROR:|UPDATE FAILED|Giving up",
-                          texte, re.M))
+    """Échec réel de l'opération (les secteurs illisibles sont traités à part)."""
+    return bool(re.search(r"\*\* FATAL ERROR|Command Failed:|^ERROR:|UPDATE FAILED", texte, re.M))
+
+
+def secteurs_illisibles(texte):
+    """(manquants, total) d'après le bilan « Found X sectors of Y », ou None si tout est lu."""
+    m = None
+    for m in re.finditer(r"Found (\d+) sectors of (\d+)", texte):
+        pass
+    if m and int(m.group(1)) < int(m.group(2)):
+        return int(m.group(2)) - int(m.group(1)), int(m.group(2))
+    n = len(re.findall(r"Giving up", texte))
+    return (n, None) if n else None
