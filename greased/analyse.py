@@ -70,7 +70,7 @@ class Progression:
         self.vues = set()
 
     def lire_ligne(self, ligne):
-        m = re.match(r"^(Reading|Writing|Converting|Erasing)\s+(c=\S+)", ligne)
+        m = re.match(r"^(Reading|Writing|Converting|Erasing)\s+(c=[^,\s]+)", ligne)
         if m:
             self.total = compter_pistes(m.group(2))
             return
@@ -109,7 +109,7 @@ def traduire(ligne):
     m = re.match(r"^Converting (c=\S+) -> (c=\S+)", s)
     if m:
         return (f"Conversion de {_spec_fr(m.group(1))} vers {_spec_fr(m.group(2))}.", "info")
-    m = re.match(r"^Erasing (c=\S+)", s)
+    m = re.match(r"^Erasing (c=[^,\s]+)", s)
     if m:
         return (f"Effacement de {_spec_fr(m.group(1))}.", "info")
     m = re.match(r"^Format (\S+)$", s)
@@ -207,6 +207,9 @@ def traduire(ligne):
         return (f"{lib} : {_vitesse_fr(m.group(2))}", "info")
     if re.match(r"^[\d.]+ ?ms", s) or re.search(r"[\d.]+\s*rpm", s, re.I):
         return (f"Mesure : {_vitesse_fr(s)}", "info")
+    m = re.match(r"^Pass (\d+):\s*([\d ]*)$", s)
+    if m:
+        return (f"Passage de nettoyage n° {int(m.group(1)) + 1} terminé.", "info")
     m = re.match(r"^Time elapsed: ([\d.]+) seconds", s)
     if m:
         return (f"Durée : {m.group(1).replace('.', ',')} s", "info")

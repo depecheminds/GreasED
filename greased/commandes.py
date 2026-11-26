@@ -232,6 +232,27 @@ def seek(prefixe, drive, cylindre, device=""):
     return list(prefixe) + ["seek"] + _device(device) + ["--drive", _drive(drive), str(c)]
 
 
+def effacer(prefixe, drive, device="", hfreq=False, cylindres="", faces=""):
+    """gw erase : efface la disquette (toutes les pistes par défaut)."""
+    args = list(prefixe) + ["erase"] + _device(device) + ["--drive", _drive(drive)]
+    args += _pistes(cylindres, faces, None)
+    if hfreq:
+        args.append("--hfreq")
+    return args
+
+
+def nettoyer(prefixe, drive, device="", passes=None, cylindres=None):
+    """gw clean : balaye la tête sur une disquette de nettoyage."""
+    args = list(prefixe) + ["clean"] + _device(device) + ["--drive", _drive(drive)]
+    n = _entier(cylindres, "Nombre de cylindres", 1, 100)
+    if n is not None:
+        args += ["--cyls", str(n)]
+    n = _entier(passes, "Nombre de passages", 1, 20)
+    if n is not None:
+        args += ["--passes", str(n)]
+    return args
+
+
 def reset(prefixe, device=""):
     return list(prefixe) + ["reset"] + _device(device)
 

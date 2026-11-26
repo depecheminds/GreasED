@@ -1,0 +1,43 @@
+GreasED — sauvegarde et écriture de disquettes avec Greaseweazle
+By Emmanuel D.
+=================================================================
+
+INSTALLATION (Windows 10 / 11)
+------------------------------
+1. Décompressez tout le zip dans un dossier, par exemple C:\GreasED.
+   Ne lancez pas le programme depuis l'intérieur du zip.
+2. Double-cliquez sur GreasED.exe.
+
+Aucune installation de Python n'est nécessaire. Les outils officiels
+Greaseweazle 1.23 sont fournis dans le sous-dossier greaseweazle-1.23 :
+GreasED les trouve tout seul. Ne déplacez pas gw.exe hors de ce dossier,
+il a besoin des fichiers qui l'accompagnent.
+
+Au premier lancement, Windows peut afficher « Windows a protégé votre
+ordinateur » : le programme n'est pas signé numériquement. Cliquez sur
+« Informations complémentaires » puis « Exécuter quand même ».
+Certains antivirus se méfient aussi des programmes Python empaquetés ;
+le code source complet est disponible sur GitHub.
+
+PREMIERS PAS
+------------
+1. Branchez le Greaseweazle en USB, avec le lecteur de disquettes alimenté.
+2. Page « Appareil et outils » : cliquez sur « Détecter l'appareil ».
+3. Insérez une disquette et cliquez sur « Mesurer la vitesse » pour
+   vérifier que le lecteur répond (environ 300 tours/min en 3½").
+4. Page « Lire une disquette » : si vous ne savez pas quel format choisir,
+   gardez « Aucun profil » et le type .scp. Vous pourrez convertir plus tard.
+
+ATTENTION
+---------
+L'écriture et l'effacement remplacent définitivement le contenu de la
+disquette. Faites d'abord une copie .scp de toute disquette importante.
+
+En cas de problème : page « Journal et aide », bouton
+« Copier les détails de la dernière erreur ».
+
+LICENCES
+--------
+GreasED : licence MIT (fichier LICENSE).
+Greaseweazle : domaine public (Unlicense), par Keir Fraser —
+https://github.com/keirf/greaseweazle (fichier greaseweazle-1.23\COPYING).

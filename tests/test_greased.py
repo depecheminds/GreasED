@@ -78,6 +78,14 @@ class TestCommandes(unittest.TestCase):
         a = commandes.convertir(["gw"], src, dst, "ibm.720")
         self.assertEqual(a, ["gw", "convert", "--format", "ibm.720", src, dst])
 
+    def test_effacer_nettoyer(self):
+        self.assertEqual(commandes.effacer(["gw"], "A"), ["gw", "erase", "--drive", "A"])
+        self.assertEqual(commandes.effacer(["gw"], "B", hfreq=True), ["gw", "erase", "--drive", "B", "--hfreq"])
+        self.assertEqual(commandes.nettoyer(["gw"], "A", passes="3"),
+                         ["gw", "clean", "--drive", "A", "--passes", "3"])
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.nettoyer(["gw"], "A", passes="99")
+
     def test_mise_a_jour(self):
         self.assertEqual(commandes.mise_a_jour(["gw"]), ["gw", "update"])
         self.assertEqual(commandes.mise_a_jour(["gw"], tag="v1.6", force=True),
@@ -111,6 +119,13 @@ class TestAnalyse(unittest.TestCase):
         self.assertTrue(any("Track 0" in t for t in titres))
         self.assertTrue(analyse.echec_detecte("Command Failed: No Index"))
         self.assertFalse(analyse.echec_detecte("All tracks verified"))
+
+    def test_effacement_traduit(self):
+        p = analyse.Progression()
+        p.lire_ligne("Erasing c=0-81:h=0-1, revs=1")
+        self.assertEqual(p.total, 164)
+        self.assertIn("Effacement", analyse.traduire("Erasing c=0-81:h=0-1, revs=1")[0])
+        self.assertIn("nettoyage", analyse.traduire("Pass 0: 9 0 19 10 ")[0])
 
     def test_info(self):
         lignes, absent = analyse.analyser_info("Host Tools: 1.23\nDevice:\n  Firmware: 1.6\n")

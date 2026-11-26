@@ -103,6 +103,18 @@ def main():
         P("FASTEST:  199.990ms / 300.02rpm")
         P("Median:   200.012ms / 299.98rpm")
         return 0
+    if action == "erase":
+        P("Erasing c=0-81:h=0-1, revs=1")
+        for c in range(82):
+            for h in range(2):
+                time.sleep(PAUSE)
+                P(f"T{c}.{h}: Erasing Track")
+        return 0
+    if action == "clean":
+        for p in range(int(option("--passes", "3"))):
+            time.sleep(PAUSE * 20)
+            P(f"Pass {p}: 9 0 19 10 29 20 39 30 ")
+        return 0
     if action in ("seek", "reset"):
         return 0
     if action == "update":

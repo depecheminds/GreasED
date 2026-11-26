@@ -1,12 +1,13 @@
 """Fenêtre principale de GreasED (Tkinter, bibliothèque standard de Python)."""
 
+import datetime
 import os
 import re
 import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats
+from . import VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats, icone
 
 TITRE = "GreasED — interface pour Greaseweazle"
 SEPARATEUR = "─── Tous les profils disponibles ───"
@@ -69,6 +70,26 @@ def explication(parent, texte, **kw):
     lab = ttk.Label(parent, text=texte, style="Aide.TLabel", justify="left", **kw)
     lab.bind("<Configure>", lambda e: lab.configure(wraplength=max(e.width - 10, 200)))
     return lab
+
+
+def aide_repliable(parent, question, texte):
+    """Lien « ⓘ question » qui affiche ou masque une explication détaillée."""
+    cadre = ttk.Frame(parent)
+    lien = ttk.Label(cadre, text="ⓘ  " + question, style="Lien.TLabel", cursor="hand2")
+    lien.pack(anchor="w")
+    corps = explication(cadre, texte)
+    ouvert = [False]
+
+    def basculer(_e=None):
+        ouvert[0] = not ouvert[0]
+        if ouvert[0]:
+            corps.pack(fill="x", padx=(22, 0), pady=(2, 2))
+            lien.configure(text="▾  " + question)
+        else:
+            corps.pack_forget()
+            lien.configure(text="ⓘ  " + question)
+    lien.bind("<Button-1>", basculer)
+    return cadre
 
 
 def etape(parent, numero, titre):
@@ -162,6 +183,7 @@ class Application:
         self.progression = None
         self.sortie_courante = []
         self.derniere_erreur = ""
+        self._dernier_echec = False
         self.boutons_action = []
 
         self.var_device = tk.StringVar(value=self.config.get("device", ""))
@@ -169,6 +191,11 @@ class Application:
         self.var_statut = tk.StringVar(value="Prêt.")
         self.var_progression = tk.StringVar(value="")
 
+        try:
+            self._icone = tk.PhotoImage(data=icone.PNG_64)
+            racine.iconphoto(True, self._icone)
+        except tk.TclError:
+            pass
         self._construire()
         self._activer_molette()
         self.racine.protocol("WM_DELETE_WINDOW", self._quitter)
@@ -251,6 +278,7 @@ class Application:
         st.configure("Statut.TLabel", background=FOND, foreground=ENCRE, font=(P, 10, "bold"))
         st.configure("Compteur.TLabel", background=FOND, foreground=GRIS)
         st.configure("Aide.TLabel", background=CARTE, foreground=GRIS)
+        st.configure("Lien.TLabel", background=CARTE, foreground=ACCENT, font=(P, 10))
         st.configure("Page.TLabel", background=CARTE, foreground=ENCRE, font=(P, 16, "bold"))
         st.configure("Danger.TLabel", background="#fef2f2", foreground=DANGER, font=(P, 10, "bold"))
 
@@ -545,27 +573,32 @@ class Application:
         self.l_drive = tk.StringVar()
         c = etape(p, 1, "Choisir le lecteur")
         self._selecteur_lecteur(c, 0, self.l_drive)
-        explication(c, "Comment savoir ? Avec un câble PC à torsade, le lecteur branché sur le "
-                    "connecteur au bout de la nappe (après la partie croisée) est A ; celui du milieu "
-                    "est B. Avec un câble droit, ou un lecteur Amiga/Mac adapté, utilisez 0 ou 1. "
-                    "En cas de doute, essayez A puis vérifiez avec « Mesurer la vitesse » "
-                    "(onglet Appareil et outils).").grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        aide_repliable(c, "Comment savoir quel lecteur choisir ?",
+                       "Avec un câble PC à torsade, le lecteur branché sur le connecteur au bout de la "
+                       "nappe (après la partie croisée) est A ; celui du milieu est B. Avec un câble "
+                       "droit, ou un lecteur Amiga/Mac adapté, utilisez 0 ou 1. En cas de doute, essayez "
+                       "A puis vérifiez avec « Mesurer la vitesse » (page Appareil et outils)."
+                       ).grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
 
         c = etape(p, 2, "Choisir le type de disquette (profil de format)")
         self.l_profil_cb = ttk.Combobox(c, state="readonly", width=70)
         self.l_profil_cb.grid(row=0, column=0, columnspan=2, sticky="we")
         self.l_profil_aide = explication(c, "")
         self.l_profil_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
-        explication(c, "Comment déterminer le profil ? Regardez l'étiquette (HD/DD, 1,44 Mo, 720 Ko) "
-                    "et l'ordinateur d'origine. Une disquette 3½\" HD a deux trous en bas (un de "
-                    "chaque côté), une DD n'en a qu'un. Si vous hésitez, choisissez « Aucun profil » "
-                    "avec une archive .scp : vous pourrez la convertir plus tard dans l'onglet "
-                    "« Convertir une image ».").grid(row=2, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        aide_repliable(c, "Comment déterminer le profil ?",
+                       "Regardez l'étiquette (HD/DD, 1,44 Mo, 720 Ko) et l'ordinateur d'origine. Une "
+                       "disquette 3½\" HD a deux trous en bas (un de chaque côté), une DD n'en a qu'un. "
+                       "Si vous hésitez, choisissez « Aucun profil » avec une archive .scp : vous pourrez "
+                       "la convertir plus tard dans « Convertir une image »."
+                       ).grid(row=2, column=0, columnspan=2, sticky="we", pady=(6, 0))
         self.l_profil_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_profil_lecture(True))
 
         c = etape(p, 3, "Choisir le fichier à créer")
         self.l_dossier = tk.StringVar(value=self.config.get("dossier_lecture", os.path.expanduser("~")))
-        self.l_nom = tk.StringVar(value="disquette")
+        self.l_nom = tk.StringVar(value=self.config.get("nom_lecture", "disquette"))
+        self.l_date = tk.BooleanVar(value=self.config.get("date_lecture", False))
+        self.l_serie = tk.BooleanVar(value=self.config.get("serie_lecture", False))
+        self.l_apercu = tk.StringVar()
         self.l_ext_cb = ttk.Combobox(c, state="readonly", width=70,
                                      values=[formats.libelle_extension(e) for e in formats.extensions_creables()])
         ttk.Label(c, text="Dossier :").grid(row=0, column=0, sticky="w", padx=(0, 8))
@@ -579,7 +612,24 @@ class Application:
         self.l_ext_cb.grid(row=2, column=1, sticky="we", pady=2)
         self.l_ext_aide = explication(c, "")
         self.l_ext_aide.grid(row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        aide_repliable(c, "Image de secteurs, image de pistes ou archive flux : laquelle choisir ?",
+                       "\n\n".join(f"{t} : {d}" for t, d in (formats.CATEGORIES[k] for k in
+                                   (formats.SECTEURS, formats.SECTEURS_PLUS, formats.PISTES, formats.FLUX)))
+                       ).grid(row=4, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        options = ttk.Frame(c)
+        options.grid(row=5, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        ttk.Checkbutton(options, text="Ajouter la date au nom", variable=self.l_date,
+                        command=self._maj_apercu_nom).pack(side="left")
+        ttk.Checkbutton(options, text="Série de disquettes : numéroter et enchaîner (-001, -002…)",
+                        variable=self.l_serie, command=self._maj_apercu_nom).pack(side="left", padx=(18, 0))
+        ttk.Label(c, textvariable=self.l_apercu, style="Aide.TLabel").grid(
+            row=6, column=0, columnspan=2, sticky="w", pady=(4, 0))
         self.l_ext_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_ext_lecture())
+        for v in (self.l_nom, self.l_dossier):
+            v.trace_add("write", lambda *a: self._maj_apercu_nom())
+        ext_memo = self.config.get("ext_lecture")
+        if ext_memo in formats.extensions_creables():
+            self.l_ext_cb.set(formats.libelle_extension(ext_memo))
 
         a = self._cadre_avance(p)
         self.l_revs, self.l_retries, self.l_seek = tk.StringVar(), tk.StringVar(), tk.StringVar()
@@ -615,13 +665,48 @@ class Application:
             self.l_ext_cb.set(formats.libelle_extension(conseil))
             self._maj_ext_lecture()
 
+    def _nom_lecture(self, numero=None):
+        """Nom complet du fichier à créer, selon les options date/série, sans écraser
+        un fichier existant (un suffixe « (2) », « (3) »… est ajouté au besoin)."""
+        base = self.l_nom.get().strip()
+        ext = self._ext_lecture()
+        if base.lower().endswith(ext):
+            base = base[: -len(ext)]
+        if self.l_date.get():
+            base += "_" + datetime.date.today().isoformat()
+        dossier = self.l_dossier.get().strip()
+        if self.l_serie.get():
+            n = numero or 1
+            while numero is None and os.path.exists(os.path.join(dossier, f"{base}-{n:03d}{ext}")):
+                n += 1
+            return os.path.join(dossier, f"{base}-{n:03d}{ext}"), n
+        chemin = os.path.join(dossier, base + ext)
+        k = 2
+        while os.path.exists(chemin):
+            chemin = os.path.join(dossier, f"{base} ({k}){ext}")
+            k += 1
+        return chemin, None
+
+    def _maj_apercu_nom(self):
+        if not hasattr(self, "l_ext_cb"):
+            return
+        base = self.l_nom.get().strip()
+        if not base or re.search(r'[\\/:*?"<>|]', base):
+            self.l_apercu.set("")
+            return
+        chemin, _ = self._nom_lecture()
+        texte = f"Fichier qui sera créé : {os.path.basename(chemin)}"
+        if self.l_serie.get():
+            texte += "   (le numéro augmente à chaque disquette)"
+        self.l_apercu.set(texte)
+
     def _ext_lecture(self):
         return self.l_ext_cb.get().split(" ")[0] if self.l_ext_cb.get() else ".scp"
 
     def _maj_ext_lecture(self):
         ext = self._ext_lecture()
         cat = formats.categorie(ext)
-        texte = f"{formats.CATEGORIES[cat][0]} : {formats.CATEGORIES[cat][1]}" if cat else ""
+        texte = f"{formats.CATEGORIES[cat][0]} — {formats.RESUMES[cat]}" if cat else ""
         nom = self._profil_depuis_affichage(self.l_profil_cb.get())
         if cat in (formats.SECTEURS, formats.SECTEURS_PLUS) and nom == formats.AUCUN_PROFIL:
             if formats.profil_requis(ext):
@@ -632,6 +717,7 @@ class Application:
             texte += ("\nNote : le format KryoFlux crée un fichier par piste. Le nom indiqué sert de "
                       "préfixe ; prévoyez un dossier dédié.")
         self.l_ext_aide.configure(text=texte)
+        self._maj_apercu_nom()
 
     def _remplir_profils(self):
         valeurs = self._valeurs_profils()
@@ -641,7 +727,11 @@ class Application:
                 actuel = cb.get()
                 cb.configure(values=valeurs)
                 if not actuel:
-                    cb.set(valeurs[0])
+                    memo = self.config.get("profil_lecture") if cb is self.l_profil_cb else None
+                    if memo is not None and (memo in formats.LIBELLES_PROFILS or memo in valeurs):
+                        cb.set(formats.LIBELLES_PROFILS.get(memo, memo))
+                    else:
+                        cb.set(valeurs[0])
         if self.l_ext_cb.get() == "":
             self._maj_profil_lecture(True)
         else:
@@ -651,7 +741,7 @@ class Application:
         if hasattr(self, "c_profil_cb"):
             self._maj_conversion()
 
-    def lancer_lecture(self):
+    def lancer_lecture(self, numero_serie=None):
         if not self._gw_pret():
             return
         nom = self._profil_depuis_affichage(self.l_profil_cb.get())
@@ -662,9 +752,7 @@ class Application:
             return info(self.racine, "Nom de fichier invalide",
                         "Indiquez un nom de fichier sans les caractères \\ / : * ? \" < > |.")
         ext = self._ext_lecture()
-        if base.lower().endswith(ext):
-            base = base[: -len(ext)]
-        chemin = os.path.join(self.l_dossier.get().strip(), base + ext)
+        chemin, numero = self._nom_lecture(numero_serie)
         try:
             args = commandes.lire(self.prefixe, chemin, self.l_drive.get(), nom,
                                   self.l_revs.get(), self.l_retries.get(), self.l_seek.get(),
@@ -688,13 +776,33 @@ class Application:
             "Commande exécutée :",
             execution.texte_commande(args),
         ]
+        if numero is not None:
+            recap.insert(2, f"Série de disquettes : disquette n° {numero}. Après chaque lecture réussie, "
+                         "GreasED proposera de lire la suivante.")
         if os.path.exists(chemin):
-            recap.insert(0, f"⚠ Le fichier {os.path.basename(chemin)} existe déjà et sera remplacé.\n")
-        if not question(self.racine, "Récapitulatif de la lecture", "\n".join(recap), oui="Lancer la lecture"):
+            return info(self.racine, "Fichier existant", f"Le fichier {chemin} existe déjà.")
+        if numero_serie is None and not question(self.racine, "Récapitulatif de la lecture",
+                                                 "\n".join(recap), oui="Lancer la lecture"):
             return
-        self.config["dossier_lecture"] = self.l_dossier.get().strip()
-        self.config["drive"] = self.l_drive.get()
-        self.executer(args, "Lecture de la disquette")
+        self.config.update({
+            "dossier_lecture": self.l_dossier.get().strip(), "drive": self.l_drive.get(),
+            "nom_lecture": self.l_nom.get().strip(), "ext_lecture": ext, "profil_lecture": nom,
+            "date_lecture": self.l_date.get(), "serie_lecture": self.l_serie.get()})
+        titre = "Lecture de la disquette" + (f" n° {numero}" if numero else "")
+        self.executer(args, titre, apres=(lambda code, sortie, n=numero: self._apres_serie(n, sortie))
+                      if numero else None)
+
+    def _apres_serie(self, numero, sortie):
+        if self._dernier_echec:
+            return
+        if question(self.racine, "Disquette suivante ?",
+                    f"La disquette n° {numero} a été lue.\n\nRetirez-la, insérez la disquette n° "
+                    f"{numero + 1}, puis cliquez sur « Lire la suivante ».\n\nLes réglages restent "
+                    "identiques ; le récapitulatif n'est plus affiché pour les disquettes suivantes.",
+                    oui="Lire la suivante", non="Terminer la série"):
+            self.lancer_lecture(numero_serie=numero + 1)
+        else:
+            self.journaliser(f"Série terminée : {numero} disquette(s) lue(s).", "ok")
 
     # -- Onglet Écrire ------------------------------------------------------------------
     def _onglet_ecrire(self):
@@ -719,8 +827,9 @@ class Application:
         self.e_drive = tk.StringVar()
         c = etape(p, 2, "Choisir le lecteur")
         self._selecteur_lecteur(c, 0, self.e_drive)
-        explication(c, "Même repérage que pour la lecture : A après la torsade du câble PC, B avant ; "
-                    "0 ou 1 pour un bus Shugart.").grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        aide_repliable(c, "Comment savoir quel lecteur choisir ?",
+                       "Même repérage que pour la lecture : A après la torsade du câble PC, B avant ; "
+                       "0 ou 1 pour un bus Shugart.").grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
 
         c = etape(p, 3, "Profil de format (si nécessaire)")
         self.e_profil_cb = ttk.Combobox(c, state="readonly", width=70)
@@ -762,10 +871,12 @@ class Application:
 
     def _choisir_fichier_ecriture(self):
         f = filedialog.askopenfilename(parent=self.racine, title="Choisir l'image à écrire",
-                                       initialdir=self.config.get("dossier_lecture", os.path.expanduser("~")),
+                                       initialdir=self.config.get("dossier_ecriture") or
+                                       self.config.get("dossier_lecture", os.path.expanduser("~")),
                                        filetypes=self._types_fichiers_image())
         if f:
             self.e_fichier.set(f)
+            self.config["dossier_ecriture"] = os.path.dirname(f)
 
     def _maj_fichier_ecriture(self):
         ext = formats.extension(self.e_fichier.get())
@@ -777,7 +888,7 @@ class Application:
         if cat is None:
             self.e_profil_aide.configure(text=f"⚠ Extension {ext} non reconnue par Greaseweazle.")
             return
-        lignes = [f"{formats.CATEGORIES[cat][0]} ({ext}) : {formats.CATEGORIES[cat][1]}"]
+        lignes = [f"{formats.CATEGORIES[cat][0]} ({ext}) — {formats.RESUMES[cat]}"]
         if cat in (formats.FLUX, formats.PISTES):
             lignes.append("Profil : facultatif. Laissez « Aucun profil » pour écrire le flux tel quel "
                           "(recommandé). Un profil re-décode et réencode les pistes.")
@@ -867,7 +978,9 @@ class Application:
         self.c_dossier, self.c_nom = tk.StringVar(), tk.StringVar()
         self.c_ext_cb = ttk.Combobox(c, state="readonly", width=70,
                                      values=[formats.libelle_extension(e) for e in formats.extensions_creables()])
-        self.c_ext_cb.set(formats.libelle_extension(".img"))
+        self.c_ext_cb.set(formats.libelle_extension(
+            self.config.get("ext_conversion") if self.config.get("ext_conversion") in
+            formats.extensions_creables() else ".img"))
         ttk.Label(c, text="Dossier :").grid(row=0, column=0, sticky="w", padx=(0, 8))
         f = ttk.Frame(c)
         f.grid(row=0, column=1, sticky="we", pady=2)
@@ -964,6 +1077,7 @@ class Application:
         if os.path.exists(args[-1]):
             recap.insert(0, f"⚠ Le fichier {os.path.basename(args[-1])} existe déjà et sera remplacé.\n")
         if question(self.racine, "Récapitulatif de la conversion", "\n".join(recap), oui="Convertir"):
+            self.config["ext_conversion"] = ext
             self.executer(args, "Conversion de l'image")
 
     # -- Onglet Appareil et outils ------------------------------------------------------------
@@ -983,10 +1097,11 @@ class Application:
         c = etape(p, 2, "Appareil Greaseweazle")
         ttk.Label(c, text="Port (facultatif) :").grid(row=0, column=0, sticky="w", padx=(0, 8))
         ttk.Entry(c, textvariable=self.var_device, width=24).grid(row=0, column=1, sticky="w")
-        explication(c, "Laissez vide : Greaseweazle trouve l'appareil seul. Renseignez-le seulement si "
-                    "plusieurs appareils sont branchés (ex. COM3 sous Windows, visible dans le Gestionnaire "
-                    "de périphériques ; /dev/ttyACM0 sous Linux). Ce port est utilisé par tous les "
-                    "onglets.").grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        aide_repliable(c, "Faut-il indiquer un port ?",
+                       "Non, en général : laissez vide et Greaseweazle trouve l'appareil seul. Renseignez-le "
+                       "seulement si plusieurs appareils sont branchés (ex. COM3 sous Windows, visible dans "
+                       "le Gestionnaire de périphériques ; /dev/ttyACM0 sous Linux). Ce port est utilisé "
+                       "par toutes les pages.").grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
         f = ttk.Frame(c)
         f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
         b = ttk.Button(f, text="Détecter l'appareil", style="Primaire.TButton", command=self.detecter)
@@ -999,10 +1114,14 @@ class Application:
         self.tableau_info.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
 
         c = etape(p, 3, "Lecteurs de disquettes")
-        explication(c, "Greaseweazle ne peut pas lister les lecteurs : il connaît seulement les positions "
-                    "possibles sur le câble (A, B, ou 0 à 3). Pour vérifier qu'un lecteur répond, insérez "
-                    "une disquette et mesurez sa vitesse : un lecteur 3½\" tourne normalement à 300 "
-                    "tours/min, un lecteur 5¼\" HD à 360 tours/min.").grid(row=0, column=0, columnspan=2, sticky="we")
+        explication(c, "Pour vérifier qu'un lecteur répond, insérez une disquette et mesurez sa vitesse."
+                    ).grid(row=0, column=0, columnspan=2, sticky="we")
+        aide_repliable(c, "Pourquoi les lecteurs ne sont-ils pas détectés automatiquement ?",
+                       "Greaseweazle ne peut pas lister les lecteurs : il connaît seulement les positions "
+                       "possibles sur le câble (A, B, ou 0 à 3). Un lecteur 3½\" tourne normalement à 300 "
+                       "tours/min, un lecteur 5¼\" HD à 360 tours/min ; une valeur très différente "
+                       "signale un lecteur à réviser (courroie, moteur).").grid(
+            row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
         self.t_drive = tk.StringVar()
         self._selecteur_lecteur(c, 1, self.t_drive)
         f = ttk.Frame(c)
@@ -1013,7 +1132,42 @@ class Application:
             b.pack(side="left", padx=(0, 6))
             self.boutons_action.append(b)
 
-        c = etape(p, 4, "Réinitialiser l'appareil")
+        c = etape(p, 4, "Effacer une disquette")
+        explication(c, "Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur "
+                    "choisi à l'étape 3. Utile avant de réutiliser une disquette pour un autre système.").grid(
+            row=0, column=0, columnspan=2, sticky="we")
+        self.ef_hfreq = tk.BooleanVar()
+        ttk.Checkbutton(c, text="Effacement haute fréquence (--hfreq)", variable=self.ef_hfreq).grid(
+            row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        aide_repliable(c, "Quand utiliser l'effacement haute fréquence ?",
+                       "Par défaut, Greaseweazle efface en coupant le signal d'écriture. L'option --hfreq "
+                       "écrit à la place un signal à très haute fréquence, que certains lecteurs effacent "
+                       "mieux. Laissez-la décochée sauf si une disquette effacée garde des traces de son "
+                       "ancien contenu.").grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        b = ttk.Button(c, text="Effacer la disquette…", style="Danger.TButton", command=self.effacer_disquette)
+        b.grid(row=3, column=0, sticky="w", pady=(8, 0))
+        self.boutons_action.append(b)
+
+        c = etape(p, 5, "Nettoyer les têtes du lecteur")
+        explication(c, "Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à "
+                    "l'étape 3. À faire si les lectures échouent sur plusieurs disquettes.").grid(
+            row=0, column=0, columnspan=2, sticky="we")
+        self.nt_passes = tk.StringVar(value="3")
+        f = ttk.Frame(c)
+        f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        ttk.Label(f, text="Nombre de passages :").pack(side="left")
+        ttk.Combobox(f, textvariable=self.nt_passes, values=["1", "2", "3", "5", "8"], width=5,
+                     state="readonly").pack(side="left", padx=(8, 0))
+        aide_repliable(c, "Comment nettoyer correctement ?",
+                       "Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le "
+                       "produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle "
+                       "serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes "
+                       "avant de lire une disquette.").grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        b = ttk.Button(c, text="Nettoyer les têtes…", command=self.nettoyer_tetes)
+        b.grid(row=3, column=0, sticky="w", pady=(8, 0))
+        self.boutons_action.append(b)
+
+        c = etape(p, 6, "Réinitialiser l'appareil")
         explication(c, "Remet l'appareil dans son état de démarrage (moteurs arrêtés, lecteurs "
                     "désélectionnés). Utile après une opération interrompue ou si un lecteur reste "
                     "allumé.").grid(row=0, column=0, columnspan=2, sticky="we")
@@ -1021,7 +1175,7 @@ class Application:
         b.grid(row=1, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
-        c = etape(p, 5, "Mettre à jour le firmware")
+        c = etape(p, 7, "Mettre à jour le firmware")
         explication(c, "Installe dans l'appareil le firmware fourni avec les outils (ou téléchargé depuis "
                     "GitHub). Risques : si le câble est débranché ou l'ordinateur s'éteint pendant "
                     "l'opération, l'appareil peut rester en mode mise à jour ; il faudra alors relancer "
@@ -1048,6 +1202,48 @@ class Application:
         b = ttk.Button(c, text="Mettre à jour le firmware…", style="Danger.TButton", command=self.mettre_a_jour)
         b.grid(row=7, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
+
+    def effacer_disquette(self):
+        if not self._gw_pret():
+            return
+        try:
+            args = commandes.effacer(self.prefixe, self.t_drive.get(), self.var_device.get(), self.ef_hfreq.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, "Réglage à corriger", str(err))
+        recap = "\n".join([
+            "Vous allez EFFACER une disquette.",
+            "",
+            f"CONSÉQUENCE : tout le contenu de la disquette du lecteur {self.t_drive.get()} sera "
+            "définitivement perdu. Cette opération ne peut pas être annulée.",
+            "",
+            f"Méthode : {'haute fréquence (--hfreq)' if self.ef_hfreq.get() else 'standard'}",
+            "",
+            "Commande exécutée :",
+            execution.texte_commande(args),
+        ])
+        if question(self.racine, "Confirmer l'effacement", recap, oui="Effacer", danger=True,
+                    case="Oui, je veux effacer définitivement cette disquette."):
+            self.executer(args, "Effacement de la disquette")
+
+    def nettoyer_tetes(self):
+        if not self._gw_pret():
+            return
+        try:
+            args = commandes.nettoyer(self.prefixe, self.t_drive.get(), self.var_device.get(),
+                                      self.nt_passes.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, "Réglage à corriger", str(err))
+        recap = "\n".join([
+            f"Nettoyage des têtes du lecteur {self.t_drive.get()} : {self.nt_passes.get()} passage(s).",
+            "",
+            "Vérifiez qu'une disquette de NETTOYAGE est insérée, et non une disquette de données.",
+            "",
+            "Commande exécutée :",
+            execution.texte_commande(args),
+        ])
+        if question(self.racine, "Nettoyer les têtes ?", recap, oui="Nettoyer",
+                    case="Une disquette de nettoyage est bien insérée."):
+            self.executer(args, "Nettoyage des têtes")
 
     def _choisir_upd(self):
         f = filedialog.askopenfilename(parent=self.racine, title="Choisir le fichier de firmware",
@@ -1389,7 +1585,8 @@ class Application:
         for b in self.boutons_action:
             b.state(["!disabled"])
         sortie = "\n".join(self.sortie_courante)
-        echec = code != 0 or analyse.echec_detecte(sortie)
+        echec = code != 0 or analyse.echec_detecte(sortie) or bool(ex and ex.arret_demande)
+        self._dernier_echec = echec
         if ex and ex.arret_demande:
             self.var_statut.set(f"{self._titre} : interrompu.")
             self.journaliser("■ Opération interrompue.", "alerte")

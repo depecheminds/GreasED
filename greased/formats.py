@@ -44,6 +44,14 @@ CATEGORIES = {
     ),
 }
 
+# Résumés d'une ligne (la description complète est dans CATEGORIES)
+RESUMES = {
+    SECTEURS: "seulement les données ; petite, pour les émulateurs ; exige le bon profil.",
+    SECTEURS_PLUS: "les secteurs et leur organisation ; pour les formats un peu irréguliers.",
+    PISTES: "chaque piste bit à bit ; garde la plupart des particularités (Gotek : .hfe).",
+    FLUX: "le signal magnétique brut ; la copie la plus fidèle, idéale pour archiver.",
+}
+
 # extension : (catégorie, peut être créée par Greaseweazle, description)
 EXTENSIONS = {
     ".scp": (FLUX, True, "SuperCard Pro — archive flux de référence"),

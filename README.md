@@ -1,80 +1,84 @@
 # GreasED
 
-Interface graphique en français pour [Greaseweazle](https://github.com/keirf/Greaseweazle) :
-lire une disquette vers une image, écrire une image sur disquette, convertir des images,
-interroger l'appareil et mettre à jour son firmware, sans taper de commande.
+**Interface graphique en français pour [Greaseweazle](https://github.com/keirf/greaseweazle)** — by Emmanuel D.
 
-GreasED ne traite pas les disquettes lui-même : il construit et lance les commandes
-officielles `gw` (lecture, écriture, conversion…) puis interprète leur sortie.
+Lire une disquette vers un fichier image, écrire une image sur disquette, convertir des images,
+effacer une disquette, nettoyer les têtes, interroger l'appareil et mettre à jour son firmware,
+sans taper une seule commande.
 
-## Prérequis
+GreasED ne traite pas les disquettes lui-même : il construit et lance les outils officiels `gw`,
+puis traduit et explique leurs résultats.
 
-- **Python 3.8 ou plus récent avec Tkinter.**
-  - Windows : l'installateur de python.org inclut Tkinter (case « tcl/tk and IDLE » cochée par défaut).
-  - Debian/Ubuntu : `sudo apt install python3-tk`.
-- **Les outils Greaseweazle** (version de référence : 1.23) :
-  - Windows : archive `greaseweazle-tools-…-win.zip` des
-    [releases officielles](https://github.com/keirf/Greaseweazle/releases), décompressée en entier.
-    `gw.exe` ne fonctionne pas seul (il a besoin de `python3xx.dll` et du dossier `lib` livrés avec) :
-    laissez-le dans son dossier et sélectionnez-le avec le bouton « Choisir gw… ».
-  - Linux/macOS : `gw` installé dans le PATH (voir le wiki Greaseweazle), plus la règle udev sous Linux.
+## Télécharger (Windows)
 
-Aucune dépendance Python supplémentaire n'est nécessaire.
+Page **[Releases](../../releases)** du dépôt → fichier `GreasED-vX.Y.Z-windows.zip`.
 
-## Lancement
+1. Décompressez **tout** le zip.
+2. Lancez `GreasED.exe`.
 
-- **Windows** : double-cliquez sur `lancer_greased.bat`. Il trouve Python, vérifie sa version
-  et affiche les erreurs éventuelles au lieu de se fermer sans rien dire.
-- **Linux / macOS** : `python3 lancer_greased.pyw`.
+Python n'est pas nécessaire et les outils Greaseweazle 1.23 sont inclus. Windows SmartScreen peut
+avertir au premier lancement (programme non signé) : « Informations complémentaires » →
+« Exécuter quand même ».
 
-Si GreasED ne démarre pas, le détail de l'erreur est enregistré dans `greased-erreur.txt`.
-Le Python du Microsoft Store convient s'il est réellement installé ; si taper `python` ouvre
-la boutique, Python n'est pas installé : utilisez l'installateur de python.org.
+## Fonctions
 
-Les réglages (chemin de `gw`, dernier dossier, lecteur, port) sont enregistrés dans
-`%APPDATA%\GreasED\reglages.json` (Windows) ou `~/.config/GreasED/reglages.json`.
+- **Lire une disquette** : choix guidé du lecteur, du profil de format et du type d'image,
+  aperçu du nom de fichier, ajout de la date, **série de disquettes** numérotées (-001, -002…)
+  avec enchaînement « disquette suivante », jamais d'écrasement d'un fichier existant.
+- **Écrire une disquette** : profil deviné d'après la taille de l'image, double confirmation.
+- **Convertir une image** : par exemple `.scp` → `.img` / `.adf` / `.hfe`.
+- **Appareil et outils** : détection, mesure de vitesse du lecteur, retour en piste 0,
+  effacement, nettoyage des têtes, réinitialisation, mise à jour du firmware.
+- **Journal et aide** : déroulement traduit, sortie brute de `gw`, copie des détails d'erreur,
+  fiches de dépannage (No Index, Track 0 not found, Flux Overflow…), glossaire.
+- Explications détaillées repliables (ⓘ), réglages mémorisés d'une session à l'autre.
+
+## Lancer depuis les sources
+
+Prérequis : Python 3.8+ avec Tkinter, et les outils Greaseweazle.
+
+- Windows : `py lancer_greased.pyw` ou double-clic sur `lancer_greased.bat`.
+  Placez le dossier décompressé `greaseweazle-1.23` à côté de GreasED (ou dans son dossier
+  parent) : il est trouvé automatiquement. Sinon, bouton « Choisir gw… ». `gw.exe` ne
+  fonctionne pas seul, sans les fichiers de son archive.
+- Linux / macOS : `python3 lancer_greased.pyw`, avec `gw` dans le PATH (et la règle udev
+  sous Linux).
+
+Réglages : `%APPDATA%\GreasED\reglages.json` (Windows) ou `~/.config/GreasED/reglages.json`.
 
 ## Organisation
 
 | Fichier | Rôle |
 |---|---|
-| `lancer_greased.pyw` | point d'entrée |
-| `greased/interface.py` | fenêtre Tkinter : 5 onglets, récapitulatifs, confirmations, journal |
-| `greased/commandes.py` | validation des réglages et construction des commandes `gw` (listes d'arguments, jamais de shell) |
+| `lancer_greased.pyw` | point d'entrée, signale toute erreur de démarrage |
+| `greased/interface.py` | fenêtre Tkinter : navigation, pages, récapitulatifs, confirmations |
+| `greased/commandes.py` | validation et construction des commandes `gw` (listes d'arguments, jamais de shell) |
 | `greased/execution.py` | recherche de `gw`, exécution en arrière-plan, arrêt, réglages |
-| `greased/analyse.py` | progression, traduction des messages de `gw`, fiches de dépannage |
-| `greased/formats.py`, `greased/geometrie.py` | types d'images et profils, relevés dans le code source de Greaseweazle 1.23 |
-| `tests/` | tests automatiques et faux `gw` qui simule l'appareil |
+| `greased/analyse.py` | progression, traduction des messages, fiches de dépannage |
+| `greased/formats.py`, `geometrie.py` | types d'images et profils relevés dans Greaseweazle 1.23 |
+| `.github/workflows/windows.yml` | compilation de `GreasED.exe` et publication du zip sur tag `v*` |
+| `tests/` | tests automatiques et faux `gw` simulant l'appareil |
 
-## Tests sans matériel
+## Tests
 
 ```
-python3 -m unittest discover -s tests
+python -m unittest discover -s tests
 ```
 
-`tests/faux_gw.py` imite la sortie de `gw` (scénarios `ok`, `noindex`, `absent`, `secteurs`,
-`verify` via la variable `FAUX_GW_SCENARIO`). Pour essayer l'interface sans appareil, sélectionnez
-ce fichier avec « Choisir gw… » (Linux/macOS ; il doit être exécutable).
+`tests/faux_gw.py` imite `gw` (scénarios `ok`, `noindex`, `absent`, `secteurs`, `verify` via
+`FAUX_GW_SCENARIO`).
+
+## Publier une nouvelle version
+
+Mettre à jour `VERSION` dans `greased/__init__.py`, puis créer et pousser un tag :
+`git tag v0.3.1 && git push origin v0.3.1`. GitHub Actions construit le zip et crée la release.
 
 ## Sécurité des opérations
 
-- Aucune écriture ni mise à jour sans action explicite : case à cocher sur la page, puis
-  récapitulatif avec une seconde case à cocher avant que le bouton de confirmation s'active.
-- Les noms de fichiers, profils, ports et plages de pistes sont validés ; les chemins
-  contenant `::` (syntaxe d'options de fichier de gw) sont refusés.
-- La commande exacte est affichée dans le récapitulatif et dans les détails techniques du journal.
+- Aucune écriture, aucun effacement ni aucune mise à jour sans case à cocher puis confirmation.
+- Les paramètres sont validés ; les chemins contenant `::` (options de fichier de gw) sont refusés.
+- La commande exacte est affichée avant exécution et conservée dans le journal.
 
-## État : à valider sur du matériel réel
+## Licence
 
-Les fonctions ont été testées uniquement avec le faux `gw` et une capture des écrans ; **aucune
-opération n'a encore été vérifiée avec un vrai Greaseweazle**. Points à contrôler :
-
-1. Lecture d'une disquette PC 1,44 Mo en `.img` et en `.scp` (progression, bilan des secteurs).
-2. Écriture avec vérification ; message en cas de disquette protégée (`Disk is Write Protected`).
-3. Messages réels « No Index » / « Track 0 not found » (lecteur vide, mauvais lecteur).
-4. Arrêt en cours de lecture : sous Windows, le processus est tué (pas de Ctrl+C propre) ;
-   vérifier que « Réinitialiser » éteint bien le moteur ensuite.
-5. `gw info` et `gw update` sur un appareil réel (format exact des lignes, durée, accès Internet).
-6. Fonctionnement avec le `gw.exe` autonome de Windows (encodage de la sortie, absence de fenêtre console).
-7. Sous Linux, les boîtes de dialogue de fichiers de Tk : elles s'affichent en français si les
-   traductions Tk sont installées, sinon en anglais.
+GreasED : [MIT](LICENSE). Greaseweazle : domaine public (Unlicense), par Keir Fraser.

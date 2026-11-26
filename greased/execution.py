@@ -110,7 +110,7 @@ def trouver_gw(chemin_config=""):
         return [trouve], f"exécutable trouvé dans le PATH : {trouve}"
     if ignores:
         return None, MESSAGE_INCOMPLET + "\n\nFichier(s) ignoré(s) : " + ", ".join(ignores)
-    if importlib.util.find_spec("greaseweazle") is not None:
+    if not getattr(sys, "frozen", False) and importlib.util.find_spec("greaseweazle") is not None:
         return ([sys.executable, "-c",
                  "import sys; from greaseweazle.cli import main; sys.exit(main())"],
                 "module Python « greaseweazle » de l'interpréteur courant")
