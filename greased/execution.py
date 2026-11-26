@@ -132,17 +132,40 @@ Pour l'installer :
   pour pouvoir accéder à l'appareil sans être administrateur."""
 
 
-def lire_version(prefixe, delai=30):
-    """Lance « gw info » pour obtenir la version des outils (sans appareil requis)."""
-    try:
-        r = subprocess.run(list(prefixe) + ["info"], stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                           timeout=delai, env=_env(), **_options_processus())
-    except (OSError, subprocess.TimeoutExpired):
-        return None, ""
-    sortie = r.stdout.decode("utf-8", "replace")
-    m = re.search(r"Host Tools:\s*(\S+)", sortie)
-    return (m.group(1) if m else None), sortie
+def lire_version(prefixe, delai=20):
+    """Lance « gw info » et lit sa sortie jusqu'à la ligne « Host Tools: ».
+
+    Renvoie (version ou None, sortie, code de retour ou None). On n'attend pas la fin de
+    « gw info » : quand un appareil est branché, il interroge ensuite GitHub, ce qui
+    peut être lent ou bloqué par un pare-feu."""
+    import time
+    ex = Execution(list(prefixe) + ["info"])
+    ex.demarrer()
+    lignes, code, version = [], None, None
+    fin = time.monotonic() + delai
+    while time.monotonic() < fin:
+        try:
+            genre, val = ex.file.get(timeout=max(fin - time.monotonic(), 0.1))
+        except queue.Empty:
+            break
+        if genre == "ligne":
+            lignes.append(val)
+            m = re.search(r"Host Tools:\s*(\S+)", val)
+            if m:
+                version = m.group(1)
+                ex.arreter_net()
+                break
+        elif genre == "erreur_lancement":
+            lignes.append(val)
+        elif genre == "fin":
+            code = val
+            break
+    else:
+        ex.arreter_net()
+    if version is None and code is None:
+        ex.arreter_net()
+        lignes.append(f"(aucune réponse complète après {delai} secondes)")
+    return version, "\n".join(lignes), code
 
 
 def lister_profils(prefixe, delai=30):
@@ -271,6 +294,15 @@ class Execution:
                 threading.Timer(5.0, self._tuer_si_besoin).start()
         except OSError:
             pass
+
+    def arreter_net(self):
+        """Arrêt immédiat, sans simulation de Ctrl+C (utilisé pour les vérifications)."""
+        p = self.processus
+        if p and p.poll() is None:
+            try:
+                p.kill()
+            except OSError:
+                pass
 
     def _tuer_si_besoin(self):
         p = self.processus

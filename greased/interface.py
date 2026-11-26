@@ -1229,18 +1229,22 @@ class Application:
         prefixe = list(self.prefixe)
 
         def verifier():
-            version, sortie = execution.lire_version(prefixe)
+            version, sortie, code = execution.lire_version(prefixe)
             profils = execution.lister_profils(prefixe) if version else []
-            self.racine.after(0, lambda: self._gw_verifie(desc, version, profils, sortie))
+            self.racine.after(0, lambda: self._gw_verifie(desc, version, profils, sortie, code))
         threading.Thread(target=verifier, daemon=True).start()
 
-    def _gw_verifie(self, desc, version, profils, sortie):
+    def _gw_verifie(self, desc, version, profils, sortie, code=None):
         if not version:
             self._etat_gw("gw ne répond pas correctement", "erreur")
-            self.lbl_gw.configure(text=f"{desc}\n⚠ Impossible d'obtenir la version : ce fichier n'est "
-                                  "peut-être pas l'outil Greaseweazle, ou il est endommagé.\n\n"
-                                  + execution.AIDE_INSTALLATION)
+            cause = execution.expliquer_code(code)
+            details = f"Code de retour : {code}" + (f" — {cause}" if cause else "") if code is not None else ""
+            self.lbl_gw.configure(text=f"{desc}\n⚠ Impossible d'obtenir la version de Greaseweazle.\n"
+                                  f"{details}\nDétails dans « Journal et aide ».\n\n" + execution.AIDE_INSTALLATION)
+            self.journaliser("Vérification de gw impossible." + (f" {details}." if details else ""), "erreur")
+            self._ecrire(self.brut, f"$ {execution.texte_commande(self.prefixe + ['info'])}", "commande")
             self._ecrire(self.brut, sortie or "(aucune sortie)", "info")
+            self.derniere_erreur = f"Vérification de gw\n{desc}\n{details}\n\nSortie :\n{sortie}"
             self.prefixe = None
             return
         self.version_gw = version

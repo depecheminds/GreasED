@@ -155,6 +155,7 @@ class TestExecution(unittest.TestCase):
     def test_profils_depuis_aide(self):
         self.assertIn("ibm.1440", execution.lister_profils(GW))
         self.assertEqual(execution.lire_version(GW)[0], "1.23")
+        self.assertIsNone(execution.lire_version(["/inexistant/gw"])[0])
 
     def test_gw_introuvable(self):
         prefixe, msg = execution.trouver_gw("/chemin/inexistant/gw")
