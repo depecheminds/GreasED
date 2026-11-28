@@ -227,6 +227,21 @@ class TestSortieReelle(unittest.TestCase):
         self.assertTrue(any("piste 0" in f["titre"] for f in analyse.diagnostiquer(sortie)))
         self.assertEqual(commandes.delais(["gw"], 20000), ["gw", "delays", "--step", "20000"])
 
+    def test_outils_depannage(self):
+        rpm = "\n".join(f"Rate: {v} rpm ; Period: 200.0 ms" for v in (300.1, 300.3, 299.9, 300.2))
+        niveau, texte = analyse.verdict_stabilite(rpm)
+        self.assertEqual(niveau, "ok")
+        self.assertIn("299,9", texte)
+        self.assertEqual(analyse.verdict_stabilite("Rate: 290.0 rpm\nRate: 300.0 rpm")[0], "erreur")
+        surface = "\n".join(f"T{c}.{h}: Raw Flux ({n} flux in 200.00ms)"
+                             for c in (0, 40, 79) for h, n in ((0, 44000), (1, 3000)))
+        niveau, texte = analyse.verdict_surface(surface)
+        self.assertEqual(niveau, "erreur")
+        self.assertIn("Face 1", texte)
+        self.assertIn("encrassée", texte)
+        self.assertEqual(analyse.verdict_surface(surface.replace("3000", "43000"))[0], "ok")
+        self.assertEqual(commandes.seek(["gw"], "A", 79), ["gw", "seek", "--drive", "A", "79"])
+
     def test_trois_pouces(self):
         sortie = self._lire("sortie_reelle_flux.txt")
         sup = analyse.support(sortie, rpm=300.0, famille="cpc")

@@ -770,7 +770,7 @@ class Application:
         if not presents:
             l = tk.Label(p, text="Aucun pour l'instant.\n→ Lancez « Vérifier l'installation ».",
                          font=(P, 9), fg="#94a3b8", bg=LATERAL, anchor="w", justify="left", padx=18,
-                         cursor="hand2")
+                         cursor="hand2", wraplength=185)
             l.pack(fill="x")
             l.bind("<Button-1>", lambda e: self._choisir_page(PAGE_VERIFICATION))
             return
@@ -1958,7 +1958,9 @@ class Application:
             b.pack(side="left", padx=(0, 6))
             self.boutons_action.append(b)
 
-        c = etape(p, 4, "Effacer une disquette")
+        self._outils_depannage(p)
+
+        c = etape(p, 5, "Effacer une disquette")
         explication(c, "Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur "
                     "choisi à l'étape 3. Utile avant de réutiliser une disquette pour un autre système.").grid(
             row=0, column=0, columnspan=2, sticky="we")
@@ -1974,7 +1976,7 @@ class Application:
         b.grid(row=3, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
-        c = etape(p, 5, "Nettoyer les têtes du lecteur")
+        c = etape(p, 6, "Nettoyer les têtes du lecteur")
         explication(c, "Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à "
                     "l'étape 3. À faire si les lectures échouent sur plusieurs disquettes.").grid(
             row=0, column=0, columnspan=2, sticky="we")
@@ -1993,7 +1995,7 @@ class Application:
         b.grid(row=3, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
-        c = etape(p, 6, "Réinitialiser l'appareil")
+        c = etape(p, 7, "Réinitialiser l'appareil")
         explication(c, "Remet l'appareil dans son état de démarrage (moteurs arrêtés, lecteurs "
                     "désélectionnés). Utile après une opération interrompue ou si un lecteur reste "
                     "allumé.").grid(row=0, column=0, columnspan=2, sticky="we")
@@ -2001,7 +2003,7 @@ class Application:
         b.grid(row=1, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
-        c = etape(p, 7, "Mettre à jour le firmware")
+        c = etape(p, 8, "Mettre à jour le firmware")
         explication(c, "Installe dans l'appareil le firmware fourni avec les outils (ou téléchargé depuis "
                     "GitHub). Risques : si le câble est débranché ou l'ordinateur s'éteint pendant "
                     "l'opération, l'appareil peut rester en mode mise à jour ; il faudra alors relancer "
@@ -2028,6 +2030,142 @@ class Application:
         b = ttk.Button(c, text="Mettre à jour le firmware…", style="Danger.TButton", command=self.mettre_a_jour)
         b.grid(row=7, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
+
+    # -- Outils de dépannage du lecteur ---------------------------------------------------
+    VITESSES_TETE = [("", "D'origine (rétablie par « Réinitialiser »)"), ("6000", "6 ms par pas"),
+                     ("12000", "12 ms par pas"), ("20000", "20 ms par pas (lecteurs fatigués)"),
+                     ("30000", "30 ms par pas (très lent)")]
+
+    def _outils_depannage(self, p):
+        c = etape(p, 4, "Outils de dépannage du lecteur")
+        explication(c, "Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils "
+                    "utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre "
+                    "les essais.").grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 6))
+        outils = [
+            ("⟳  Exercer la tête", lambda: self.exercer_tete(self.t_drive.get()),
+             "Sans disquette. Dix demandes lentes de retour en piste 0. À utiliser quand la vérification "
+             "signale « tête de lecture » en échec : aide à dégripper, et permet de voir ou d'entendre si "
+             "le moteur de la tête reçoit les ordres."),
+            ("↔  Balayer toute la course", self.balayer_tete,
+             "Sans disquette. La tête va trois fois de la piste 0 à la dernière piste et revient. Écoutez : "
+             "le bruit doit être régulier sur tout le trajet. Un à-coup ou un arrêt signale un point dur "
+             "sur le rail ou la vis."),
+            ("⏱  Mesure longue de la vitesse", self.mesure_longue,
+             "Avec une disquette. Vingt mesures de la vitesse de rotation pour juger de sa régularité. "
+             "Utile quand les lectures échouent au hasard : un moteur fatigué ou une disquette qui frotte "
+             "font varier la vitesse."),
+            ("◎  Test de surface rapide", self.test_surface,
+             "Avec une disquette remplie, idéalement double face. Lit le signal brut au bord, au milieu et "
+             "au centre, sur les deux faces, sans rien décoder. Montre si chaque tête lit bien : une face "
+             "muette signale une tête encrassée ou défectueuse."),
+        ]
+        for n, (texte, cmd, aide) in enumerate(outils, 1):
+            b = ttk.Button(c, text=texte, command=cmd, width=30)
+            b.grid(row=n, column=0, sticky="nw", pady=4, padx=(0, 12))
+            self.boutons_action.append(b)
+            e = explication(c, aide)
+            e.grid(row=n, column=1, columnspan=2, sticky="we", pady=4)
+        n = len(outils) + 1
+        self.d_cylmax = tk.StringVar(value="79")
+        f = ttk.Frame(c)
+        f.grid(row=n, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        ttk.Label(f, text="Lecteur à :").pack(side="left")
+        cb = ttk.Combobox(f, state="readonly", width=40, values=[
+            "80 pistes (3½\", 5¼\" haute densité)", "40 pistes (5¼\" double densité, 3\" Amstrad)"])
+        cb.current(0)
+        cb.pack(side="left", padx=(8, 0))
+        cb.bind("<<ComboboxSelected>>", lambda e: self.d_cylmax.set("79" if cb.current() == 0 else "39"))
+        explication(c, "Utilisé par « Balayer » et « Test de surface ». Dans le doute, choisissez 40 pistes : "
+                    "un lecteur 40 pistes poussé jusqu'à la piste 79 force contre sa butée.").grid(
+            row=n + 1, column=0, columnspan=3, sticky="we")
+        n += 2
+        f = ttk.Frame(c)
+        f.grid(row=n, column=0, columnspan=3, sticky="w", pady=(10, 0))
+        ttk.Label(f, text="Vitesse de déplacement de la tête :").pack(side="left")
+        self.d_vitesse = ttk.Combobox(f, state="readonly", width=40, values=[l for _, l in self.VITESSES_TETE])
+        self.d_vitesse.current(0)
+        self.d_vitesse.pack(side="left", padx=(8, 6))
+        b = ttk.Button(f, text="Appliquer", command=self.appliquer_vitesse_tete)
+        b.pack(side="left")
+        self.boutons_action.append(b)
+        explication(c, "Un lecteur ancien peut manquer des pas si la tête est déplacée trop vite : la "
+                    "piste 0 n'est alors pas retrouvée, ou les lectures tombent à côté. Le réglage est gardé "
+                    "par l'appareil jusqu'à sa réinitialisation ou son débranchement (gw delays --step)."
+                    ).grid(row=n + 1, column=0, columnspan=3, sticky="we")
+        c.columnconfigure(1, weight=1)
+
+    def appliquer_vitesse_tete(self):
+        if not self._gw_pret():
+            return
+        valeur = self.VITESSES_TETE[max(self.d_vitesse.current(), 0)][0]
+        if not valeur:
+            return self.reinitialiser()
+        self.executer(commandes.delais(self.prefixe, int(valeur), self.var_device.get()),
+                      f"Vitesse de la tête : {int(valeur) // 1000} ms par pas")
+
+    def balayer_tete(self):
+        if not self._gw_pret():
+            return
+        lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
+        etapes = [0] + [fin, 0] * 3
+        self._balayage = {"etapes": etapes, "n": 0, "lecteur": lecteur}
+        self.journaliser(f"Balayage de la tête du lecteur {lecteur} : 0 → {fin} → 0, trois fois.", "titre")
+        self._balayage_suivant()
+
+    def _balayage_suivant(self, code=0, sortie=""):
+        b = self._balayage
+        if b["n"] and (self._dernier_arret or code != 0 or analyse.echec_detecte(sortie)):
+            if not self._dernier_arret:
+                Dialogue(self.racine, "Balayage interrompu",
+                         "La tête n'a pas pu aller jusqu'au bout du trajet. Si l'erreur parle de piste 0, "
+                         "utilisez d'abord « Exercer la tête » ; sinon, voyez le détail dans le journal.")
+            return
+        if b["n"] >= len(b["etapes"]):
+            self.journaliser("✔ Balayage terminé : la tête a parcouru toute sa course.", "ok")
+            return info(self.racine, "Balayage terminé",
+                        "La tête a parcouru toute sa course sans erreur. Si le bruit était régulier, la "
+                        "mécanique de la tête est en bon état.")
+        cyl = b["etapes"][b["n"]]
+        b["n"] += 1
+        self.executer(commandes.seek(self.prefixe, b["lecteur"], cyl, self.var_device.get()),
+                      f"Balayage : piste {cyl} ({b['n']}/{len(b['etapes'])})", apres=self._balayage_suivant)
+
+    def mesure_longue(self):
+        if not self._gw_pret():
+            return
+
+        def apres(code, sortie):
+            niveau, texte = analyse.verdict_stabilite(sortie)
+            if niveau:
+                self.journaliser(texte, niveau)
+                Dialogue(self.racine, "Régularité de la rotation", texte)
+        self.executer(commandes.rpm(self.prefixe, self.t_drive.get(), 20, self.var_device.get()),
+                      "Mesure longue de la vitesse (20 tours)", apres=apres)
+
+    def test_surface(self):
+        import tempfile
+        import shutil
+        if not self._gw_pret():
+            return
+        fin = int(self.d_cylmax.get())
+        dossier = tempfile.mkdtemp(prefix="greased-surface-")
+        try:
+            args = commandes.lire(self.prefixe, os.path.join(dossier, "surface.scp"), self.t_drive.get(), "",
+                                  revs="1", cylindres=f"0,{(fin + 1) // 2},{fin}", faces="0-1",
+                                  device=self.var_device.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, "Réglage à corriger", str(err))
+
+        def apres(code, sortie):
+            shutil.rmtree(dossier, ignore_errors=True)
+            if self._dernier_arret:
+                return
+            niveau, texte = analyse.verdict_surface(sortie)
+            self.journaliser("Test de surface : " + texte.replace("\n", " "), niveau)
+            Dialogue(self.racine, "Test de surface — résultat",
+                     texte + "\n\nCe test lit le signal brut, sans décoder les secteurs : il vérifie les têtes, "
+                     "pas le contenu de la disquette.", hauteur=14)
+        self.executer(args, "Test de surface rapide", apres=apres)
 
     def effacer_disquette(self):
         if not self._gw_pret():
@@ -2343,11 +2481,11 @@ class Application:
         self.racine.after(200, self._defiler_vers_solutions)
         self.racine.after(600, self._defiler_vers_solutions)
 
-    def exercer_tete(self):
+    def exercer_tete(self, lecteur=None):
         """Dix demandes lentes de retour en piste 0, pour dégripper la tête et observer le lecteur."""
         if not self._gw_pret():
             return
-        lecteur = getattr(self, "_verif_lecteur", None) or self.v_drive.get()
+        lecteur = lecteur or getattr(self, "_verif_lecteur", None) or self.v_drive.get()
         if not question(self.racine, "Exercer la tête",
                         f"GreasED va demander dix fois au lecteur {lecteur} de ramener sa tête en piste 0, "
                         "lentement (30 ms par pas). Chaque demande envoie jusqu'à plusieurs dizaines "

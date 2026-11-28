@@ -249,6 +249,76 @@ def texte_support(sup):
     return ", ".join(morceaux)
 
 
+def stabilite_vitesse(sortie):
+    """(plus lente, plus rapide, écart en %) d'après une mesure gw rpm --nr N, sinon None."""
+    vites = [float(x) for x in re.findall(r"^Rate: ([\d.]+) rpm", sortie, re.M)]
+    if len(vites) < 2:
+        return None
+    lent, rapide = min(vites), max(vites)
+    return lent, rapide, (rapide - lent) / ((rapide + lent) / 2) * 100
+
+
+def verdict_stabilite(sortie):
+    st = stabilite_vitesse(sortie)
+    if not st:
+        return None, "Pas assez de mesures (disquette insérée ?)."
+    lent, rapide, ecart = st
+    def fr(x, n=1):
+        return f"{x:.{n}f}".replace(".", ",")
+    base = f"Vitesse entre {fr(lent)} et {fr(rapide)} tours/min, soit {fr(ecart, 2)} % d'écart. "
+    if ecart <= 0.5:
+        return "ok", base + "Rotation très régulière : moteur et disquette en bon état."
+    if ecart <= 1.5:
+        return "alerte", base + ("Rotation un peu irrégulière mais encore acceptable. Si des lectures échouent, "
+                                 "essayez une autre disquette (une disquette qui frotte freine le disque).")
+    return "erreur", base + ("Rotation irrégulière : moteur fatigué, courroie (lecteurs anciens) ou disquette "
+                             "qui frotte. Essayez une autre disquette ; si l'écart persiste, le moteur du "
+                             "lecteur est à réviser.")
+
+
+def bilan_surface(sortie):
+    """Signal magnétique moyen par face (transitions par ms) lors d'un test de surface."""
+    faces = {}
+    for m in re.finditer(r"^T(\d+)\.(\d+):.*?\((\d+) flux in ([\d.]+)ms\)", sortie, re.M):
+        c, h, n, ms = int(m.group(1)), int(m.group(2)), int(m.group(3)), float(m.group(4))
+        if ms > 0:
+            faces.setdefault(h, {})[c] = n / ms
+    return faces
+
+
+def verdict_surface(sortie):
+    """Texte en français : chaque face lit-elle un signal ? Une tête faible ou muette ?"""
+    faces = bilan_surface(sortie)
+    if not faces:
+        return "erreur", "Aucune piste n'a pu être lue : voir le journal."
+    lignes, niveaux, moyennes = [], [], {}
+    for h in sorted(faces):
+        valeurs = faces[h]
+        moy = sum(valeurs.values()) / len(valeurs)
+        moyennes[h] = moy
+        detail = ", ".join(f"piste {c} : {round(v)}" for c, v in sorted(valeurs.items()))
+        if moy >= 150:
+            etat, niv = "signal normal", "ok"
+        elif moy >= 30:
+            etat, niv = "signal faible", "alerte"
+        else:
+            etat, niv = "presque aucun signal", "erreur"
+        niveaux.append(niv)
+        lignes.append(f"Face {h} (tête {'du bas' if h == 0 else 'du haut'}) : {etat} — {detail} "
+                      "transitions par milliseconde.")
+    if len(moyennes) == 2 and min(moyennes.values()) < 0.5 * max(moyennes.values()):
+        faible = min(moyennes, key=moyennes.get)
+        lignes.append(f"La face {faible} donne nettement moins de signal que l'autre : sa tête est "
+                      "peut-être encrassée ou usée (nettoyage conseillé), ou cette face de la disquette est "
+                      "vierge ou abîmée. Refaites le test avec une disquette double face bien remplie.")
+        niveaux.append("alerte")
+    elif all(n == "ok" for n in niveaux):
+        lignes.append("Les deux têtes lisent un signal sur toute la largeur de la disquette (pistes "
+                      "extérieures, milieu et intérieures).")
+    niveau = "erreur" if "erreur" in niveaux else "alerte" if "alerte" in niveaux else "ok"
+    return niveau, "\n".join(lignes)
+
+
 def motif_regulier(sortie):
     """Secteurs manquants regroupés : même nombre de secteurs perdus sur au moins 3 pistes d'une
     petite zone (quelques trous admis), le reste de la disquette étant lu. Renvoie un texte, sinon None."""

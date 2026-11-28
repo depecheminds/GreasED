@@ -105,6 +105,13 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 - **Convertir une image** : par exemple `.scp` → `.img` / `.adf` / `.hfe`.
 - **Arrêt sûr** : après un arrêt en cours d'opération, l'appareil est remis au repos
   automatiquement (moteur éteint, lecteur désélectionné).
+- **Outils de dépannage du lecteur** (page Appareil et outils), sans écriture : *Exercer la
+  tête* (dix retours lents en piste 0, pour dégripper et voir si le moteur reçoit les ordres),
+  *Balayer toute la course* (écoute de la mécanique), *Mesure longue de la vitesse* (régularité de
+  rotation sur 20 tours), *Test de surface rapide* (signal des deux têtes au bord, au milieu et au
+  centre), réglage de la *vitesse de déplacement de la tête* (`gw delays --step`).
+- En cas de « Track0 signal absent », la vérification propose en un clic de réinitialiser,
+  ralentir ou exercer la tête.
 - **Appareil et outils** : détection, mesure de vitesse du lecteur, retour en piste 0,
   effacement, nettoyage des têtes, réinitialisation, mise à jour du firmware.
 - **Journal et aide** : déroulement traduit, sortie brute de `gw`, copie des détails d'erreur,
