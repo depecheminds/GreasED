@@ -23,6 +23,9 @@ choix est expliqué en langage courant, et rien d'irréversible ne se fait sans 
 - **Le bon type de fichier est proposé automatiquement** selon le format, et en écriture le
   format est présélectionné d'après l'image choisie.
 - **Les explications détaillées sont à portée de clic** (ⓘ) sans encombrer la page.
+- **Le bouton d'action reste toujours visible** dans une barre fixe en bas de chaque page, avec
+  le résumé des choix en cours ; le journal et la carte des pistes se replient pour laisser la
+  place aux pages sur les petits écrans.
 - **Un récapitulatif avant chaque opération** : ce qui va se passer, le résultat attendu et la
   commande exacte. Écriture, effacement et mise à jour du firmware demandent une double
   confirmation.

@@ -14,6 +14,7 @@ SEPARATEUR = "─── Tous les profils disponibles ───"
 
 # Palette
 FOND = "#eef1f6"
+PIED = "#f8fafc"
 CARTE = "#ffffff"
 ENCRE = "#0f172a"
 GRIS = "#64748b"
@@ -58,6 +59,25 @@ class CadreDefilant(ttk.Frame):
         self.canvas.configure(yscrollcommand=barre.set, yscrollincrement=24)
         self.canvas.pack(side="left", fill="both", expand=True)
         barre.pack(side="right", fill="y")
+        self._pied = None
+
+    def pied(self):
+        """Barre d'action fixe en bas de la page, hors de la zone qui défile :
+        (cadre pour les boutons, étiquette de résumé à gauche)."""
+        if self._pied is None:
+            self._pied = tk.Frame(self, background=PIED, highlightthickness=0)
+            self._pied.pack(side="bottom", fill="x", before=self.canvas)
+            tk.Frame(self._pied, background=BORD, height=1).pack(side="top", fill="x")
+            interieur = tk.Frame(self._pied, background=PIED)
+            interieur.pack(fill="x", padx=22, pady=10)
+            self.pied_boutons = tk.Frame(interieur, background=PIED)
+            self.pied_boutons.pack(side="right")
+            self.pied_resume = tk.Label(interieur, text="", background=PIED, foreground=GRIS,
+                                        anchor="w", justify="left")
+            self.pied_resume.pack(side="left", fill="x", expand=True, padx=(0, 16))
+            self.pied_resume.bind("<Configure>", lambda e: self.pied_resume.configure(
+                wraplength=max(e.width - 10, 200)))
+        return self.pied_boutons, self.pied_resume
         self.interieur.bind("<Configure>", lambda e: self.canvas.configure(
             scrollregion=self.canvas.bbox("all")))
         self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self._id, width=e.width))
@@ -550,6 +570,7 @@ class Application:
     def _page(self, titre, sous_titre):
         cd = CadreDefilant(self.onglets)
         self.onglets.add(cd, text=titre)
+        self._cd_courant = cd
         p = cd.interieur
         ttk.Label(p, text=titre, style="Page.TLabel").pack(anchor="w")
         explication(p, sous_titre).pack(fill="x", pady=(0, 12))
@@ -615,11 +636,34 @@ class Application:
 
         droite = tk.Frame(corps, background=FOND)
         droite.pack(side="left", fill="both", expand=True)
-        panneau = ttk.PanedWindow(droite, orient="vertical")
-        panneau.pack(fill="both", expand=True, padx=10, pady=(10, 8))
+        conteneur = tk.Frame(droite, background=FOND)
+        conteneur.pack(fill="both", expand=True, padx=10, pady=(10, 8))
 
-        cadre_onglets = tk.Frame(panneau, background=CARTE, highlightthickness=1, highlightbackground=BORD)
-        panneau.add(cadre_onglets, weight=5)
+        # Zone d'état en bas : une ligne toujours visible, journal et carte repliables.
+        bas = ttk.Frame(conteneur, padding=(2, 6, 2, 0), style="Fond.TFrame")
+        bas.pack(side="bottom", fill="x")
+        ligne = ttk.Frame(bas, style="Fond.TFrame")
+        ligne.pack(fill="x")
+        self.bouton_details = ttk.Button(ligne, text="", width=16, command=self.basculer_details)
+        self.bouton_details.pack(side="left", padx=(0, 10))
+        ttk.Label(ligne, textvariable=self.var_statut, style="Statut.TLabel").pack(side="left")
+        self.bouton_arreter = ttk.Button(ligne, text="■  Arrêter", command=self.arreter, state="disabled")
+        self.bouton_arreter.pack(side="right")
+        ttk.Label(ligne, textvariable=self.var_progression, style="Compteur.TLabel").pack(side="right", padx=12)
+        self.barre = ttk.Progressbar(bas, mode="determinate", maximum=1000)
+        self.barre.pack(fill="x", pady=(6, 0))
+        self.zone_details = tk.Frame(bas, background=CONSOLE)
+        zone = self.zone_details
+        self.carte = CartePistes(zone)
+        self.carte.pack(side="right", fill="y", padx=(0, 6), pady=4)
+        tk.Frame(zone, background="#1e293b", width=1).pack(side="right", fill="y", pady=8)
+        self.mini_journal = tk.Text(zone, height=5, wrap="word", state="disabled", font="TkFixedFont",
+                                    background=CONSOLE, foreground=COULEURS["info"], relief="flat",
+                                    padx=12, pady=8, highlightthickness=0, borderwidth=0, width=40)
+        self.mini_journal.pack(side="left", fill="both", expand=True)
+
+        cadre_onglets = tk.Frame(conteneur, background=CARTE, highlightthickness=1, highlightbackground=BORD)
+        cadre_onglets.pack(side="top", fill="both", expand=True)
         self.onglets = ttk.Notebook(cadre_onglets, style="Cache.TNotebook")
         self.onglets.pack(fill="both", expand=True)
         self._onglet_lire()
@@ -633,28 +677,24 @@ class Application:
             self.onglets.select(PAGE_VERIFICATION)  # premier lancement : commencer par la vérification
         self._maj_navigation()
         self._remplir_profils()
-
-        bas = ttk.Frame(panneau, padding=(2, 6, 2, 0), style="Fond.TFrame")
-        panneau.add(bas, weight=1)
-        ligne = ttk.Frame(bas, style="Fond.TFrame")
-        ligne.pack(fill="x")
-        ttk.Label(ligne, textvariable=self.var_statut, style="Statut.TLabel").pack(side="left")
-        self.bouton_arreter = ttk.Button(ligne, text="■  Arrêter", command=self.arreter, state="disabled")
-        self.bouton_arreter.pack(side="right")
-        ttk.Label(ligne, textvariable=self.var_progression, style="Compteur.TLabel").pack(side="right", padx=12)
-        self.barre = ttk.Progressbar(bas, mode="determinate", maximum=1000)
-        self.barre.pack(fill="x", pady=(6, 6))
-        zone = tk.Frame(bas, background=CONSOLE)
-        zone.pack(fill="both", expand=True)
-        self.carte = CartePistes(zone)
-        self.carte.pack(side="right", fill="y", padx=(0, 6), pady=4)
-        tk.Frame(zone, background="#1e293b", width=1).pack(side="right", fill="y", pady=8)
-        self.mini_journal = tk.Text(zone, height=4, wrap="word", state="disabled", font="TkFixedFont",
-                                    background=CONSOLE, foreground=COULEURS["info"], relief="flat",
-                                    padx=12, pady=8, highlightthickness=0, borderwidth=0, width=40)
-        self.mini_journal.pack(side="left", fill="both", expand=True)
+        petit_ecran = self.racine.winfo_screenheight() < 900
+        self.details_visibles = self.config.get("details_visibles", not petit_ecran)
+        self._afficher_details(self.details_visibles)
         for niveau, couleur in COULEURS.items():
             self.mini_journal.tag_configure(niveau, foreground=couleur)
+
+    def _afficher_details(self, visible):
+        self.details_visibles = visible
+        if visible:
+            self.zone_details.pack(fill="both", expand=True, pady=(6, 0))
+            self.bouton_details.configure(text="▾  Masquer le journal")
+        else:
+            self.zone_details.pack_forget()
+            self.bouton_details.configure(text="▸  Journal et carte")
+
+    def basculer_details(self):
+        self._afficher_details(not self.details_visibles)
+        self.config["details_visibles"] = self.details_visibles
 
     def _survol(self, index, dedans):
         if index == self.onglets.index("current"):
@@ -887,9 +927,11 @@ class Application:
                    "Pour les disquettes « hard-sectored » (un trou d'index par secteur : North Star, "
                    "Micropolis…). Cochée automatiquement quand vous choisissez un tel format.")
 
-        b = ttk.Button(p, text="Lire la disquette  →", style="Primaire.TButton", command=self.lancer_lecture)
-        b.pack(anchor="e", pady=(4, 0))
+        boutons, self.l_resume = self._cd_courant.pied()
+        b = ttk.Button(boutons, text="Lire la disquette  →", style="Primaire.TButton", command=self.lancer_lecture)
+        b.pack(side="right")
         self.boutons_action.append(b)
+        self.l_drive.trace_add("write", lambda *a: self._maj_apercu_nom())
 
         self.suite = tk.Frame(p, background="#f0fdf4", highlightthickness=1, highlightbackground="#bbf7d0")
         self.suite_texte = tk.Label(self.suite, text="", bg="#f0fdf4", fg="#166534", anchor="w",
@@ -911,6 +953,7 @@ class Application:
 
     def _maj_profil_lecture(self, changer_ext):
         nom = self._profil_depuis_affichage(self.l_profil_cb.get())
+        self._maj_apercu_nom()
         if hasattr(self, "l_hard") and nom is not None:
             self.l_hard.set(commandes.secteurs_materiels(nom))
         texte = "" if nom is not None else self._description_profil(None)
@@ -967,9 +1010,14 @@ class Application:
         base = self.l_nom.get().strip()
         if not base or re.search(r'[\\/:*?"<>|]', base):
             self.l_apercu.set("")
+            if hasattr(self, "l_resume"):
+                self.l_resume.configure(text="Indiquez un nom de fichier valide à l'étape 3.")
             return
         chemin, _ = self._nom_lecture()
         noms = [os.path.basename(f) for f in self._fichiers_lecture(chemin) if f]
+        if hasattr(self, "l_resume"):
+            fmt = self.l_profil_cb.cb_format.get() if hasattr(self, "l_profil_cb") else ""
+            self.l_resume.configure(text=f"Lecteur {self.l_drive.get()}  ·  {fmt}\n→  " + ", ".join(noms))
         texte = "Fichier(s) qui seront créés : " + ", ".join(noms)
         if self.l_serie.get():
             texte += "\n(le numéro augmente à chaque disquette)"
@@ -1269,9 +1317,13 @@ class Application:
         explication(c, "Vérifiez que la disquette n'est pas protégée en écriture et qu'elle ne contient "
                     "rien d'important. Conseil : lisez-la d'abord vers un fichier .scp pour en garder "
                     "une copie.").grid(row=1, column=0, sticky="we", pady=(6, 0))
-        b = ttk.Button(p, text="Écrire sur la disquette  →", style="Danger.TButton", command=self.lancer_ecriture)
-        b.pack(anchor="e", pady=(4, 0))
+        boutons, self.e_resume = self._cd_courant.pied()
+        b = ttk.Button(boutons, text="Écrire sur la disquette  →", style="Danger.TButton",
+                       command=self.lancer_ecriture)
+        b.pack(side="right")
         self.boutons_action.append(b)
+        self.e_drive.trace_add("write", lambda *a: self._maj_fichier_ecriture())
+        self.e_compris.trace_add("write", lambda *a: self._maj_fichier_ecriture())
 
     def _choisir_fichier_ecriture(self):
         f = filedialog.askopenfilename(parent=self.racine, title="Choisir l'image à écrire",
@@ -1309,6 +1361,14 @@ class Application:
         self._maj_fichier_ecriture()
 
     def _maj_fichier_ecriture(self):
+        if hasattr(self, "e_resume"):
+            f = self.e_fichier.get().strip()
+            fmt = self.e_profil_cb.cb_format.get() if f else ""
+            texte = (f"{os.path.basename(f)}  →  lecteur {self.e_drive.get()}  ·  {fmt}" if f
+                     else "Choisissez l'image à écrire (étape 1).")
+            if f and not self.e_compris.get():
+                texte += "\nCochez la confirmation de l'étape 4 avant d'écrire."
+            self.e_resume.configure(text=texte, foreground=GRIS)
         ext = formats.extension(self.e_fichier.get())
         nom = self._profil_depuis_affichage(self.e_profil_cb.get())
         if hasattr(self, "e_hard") and nom is not None:
@@ -1430,9 +1490,12 @@ class Application:
         self.c_cyl, self.c_faces, self.c_pas = tk.StringVar(), tk.StringVar(), tk.StringVar(value="1")
         self._champs_pistes(a, 0, self.c_cyl, self.c_faces, self.c_pas)
 
-        b = ttk.Button(p, text="Convertir  →", style="Primaire.TButton", command=self.lancer_conversion)
-        b.pack(anchor="e", pady=(4, 0))
+        boutons, self.c_resume = self._cd_courant.pied()
+        b = ttk.Button(boutons, text="Convertir  →", style="Primaire.TButton", command=self.lancer_conversion)
+        b.pack(side="right")
         self.boutons_action.append(b)
+        for v in (self.c_nom, self.c_dossier):
+            v.trace_add("write", lambda *a: self._maj_conversion())
 
     def _choisir_entree_conversion(self):
         f = filedialog.askopenfilename(parent=self.racine, title="Choisir l'image à convertir",
@@ -1468,6 +1531,11 @@ class Application:
                 lignes.append("Rappel : convertir des secteurs en flux ne récupère aucune information "
                               "perdue (protections, défauts).")
         self.c_aide.configure(text="\n".join(lignes) or "Choisissez le fichier d'entrée.")
+        if hasattr(self, "c_resume"):
+            e = os.path.basename(self.c_entree.get().strip())
+            n = self.c_nom.get().strip()
+            self.c_resume.configure(text=f"{e}  →  {n}{dst}" if e and n else
+                                    "Choisissez le fichier d'entrée (étape 1).")
 
     def lancer_conversion(self):
         if not self._gw_pret():
@@ -1799,12 +1867,12 @@ class Application:
             detail.grid(row=n * 2 + 1, column=1, sticky="we")
             self.verif_lignes[cle] = (icone, detail, aide)
         c.columnconfigure(1, weight=1)
-        self.verif_bilan = tk.Label(p, text="", bg=CARTE, anchor="w", justify="left",
-                                    font=(self.police, 11, "bold"))
-        self.verif_bilan.pack(fill="x", pady=(4, 6))
-        b = ttk.Button(p, text="Lancer la vérification  →", style="Primaire.TButton",
+        boutons, self.verif_bilan = self._cd_courant.pied()
+        self.verif_bilan.configure(text="Branchez l'appareil, insérez une disquette, puis lancez la vérification.",
+                                   font=(self.police, 10, "bold"))
+        b = ttk.Button(boutons, text="Lancer la vérification  →", style="Primaire.TButton",
                        command=self.lancer_verification)
-        b.pack(anchor="e")
+        b.pack(side="right")
         self.boutons_action.append(b)
 
     def _verif(self, cle, etat, texte=None):
@@ -2152,6 +2220,8 @@ class Application:
         self.bouton_arreter.state(["!disabled"])
         for b in self.boutons_action:
             b.state(["disabled"])
+        if not self.details_visibles and not getattr(self, "_silencieux", False):
+            self._afficher_details(True)
         self.execution = execution.Execution(args)
         self.execution.demarrer()
 
