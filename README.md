@@ -29,9 +29,10 @@ choix est expliqué en langage courant, et rien d'irréversible ne se fait sans 
 - **Un récapitulatif avant chaque opération** : ce qui va se passer, le résultat attendu et la
   commande exacte. Écriture, effacement et mise à jour du firmware demandent une double
   confirmation.
-- **Une carte des pistes en direct** montre l'état de chaque piste pendant la lecture ou
-  l'écriture (vert : lue, orange : difficile, rouge : échec) : on voit tout de suite si la
-  disquette est saine.
+- **Une vue « disquette » en direct** : chaque face est un disque et chaque piste un anneau qui
+  se colore pendant la lecture ou l'écriture (vert : lue, orange : difficile, rouge : échec),
+  avec le bras de lecture qui suit la piste en cours. Au survol, une info-bulle détaille la
+  piste ; un compteur indique pistes traitées, problèmes, durée et temps restant estimé.
 - **« Et maintenant ? »** : après une lecture, un clic suffit pour ouvrir le dossier, convertir
   le fichier ou l'écrire sur une autre disquette.
 - **Les erreurs sont traduites et expliquées** : « No Index », « Track 0 not found »… sont

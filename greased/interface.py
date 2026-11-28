@@ -9,6 +9,7 @@ from tkinter import filedialog, ttk
 
 from . import (VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats, icone, machines,
                rapport, schemas)
+from .carte import CarteDisque
 
 TITRE = "GreasED — interface pour Greaseweazle"
 SEPARATEUR = "─── Tous les profils disponibles ───"
@@ -292,63 +293,6 @@ class SelecteurProfil(ttk.Frame):
                    (e[5] if e else machines.extension_conseillee(p)) if p is not None else "—"]
         for w, v in zip(self._fiche, valeurs):
             w.configure(text=v)
-
-
-class CartePistes(tk.Canvas):
-    """Carte des pistes en direct : une case par piste et par face, colorée selon le résultat."""
-
-    COULEURS = {"attente": "#1e293b", "ok": "#22c55e", "partiel": "#f59e0b",
-                "echec": "#ef4444", "fait": "#60a5fa"}
-    LARGEUR, HAUTEUR, ECART = 4, 13, 1
-
-    def __init__(self, parent):
-        super().__init__(parent, width=440, height=86, background=CONSOLE, highlightthickness=0)
-        self.cases = {}
-        self.cyl_max, self.faces = 79, [0, 1]
-        self.dessiner_vide("Carte des pistes : elle se remplit pendant les opérations.")
-
-    def dessiner_vide(self, texte):
-        self.delete("all")
-        self.cases = {}
-        self.create_text(12, 43, text=texte, anchor="w", fill="#64748b", font=("TkDefaultFont", 9))
-
-    def preparer(self, cyl_max, faces):
-        self.delete("all")
-        self.cases = {}
-        self.cyl_max, self.faces = cyl_max, faces
-        n = cyl_max + 1
-        pas = max(min((self.winfo_width() - 60) // n, 6), 3)
-        larg = pas - 1
-        for i, h in enumerate(faces):
-            y = 8 + i * (self.HAUTEUR + 4)
-            self.create_text(6, y + self.HAUTEUR // 2, text=f"Face {h}", anchor="w",
-                             fill="#94a3b8", font=("TkDefaultFont", 8))
-            for c in range(n):
-                x = 50 + c * pas
-                self.cases[(c, h)] = self.create_rectangle(
-                    x, y, x + larg, y + self.HAUTEUR, fill=self.COULEURS["attente"], width=0)
-        y = 8 + len(faces) * (self.HAUTEUR + 4) + 6
-        x = 50
-        for etat, lib in (("ok", "lue"), ("partiel", "difficile"), ("echec", "échec"),
-                          ("fait", "écrite / effacée")):
-            self.create_rectangle(x, y + 2, x + 8, y + 10, fill=self.COULEURS[etat], width=0)
-            t = self.create_text(x + 12, y + 6, text=lib, anchor="w", fill="#94a3b8", font=("TkDefaultFont", 8))
-            x = self.bbox(t)[2] + 14
-        self.create_text(50, y + 22, text=f"pistes 0 à {cyl_max}", anchor="w", fill="#64748b",
-                         font=("TkDefaultFont", 8))
-
-    def marquer(self, c, h, etat):
-        if (c, h) not in self.cases:
-            if c > self.cyl_max or h not in self.faces:
-                self.preparer(max(c, self.cyl_max), sorted(set(self.faces) | {h}))
-            else:
-                return
-        self.itemconfigure(self.cases[(c, h)], fill=self.COULEURS[etat])
-
-    def tout_verifie(self):
-        for item in self.cases.values():
-            if self.itemcget(item, "fill") == self.COULEURS["fait"]:
-                self.itemconfigure(item, fill=self.COULEURS["ok"])
 
 
 def ouvrir_dossier(dossier):
@@ -704,7 +648,7 @@ class Application:
         self.barre.pack(fill="x", pady=(6, 0))
         self.zone_details = tk.Frame(bas, background=CONSOLE)
         zone = self.zone_details
-        self.carte = CartePistes(zone)
+        self.carte = CarteDisque(zone)
         self.carte.pack(side="right", fill="y", padx=(0, 6), pady=4)
         tk.Frame(zone, background="#1e293b", width=1).pack(side="right", fill="y", pady=8)
         self.mini_journal = tk.Text(zone, height=5, wrap="word", state="disabled", font="TkFixedFont",
@@ -1204,6 +1148,7 @@ class Application:
 
         def apres_lecture(code, sortie):
             contexte.update(sortie=sortie, etats=dict(self.etats_pistes), plage=self._plage_courante,
+                            details=dict(self.carte.details),
                             echec=self._dernier_echec, arret=self._dernier_arret)
             if scp and not self._dernier_echec:
                 try:
@@ -1227,7 +1172,8 @@ class Application:
             # La carte doit montrer le résultat de la LECTURE, pas celui de la conversion.
             self.carte.preparer(*ctx["plage"])
             for (c, h), etat in ctx.get("etats", {}).items():
-                self.carte.marquer(c, h, etat)
+                self.carte.marquer(c, h, etat, ctx.get("details", {}).get((c, h)))
+            self.carte.terminer()
         if not ctx["echec"]:
             manque = analyse.secteurs_illisibles(ctx.get("sortie", ""))
             produits = " + ".join(os.path.basename(f) for f in (ctx["scp"], ctx["image"])
@@ -2438,6 +2384,8 @@ class Application:
     # -- Exécution ---------------------------------------------------------------------
     def executer(self, args, titre, apres=None):
         execution.enregistrer_config(self.config)
+        import time
+        self._debut_op = time.monotonic()
         self.sortie_courante = []
         self.etats_pistes = {}
         self._plage_courante = None
@@ -2496,7 +2444,8 @@ class Application:
             self._plage_courante = plage
         piste = analyse.etat_piste(ligne)
         if piste:
-            self.carte.marquer(*piste)
+            tr_piste = analyse.traduire(ligne)
+            self.carte.marquer(*piste, detail=tr_piste[0] if tr_piste else None)
             self.etats_pistes[piste[:2]] = piste[2]
         if ligne.strip() == "All tracks verified":
             self.carte.tout_verifie()
@@ -2510,10 +2459,36 @@ class Application:
                 self.barre.stop()
                 self.barre.configure(mode="determinate")
             self.barre["value"] = fr * 1000
-        self.var_progression.set(self.progression.texte())
+        self.var_progression.set(self._texte_compteur())
+
+    def _texte_compteur(self):
+        """« 120/160 pistes · 2 difficiles · 1 échec · 1 min 12 s (reste ≈ 30 s) »."""
+        import time
+        total = self.progression.total
+        etats = list(self.etats_pistes.values())
+        faites = len(etats) if etats else len(self.progression.vues)
+        if not faites:
+            return self.progression.texte()
+        morceaux = [f"{min(faites, total)}/{total} pistes" if total else f"{faites} pistes"]
+        difficiles, echecs = etats.count("partiel"), etats.count("echec")
+        if difficiles:
+            morceaux.append(f"{difficiles} difficile{'s' if difficiles > 1 else ''}")
+        if echecs:
+            morceaux.append(f"{echecs} échec{'s' if echecs > 1 else ''}")
+        ecoule = time.monotonic() - getattr(self, "_debut_op", time.monotonic())
+
+        def duree(sec):
+            sec = int(round(sec))
+            return f"{sec // 60} min {sec % 60:02d} s" if sec >= 60 else f"{sec} s"
+        temps = duree(ecoule)
+        if total and 0 < faites < total and ecoule > 3:
+            temps += f" (reste ≈ {duree(ecoule / faites * (total - faites))})"
+        morceaux.append(temps)
+        return "  ·  ".join(morceaux)
 
     def _terminer(self, code):
         ex, self.execution = self.execution, None
+        self.carte.terminer()
         self.barre.stop()
         self.barre.configure(mode="determinate")
         self.bouton_arreter.state(["disabled"])
