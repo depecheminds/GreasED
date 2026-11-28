@@ -262,6 +262,13 @@ def nettoyer(prefixe, drive, device="", passes=None, cylindres=None):
     return args
 
 
+def delais(prefixe, pas_us, device=""):
+    """Délai entre deux pas de la tête, en microsecondes (gw delays --step). Réglage gardé par
+    l'appareil jusqu'à « gw reset » ou au débranchement."""
+    n = _entier(pas_us, "Délai entre deux pas (µs)", 1000, 100000)
+    return list(prefixe) + ["delays"] + _device(device) + ["--step", str(n)]
+
+
 def reset(prefixe, device=""):
     return list(prefixe) + ["reset"] + _device(device)
 

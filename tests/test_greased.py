@@ -215,6 +215,18 @@ class TestSortieReelle(unittest.TestCase):
         self.assertIn("protection", analyse.motif_regulier(sortie))
         self.assertFalse(analyse.echec_detecte(sortie))
 
+    def test_track0_absent_reel(self):
+        sortie = ("** FATAL ERROR:\nTrack0 signal absent after seek to cylinder 0\n"
+                  ' 1. Try "gw reset" to re-calibrate the drive-head position\n'
+                  " 2. If the error persists try slowing down seek operations\n"
+                  '     eg. "gw delays --step 20000" for 20ms per step\n')
+        self.assertTrue(analyse.echec_detecte(sortie))
+        traduits = [analyse.traduire(l) for l in sortie.splitlines()]
+        self.assertIn("capteur de piste 0", traduits[1][0])
+        self.assertIsNone(traduits[4])
+        self.assertTrue(any("piste 0" in f["titre"] for f in analyse.diagnostiquer(sortie)))
+        self.assertEqual(commandes.delais(["gw"], 20000), ["gw", "delays", "--step", "20000"])
+
     def test_trois_pouces(self):
         sortie = self._lire("sortie_reelle_flux.txt")
         sup = analyse.support(sortie, rpm=300.0, famille="cpc")

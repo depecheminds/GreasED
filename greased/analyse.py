@@ -357,6 +357,17 @@ def traduire(ligne):
     m = re.match(r"^Command Failed: (.*)$", s)
     if m:
         return (f"Échec de la commande : {_traduire_ack(m.group(1))}.", "erreur")
+    m = re.match(r"^Track0 signal absent after seek to cylinder (\d+)", s)
+    if m:
+        return ("La tête a été ramenée vers la piste 0, mais le lecteur ne signale pas y être arrivé "
+                "(capteur de piste 0 muet).", "erreur")
+    if re.match(r'^\d\. Try "gw reset"', s):
+        return ("Conseil de Greaseweazle : réinitialiser l'appareil pour recalibrer la tête.", "info")
+    if re.match(r"^\d\. If the error persists try slowing down seek", s):
+        return ("Conseil de Greaseweazle : si l'erreur persiste, ralentir le déplacement de la tête "
+                "(bouton dans « Vérifier l'installation »).", "info")
+    if re.match(r'^eg\. "gw delays', s):
+        return None
     if s.startswith("** FATAL ERROR"):
         return ("Erreur fatale signalée par Greaseweazle (détail ci-dessous et dans la sortie brute).", "erreur")
     if "Cannot find the Greaseweazle device" in s:
@@ -501,17 +512,19 @@ DEPANNAGE = [
         ],
     },
     {
-        "motifs": [r"Track 0 not found"],
+        "motifs": [r"Track 0 not found", r"Track0 signal absent"],
         "titre": "« Track 0 not found » — piste 0 introuvable",
         "causes": [
             "Lecteur non alimenté ou mauvais lecteur sélectionné.",
             "Câble inversé ou mal branché.",
             "Capteur de piste 0 sale, tête bloquée ou mécanique grippée.",
+            "Moteur de la tête trop lent pour la vitesse de déplacement demandée.",
         ],
         "actions": [
             "Vérifiez le câblage et l'alimentation, puis la lettre de lecteur (schéma dans « Vérifier "
             "l'installation »).",
             "Écoutez si la tête se déplace au lancement ; nettoyez et lubrifiez légèrement les rails si besoin.",
+            "Essayez de ralentir le déplacement de la tête (bouton dans « Vérifier l'installation »).",
         ],
     },
     {

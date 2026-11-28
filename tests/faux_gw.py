@@ -61,6 +61,13 @@ def main():
         return 0
     if SCENARIO == "absent":
         fatal("Cannot find the Greaseweazle device")
+    if action in ("seek", "read") and SCENARIO == "track0b":
+        P("** FATAL ERROR:")
+        P("Track0 signal absent after seek to cylinder 0")
+        P(' 1. Try "gw reset" to re-calibrate the drive-head position')
+        P(" 2. If the error persists try slowing down seek operations")
+        P('     eg. "gw delays --step 20000" for 20ms per step')
+        return 1
     lecteurs = os.environ.get("FAUX_GW_LECTEURS", "A,B,0,1,2,3").split(",")
     if action in ("seek", "rpm", "read") and (option("--drive") or "A") not in lecteurs:
         P("Command Failed: Track 0 not found" if action == "seek" else "Command Failed: No Index")
@@ -135,6 +142,8 @@ def main():
             P("Ar.Mean:  Rate: 299.990 rpm ; Period: 200.007 ms")
             P("Median:   Rate: 299.980 rpm ; Period: 200.013 ms")
             P("SLOWEST:  Rate: 299.950 rpm ; Period: 200.033 ms")
+        return 0
+    if action == "delays":
         return 0
     if action == "seek" and SCENARIO == "track0":
         P("Command Failed: Track 0 not found")

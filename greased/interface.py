@@ -746,6 +746,8 @@ class Application:
             return "ne répond pas"
         if l["etat"] == "vide":
             return "branché · pas de disquette lue"
+        if l["etat"] == "defaut":
+            return "⚠ tourne, mais la tête ne revient pas en piste 0"
         morceaux = []
         if l.get("taille"):
             morceaux.append(l["taille"] + '"' + (" ?" if l.get("probable") else ""))
@@ -2232,9 +2234,15 @@ class Application:
         ], True),
         "tete": ("La tête ne revient pas sur la piste 0", [
             "Vérifiez le connecteur, le sens de la nappe (fil rouge = broche 1) et l'alimentation du lecteur.",
-            "Écoutez au lancement : un léger bruit de déplacement doit se produire. S'il n'y en a pas, la "
-            "mécanique est peut-être grippée (rails à nettoyer et à lubrifier très légèrement).",
-            "Le capteur de piste 0 peut être encrassé ou déréglé.",
+            "Écoutez (ou regardez, sans disquette) pendant la vérification : la tête doit bouger avec de "
+            "petits « tic-tic ». Si elle ne bouge pas, la mécanique est sans doute grippée : lecteur "
+            "débranché, faites-la glisser doucement à la main, nettoyez le rail et la vis à l'alcool "
+            "isopropylique puis remettez une trace de graisse légère (pas de WD-40).",
+            "Si la tête bouge mais que l'erreur persiste, c'est le capteur de piste 0 qui ne répond pas : "
+            "dépoussiérez la petite fourche optique située côté piste 0 (soufflette, coton-tige sec).",
+            "Vérifiez l'alimentation : un bloc trop faible peut faire tourner le disque mais pas déplacer la "
+            "tête. Utilisez une alimentation d'au moins 1 A.",
+            "Essayez les deux boutons ci-dessous : réinitialiser, puis ralentir le déplacement de la tête.",
         ], True),
         "lecture": ("La piste n'a pas pu être lue", [
             "Essayez une autre disquette, en bon état.",
@@ -2317,12 +2325,34 @@ class Application:
                 l.pack(fill="x", anchor="w")
                 l.bind("<Configure>", lambda e, w=l: w.configure(wraplength=max(e.width - 10, 200)))
             schema = schema or avec_schema
+            if cle == "tete":
+                b = ttk.Frame(c)
+                b.pack(anchor="w", pady=(6, 2))
+                ttk.Button(b, text="↺  Réinitialiser l'appareil et revérifier",
+                           command=self._verif_reset).pack(side="left")
+                ttk.Button(b, text="🐢  Ralentir la tête (20 ms par pas) et revérifier",
+                           command=self._verif_ralentir).pack(side="left", padx=(6, 0))
+                explication(c, "Le ralentissement est gardé par l'appareil jusqu'à sa réinitialisation ou "
+                            "son débranchement (commande gw delays --step 20000).").pack(fill="x", anchor="w")
         if schema or autre:
             ttk.Label(c, text="Schéma de branchement", font=(self.police, 10, "bold")).pack(anchor="w", pady=(10, 4))
             schemas.SchemaNappe(c, lecteur_actif=autre or self._verif_lecteur_demande).pack(anchor="w")
         ttk.Button(c, text="Relancer la vérification", command=self.lancer_verification).pack(anchor="w", pady=(10, 0))
         self.racine.after(200, self._defiler_vers_solutions)
         self.racine.after(600, self._defiler_vers_solutions)
+
+    def _verif_reset(self):
+        if not self._gw_pret():
+            return
+        self.executer(commandes.reset(self.prefixe, self.var_device.get()), "Réinitialisation de l'appareil",
+                      apres=lambda c, s: self.racine.after(300, self.lancer_verification))
+
+    def _verif_ralentir(self):
+        if not self._gw_pret():
+            return
+        self.executer(commandes.delais(self.prefixe, 20000, self.var_device.get()),
+                      "Ralentissement du déplacement de la tête",
+                      apres=lambda c, s: self.racine.after(300, self.lancer_verification))
 
     def _defiler_vers_solutions(self):
         self.racine.update_idletasks()
@@ -2473,6 +2503,9 @@ class Application:
                         ". Vérifiez le câble nappe et l'alimentation du lecteur.")
         else:
             self._verif("tete", "ok", "La tête se déplace et le capteur de piste 0 répond.")
+        if self._verif_etats.get("tete") == "erreur":
+            self._verif("lecture", "saute", "Non testé : sans retour en piste 0, aucune lecture n'est possible.")
+            return self._fin_verif()
         if not getattr(self, "_rotation_ok", False):
             self._verif("lecture", "saute", "Non testé : le disque ne tourne pas.")
             return self._fin_verif()
@@ -2512,7 +2545,9 @@ class Application:
         if e.get("appareil") != "ok":
             return self._fin_verif_affichage()
         lecteur = self._verif_lecteur
-        if e.get("rotation") in ("ok", "alerte") and getattr(self, "_rotation_ok", False):
+        if e.get("tete") == "erreur" and getattr(self, "_rotation_ok", False):
+            self._noter_lecteur(lecteur, "defaut", rpm=self._verif_rpm)
+        elif e.get("rotation") in ("ok", "alerte") and getattr(self, "_rotation_ok", False):
             self._noter_lecteur(lecteur, "disquette", rpm=self._verif_rpm, sup=self._verif_support)
         elif e.get("tete") == "ok":
             self._noter_lecteur(lecteur, "vide")
