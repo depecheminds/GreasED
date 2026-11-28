@@ -11,7 +11,7 @@ import hashlib
 import os
 import zlib
 
-SYMBOLES = {"ok": ".", "fait": ".", "partiel": "?", "echec": "X"}
+SYMBOLES = {"ok": ".", "fait": ".", "relue": "~", "partiel": "~", "incomplet": "?", "echec": "X"}
 
 
 def empreintes(chemin, taille_bloc=1 << 20):
@@ -50,8 +50,8 @@ def carte_texte(etats, plage):
     for h in faces:
         lignes.append(f"  Face {h} :  " + "".join(SYMBOLES.get(etats.get((c, h)), "-") for c in range(n)))
     lignes.append("")
-    lignes.append("  .  piste lue correctement    ?  piste difficile (secteurs manquants ou relectures)")
-    lignes.append("  X  piste en échec            -  piste non lue")
+    lignes.append("  .  piste lue correctement      ~  lue après relecture")
+    lignes.append("  ?  incomplète (secteurs manquants)   X  illisible   -  non lue")
     return lignes
 
 

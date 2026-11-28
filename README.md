@@ -75,6 +75,22 @@ avertir au premier lancement (programme non signé) : « Informations complémen
   et l'image pour émulateur (`.adf`, `.st`, `.img`…), fabriquée à partir de l'archive.
 - **Rapport de lecture** (`_rapport.txt`) à côté de l'image : date, lecteur, format, résultat,
   carte des pistes, commandes, et empreintes CRC32 / MD5 / SHA-1 de chaque fichier produit.
+- **Carte des pistes animée** : chaque piste prend sa couleur pendant la lecture — lue (vert),
+  relue après nouvel essai (jaune), incomplète (orange), illisible (rouge), écrite (bleu) ;
+  le survol d'une piste indique le nombre de secteurs lus.
+- **Type de disquette mesuré** : densité (SD, DD, HD) calculée à partir du signal magnétique,
+  nombre de faces et de pistes, taille 3½" ou 5¼" déduite quand c'est possible ; un **badge**
+  dessine la disquette correspondante (3½" ou 5¼", couleur selon la densité), après une lecture
+  et sur la page de vérification. Le modèle exact du lecteur, lui, ne peut pas être connu.
+- **Identification du contenu** : après lecture ou conversion, GreasED regarde dans l'image
+  (secteur de démarrage, système de fichiers FAT12 ou AmigaDOS) et indique la machine probable
+  et les premiers fichiers (par exemple « Atari ST probable — fichiers .PRG, dossier AUTO »).
+  Si le format choisi ne correspond pas, il propose de créer l'image dans le bon format.
+- **Deviner le format d'une archive `.scp`** : pour une archive d'origine inconnue, GreasED
+  essaie les formats courants (PC, Amiga, Atari, Mac, Commodore, Apple II) sur les premières
+  pistes, retient le meilleur, identifie le contenu et propose la conversion. Rien n'est modifié.
+- **Protection anti-copie possible** : quand les mêmes secteurs manquent sur plusieurs pistes
+  consécutives, le rapport le signale et conseille de garder l'archive `.scp`.
 - **Écrire une disquette** : format présélectionné d'après l'extension et la taille de l'image,
   double confirmation.
 - **Convertir une image** : par exemple `.scp` → `.img` / `.adf` / `.hfe`.
@@ -119,8 +135,11 @@ Réglages : `%APPDATA%\GreasED\reglages.json` (Windows) ou `~/.config/GreasED/re
 | `greased/commandes.py` | validation et construction des commandes `gw` (listes d'arguments, jamais de shell) |
 | `greased/execution.py` | recherche de `gw`, exécution en arrière-plan, arrêt, réglages |
 | `greased/analyse.py` | progression, traduction des messages, fiches de dépannage |
+| `greased/carte.py`, `schemas.py` | carte animée des pistes, schéma de branchement, badges de disquette |
+| `greased/identification.py` | reconnaissance du contenu d'une image (FAT12 Atari / PC, AmigaDOS) |
+| `greased/rapport.py`, `machines.py` | rapport de lecture, machines et formats proposés |
 | `greased/formats.py`, `geometrie.py` | types d'images et profils relevés dans Greaseweazle 1.23 |
-| `.github/workflows/windows.yml` | compilation de `GreasED.exe` et publication du zip sur tag `v*` |
+| `.github/workflows/windows.yml` | compilation de `GreasED.exe` et publication du zip à chaque nouvelle version |
 | `tests/` | tests automatiques et faux `gw` simulant l'appareil |
 
 ## Tests

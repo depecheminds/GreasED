@@ -8,7 +8,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 
 from . import (VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats, icone, machines,
-               rapport, schemas)
+               rapport, schemas, identification)
 from .carte import CarteDisque
 
 TITRE = "GreasED — interface pour Greaseweazle"
@@ -943,9 +943,21 @@ class Application:
         self.l_drive.trace_add("write", lambda *a: self._maj_apercu_nom())
 
         self.suite = tk.Frame(p, background="#f0fdf4", highlightthickness=1, highlightbackground="#bbf7d0")
-        self.suite_texte = tk.Label(self.suite, text="", bg="#f0fdf4", fg="#166534", anchor="w",
+        haut = tk.Frame(self.suite, background="#f0fdf4")
+        haut.pack(fill="x", padx=14, pady=(10, 4))
+        self.suite_badge = schemas.BadgeDisquette(haut, None, "DD", fond="#f0fdf4", cote=58)
+        self.suite_badge.pack(side="left", anchor="n", padx=(0, 12))
+        colonne = tk.Frame(haut, background="#f0fdf4")
+        colonne.pack(side="left", fill="x", expand=True)
+        self.suite_texte = tk.Label(colonne, text="", bg="#f0fdf4", fg="#166534", anchor="w",
                                     justify="left", font=(self.police, 10, "bold"))
-        self.suite_texte.pack(fill="x", padx=14, pady=(10, 4))
+        self.suite_texte.pack(fill="x")
+        self.suite_infos = []
+        for coul in ("#14532d", "#14532d", "#9a3412"):
+            l = tk.Label(colonne, text="", bg="#f0fdf4", fg=coul, anchor="w", justify="left")
+            l.pack(fill="x")
+            l.bind("<Configure>", lambda e, w=l: w.configure(wraplength=max(e.width - 10, 200)))
+            self.suite_infos.append(l)
         tk.Label(self.suite, text="Et maintenant ?", bg="#f0fdf4", fg="#166534", anchor="w").pack(
             fill="x", padx=14)
         boutons = tk.Frame(self.suite, background="#f0fdf4")
@@ -958,7 +970,12 @@ class Application:
         self.bouton_suite_ecr = ttk.Button(boutons, text="⤒  L'écrire sur une autre disquette…",
                                            command=self._suite_ecrire)
         self.bouton_suite_ecr.pack(side="left")
+        self.bouton_suite_conseil = ttk.Button(boutons, text="", style="Primaire.TButton",
+                                               command=self._suite_conseil)
+        self.bouton_suite_deviner = ttk.Button(boutons, text="🔍  Deviner le format…",
+                                               command=lambda: self.deviner_format(self._fichier_lu))
         self._fichier_lu = ""
+        self._suite_ident = None
 
     def _maj_profil_lecture(self, changer_ext):
         nom = self._profil_depuis_affichage(self.l_profil_cb.get())
@@ -1182,10 +1199,22 @@ class Application:
                 self.var_statut.set(f"Lecture terminée ({produits}), mais {manque[0]} secteur(s) illisible(s).")
             elif ctx["scp"] and produits:
                 self.var_statut.set(f"Lecture terminée avec succès : {produits}.")
+        sup = analyse.support(ctx.get("sortie", ""))
+        ident = None
+        if not ctx["echec"] and formats.categorie(formats.extension(ctx["image"])) in (
+                formats.SECTEURS, formats.SECTEURS_PLUS):
+            ident = identification.identifier(ctx["image"])
+        if sup:
+            ctx["support"] = analyse.texte_support(sup) + f" ({sup['raison']})"
+            self.journaliser("Disquette : " + analyse.texte_support(sup) + ".", "info")
+        if ident:
+            ctx["identification"] = ident.resume() + (f". Fichiers : {ident.liste_fichiers(30)}"
+                                                       if ident.fichiers else "")
+            self.journaliser("Contenu : " + ident.resume() + ".", "ok")
         if ctx["rapport"] and not ctx["echec"]:
             self._ecrire_rapport(ctx)
         self._proposer_suite(ctx["image"] if os.path.exists(ctx["image"]) or not ctx["scp"] else ctx["scp"],
-                             ctx.get("sortie", ""), echec=ctx["echec"])
+                             ctx.get("sortie", ""), echec=ctx["echec"], ident=ident, sup=sup)
         if ctx["numero"]:
             self._apres_serie(ctx["numero"], ctx.get("sortie", ""), echec=ctx["echec"])
 
@@ -1199,6 +1228,7 @@ class Application:
             for m in re.finditer(r"Found (\d+) sectors of (\d+)", sortie):
                 pass
             resultat = f"complet — {m.group(1)} secteurs sur {m.group(2)}" if m else "terminé (flux capturé)"
+        motif = analyse.motif_regulier(sortie)
         infos = [
             ("Date de la lecture", f"{ctx['debut']:%d/%m/%Y à %H:%M:%S}"),
             ("GreasED", VERSION),
@@ -1209,6 +1239,13 @@ class Application:
             ("Format", ctx["format"] + (f" (profil gw « {ctx['profil']} »)" if ctx["profil"] else "")),
             ("Résultat", resultat),
         ]
+        if ctx.get("support"):
+            infos.append(("Disquette", ctx["support"]))
+        if motif:
+            infos.append(("Remarque", motif))
+        ident = ctx.get("identification")
+        if ident:
+            infos.append(("Contenu identifié", ident))
         fichiers = [f for f in (ctx["scp"], ctx["image"]) if f]
         try:
             texte = rapport.rediger(infos, fichiers, ctx.get("etats", {}), ctx.get("plage"),
@@ -1218,12 +1255,13 @@ class Application:
         except OSError as err:
             self.journaliser(f"Impossible d'enregistrer le rapport : {err}", "erreur")
 
-    def _proposer_suite(self, chemin, sortie_lecture="", echec=False):
-        """Après une lecture réussie : ouvrir le dossier, convertir ou écrire le fichier."""
+    def _proposer_suite(self, chemin, sortie_lecture="", echec=False, ident=None, sup=None):
+        """Après une lecture réussie : ce qui a été lu, puis ouvrir, convertir ou écrire le fichier."""
         if echec or self._dernier_echec:
             self.suite.pack_forget()
             return
         self._fichier_lu = chemin
+        self._suite_ident = ident
         existe = os.path.isfile(chemin)
         incomplet = analyse.secteurs_illisibles(sortie_lecture)
         texte = (f"✔ Disquette lue : {os.path.basename(chemin)}" if existe else
@@ -1231,10 +1269,163 @@ class Application:
         if incomplet:
             texte = texte.replace("✔", "⚠") + f"  —  {incomplet[0]} secteur(s) illisible(s)"
         self.suite_texte.configure(text=texte, fg="#9a3412" if incomplet else "#166534")
+        if sup:
+            self.suite_badge.dessiner(sup["taille"], sup["densite"])
+            self.suite_badge.pack(side="left", anchor="n", padx=(0, 12), before=self.suite_texte.master)
+        else:
+            self.suite_badge.pack_forget()
+        lignes = ["Disquette : " + analyse.texte_support(sup) if sup else "",
+                  ("Contenu : " + ident.resume() + (f". Fichiers : {ident.liste_fichiers(8)}"
+                                                     if ident.fichiers else "")) if ident else "",
+                  ""]
+        conseil = None
+        choisie = machines.famille_de(self.l_profil_cb.get() or "")
+        if ident and ident.famille and ident.profil and choisie != ident.famille:
+            conseil = ident
+            lignes[2] = (f"Le contenu ressemble à une disquette {ident.systeme}, mais le format choisi est "
+                         f"celui d'une autre machine. Format conseillé : {ident.extension} "
+                         f"(profil « {ident.profil} »).")
+        for l, t in zip(self.suite_infos, lignes):
+            l.configure(text=t)
+            (l.pack if t else l.pack_forget)(fill="x")
         for b in (self.bouton_suite_conv, self.bouton_suite_ecr):
             b.state(["!disabled"] if existe else ["disabled"])
+        if conseil:
+            self.bouton_suite_conseil.configure(text=f"Créer l'image {conseil.extension} conseillée…")
+            self.bouton_suite_conseil.pack(side="left", padx=(6, 0))
+        else:
+            self.bouton_suite_conseil.pack_forget()
+        if existe and formats.categorie(formats.extension(chemin)) == formats.FLUX:
+            self.bouton_suite_deviner.pack(side="left", padx=(6, 0))
+        else:
+            self.bouton_suite_deviner.pack_forget()
         self.suite.pack(fill="x", pady=(14, 0))
         self.racine.after(80, lambda: self.suite.master.master.yview_moveto(1.0))
+
+    def _suite_conseil(self):
+        """Prépare la conversion vers le format conseillé par l'identification du contenu."""
+        ident = self._suite_ident
+        if not ident:
+            return
+        source = self._fichier_lu
+        scp = os.path.splitext(source)[0] + ".scp"
+        self._preparer_conversion(scp if os.path.exists(scp) else source, ident.profil, ident.extension)
+
+    CANDIDATS_FORMAT = [("ibm.1440", ".img"), ("ibm.720", ".img"), ("ibm.1200", ".img"), ("ibm.360", ".img"),
+                         ("amiga.amigados", ".adf"), ("amiga.amigados_hd", ".adf"), ("atarist.800", ".st"),
+                         ("atarist.880", ".st"), ("mac.800", ".img"), ("commodore.1581", ".d81"),
+                         ("commodore.1541", ".d64"), ("apple2.appledos.140", ".do")]
+
+    def deviner_format(self, scp):
+        """Essaie les formats courants sur les premières pistes d'une archive flux, puis
+        identifie le contenu avec le meilleur. Aucun fichier de l'utilisateur n'est modifié."""
+        import tempfile
+        if not self._gw_pret():
+            return
+        if not os.path.isfile(scp) or formats.categorie(formats.extension(scp)) != formats.FLUX:
+            return info(self.racine, "Archive flux nécessaire",
+                        "Choisissez d'abord une archive flux (.scp) comme fichier d'entrée.")
+        self._devine = {"scp": scp, "dossier": tempfile.mkdtemp(prefix="greased-format-"),
+                        "scores": [], "rang": 0}
+        self._silencieux = True
+        self.journaliser("Recherche du format : essai des formats courants sur les pistes 0 et 1…", "titre")
+        self._devine_suivant()
+
+    def _devine_suivant(self):
+        d = self._devine
+        if d["rang"] >= len(self.CANDIDATS_FORMAT):
+            return self._devine_complet()
+        profil, ext = self.CANDIDATS_FORMAT[d["rang"]]
+        d["rang"] += 1
+        sortie = os.path.join(d["dossier"], f"essai{d['rang']}{ext}")
+        try:
+            args = commandes.convertir(self.prefixe, d["scp"], sortie, profil, cylindres="0-1")
+        except commandes.ErreurParametre:
+            return self._devine_suivant()
+        self.executer(args, f"Recherche du format ({d['rang']}/{len(self.CANDIDATS_FORMAT)}) : {profil}",
+                      apres=lambda code, s, p=profil, e=ext: self._devine_score(p, e, s))
+
+    def _devine_score(self, profil, ext, sortie):
+        if self._dernier_arret:
+            import shutil
+            self._silencieux = False
+            shutil.rmtree(self._devine["dossier"], ignore_errors=True)
+            return self.journaliser("Recherche du format interrompue.", "alerte")
+        lus = attendus = 0
+        meilleur = {}
+        for l in sortie.splitlines():
+            sp = analyse.secteurs_piste(l)
+            if sp:
+                cle = sp[:2]
+                if sp[3] >= meilleur.get(cle, (0, 0))[1]:
+                    meilleur[cle] = (max(sp[2], meilleur.get(cle, (0, 0))[0]), sp[3])
+        for a, b in meilleur.values():
+            lus, attendus = lus + a, attendus + b
+        if attendus:
+            self._devine["scores"].append((lus / attendus, lus, profil, ext))
+        self._devine_suivant()
+
+    def _devine_complet(self):
+        d = self._devine
+        scores = sorted(d["scores"], reverse=True)
+        if not scores or scores[0][0] < 0.5:
+            self._devine_fin(None, None, scores)
+            return
+        taux, _, profil, ext = scores[0]
+        sortie = os.path.join(d["dossier"], "complet" + ext)
+        try:
+            args = commandes.convertir(self.prefixe, d["scp"], sortie, profil)
+        except commandes.ErreurParametre:
+            return self._devine_fin(scores[0], None, scores)
+        self.executer(args, f"Recherche du format : décodage complet avec {profil}",
+                      apres=lambda code, s: self._devine_fin(scores[0], sortie, scores))
+
+    def _devine_fin(self, meilleur, image, scores):
+        import shutil
+        self._silencieux = False
+        d = self._devine
+        ident = identification.identifier(image) if image else None
+        shutil.rmtree(d["dossier"], ignore_errors=True)
+        if not meilleur:
+            texte = ("Aucun des formats courants ne décode cette archive. Elle provient peut-être d'une "
+                     "machine plus rare, d'une disquette protégée ou d'une disquette vierge. Elle reste "
+                     "utilisable telle quelle (émulateurs acceptant le .scp, écriture sur disquette).")
+            self.journaliser("Recherche du format : aucun format courant reconnu.", "alerte")
+            return Dialogue(self.racine, "Deviner le format", texte)
+        taux, _, profil, ext = meilleur
+        if ident and ident.profil:
+            profil, ext = ident.profil, ident.extension
+        e = machines.entree(profil)
+        fam = machines.famille(machines.famille_de(profil))
+        nom_format = f"{fam[1]} — {e[1]}" if e and fam else profil
+        lignes = [f"Format probable : {nom_format}",
+                  f"Profil Greaseweazle : {profil}   ·   image conseillée : {ext}",
+                  f"Sur les pistes 0 et 1, {round(taux * 100)} % des secteurs attendus ont été décodés avec ce format."]
+        if ident:
+            lignes.append("")
+            lignes.append("Contenu : " + ident.resume() + ".")
+            if ident.fichiers:
+                lignes.append("Fichiers : " + ident.liste_fichiers(20))
+        autres = [f"{p} : {round(t * 100)} %" for t, _, p, _ in scores[1:4] if t > 0]
+        if autres:
+            lignes += ["", "Autres formats essayés : " + ", ".join(autres)]
+        lignes += ["", "C'est une estimation : vérifiez qu'elle correspond à la disquette d'origine."]
+        self.journaliser(f"Recherche du format : {nom_format} ({profil}).", "ok")
+        choix = Dialogue(self.racine, "Format probable de l'archive", "\n".join(lignes),
+                         boutons=(("Fermer", False), (f"Créer l'image {ext}…", True))).resultat
+        if choix:
+            self._preparer_conversion(d["scp"], profil, ext)
+
+    def _preparer_conversion(self, entree, profil, ext):
+        self.c_entree.set(entree)
+        self.c_dossier.set(os.path.dirname(entree))
+        self.c_nom.set(os.path.splitext(os.path.basename(entree))[0])
+        if ext in formats.extensions_creables():
+            self.c_ext_cb.set(formats.libelle_extension(ext))
+        if profil:
+            self.c_profil_cb.set(profil)
+        self._maj_conversion()
+        self.onglets.select(2)
 
     def _suite_convertir(self):
         f = self._fichier_lu
@@ -1498,6 +1689,12 @@ class Application:
         self.c_profil_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_conversion())
         self.c_aide = explication(c, "")
         self.c_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        self.c_bouton_deviner = ttk.Button(c, text="🔍  Deviner le format de l'archive",
+                                           command=lambda: self.deviner_format(self.c_entree.get().strip()))
+        self.c_bouton_deviner.grid(row=2, column=0, sticky="w", pady=(8, 0))
+        explication(c, "Pour une archive .scp dont on ignore l'origine : GreasED essaie les formats courants "
+                    "sur les premières pistes et identifie le contenu. Rien n'est modifié.").grid(
+            row=3, column=0, columnspan=2, sticky="we", pady=(2, 0))
 
         a = self._cadre_avance(p)
         self.c_cyl, self.c_faces, self.c_pas = tk.StringVar(), tk.StringVar(), tk.StringVar(value="1")
@@ -1583,7 +1780,15 @@ class Application:
             recap.insert(0, f"⚠ Le fichier {os.path.basename(args[-1])} existe déjà et sera remplacé.\n")
         if question(self.racine, "Récapitulatif de la conversion", "\n".join(recap), oui="Convertir"):
             self.config["ext_conversion"] = ext
-            self.executer(args, "Conversion de l'image")
+
+            def apres(code, sortie, image=args[-1]):
+                if self._dernier_echec:
+                    return
+                ident = identification.identifier(image)
+                if ident:
+                    self.journaliser("Contenu : " + ident.resume() + (f". Fichiers : {ident.liste_fichiers(10)}"
+                                                                      if ident.fichiers else ""), "ok")
+            self.executer(args, "Conversion de l'image", apres=apres)
 
     # -- Onglet Appareil et outils ------------------------------------------------------------
     def _onglet_appareil(self):
@@ -1926,7 +2131,24 @@ class Application:
         ], False),
     }
 
+    def _afficher_support_verif(self, sup):
+        c = ttk.LabelFrame(self.verif_page, text="  ·  Disquette insérée  ", padding=(14, 8, 14, 10),
+                           style="Carte.TLabelframe")
+        c.pack(fill="x", pady=(0, 10))
+        self.verif_support_carte = c
+        schemas.BadgeDisquette(c, sup["taille"], sup["densite"], fond=CARTE, cote=64).pack(side="left", padx=(0, 14))
+        col = ttk.Frame(c)
+        col.pack(side="left", fill="x", expand=True)
+        ttk.Label(col, text=(lambda t: t[:1].upper() + t[1:])(analyse.texte_support(sup)), font=(self.police, 11, "bold")).pack(anchor="w")
+        d = explication(col, f"Mesuré sur la piste 0 : {round(sup['flux_ms'])} transitions magnétiques par "
+                        f"milliseconde (environ 200 pour une double densité, 400 pour une haute densité). "
+                        f"Taille : {sup['raison']}.")
+        d.pack(fill="x", anchor="w")
+
     def _afficher_solutions(self):
+        if getattr(self, "verif_support_carte", None) is not None:
+            self.verif_support_carte.destroy()
+            self.verif_support_carte = None
         if self.verif_solutions is not None:
             self.verif_solutions.destroy()
             self.verif_solutions = None
@@ -1934,6 +2156,9 @@ class Application:
                      if self._verif_etats.get(k) == "erreur"]
         autre = getattr(self, "_verif_autre_lecteur", None)
         firmware = getattr(self, "_verif_firmware_dispo", None)
+        sup = getattr(self, "_verif_support", None)
+        if sup:
+            self._afficher_support_verif(sup)
         if not problemes and not autre and not firmware:
             return
         titre = "Mise à jour disponible" if firmware and not problemes and not autre else "Solutions à vérifier"
@@ -2018,6 +2243,8 @@ class Application:
         self._verif_etats = {}
         self._verif_autre_lecteur = None
         self._verif_firmware_dispo = None
+        self._verif_support = None
+        self._verif_rpm = None
         self._verif_lecteur_demande = self.v_drive.get()
         self._verif_lecteur = self.v_drive.get()
         if self.verif_solutions is not None:
@@ -2091,6 +2318,7 @@ class Application:
     def _verif_apres_rpm_autre(self, code, sortie):
         rpm = analyse.vitesse_mediane(sortie)
         if rpm is not None:
+            self._verif_rpm = rpm
             self._verif_autre_lecteur = self._verif_essai
             self._verif_lecteur = self._verif_essai
             niveau, texte = analyse.verdict_vitesse(rpm)
@@ -2114,6 +2342,7 @@ class Application:
             niveau, texte = analyse.verdict_vitesse(rpm)
             self._verif("rotation", niveau, texte)
             self._rotation_ok = True
+            self._verif_rpm = rpm
         self._verif_suite_tete()
 
     def _verif_suite_tete(self):
@@ -2153,7 +2382,11 @@ class Application:
         for ligne in sortie.splitlines():
             piste = analyse.etat_piste(ligne) or piste
         if piste and code == 0 and not analyse.echec_detecte(sortie):
-            self._verif("lecture", "ok", "Le signal magnétique de la piste 0 a été lu correctement.")
+            self._verif_support = analyse.support(sortie, rpm=getattr(self, "_verif_rpm", None))
+            texte = "Le signal magnétique de la piste 0 a été lu correctement."
+            if self._verif_support:
+                texte += " Disquette insérée : " + analyse.texte_support(self._verif_support) + "."
+            self._verif("lecture", "ok", texte)
         else:
             fiches = analyse.diagnostiquer(sortie)
             self._verif("lecture", "erreur", "Échec de la lecture" +
@@ -2388,6 +2621,7 @@ class Application:
         self._debut_op = time.monotonic()
         self.sortie_courante = []
         self.etats_pistes = {}
+        self.suivi = analyse.SuiviPistes()
         self._plage_courante = None
         self.progression = analyse.Progression()
         self._titre = titre
@@ -2442,14 +2676,19 @@ class Application:
         if plage:
             self.carte.preparer(*plage)
             self._plage_courante = plage
-        piste = analyse.etat_piste(ligne)
+        piste = self.suivi.lire_ligne(ligne)
         if piste:
             tr_piste = analyse.traduire(ligne)
-            self.carte.marquer(*piste, detail=tr_piste[0] if tr_piste else None)
+            detail = tr_piste[0] if tr_piste else None
+            lus = self.suivi.secteurs.get(piste[:2])
+            if detail and lus and piste[2] in ("incomplet", "echec"):
+                detail += f" ({lus[0]} secteur(s) lu(s) sur {lus[1]})"
+            self.carte.marquer(*piste, detail=detail)
             self.etats_pistes[piste[:2]] = piste[2]
         if ligne.strip() == "All tracks verified":
             self.carte.tout_verifie()
             self.etats_pistes = {k: ("ok" if v == "fait" else v) for k, v in self.etats_pistes.items()}
+            self.suivi.etats = dict(self.etats_pistes)
         tr = analyse.traduire(ligne)
         if tr:
             self.journaliser(tr[0], tr[1])
@@ -2470,11 +2709,11 @@ class Application:
         if not faites:
             return self.progression.texte()
         morceaux = [f"{min(faites, total)}/{total} pistes" if total else f"{faites} pistes"]
-        difficiles, echecs = etats.count("partiel"), etats.count("echec")
-        if difficiles:
-            morceaux.append(f"{difficiles} difficile{'s' if difficiles > 1 else ''}")
-        if echecs:
-            morceaux.append(f"{echecs} échec{'s' if echecs > 1 else ''}")
+        for etat, sing, plur in (("relue", "relue", "relues"), ("incomplet", "incomplète", "incomplètes"),
+                                 ("echec", "illisible", "illisibles")):
+            n = etats.count(etat)
+            if n:
+                morceaux.append(f"{n} {plur if n > 1 else sing}")
         ecoule = time.monotonic() - getattr(self, "_debut_op", time.monotonic())
 
         def duree(sec):
@@ -2533,14 +2772,20 @@ class Application:
             detail = f"{manquants} secteur(s) illisible(s)" + (f" sur {total}" if total else "")
             self.barre["value"] = 1000
             self.var_statut.set(f"{self._titre} : terminé, mais {detail}.")
-            self.journaliser(f"⚠ Terminé avec {detail}. Les pistes concernées sont en rouge sur la carte.",
-                             "alerte")
+            self.journaliser(f"⚠ Terminé avec {detail}. Les pistes concernées sont en orange ou rouge "
+                             "sur la vue disquette.", "alerte")
             fiches = analyse.diagnostiquer(sortie)
             self._afficher_depannage(fiches)
-            Dialogue(self.racine, f"{self._titre} — lecture incomplète",
-                     f"Le fichier a été créé, mais {detail} : leur contenu manque dans l'image.\n\n"
-                     "Les pistes en rouge sur la carte, en bas à droite, sont celles qui posent problème.\n\n"
-                     + "\n\n".join(analyse.texte_fiche(f) for f in fiches), hauteur=16)
+            motif = analyse.motif_regulier(sortie)
+            if motif:
+                self.journaliser("Motif régulier : protection anti-copie possible (voir le rapport).", "alerte")
+            if not getattr(self, "_silencieux", False):
+                Dialogue(self.racine, f"{self._titre} — lecture incomplète",
+                         f"Le fichier a été créé, mais {detail} : leur contenu manque dans l'image.\n\n"
+                         "Les pistes en orange ou en rouge sur la vue disquette, en bas à droite, sont celles "
+                         "qui posent problème ; survolez-les pour le détail.\n\n"
+                         + (motif + "\n\n" if motif else
+                            "\n\n".join(analyse.texte_fiche(f) for f in fiches)), hauteur=16)
         else:
             self.barre["value"] = 1000
             self.var_statut.set(f"{self._titre} : terminé avec succès.")

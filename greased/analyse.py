@@ -94,8 +94,14 @@ class Progression:
 
 def etat_piste(ligne):
     """(cylindre, face, état) pour une ligne « Tc.h: … », sinon None.
-    États : « ok » (lue), « partiel » (secteurs manquants / nouvelle tentative),
-    « echec », « fait » (écrite, effacée, convertie ou flux capturé)."""
+
+    États :
+      « ok »        piste lue du premier coup ;
+      « relue »     tous les secteurs lus, mais après une ou plusieurs relectures ;
+      « partiel »   lecture en cours de reprise (des secteurs manquent pour l'instant) ;
+      « incomplet » abandon avec une partie des secteurs seulement ;
+      « echec »     abandon sans aucun secteur lu, ou vérification d'écriture impossible ;
+      « fait »      écrite, effacée, convertie, ou flux capturé sans décodage."""
     s = ligne.strip()
     m = re.search(r"Failed to verify Track (\d+)\.(\d+)", s)
     if m:
@@ -105,18 +111,157 @@ def etat_piste(ligne):
         return None
     c, h, reste = int(m.group(1)), int(m.group(2)), m.group(3)
     if reste.startswith("Giving up"):
-        etat = "echec"
+        etat = "incomplet"
     elif "Verify Failure" in reste or reste.startswith("WARNING"):
         etat = "partiel"
     else:
         sec = re.search(r"\((\d+)/(\d+) sectors\)", reste)
         if sec:
-            etat = "ok" if sec.group(1) == sec.group(2) else "partiel"
+            if sec.group(1) != sec.group(2):
+                etat = "partiel"
+            else:
+                etat = "relue" if "(Retry #" in reste else "ok"
         elif reste.startswith(("Raw Flux", "Flux")):
             etat = "ok"
         else:
             etat = "fait"
     return c, h, etat
+
+
+def secteurs_piste(ligne):
+    """(cylindre, face, secteurs lus, secteurs attendus) d'une ligne de décodage, sinon None."""
+    m = _RE_PISTE.match(ligne.strip())
+    if not m:
+        return None
+    sec = re.search(r"\((\d+)/(\d+) sectors\)", m.group(3))
+    if not sec:
+        return None
+    return int(m.group(1)), int(m.group(2)), int(sec.group(1)), int(sec.group(2))
+
+
+class SuiviPistes:
+    """État final de chaque piste, en tenant compte des lignes successives d'une même piste."""
+
+    def __init__(self):
+        self.etats = {}
+        self.secteurs = {}   # (c, h) -> (lus, attendus) d'après la dernière lecture
+        self.relues = set()
+
+    def lire_ligne(self, ligne):
+        """Met à jour et renvoie (c, h, état) pour la piste concernée, sinon None."""
+        p = etat_piste(ligne)
+        if not p:
+            return None
+        c, h, etat = p
+        sp = secteurs_piste(ligne)
+        if sp:
+            self.secteurs[(c, h)] = sp[2:]
+        if "(Retry #" in ligne:
+            self.relues.add((c, h))
+        if etat == "incomplet" and self.secteurs.get((c, h), (1, 1))[0] == 0:
+            etat = "echec"
+        if etat == "ok" and (c, h) in self.relues:
+            etat = "relue"
+        self.etats[(c, h)] = etat
+        return c, h, etat
+
+    def compte(self):
+        v = list(self.etats.values())
+        return {e: v.count(e) for e in ("ok", "relue", "partiel", "incomplet", "echec", "fait")}
+
+
+def support(sortie, rpm=None):
+    """Caractéristiques de la disquette déduites des mesures de Greaseweazle.
+
+    Renvoie un dict : densite (« SD », « DD », « HD », « ED »), flux_ms (transitions
+    magnétiques par milliseconde, médiane des premières pistes), rpm (mesuré ou déduit de la
+    durée des tours), faces (« double », « simple » ou None si inconnu), pistes (dernière
+    piste contenant des secteurs, ou None), taille (« 5¼ », « 3½ » ou None si indéterminé),
+    raison (explication de la taille). None si aucune mesure n'est disponible."""
+    revs = None
+    m = re.search(r"^Reading \S+ revs=(\d+)", sortie, re.M)
+    if m:
+        revs = int(m.group(1))
+    debits, periodes = [], []
+    for m in re.finditer(r"^T(\d+)\.(\d+):.*?\((\d+) flux in ([\d.]+)ms\)(.*)$", sortie, re.M):
+        c, n, ms, reste = int(m.group(1)), int(m.group(3)), float(m.group(4)), m.group(5)
+        if ms <= 0 or c > 20 or "Retry" in reste:
+            continue
+        debits.append(n / ms)
+        if revs:
+            periodes.append(ms / revs)
+    if not debits:
+        return None
+    debits.sort()
+    flux_ms = debits[len(debits) // 2]
+    densite = "SD" if flux_ms < 150 else "DD" if flux_ms < 300 else "HD" if flux_ms < 600 else "ED"
+    if rpm is None and periodes:
+        periodes.sort()
+        p = periodes[len(periodes) // 2]
+        if 140 < p < 220:           # un tour : 200 ms à 300 tours/min, 166 ms à 360
+            rpm = 60000 / p
+    secteurs = {}
+    for m in re.finditer(r"^T(\d+)\.(\d+): .*?\((\d+)/(\d+) sectors\)", sortie, re.M):
+        cle = (int(m.group(1)), int(m.group(2)))
+        secteurs[cle] = max(secteurs.get(cle, 0), int(m.group(3)))
+    faces = pistes = None
+    if secteurs:
+        avec = {k for k, v in secteurs.items() if v > 0}
+        if any(h == 1 for _, h in secteurs):
+            faces = "double" if any(h == 1 for _, h in avec) else "simple"
+        pistes = max((c for c, _ in avec), default=None)
+    taille, raison = None, "la taille (3½\" ou 5¼\") ne peut pas être déduite de ces mesures"
+    probable = False
+    if rpm and abs(rpm - 360) <= 9:
+        taille, raison = "5¼", "le disque tourne à 360 tours/min (lecteur 5¼\" haute densité)"
+    elif rpm and abs(rpm - 300) <= 8 and densite == "HD":
+        taille, raison = "3½", "haute densité à 300 tours/min : disquette 3½\""
+    elif pistes is not None and pistes <= 42 and densite in ("SD", "DD"):
+        taille, raison = "5¼", f"seules les pistes 0 à {pistes} contiennent des données (format 40 pistes)"
+    elif (pistes is not None and pistes >= 76 and densite == "DD" and rpm and abs(rpm - 300) <= 8):
+        taille, raison = "3½", ("80 pistes en double densité à 300 tours/min : presque toujours une 3½\" "
+                                "(les 5¼\" 80 pistes en double densité sont rares)")
+        probable = True
+    return {"densite": densite, "flux_ms": flux_ms, "rpm": rpm, "faces": faces, "pistes": pistes,
+            "taille": taille, "raison": raison, "probable": probable}
+
+
+def texte_support(sup):
+    noms = {"SD": "simple densité (SD)", "DD": "double densité (DD)", "HD": "haute densité (HD)",
+            "ED": "extra-haute densité (ED)"}
+    morceaux = [noms[sup["densite"]]]
+    if sup["faces"]:
+        morceaux.append("double face" if sup["faces"] == "double" else "une seule face utilisée")
+    if sup["pistes"] is not None:
+        morceaux.append(f"{sup['pistes'] + 1} pistes utilisées")
+    if sup["taille"]:
+        morceaux.append(f"{sup['taille']}\"" + (" probable" if sup.get("probable") else ""))
+    else:
+        morceaux.append("3½\" ou 5¼\"")
+    return ", ".join(morceaux)
+
+
+def motif_regulier(sortie):
+    """Hypothèse de protection anti-copie : secteurs manquants en même nombre sur au moins
+    3 pistes consécutives, le reste de la disquette étant lu. Renvoie un texte, sinon None."""
+    abandons = [(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                for m in re.finditer(r"^T(\d+)\.(\d+): Giving up: (\d+) sectors missing", sortie, re.M)]
+    if len(abandons) < 3:
+        return None
+    manquants = {n for _, _, n in abandons}
+    rangs = sorted(c * 2 + h for c, h, _ in abandons)
+    consecutifs = all(b - a == 1 for a, b in zip(rangs, rangs[1:]))
+    pistes = len(set(re.findall(r"^T(\d+\.\d+):", sortie, re.M)))
+    if len(manquants) == 1 and consecutifs and pistes >= 4 * len(abandons):
+        n = manquants.pop()
+        premier, dernier = min(abandons), max(abandons)
+        return (f"Les secteurs manquants suivent un motif régulier : {n} secteur(s) sur chacune de "
+                f"{len(abandons)} pistes consécutives (piste {premier[0]} face {premier[1]} à piste "
+                f"{dernier[0]} face {dernier[1]}), le reste de la disquette étant lu sans erreur. "
+                "Cela évoque une protection anti-copie volontaire plutôt qu'une disquette abîmée "
+                "(hypothèse, pas une certitude). Une image de secteurs ne peut pas reproduire ces "
+                "pistes : conservez l'archive flux .scp, qui les enregistre telles quelles.")
+    return None
 
 
 def plage_pistes(ligne):
@@ -167,7 +312,8 @@ def traduire(ligne):
         p = f"Piste {cyl}, face {face} : "
         if reste.startswith("Giving up"):
             n = re.search(r"(\d+) sectors missing", reste)
-            return (p + f"abandon, {n.group(1) if n else '?'} secteur(s) illisible(s).", "erreur")
+            return (p + f"piste incomplète, {n.group(1) if n else '?'} secteur(s) illisible(s) "
+                    "après les relectures.", "erreur")
         if reste.startswith("WARNING: Out of range"):
             return (p + "hors du profil choisi — piste copiée sans décodage ou ignorée.", "alerte")
         if reste.startswith("Erasing Track"):

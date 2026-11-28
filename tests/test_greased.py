@@ -145,7 +145,7 @@ class TestAnalyse(unittest.TestCase):
                          (3, 1, "ok"))
         self.assertEqual(analyse.etat_piste("T41.0: IBM MFM (16/18 sectors) from Raw Flux (1 flux in 2ms)"),
                          (41, 0, "partiel"))
-        self.assertEqual(analyse.etat_piste("T41.0: Giving up: 2 sectors missing"), (41, 0, "echec"))
+        self.assertEqual(analyse.etat_piste("T41.0: Giving up: 2 sectors missing"), (41, 0, "incomplet"))
         self.assertEqual(analyse.etat_piste("T5.0: Writing Track (Flux: 200.0ms period)"), (5, 0, "fait"))
         self.assertEqual(analyse.etat_piste("Failed to verify Track 3.0"), (3, 0, "echec"))
         self.assertIsNone(analyse.etat_piste("Format ibm.1440"))
@@ -194,6 +194,112 @@ class TestMachines(unittest.TestCase):
         self.assertEqual(machines.extension_conseillee("commodore.1541"), ".d64")
 
 
+class TestSortieReelle(unittest.TestCase):
+    """Sorties réelles de Greaseweazle 1.23 (V4.1, firmware 1.6), relevées lors des premiers tests."""
+
+    def _lire(self, nom):
+        with open(os.path.join(RACINE, "tests", "donnees", nom), encoding="utf-8") as f:
+            return f.read()
+
+    def test_atarist_protection(self):
+        sortie = self._lire("sortie_reelle_atarist720.txt")
+        suivi = analyse.SuiviPistes()
+        p = analyse.Progression()
+        for l in sortie.splitlines():
+            suivi.lire_ligne(l)
+            p.lire_ligne(l)
+        self.assertEqual(p.total, 160)
+        self.assertEqual(suivi.compte()["ok"], 154)
+        self.assertEqual(suivi.compte()["incomplet"], 6)
+        self.assertEqual(analyse.secteurs_illisibles(sortie), (6, 1440))
+        self.assertIn("protection", analyse.motif_regulier(sortie))
+        self.assertFalse(analyse.echec_detecte(sortie))
+
+    def test_flux_brut(self):
+        sortie = self._lire("sortie_reelle_flux.txt")
+        suivi = analyse.SuiviPistes()
+        p = analyse.Progression()
+        for l in sortie.splitlines():
+            suivi.lire_ligne(l)
+            p.lire_ligne(l)
+        self.assertEqual(p.total, 164)
+        self.assertEqual(suivi.compte()["ok"], 164)
+        self.assertIsNone(analyse.secteurs_illisibles(sortie))
+        self.assertIsNone(analyse.motif_regulier(sortie))
+
+    def test_pas_de_motif_si_dispersé(self):
+        sortie = "\n".join(f"T{c}.0: IBM MFM (9/9 sectors) from Raw Flux (1 flux in 2ms)" for c in range(80))
+        sortie += "\nT5.0: Giving up: 1 sectors missing\nT40.1: Giving up: 3 sectors missing\nT70.0: Giving up: 1 sectors missing"
+        self.assertIsNone(analyse.motif_regulier(sortie))
+
+
+def _image_fat12(debut, oem, fichiers, taille=737280, spt=9):
+    """Image FAT12 minimale : secteur de démarrage + racine avec les fichiers donnés."""
+    import struct
+    d = bytearray(taille)
+    d[0:3] = debut
+    d[3:11] = oem
+    struct.pack_into("<HBHBHHBHHH", d, 11, 512, 2, 1, 2, 112, taille // 512, 0xF9, 3, spt, 2)
+    racine = (1 + 2 * 3) * 512
+    for i, (nom, dossier) in enumerate(fichiers):
+        base, _, ext = nom.partition(".")
+        e = racine + i * 32
+        d[e:e + 11] = (base.ljust(8) + ext.ljust(3)).encode("ascii")
+        d[e + 11] = 0x10 if dossier else 0x20
+        struct.pack_into("<I", d, e + 28, 0 if dossier else 1234)
+    return bytes(d)
+
+
+class TestIdentification(unittest.TestCase):
+
+    def _ecrire(self, nom, contenu):
+        f = os.path.join(tempfile.mkdtemp(), nom)
+        with open(f, "wb") as h:
+            h.write(contenu)
+        return f
+
+    def test_atari(self):
+        from greased import identification as I
+        f = self._ecrire("a.st", _image_fat12(b"\x60\x38\x00", b"\x00" * 5 + b"\x85\xed\x55",
+                                              [("JEU.PRG", False), ("AUTO", True)]))
+        r = I.identifier(f)
+        self.assertEqual(r.systeme, "Atari ST")
+        self.assertEqual((r.profil, r.extension), ("atarist.720", ".st"))
+        self.assertIn("AUTO/", r.liste_fichiers())
+
+    def test_pc(self):
+        from greased import identification as I
+        f = self._ecrire("p.img", _image_fat12(b"\xeb\x3c\x90", b"MSDOS5.0", [("COMMAND.COM", False)],
+                                               taille=1474560, spt=18))
+        r = I.identifier(f)
+        self.assertTrue(r.systeme.startswith("PC"))
+        self.assertEqual(r.profil, "ibm.1440")
+
+    def test_amiga(self):
+        import struct
+        from greased import identification as I
+        d = bytearray(901120)
+        d[0:4] = b"DOS\x01"
+        racine = 880 * 512
+        struct.pack_into(">I", d, racine, 2)
+        struct.pack_into(">i", d, racine + 508, 1)
+        d[racine + 432] = 8
+        d[racine + 433:racine + 441] = b"Workbench"[:8]
+        struct.pack_into(">I", d, racine + 24, 881)
+        e = 881 * 512
+        d[e + 432] = 1
+        d[e + 433:e + 434] = b"C"
+        struct.pack_into(">i", d, e + 508, 2)
+        r = I.identifier(self._ecrire("w.adf", bytes(d)))
+        self.assertEqual(r.systeme, "Amiga")
+        self.assertEqual(r.volume, "Workbenc")
+        self.assertEqual(r.fichiers, [("C", None)])
+
+    def test_inconnu(self):
+        from greased import identification as I
+        self.assertIsNone(I.identifier(self._ecrire("x.img", bytes(737280))))
+
+
 class TestRapport(unittest.TestCase):
 
     def test_empreintes(self):
@@ -210,7 +316,7 @@ class TestRapport(unittest.TestCase):
 
     def test_carte_et_texte(self):
         from greased import rapport
-        etats = {(0, 0): "ok", (0, 1): "ok", (1, 0): "partiel", (2, 1): "echec"}
+        etats = {(0, 0): "ok", (0, 1): "ok", (1, 0): "incomplet", (2, 1): "echec"}
         lignes = rapport.carte_texte(etats, (3, [0, 1]))
         self.assertTrue(any(l.startswith("  Face 0 :  .?--") for l in lignes))
         self.assertTrue(any(l.startswith("  Face 1 :  .-X-") for l in lignes))

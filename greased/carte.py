@@ -13,8 +13,10 @@ import tkinter as tk
 
 FOND = "#0b1220"
 ATTENTE = "#1e293b"
-COULEURS = {"ok": "#22c55e", "partiel": "#f59e0b", "echec": "#ef4444", "fait": "#60a5fa"}
-LIBELLES = (("ok", "lue"), ("partiel", "difficile"), ("echec", "échec"), ("fait", "écrite / effacée"))
+COULEURS = {"ok": "#22c55e", "relue": "#eab308", "partiel": "#eab308", "incomplet": "#f97316",
+            "echec": "#ef4444", "fait": "#60a5fa"}
+LIBELLES = (("ok", "lue"), ("relue", "relue"), ("incomplet", "incomplète"), ("echec", "illisible"),
+            ("fait", "écrite"))
 TEXTE = "#94a3b8"
 TETE = "#a5b4fc"
 
@@ -144,7 +146,7 @@ class CarteDisque(tk.Canvas):
         # Les pistes à problème sont soulignées d'un trait plus épais, pour rester visibles.
         if (c, h) in self.renforts:
             self.delete(self.renforts.pop((c, h)))
-        if etat in ("partiel", "echec"):
+        if etat in ("incomplet", "echec"):
             x, y = self.centres[h]
             r = self._rayon(c)
             self.renforts[(c, h)] = self.create_oval(x - r, y - r, x + r, y + r, outline=COULEURS[etat], width=2.5)
@@ -173,7 +175,8 @@ class CarteDisque(tk.Canvas):
                 c = int((self.R_EXT - r) / self._pas())
                 c = min(max(c, 0), self.cyl_max)
                 texte = self.details.get((c, h)) or {
-                    "ok": "lue", "partiel": "difficile", "echec": "échec", "fait": "traitée"}.get(
+                    "ok": "lue", "relue": "lue après relecture", "partiel": "relecture en cours",
+                    "incomplet": "incomplète", "echec": "illisible", "fait": "traitée"}.get(
                     self.etats.get((c, h)), "pas encore lue")
                 if not texte.lower().startswith("piste"):
                     texte = f"Piste {c}, face {h} : {texte}"

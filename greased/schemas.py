@@ -99,3 +99,41 @@ def fenetre_schema(parent, lecteur_actif=None):
     tk.Button(f, text="Fermer", command=f.destroy).pack(anchor="e", padx=16, pady=(0, 14))
     f.bind("<Escape>", lambda e: f.destroy())
     return f
+
+
+COULEURS_DENSITE = {"SD": "#64748b", "DD": "#2563eb", "HD": "#4f46e5", "ED": "#9333ea"}
+
+
+class BadgeDisquette(tk.Canvas):
+    """Petit dessin de disquette (3½", 5¼" ou indéterminée) portant sa densité."""
+
+    def __init__(self, parent, taille=None, densite="DD", fond="#ffffff", cote=64):
+        super().__init__(parent, width=cote, height=cote, background=fond, highlightthickness=0)
+        self.cote = cote
+        self.dessiner(taille, densite)
+
+    def dessiner(self, taille, densite):
+        self.delete("all")
+        k = self.cote / 64
+        coul = COULEURS_DENSITE.get(densite, "#2563eb")
+        if taille == "3½":
+            self.create_polygon(6*k, 4*k, 52*k, 4*k, 60*k, 12*k, 60*k, 60*k, 6*k, 60*k, fill="#1e293b", outline="")
+            self.create_rectangle(18*k, 4*k, 46*k, 22*k, fill="#cbd5e1", outline="")      # volet métallique
+            self.create_rectangle(36*k, 7*k, 41*k, 19*k, fill="#1e293b", outline="")
+            self.create_rectangle(12*k, 30*k, 54*k, 60*k, fill="#ffffff", outline="")      # étiquette
+            if densite in ("HD", "ED"):
+                self.create_rectangle(52*k, 52*k, 57*k, 57*k, fill="#0f172a", outline="")  # trou HD
+            self.create_text(33*k, 45*k, text=densite, fill=coul, font=("TkDefaultFont", int(14*k), "bold"))
+        elif taille == "5¼":
+            self.create_rectangle(4*k, 4*k, 60*k, 60*k, fill="#111827", outline="")
+            self.create_rectangle(4*k, 4*k, 60*k, 18*k, fill="#e2e8f0", outline="")       # étiquette
+            self.create_text(32*k, 11*k, text=densite, fill=coul, font=("TkDefaultFont", int(10*k), "bold"))
+            self.create_oval(23*k, 25*k, 41*k, 43*k, fill="#374151", outline="#4b5563")   # moyeu
+            self.create_oval(28*k, 30*k, 36*k, 38*k, fill="#ffffff", outline="")
+            self.create_oval(28*k, 46*k, 36*k, 58*k, fill="#4b5563", outline="")          # fenêtre de tête
+            self.create_oval(16*k, 31*k, 19*k, 34*k, fill="#ffffff", outline="")          # trou d'index
+            self.create_rectangle(60*k - 4*k, 10*k, 60*k, 16*k, fill="#ffffff", outline="")  # encoche
+        else:
+            self.create_rectangle(6*k, 6*k, 58*k, 58*k, fill="#f1f5f9", outline="#94a3b8", dash=(3, 2))
+            self.create_text(32*k, 26*k, text=densite, fill=coul, font=("TkDefaultFont", int(13*k), "bold"))
+            self.create_text(32*k, 44*k, text="3½ ou 5¼", fill="#64748b", font=("TkDefaultFont", int(7*k)))

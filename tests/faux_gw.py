@@ -7,7 +7,7 @@ variable d'environnement FAUX_GW_SCENARIO : « ok » (défaut), « noindex »,
 « lecteur_b » (le lecteur ne répond qu'en B : branché sur le connecteur du milieu),
 « firmware » (une nouvelle version du firmware est signalée).
 """
-import os
+import os, re
 import sys
 import time
 
@@ -70,20 +70,23 @@ def main():
         if SCENARIO == "noindex":
             P("Command Failed: No Index")
             return 0
+        flux = "92519 flux in 400.12ms" if (fmt or "").endswith("720") else "165432 flux in 400.12ms"
+        n = 9 if (fmt or "").endswith("720") else 18
         for c in range(cyls):
             for h in range(heads):
                 time.sleep(PAUSE)
                 if not fmt:
-                    P(f"T{c}.{h}: Raw Flux (165432 flux in 400.12ms)")
+                    P(f"T{c}.{h}: Raw Flux ({flux})")
                 elif SCENARIO == "secteurs" and c == 41:
-                    P(f"T{c}.{h}: IBM MFM (16/18 sectors) from Raw Flux (165432 flux in 400.12ms)")
+                    P(f"T{c}.{h}: IBM MFM ({n-2}/{n} sectors) from Raw Flux ({flux})")
                     P(f"T{c}.{h}: Giving up: 2 sectors missing")
                 else:
-                    P(f"T{c}.{h}: IBM MFM (18/18 sectors) from Raw Flux (165432 flux in 400.12ms)")
+                    P(f"T{c}.{h}: IBM MFM ({n}/{n} sectors) from Raw Flux ({flux})")
         if fmt:
             manque = 4 if SCENARIO == "secteurs" else 0
-            P(f"Found {2880 - manque} sectors of 2880 ({100 if not manque else 99}%)")
-        open(sys.argv[-1], "wb").write(b"\0" * 1024)
+            P(f"Found {160 * n - manque} sectors of {160 * n} ({100 if not manque else 99}%)")
+        source = os.environ.get("FAUX_GW_IMAGE")
+        open(sys.argv[-1], "wb").write(open(source, "rb").read() if source and fmt else b"\0" * 1024)
         return 0
     if action == "write":
         P("Writing c=0-79:h=0-1")
@@ -98,11 +101,22 @@ def main():
         P("All tracks verified")
         return 0
     if action == "convert":
-        P("Converting c=0-79:h=0-1 -> c=0-79:h=0-1")
-        for c in range(80):
+        fmt = option("--format") or ""
+        pistes = option("--tracks") or ""
+        m = re.match(r"c=(\d+)-(\d+)", pistes)
+        c0, c1 = (int(m.group(1)), int(m.group(2))) if m else (0, 79)
+        # Formats « reconnus » par le faux gw : 9 secteurs par piste en MFM PC/Atari 720 Ko
+        bon = fmt in ("", "ibm.720", "atarist.720")
+        n = 9 if fmt.endswith("720") else 18
+        P(f"Converting c={c0}-{c1}:h=0-1 -> c={c0}-{c1}:h=0-1")
+        for c in range(c0, c1 + 1):
             for h in range(2):
-                P(f"T{c}.{h}: IBM MFM (18/18 sectors) from Raw Flux (165432 flux in 400.12ms)")
-        open(sys.argv[-1], "wb").write(b"\0" * 1024)
+                P(f"T{c}.{h}: IBM MFM ({n if bon else 0}/{n} sectors) from Raw Flux (92519 flux in 400.12ms)")
+        source = os.environ.get("FAUX_GW_IMAGE")
+        if source and bon:
+            open(sys.argv[-1], "wb").write(open(source, "rb").read())
+        else:
+            open(sys.argv[-1], "wb").write(b"\0" * 1024)
         return 0
     if action == "rpm":
         if SCENARIO == "noindex" or (SCENARIO == "lecteur_b" and option("--drive") == "A"):
