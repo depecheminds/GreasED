@@ -37,6 +37,10 @@ choix est expliqué en langage courant, et rien d'irréversible ne se fait sans 
 - **Les erreurs sont traduites et expliquées** : « No Index », « Track 0 not found »… sont
   accompagnées de causes possibles et de pistes de solution.
 
+Et en cas de problème de branchement, un schéma vaut mieux qu'un long discours :
+
+![Schéma de branchement d'un lecteur sur une nappe à torsade](docs/captures/6-schema-branchement.png)
+
 ## Télécharger (Windows)
 
 Page **[Releases](../../releases)** du dépôt → fichier `GreasED-vX.Y.Z-windows.zip`.
@@ -54,6 +58,10 @@ avertir au premier lancement (programme non signé) : « Informations complémen
   outils `gw`, appareil branché, firmware, rotation du lecteur (vitesse comparée à 300 et
   360 tours/min), déplacement de la tête, lecture d'une piste (rien n'est écrit). Page affichée
   au démarrage tant qu'une vérification complète n'a pas réussi.
+- **Solutions et schéma en cas de problème** : chaque contrôle en échec affiche une liste de
+  solutions à vérifier, avec un **schéma de branchement** (nappe à torsade, connecteurs A et B,
+  broche 1, alimentation). Si le lecteur ne répond pas en A, GreasED essaie B (et inversement)
+  et propose d'utiliser le bon lecteur d'un clic.
 - **Choix du format par machine** : on choisit l'ordinateur d'origine (PC, Amiga, Atari ST,
   C64, Mac, Apple II, MSX, Thomson, BBC, Spectrum…) puis le format ; une fiche indique les
   machines concernées, le type de disquette, la géométrie et le fichier conseillé.

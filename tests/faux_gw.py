@@ -3,7 +3,8 @@
 
 Il imite les messages de Greaseweazle v1.23. Le scénario se choisit avec la
 variable d'environnement FAUX_GW_SCENARIO : « ok » (défaut), « noindex »,
-« absent », « secteurs » (secteurs illisibles), « verify » ou « track0 ».
+« absent », « secteurs » (secteurs illisibles), « verify », « track0 » ou
+« lecteur_b » (le lecteur ne répond qu'en B : branché sur le connecteur du milieu).
 """
 import os
 import sys
@@ -100,7 +101,7 @@ def main():
         open(sys.argv[-1], "wb").write(b"\0" * 1024)
         return 0
     if action == "rpm":
-        if SCENARIO == "noindex":
+        if SCENARIO == "noindex" or (SCENARIO == "lecteur_b" and option("--drive") == "A"):
             P("Command Failed: No Index")
             return 0
         for _ in range(int(option("--nr", "1"))):

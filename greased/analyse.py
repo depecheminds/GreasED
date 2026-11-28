@@ -285,13 +285,14 @@ def vitesse_mediane(sortie):
 
 def verdict_vitesse(rpm):
     """(niveau, texte) : comparaison avec les vitesses nominales 300 et 360 tours/min."""
+    def fr(x, fmt):
+        return format(x, fmt).replace(".", ",")
     for nominal, quoi in ((300, "lecteur 3½\" ou 5¼\" double densité"), (360, "lecteur 5¼\" haute densité")):
         ecart = (rpm - nominal) / nominal * 100
         if abs(ecart) <= 2.5:
-            return "ok", (f"{rpm:.1f} tours/min — normal pour un {quoi} "
-                          f"(écart {ecart:+.1f} %).").replace(".", ",")
-    return "alerte", (f"{rpm:.1f} tours/min — vitesse inhabituelle (attendu : 300 ou 360). Courroie, "
-                      "moteur ou réglage de vitesse à vérifier.").replace(".", ",")
+            return "ok", f"{fr(rpm, '.1f')} tours/min — normal pour un {quoi} (écart {fr(ecart, '+.1f')} %)."
+    return "alerte", (f"{fr(rpm, '.1f')} tours/min — vitesse inhabituelle (attendu : 300 ou 360). Courroie, "
+                      "moteur ou réglage de vitesse à vérifier.")
 
 
 def _spec_fr(spec):
@@ -338,7 +339,8 @@ DEPANNAGE = [
         ],
         "actions": [
             "Insérez une disquette, vérifiez l'alimentation 5 V/12 V du lecteur.",
-            "Essayez l'autre lettre de lecteur, puis « Mesurer la vitesse » dans Appareil et outils.",
+            "Lancez « Vérifier l'installation » : elle essaie aussi l'autre lecteur et montre le schéma "
+            "de branchement (A en bout de nappe après la torsade, B au milieu).",
         ],
     },
     {
@@ -350,7 +352,8 @@ DEPANNAGE = [
             "Capteur de piste 0 sale, tête bloquée ou mécanique grippée.",
         ],
         "actions": [
-            "Vérifiez le câblage et l'alimentation, puis la lettre de lecteur.",
+            "Vérifiez le câblage et l'alimentation, puis la lettre de lecteur (schéma dans « Vérifier "
+            "l'installation »).",
             "Écoutez si la tête se déplace au lancement ; nettoyez et lubrifiez légèrement les rails si besoin.",
         ],
     },

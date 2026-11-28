@@ -7,7 +7,8 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats, icone, machines, rapport
+from . import (VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats, icone, machines,
+               rapport, schemas)
 
 TITRE = "GreasED — interface pour Greaseweazle"
 SEPARATEUR = "─── Tous les profils disponibles ───"
@@ -108,6 +109,26 @@ def aide_repliable(parent, question, texte):
         ouvert[0] = not ouvert[0]
         if ouvert[0]:
             corps.pack(fill="x", padx=(22, 0), pady=(2, 2))
+            lien.configure(text="▾  " + question)
+        else:
+            corps.pack_forget()
+            lien.configure(text="ⓘ  " + question)
+    lien.bind("<Button-1>", basculer)
+    return cadre
+
+
+def schema_repliable(parent, question, lecteur_actif=None):
+    """Lien « ⓘ question » qui affiche ou masque le schéma de branchement."""
+    cadre = ttk.Frame(parent)
+    lien = ttk.Label(cadre, text="ⓘ  " + question, style="Lien.TLabel", cursor="hand2")
+    lien.pack(anchor="w")
+    corps = schemas.SchemaNappe(cadre, lecteur_actif=lecteur_actif)
+    ouvert = [False]
+
+    def basculer(_e=None):
+        ouvert[0] = not ouvert[0]
+        if ouvert[0]:
+            corps.pack(anchor="w", padx=(22, 0), pady=(6, 4))
             lien.configure(text="▾  " + question)
         else:
             corps.pack_forget()
@@ -716,7 +737,20 @@ class Application:
                 cb.set(lib)
         cb.bind("<<ComboboxSelected>>", lambda e: variable.set(cb.get().split(" ")[0]))
         variable.set(cb.get().split(" ")[0] if cb.get() else "A")
+        if not hasattr(self, "_selecteurs_lecteur"):
+            self._selecteurs_lecteur = []
+        self._selecteurs_lecteur.append((variable, cb))
         return cb
+
+    def utiliser_lecteur(self, code):
+        """Choisit le même lecteur dans toutes les pages."""
+        libelle = dict(formats.DRIVES).get(code)
+        for variable, cb in getattr(self, "_selecteurs_lecteur", []):
+            variable.set(code)
+            if libelle:
+                cb.set(libelle)
+        self.config["drive"] = code
+        self.journaliser(f"Lecteur {code} choisi dans toutes les pages.", "ok")
 
     def _valeurs_profils(self):
         valeurs = [lib for _, lib, _ in formats.PROFILS_COURANTS]
@@ -830,6 +864,8 @@ class Application:
                        "droit, ou un lecteur Amiga/Mac adapté, utilisez 0 ou 1. En cas de doute, essayez "
                        "A puis vérifiez avec « Mesurer la vitesse » (page Appareil et outils)."
                        ).grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        schema_repliable(c, "Voir le schéma de branchement").grid(row=2, column=0, columnspan=2,
+                                                                  sticky="we", pady=(2, 0))
 
         c = etape(p, 2, "Choisir le type de disquette (profil de format)")
         self.l_profil_cb = SelecteurProfil(c)
@@ -1278,6 +1314,8 @@ class Application:
         aide_repliable(c, "Comment savoir quel lecteur choisir ?",
                        "Même repérage que pour la lecture : A après la torsade du câble PC, B avant ; "
                        "0 ou 1 pour un bus Shugart.").grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        schema_repliable(c, "Voir le schéma de branchement").grid(row=2, column=0, columnspan=2,
+                                                                  sticky="we", pady=(2, 0))
 
         c = etape(p, 3, "Type de disquette (profil de format)")
         self.e_profil_cb = SelecteurProfil(c)
@@ -1614,6 +1652,8 @@ class Application:
                        "tours/min, un lecteur 5¼\" HD à 360 tours/min ; une valeur très différente "
                        "signale un lecteur à réviser (courroie, moteur).").grid(
             row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        schema_repliable(c, "Voir le schéma de branchement").grid(row=4, column=0, columnspan=2,
+                                                                  sticky="we", pady=(2, 0))
         self.t_drive = tk.StringVar()
         self._selecteur_lecteur(c, 1, self.t_drive)
         f = ttk.Frame(c)
@@ -1856,6 +1896,8 @@ class Application:
                        "aussitôt supprimé. La disquette n'est jamais modifiée : vous pouvez utiliser "
                        "n'importe laquelle, même sans valeur.").grid(row=2, column=0, columnspan=2,
                                                                       sticky="we", pady=(4, 0))
+        schema_repliable(c, "Comment brancher le lecteur ? (schéma)").grid(
+            row=3, column=0, columnspan=2, sticky="we", pady=(4, 0))
         c = etape(p, 2, "Contrôles")
         self.verif_lignes = {}
         for n, (cle, titre, aide) in enumerate(self.ETAPES_VERIF):
@@ -1867,6 +1909,8 @@ class Application:
             detail.grid(row=n * 2 + 1, column=1, sticky="we")
             self.verif_lignes[cle] = (icone, detail, aide)
         c.columnconfigure(1, weight=1)
+        self.verif_page = p
+        self.verif_solutions = None
         boutons, self.verif_bilan = self._cd_courant.pied()
         self.verif_bilan.configure(text="Branchez l'appareil, insérez une disquette, puis lancez la vérification.",
                                    font=(self.police, 10, "bold"))
@@ -1874,6 +1918,91 @@ class Application:
                        command=self.lancer_verification)
         b.pack(side="right")
         self.boutons_action.append(b)
+
+    SOLUTIONS = {
+        "appareil": ("L'appareil Greaseweazle ne répond pas", [
+            "Utilisez un câble USB qui transporte les données : certains câbles ne servent qu'à la charge.",
+            "Branchez l'appareil directement sur l'ordinateur, sans concentrateur USB, et essayez un autre port.",
+            "Windows : ouvrez le Gestionnaire de périphériques ; l'appareil doit apparaître dans « Ports (COM et LPT) ».",
+            "Fermez tout autre logiciel qui pourrait utiliser le port (autre fenêtre de GreasED, terminal série…).",
+            "Linux : installez la règle udev indiquée dans le wiki Greaseweazle.",
+        ], False),
+        "rotation": ("Le disque ne tourne pas, ou aucun signal d'index", [
+            "La disquette est-elle bien enfoncée ? En 5¼\", le levier est-il fermé ?",
+            "Le lecteur est-il alimenté ? Un lecteur 3½\" a besoin du 5 V, un 5¼\" du 5 V et du 12 V "
+            "(connecteur Molex ou petit connecteur Berg).",
+            "Le lecteur est-il sur le bon connecteur ? Avec une nappe à torsade : A en bout de nappe, après la "
+            "torsade ; B au connecteur du milieu (voir le schéma).",
+            "La nappe est-elle dans le bon sens ? Le fil rouge (broche 1) doit être du même côté que la broche 1 "
+            "sur le Greaseweazle et sur le lecteur.",
+            "Lecteur ancien avec cavaliers DS0-DS3 : sur une nappe PC à torsade, il doit être réglé sur DS1.",
+            "Lecteur Amiga, Mac, ou nappe sans torsade : choisissez « 0 » ou « 1 » au lieu de A / B.",
+        ], True),
+        "tete": ("La tête ne revient pas sur la piste 0", [
+            "Vérifiez le connecteur, le sens de la nappe (fil rouge = broche 1) et l'alimentation du lecteur.",
+            "Écoutez au lancement : un léger bruit de déplacement doit se produire. S'il n'y en a pas, la "
+            "mécanique est peut-être grippée (rails à nettoyer et à lubrifier très légèrement).",
+            "Le capteur de piste 0 peut être encrassé ou déréglé.",
+        ], True),
+        "lecture": ("La piste n'a pas pu être lue", [
+            "Essayez une autre disquette, en bon état.",
+            "Nettoyez les têtes du lecteur (page Appareil et outils → Nettoyer les têtes).",
+            "Vérifiez que le lecteur correspond au type de disquette (3½\" ou 5¼\").",
+        ], False),
+    }
+
+    def _afficher_solutions(self):
+        if self.verif_solutions is not None:
+            self.verif_solutions.destroy()
+            self.verif_solutions = None
+        problemes = [k for k in ("appareil", "rotation", "tete", "lecture")
+                     if self._verif_etats.get(k) == "erreur"]
+        autre = getattr(self, "_verif_autre_lecteur", None)
+        if not problemes and not autre:
+            return
+        c = ttk.LabelFrame(self.verif_page, text="  3  ·  Solutions à vérifier  ", padding=(14, 8, 14, 10),
+                           style="Carte.TLabelframe")
+        c.pack(fill="x", pady=(0, 10))
+        self.verif_solutions = c
+        if autre:
+            boite = tk.Frame(c, background="#eef2ff", highlightthickness=1, highlightbackground="#c7d2fe")
+            boite.pack(fill="x", pady=(0, 10))
+            tk.Label(boite, text=f"✔ Votre lecteur répond en « {autre} », pas en « {self._verif_lecteur_demande} ».",
+                     bg="#eef2ff", fg="#3730a3", font=(self.police, 10, "bold"), anchor="w").pack(
+                fill="x", padx=12, pady=(10, 2))
+            explication_txt = ("Il est branché sur l'autre connecteur de la nappe. Deux solutions : déplacez-le "
+                               "sur le connecteur " + ("en bout de nappe, après la torsade" if autre == "B" else
+                                                       "du milieu") + ", ou choisissez simplement "
+                               f"le lecteur « {autre} » dans GreasED.")
+            tk.Label(boite, text=explication_txt, bg="#eef2ff", fg=ENCRE, anchor="w", justify="left",
+                     wraplength=700).pack(fill="x", padx=12)
+            ttk.Button(boite, text=f"Utiliser le lecteur {autre} dans toutes les pages",
+                       style="Primaire.TButton",
+                       command=lambda: (self.utiliser_lecteur(autre), self.lancer_verification())).pack(
+                anchor="w", padx=12, pady=(8, 12))
+        schema = False
+        for cle in problemes:
+            titre, conseils, avec_schema = self.SOLUTIONS[cle]
+            ttk.Label(c, text=titre, font=(self.police, 10, "bold"), foreground="#b91c1c").pack(
+                anchor="w", pady=(4, 2))
+            for n, conseil in enumerate(conseils, 1):
+                l = ttk.Label(c, text=f"  {n}.  {conseil}", justify="left", foreground=ENCRE)
+                l.pack(fill="x", anchor="w")
+                l.bind("<Configure>", lambda e, w=l: w.configure(wraplength=max(e.width - 10, 200)))
+            schema = schema or avec_schema
+        if schema or autre:
+            ttk.Label(c, text="Schéma de branchement", font=(self.police, 10, "bold")).pack(anchor="w", pady=(10, 4))
+            schemas.SchemaNappe(c, lecteur_actif=autre or self._verif_lecteur_demande).pack(anchor="w")
+        ttk.Button(c, text="Relancer la vérification", command=self.lancer_verification).pack(anchor="w", pady=(10, 0))
+        self.racine.after(150, self._defiler_vers_solutions)
+
+    def _defiler_vers_solutions(self):
+        self.racine.update_idletasks()
+        canvas = self.verif_page.master
+        canvas.configure(scrollregion=canvas.bbox("all"))
+        hauteur = max(self.verif_page.winfo_height(), 1)
+        canvas.yview_moveto(max(self.verif_solutions.winfo_y() - 20, 0) / hauteur
+                            if self.verif_solutions is not None else 1.0)
 
     def _verif(self, cle, etat, texte=None):
         icone, detail, aide = self.verif_lignes[cle]
@@ -1887,6 +2016,12 @@ class Application:
         if self.execution is not None:
             return info(self.racine, "Opération en cours", "Attendez la fin de l'opération en cours.")
         self._verif_etats = {}
+        self._verif_autre_lecteur = None
+        self._verif_lecteur_demande = self.v_drive.get()
+        self._verif_lecteur = self.v_drive.get()
+        if self.verif_solutions is not None:
+            self.verif_solutions.destroy()
+            self.verif_solutions = None
         for cle, _, _ in self.ETAPES_VERIF:
             self._verif(cle, "attente")
         self.verif_bilan.configure(text="Vérification en cours…", fg=ACCENT)
@@ -1909,10 +2044,7 @@ class Application:
         d = dict(lignes)
         self._afficher_info(code, sortie, sans_dialogue=True)
         if absent or "Modèle" not in d:
-            self._verif("appareil", "erreur",
-                        "Appareil non trouvé. Vérifiez le câble USB (certains câbles ne servent qu'à la "
-                        "charge), rebranchez l'appareil, et sous Windows regardez s'il apparaît dans le "
-                        "Gestionnaire de périphériques (Ports COM).")
+            self._verif("appareil", "erreur", "Appareil non trouvé. Voir les solutions ci-dessous.")
             for cle in ("firmware", "rotation", "tete", "lecture"):
                 self._verif(cle, "saute", "Non testé : l'appareil ne répond pas.")
             return self._fin_verif()
@@ -1930,28 +2062,62 @@ class Application:
             return self._fin_verif()
         self._verif("rotation", "cours", "Mesure de la vitesse (3 tours)…")
         try:
-            args = commandes.rpm(self.prefixe, self.v_drive.get(), 3, self.var_device.get())
+            args = commandes.rpm(self.prefixe, self._verif_lecteur, 3, self.var_device.get())
         except commandes.ErreurParametre as err:
             self._verif("rotation", "erreur", str(err))
             return self._fin_verif()
         self.executer(args, "Vérification : rotation", apres=self._verif_apres_rpm)
 
+    AUTRE_LECTEUR = {"A": "B", "B": "A", "0": "1", "1": "0"}
+
     def _verif_apres_rpm(self, code, sortie):
         rpm = analyse.vitesse_mediane(sortie)
+        autre = self.AUTRE_LECTEUR.get(self._verif_lecteur)
+        if rpm is None and autre and self._verif_lecteur == self._verif_lecteur_demande:
+            self._verif("rotation", "cours", f"Pas de réponse en « {self._verif_lecteur} » : essai du lecteur "
+                        f"« {autre} », au cas où il serait branché sur l'autre connecteur…")
+            try:
+                args = commandes.rpm(self.prefixe, autre, 3, self.var_device.get())
+            except commandes.ErreurParametre:
+                args = None
+            if args:
+                self._verif_essai = autre
+                return self.executer(args, f"Vérification : essai du lecteur {autre}",
+                                     apres=self._verif_apres_rpm_autre)
+        self._verif_apres_rpm_final(rpm, sortie)
+
+    def _verif_apres_rpm_autre(self, code, sortie):
+        rpm = analyse.vitesse_mediane(sortie)
+        if rpm is not None:
+            self._verif_autre_lecteur = self._verif_essai
+            self._verif_lecteur = self._verif_essai
+            niveau, texte = analyse.verdict_vitesse(rpm)
+            self._verif("rotation", "alerte",
+                        f"Le lecteur ne répond pas en « {self._verif_lecteur_demande} » mais répond en "
+                        f"« {self._verif_essai} » : {texte} Voir les solutions ci-dessous.")
+            self._rotation_ok = True
+            return self._verif_suite_tete()
+        self._verif_apres_rpm_final(None, sortie)
+
+    def _verif_apres_rpm_final(self, rpm, sortie):
         if rpm is None:
             fiches = analyse.diagnostiquer(sortie)
             cause = fiches[0]["titre"] if fiches else "aucune mesure obtenue"
-            self._verif("rotation", "erreur", f"Échec : {cause}. Une disquette est-elle bien insérée ? "
-                        "Le lecteur est-il alimenté ? Est-ce le bon lecteur (A/B, 0/1) ? "
-                        "Détails dans Journal et aide → Dépannage.")
+            essai = self.AUTRE_LECTEUR.get(self._verif_lecteur_demande)
+            self._verif("rotation", "erreur", f"Échec : {cause}." +
+                        (f" Le lecteur « {essai} » a aussi été essayé, sans réponse." if essai else "") +
+                        " Voir les solutions ci-dessous.")
             self._rotation_ok = False
         else:
             niveau, texte = analyse.verdict_vitesse(rpm)
             self._verif("rotation", niveau, texte)
             self._rotation_ok = True
+        self._verif_suite_tete()
+
+    def _verif_suite_tete(self):
         self._verif("tete", "cours", "Retour de la tête sur la piste 0…")
         try:
-            args = commandes.seek(self.prefixe, self.v_drive.get(), 0, self.var_device.get())
+            args = commandes.seek(self.prefixe, self._verif_lecteur, 0, self.var_device.get())
         except commandes.ErreurParametre as err:
             self._verif("tete", "erreur", str(err))
             return self._fin_verif()
@@ -1972,7 +2138,7 @@ class Application:
         fichier = os.path.join(self._verif_temp, "test.scp")
         self._verif("lecture", "cours", "Lecture de la piste 0, face 0…")
         try:
-            args = commandes.lire(self.prefixe, fichier, self.v_drive.get(), "", revs="1",
+            args = commandes.lire(self.prefixe, fichier, self._verif_lecteur, "", revs="1",
                                   cylindres="0", faces="0", device=self.var_device.get())
         except commandes.ErreurParametre as err:
             self._verif("lecture", "erreur", str(err))
@@ -1995,6 +2161,7 @@ class Application:
 
     def _fin_verif(self):
         self._silencieux = False
+        self._afficher_solutions()
         etats = self._verif_etats.values()
         if "erreur" in etats:
             self.verif_bilan.configure(text="✖  Un problème empêche le bon fonctionnement : voir le point en "
@@ -2002,6 +2169,10 @@ class Application:
             self.journaliser("Vérification : problème détecté.", "erreur")
             if self.prefixe is not None:
                 self._etat_gw(f"Greaseweazle {self.version_gw or ''} — problème détecté", "attente")
+        elif getattr(self, "_verif_autre_lecteur", None):
+            self.verif_bilan.configure(text=f"!  Tout fonctionne, mais votre lecteur répond en "
+                                       f"« {self._verif_autre_lecteur} » : voir les solutions ci-dessous.",
+                                       fg="#b45309")
         elif "alerte" in etats:
             self.verif_bilan.configure(text="!  Tout fonctionne, avec un point à surveiller (en orange).",
                                        fg="#b45309")
@@ -2314,7 +2485,11 @@ class Application:
                 texte += ("\n\nAucune cause connue n'a été reconnue. Consultez les détails techniques "
                           "dans l'onglet « Journal et aide ».")
             if not getattr(self, "_silencieux", False):
-                Dialogue(self.racine, f"{self._titre} — échec", texte, hauteur=16)
+                branchement = any(re.search(r"No Index|Track 0", " ".join(f["motifs"])) for f in fiches)
+                boutons = ((("Voir le schéma de branchement", "schema"),) if branchement else ()) + (("OK", True),)
+                choix = Dialogue(self.racine, f"{self._titre} — échec", texte, hauteur=16, boutons=boutons).resultat
+                if choix == "schema":
+                    schemas.fenetre_schema(self.racine, lecteur_actif=self._action_lecteur(ex.args) if ex else None)
         elif analyse.secteurs_illisibles(sortie):
             manquants, total = analyse.secteurs_illisibles(sortie)
             detail = f"{manquants} secteur(s) illisible(s)" + (f" sur {total}" if total else "")
@@ -2338,6 +2513,9 @@ class Application:
                 self._afficher_depannage(fiches)
         if self._apres:
             self._apres(code, sortie)
+
+    def _action_lecteur(self, args):
+        return args[args.index("--drive") + 1] if "--drive" in args else None
 
     def _action(self, args):
         n = len(self.prefixe or [])

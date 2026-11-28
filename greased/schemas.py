@@ -1,0 +1,101 @@
+"""Schémas dessinés (originaux) pour aider au branchement du matériel."""
+
+import tkinter as tk
+
+ENCRE = "#0f172a"
+GRIS = "#64748b"
+NAPPE = "#cbd5e1"
+NAPPE_BORD = "#94a3b8"
+ROUGE = "#dc2626"
+ACCENT = "#4f46e5"
+VERT = "#16a34a"
+BOITIER = "#e2e8f0"
+
+
+class SchemaNappe(tk.Canvas):
+    """Nappe PC à torsade : Greaseweazle → connecteur du milieu (B) → torsade → bout (A)."""
+
+    LARGEUR, HAUTEUR = 700, 330
+
+    def __init__(self, parent, fond="#ffffff", lecteur_actif=None):
+        super().__init__(parent, width=self.LARGEUR, height=self.HAUTEUR, background=fond,
+                         highlightthickness=0)
+        self.fond = fond
+        self.dessiner(lecteur_actif)
+
+    def _texte(self, x, y, t, taille=9, gras=False, couleur=ENCRE, ancre="center"):
+        self.create_text(x, y, text=t, fill=couleur, anchor=ancre, justify="center",
+                         font=("TkDefaultFont", taille, "bold" if gras else "normal"))
+
+    def _connecteur(self, x, y, libelle, actif=False):
+        coul = ACCENT if actif else ENCRE
+        self.create_rectangle(x - 26, y - 13, x + 26, y + 13, fill="#334155", outline=coul,
+                              width=3 if actif else 1)
+        for i in range(8):
+            self.create_rectangle(x - 22 + i * 5.6, y - 4, x - 19 + i * 5.6, y + 4, fill="#94a3b8", width=0)
+        self._texte(x, y - 26, libelle, 9, True, coul)
+
+    def _lecteur(self, x, y, nom, legende, actif=False):
+        coul = ACCENT if actif else ENCRE
+        self.create_rectangle(x - 62, y, x + 62, y + 58, fill=BOITIER, outline=coul, width=3 if actif else 1)
+        self.create_rectangle(x - 40, y + 20, x + 40, y + 27, fill="#475569", width=0)  # fente
+        self.create_oval(x + 44, y + 40, x + 52, y + 48, fill=VERT, width=0)  # voyant
+        self._texte(x, y + 74, nom, 10, True, coul)
+        self._texte(x, y + 92, legende, 8, False, GRIS)
+
+    def dessiner(self, lecteur_actif=None):
+        self.delete("all")
+        y = 70  # hauteur de la nappe
+        # Greaseweazle
+        self.create_rectangle(10, y - 34, 128, y + 34, fill="#1e293b", outline=ENCRE)
+        self._texte(69, y - 12, "Greaseweazle", 9, True, "#ffffff")
+        self._texte(69, y + 8, "USB vers le PC", 8, False, "#cbd5e1")
+        self.create_rectangle(126, y - 13, 134, y + 13, fill="#334155", width=0)
+        # Nappe : segment droit, connecteur du milieu, torsade, connecteur du bout
+        xb, xt1, xt2, xa = 320, 410, 510, 620
+        self.create_rectangle(134, y - 9, xb - 26, y + 9, fill=NAPPE, outline=NAPPE_BORD)
+        self.create_line(134, y - 9, xb - 26, y - 9, fill=ROUGE, width=3)  # fil rouge = broche 1
+        self.create_rectangle(xb + 26, y - 9, xt1, y + 9, fill=NAPPE, outline=NAPPE_BORD)
+        self.create_line(xb + 26, y - 9, xt1, y - 9, fill=ROUGE, width=3)
+        # torsade : quelques fils croisés
+        for d in (-8, -3, 2, 7):
+            self.create_line(xt1, y + d, xt2, y - d, fill=NAPPE_BORD, width=2)
+        self.create_line(xt1, y - 9, (xt1 + xt2) / 2, y - 2, xt2, y - 9, fill=ROUGE, width=3, smooth=True)
+        self._texte((xt1 + xt2) / 2, y + 26, "torsade", 9, True, GRIS)
+        self.create_rectangle(xt2, y - 9, xa - 26, y + 9, fill=NAPPE, outline=NAPPE_BORD)
+        self.create_line(xt2, y - 9, xa - 26, y - 9, fill=ROUGE, width=3)
+        self._connecteur(xb, y, "B", lecteur_actif == "B")
+        self._connecteur(xa, y, "A", lecteur_actif == "A")
+        # Lecteurs reliés aux connecteurs
+        for x, nom, leg, code in ((xb, "Lecteur B", "au milieu de la nappe,\navant la torsade", "B"),
+                                  (xa, "Lecteur A", "en bout de nappe,\naprès la torsade", "A")):
+            self.create_line(x, y + 13, x, 140, fill=NAPPE_BORD, width=2, dash=(4, 3))
+            self._lecteur(x, 140, nom, leg, lecteur_actif == code)
+        # Alimentation
+        self.create_rectangle(90, 156, 220, 200, fill="#fef3c7", outline="#d97706")
+        self._texte(155, 167, "Alimentation", 9, True, "#92400e")
+        self._texte(155, 181, "de chaque lecteur :", 8, False, "#92400e")
+        self._texte(155, 193, "5 V (+ 12 V en 5¼\")", 8, False, "#92400e")
+        self.create_line(220, 178, xb - 64, 178, fill="#d97706", width=2, arrow="last")
+        # Légende
+        self.create_line(14, 266, 44, 266, fill=ROUGE, width=3)
+        self._texte(52, 266, "Fil rouge = broche 1 : du même côté que la broche 1 sur le Greaseweazle", 8, False,
+                    GRIS, "w")
+        self._texte(52, 282, "et sur le lecteur (souvent repérée par « 1 » ou par un petit triangle).", 8, False,
+                    GRIS, "w")
+        self._texte(14, 306, "Câble droit (sans torsade) ou lecteur Amiga / Mac : choisissez « 0 » ou « 1 »",
+                    8, False, GRIS, "w")
+        self._texte(14, 322, "au lieu de A / B.", 8, False, GRIS, "w")
+
+
+def fenetre_schema(parent, lecteur_actif=None):
+    """Fenêtre indépendante montrant le schéma de branchement."""
+    f = tk.Toplevel(parent, background="#ffffff")
+    f.title("Schéma de branchement du lecteur")
+    f.transient(parent)
+    tk.Label(f, text="Comment brancher un lecteur sur une nappe PC à torsade", bg="#ffffff",
+             fg=ENCRE, font=("TkDefaultFont", 12, "bold")).pack(anchor="w", padx=16, pady=(14, 4))
+    SchemaNappe(f, lecteur_actif=lecteur_actif).pack(padx=16, pady=(0, 8))
+    tk.Button(f, text="Fermer", command=f.destroy).pack(anchor="e", padx=16, pady=(0, 14))
+    f.bind("<Escape>", lambda e: f.destroy())
+    return f
