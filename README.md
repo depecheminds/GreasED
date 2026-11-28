@@ -84,9 +84,12 @@ avertir au premier lancement (programme non signé) : « Informations complémen
   et sur la page de vérification. Le modèle exact du lecteur, lui, ne peut pas être connu.
 - **Lecteurs détectés, toujours visibles** : la vérification cherche aussi les autres lecteurs
   du même câble (A et B, ou unités 0 à 2 du bus Shugart). Chaque lecteur trouvé s'affiche en
-  permanence dans la colonne de gauche avec son badge (3½" / 5¼", SD / DD / HD) et sa vitesse ;
+  permanence dans la colonne de gauche avec son badge (3½" / 5¼" / 3", SD / DD / HD) et sa vitesse ;
   un clic le choisit dans toutes les pages. Les informations sont conservées d'une session à
   l'autre et mises à jour après chaque lecture.
+- **Disquettes 3" (Amstrad CPC / PCW, Spectrum +3)** : badge spécifique ; en choisissant
+  « Amstrad CPC, PCW », la lecture est limitée aux pistes 0 à 41, face 0 (lecteur 3" à 40 pistes
+  et une seule tête), avec l'explication pour lire la face B en retournant la disquette.
 - **Identification du contenu** : après lecture ou conversion, GreasED regarde dans l'image
   (secteur de démarrage, système de fichiers FAT12 ou AmigaDOS) et indique la machine probable
   et les premiers fichiers (par exemple « Atari ST probable — fichiers .PRG, dossier AUTO »).

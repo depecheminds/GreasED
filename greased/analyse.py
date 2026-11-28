@@ -170,13 +170,15 @@ class SuiviPistes:
         return {e: v.count(e) for e in ("ok", "relue", "partiel", "incomplet", "echec", "fait")}
 
 
-def support(sortie, rpm=None):
+def support(sortie, rpm=None, famille=None, profil=None):
     """Caractéristiques de la disquette déduites des mesures de Greaseweazle.
 
     Renvoie un dict : densite (« SD », « DD », « HD », « ED »), flux_ms (transitions
     magnétiques par milliseconde, médiane des premières pistes), rpm (mesuré ou déduit de la
     durée des tours), faces (« double », « simple » ou None si inconnu), pistes (dernière
-    piste contenant des secteurs, ou None), taille (« 5¼ », « 3½ » ou None si indéterminé),
+    piste contenant des secteurs, ou None), taille (« 5¼ », « 3½ », « 3 » pour les disquettes
+    Amstrad / Spectrum +3, « 5¼ ou 3 », ou None si indéterminé). famille et profil (facultatifs)
+    sont ceux choisis pour la lecture : ils aident à reconnaître une disquette 3".
     raison (explication de la taille). None si aucune mesure n'est disponible."""
     revs = None
     m = re.search(r"^Reading \S+ revs=(\d+)", sortie, re.M)
@@ -210,14 +212,20 @@ def support(sortie, rpm=None):
         if any(h == 1 for _, h in secteurs):
             faces = "double" if any(h == 1 for _, h in avec) else "simple"
         pistes = max((c for c, _ in avec), default=None)
-    taille, raison = None, "la taille (3½\" ou 5¼\") ne peut pas être déduite de ces mesures"
+    taille, raison = None, "la taille (3½\", 5¼\" ou 3\") ne peut pas être déduite de ces mesures"
     probable = False
+    trois_pouces = famille == "cpc" or (profil or "").startswith("zx.3dos.ss")
     if rpm and abs(rpm - 360) <= 9:
         taille, raison = "5¼", "le disque tourne à 360 tours/min (lecteur 5¼\" haute densité)"
     elif rpm and abs(rpm - 300) <= 8 and densite == "HD":
         taille, raison = "3½", "haute densité à 300 tours/min : disquette 3½\""
+    elif trois_pouces and densite in ("SD", "DD"):
+        taille, raison = "3", ("format choisi pour Amstrad CPC / PCW ou Spectrum +3, machines à disquettes "
+                               "3\" ; sauf si vous utilisez un lecteur 3½\" ou 5¼\" externe")
+        probable = True
     elif pistes is not None and pistes <= 42 and densite in ("SD", "DD"):
-        taille, raison = "5¼", f"seules les pistes 0 à {pistes} contiennent des données (format 40 pistes)"
+        taille, raison = "5¼ ou 3", (f"format 40 pistes (pistes 0 à {pistes}) en double densité : disquette "
+                                     "5¼\" ou 3\" (Amstrad), les deux tournent à 300 tours/min")
     elif (pistes is not None and pistes >= 76 and densite == "DD" and rpm and abs(rpm - 300) <= 8):
         taille, raison = "3½", ("80 pistes en double densité à 300 tours/min : presque toujours une 3½\", "
                                 "les 5¼\" 80 pistes en double densité étant rares")
@@ -237,7 +245,7 @@ def texte_support(sup):
     if sup["taille"]:
         morceaux.append(f"{sup['taille']}\"" + (" probable" if sup.get("probable") else ""))
     else:
-        morceaux.append("3½\" ou 5¼\"")
+        morceaux.append("3½\", 5¼\" ou 3\"")
     return ", ".join(morceaux)
 
 
@@ -436,7 +444,7 @@ def verdict_vitesse(rpm):
     """(niveau, texte) : comparaison avec les vitesses nominales 300 et 360 tours/min."""
     def fr(x, fmt):
         return format(x, fmt).replace(".", ",")
-    for nominal, quoi in ((300, "lecteur 3½\" ou 5¼\" double densité"), (360, "lecteur 5¼\" haute densité")):
+    for nominal, quoi in ((300, "lecteur 3½\", 3\" ou 5¼\" double densité"), (360, "lecteur 5¼\" haute densité")):
         ecart = (rpm - nominal) / nominal * 100
         if abs(ecart) <= 2.5:
             return "ok", f"{fr(rpm, '.1f')} tours/min — normal pour un {quoi} (écart {fr(ecart, '+.1f')} %)."

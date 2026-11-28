@@ -215,6 +215,16 @@ class TestSortieReelle(unittest.TestCase):
         self.assertIn("protection", analyse.motif_regulier(sortie))
         self.assertFalse(analyse.echec_detecte(sortie))
 
+    def test_trois_pouces(self):
+        sortie = self._lire("sortie_reelle_flux.txt")
+        sup = analyse.support(sortie, rpm=300.0, famille="cpc")
+        self.assertEqual((sup["densite"], sup["taille"]), ("DD", "3"))
+        self.assertIn('3"', analyse.texte_support(sup))
+        quarante = "Reading c=0-39:h=0 revs=2\n" + "\n".join(
+            f"T{c}.0: IBM MFM (9/9 sectors) from Raw Flux (80000 flux in 400.00ms)" for c in range(40))
+        self.assertEqual(analyse.support(quarante, rpm=300.0)["taille"], "5¼ ou 3")
+        self.assertEqual(analyse.support(quarante, rpm=360.0)["taille"], "5¼")
+
     def test_atarist_relecture_avec_trou(self):
         """Deuxième lecture réelle : une piste de la zone a été récupérée (T2.1)."""
         sortie = self._lire("sortie_reelle_atarist720_relecture.txt")

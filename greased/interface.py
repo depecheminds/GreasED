@@ -1070,12 +1070,36 @@ class Application:
         texte = "" if nom is not None else self._description_profil(None)
         self.l_profil_aide.configure(text=texte)
         (self.l_profil_aide.grid if texte else self.l_profil_aide.grid_remove)()
+        self._conseil_trois_pouces()
         if changer_ext and nom is not None:
             conseil = machines.extension_conseillee(nom)
             if conseil not in formats.extensions_creables():
                 conseil = ".img" if nom else ".scp"
             self.l_ext_cb.set(formats.libelle_extension(conseil))
             self._maj_ext_lecture()
+
+    def _conseil_trois_pouces(self):
+        """Amstrad CPC / PCW : lecteur 3" à 40 pistes et une seule tête. On limite la lecture pour ne
+        pas pousser la tête contre sa butée et ne pas lire deux fois la même face."""
+        if self.l_profil_cb._fid() != "cpc":
+            if getattr(self, "_trois_pouces_auto", False) and (self.l_cyl.get(), self.l_faces.get()) == ("0-41", "0"):
+                self.l_cyl.set("")
+                self.l_faces.set("")
+            self._trois_pouces_auto = False
+            return
+        if not self.l_cyl.get().strip() and not self.l_faces.get().strip():
+            self.l_cyl.set("0-41")
+            self.l_faces.set("0")
+            self._trois_pouces_auto = True
+            self.journaliser("Amstrad : lecture limitée aux pistes 0 à 41, face 0 (lecteur 3\" à 40 pistes, "
+                             "une seule tête). Voir les options avancées pour modifier.", "info")
+        texte = ("Lecteur 3\" (Amstrad) : il n'a que 40 pistes et une seule tête. GreasED lit donc les pistes "
+                 "0 à 41, face 0 (options avancées), pour ne pas forcer la tête contre sa butée. Chaque côté "
+                 "d'une disquette 3\" est une disquette à part : pour la face B, retournez-la et faites une "
+                 "seconde lecture (en ajoutant par exemple « -faceB » au nom). Avec un lecteur 3½\" ou 5¼\" "
+                 "80 pistes double face, videz les champs Pistes et Faces des options avancées.")
+        self.l_profil_aide.configure(text=texte)
+        self.l_profil_aide.grid()
 
     def _archivage_actif(self):
         return self.l_archive.get() and formats.categorie(self._ext_lecture()) != formats.FLUX
@@ -1245,7 +1269,7 @@ class Application:
         titre = "Lecture de la disquette" + (f" n° {numero}" if numero else "")
         self.suite.pack_forget()
         contexte = {"image": image, "scp": scp, "rapport": chemin_rapport, "numero": numero,
-                    "lecteur": self.l_drive.get(),
+                    "lecteur": self.l_drive.get(), "fid": self.l_profil_cb._fid(),
                     "profil": nom, "famille": fam, "format": fmt, "commandes": [execution.texte_commande(args)],
                     "debut": datetime.datetime.now()}
 
@@ -1285,7 +1309,7 @@ class Application:
                 self.var_statut.set(f"Lecture terminée ({produits}), mais {manque[0]} secteur(s) illisible(s).")
             elif ctx["scp"] and produits:
                 self.var_statut.set(f"Lecture terminée avec succès : {produits}.")
-        sup = analyse.support(ctx.get("sortie", ""))
+        sup = analyse.support(ctx.get("sortie", ""), famille=ctx.get("fid"), profil=ctx.get("profil"))
         ident = None
         if not ctx["echec"] and formats.categorie(formats.extension(ctx["image"])) in (
                 formats.SECTEURS, formats.SECTEURS_PLUS):

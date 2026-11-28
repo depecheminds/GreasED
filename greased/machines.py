@@ -162,7 +162,8 @@ FAMILLES = [
          "3\" (ou 3½\" sur lecteur externe)",
          "Greaseweazle n'a pas de profil Amstrad. Faites une archive .scp ; elle pourra être "
          "convertie avec d'autres outils (par exemple vers .dsk). Les disquettes 3\" "
-         "nécessitent un lecteur 3\" adapté.",
+         "nécessitent un lecteur 3\" (connecteur Amstrad 26 broches : un adaptateur vers 34 "
+         "broches est nécessaire). Une face par lecture : retournez la disquette pour la face B.",
          ".scp"),
     ]),
     ("msx", "MSX", [

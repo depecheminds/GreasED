@@ -133,7 +133,17 @@ class BadgeDisquette(tk.Canvas):
             self.create_oval(28*k, 46*k, 36*k, 58*k, fill="#4b5563", outline="")          # fenêtre de tête
             self.create_oval(16*k, 31*k, 19*k, 34*k, fill="#ffffff", outline="")          # trou d'index
             self.create_rectangle(60*k - 4*k, 10*k, 60*k, 16*k, fill="#ffffff", outline="")  # encoche
+        elif taille == "3":
+            # disquette 3" (Amstrad CF2) : coque rigide plus haute que large, volet en haut
+            self.create_rectangle(12*k, 2*k, 52*k, 62*k, fill="#1f2937", outline="")
+            self.create_rectangle(12*k, 2*k, 52*k, 6*k, fill="#374151", outline="")
+            self.create_rectangle(24*k, 6*k, 40*k, 24*k, fill="#cbd5e1", outline="")      # volet
+            self.create_rectangle(30*k, 9*k, 34*k, 21*k, fill="#1f2937", outline="")
+            self.create_rectangle(16*k, 30*k, 48*k, 58*k, fill="#fde68a", outline="")      # étiquette
+            self.create_text(32*k, 39*k, text='3"', fill="#92400e", font=("TkDefaultFont", int(8*k), "bold"))
+            self.create_text(32*k, 51*k, text=densite, fill=coul, font=("TkDefaultFont", int(11*k), "bold"))
         else:
             self.create_rectangle(6*k, 6*k, 58*k, 58*k, fill="#f1f5f9", outline="#94a3b8", dash=(3, 2))
             self.create_text(32*k, 26*k, text=densite, fill=coul, font=("TkDefaultFont", int(13*k), "bold"))
-            self.create_text(32*k, 44*k, text="3½ ou 5¼", fill="#64748b", font=("TkDefaultFont", int(7*k)))
+            self.create_text(32*k, 44*k, text=(taille + '"') if taille else "3½ · 5¼ · 3",
+                             fill="#64748b", font=("TkDefaultFont", int(7*k)))
