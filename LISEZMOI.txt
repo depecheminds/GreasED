@@ -22,9 +22,9 @@ le code source complet est disponible sur GitHub.
 PREMIERS PAS
 ------------
 1. Branchez le Greaseweazle en USB, avec le lecteur de disquettes alimenté.
-2. Page « Appareil et outils » : cliquez sur « Détecter l'appareil ».
-3. Insérez une disquette et cliquez sur « Mesurer la vitesse » pour
-   vérifier que le lecteur répond (environ 300 tours/min en 3½").
+2. Insérez une disquette quelconque (elle ne sera pas modifiée).
+3. Page « Vérifier l'installation » : cliquez sur « Lancer la vérification ».
+   Tous les voyants doivent être verts ; sinon, l'explication s'affiche.
 4. Page « Lire une disquette » : si vous ne savez pas quel format choisir,
    gardez « Aucun profil » et le type .scp. Vous pourrez convertir plus tard.
 

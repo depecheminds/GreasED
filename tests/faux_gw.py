@@ -3,7 +3,7 @@
 
 Il imite les messages de Greaseweazle v1.23. Le scénario se choisit avec la
 variable d'environnement FAUX_GW_SCENARIO : « ok » (défaut), « noindex »,
-« absent », « secteurs » (secteurs illisibles) ou « verify ».
+« absent », « secteurs » (secteurs illisibles), « verify » ou « track0 ».
 """
 import os
 import sys
@@ -100,11 +100,21 @@ def main():
         open(sys.argv[-1], "wb").write(b"\0" * 1024)
         return 0
     if action == "rpm":
+        if SCENARIO == "noindex":
+            P("Command Failed: No Index")
+            return 0
         for _ in range(int(option("--nr", "1"))):
-            P("200.012ms / 299.98rpm")
-        P("***")
-        P("FASTEST:  199.990ms / 300.02rpm")
-        P("Median:   200.012ms / 299.98rpm")
+            time.sleep(PAUSE * 20)
+            P("Rate: 299.980 rpm ; Period: 200.013 ms")
+        if int(option("--nr", "1")) > 1:
+            P("***")
+            P("FASTEST:  Rate: 300.020 rpm ; Period: 199.987 ms")
+            P("Ar.Mean:  Rate: 299.990 rpm ; Period: 200.007 ms")
+            P("Median:   Rate: 299.980 rpm ; Period: 200.013 ms")
+            P("SLOWEST:  Rate: 299.950 rpm ; Period: 200.033 ms")
+        return 0
+    if action == "seek" and SCENARIO == "track0":
+        P("Command Failed: Track 0 not found")
         return 0
     if action == "erase":
         P("Erasing c=0-81:h=0-1, revs=1")

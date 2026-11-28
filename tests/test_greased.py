@@ -150,6 +150,16 @@ class TestAnalyse(unittest.TestCase):
         self.assertEqual(analyse.etat_piste("Failed to verify Track 3.0"), (3, 0, "echec"))
         self.assertIsNone(analyse.etat_piste("Format ibm.1440"))
 
+    def test_vitesse(self):
+        sortie = ("Rate: 299.980 rpm ; Period: 200.013 ms\n***\n"
+                  "Median:   Rate: 299.980 rpm ; Period: 200.013 ms\n")
+        self.assertAlmostEqual(analyse.vitesse_mediane(sortie), 299.98)
+        self.assertEqual(analyse.verdict_vitesse(299.98)[0], "ok")
+        self.assertEqual(analyse.verdict_vitesse(359.0)[0], "ok")
+        self.assertEqual(analyse.verdict_vitesse(280.0)[0], "alerte")
+        self.assertIn("tours/min", analyse.traduire("Rate: 299.980 rpm ; Period: 200.013 ms")[0])
+        self.assertIn("Médiane", analyse.traduire("Median:   Rate: 299.980 rpm ; Period: 200.013 ms")[0])
+
     def test_info(self):
         lignes, absent = analyse.analyser_info("Host Tools: 1.23\nDevice:\n  Firmware: 1.6\n")
         self.assertIn(("Firmware", "1.6"), lignes)

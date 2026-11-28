@@ -47,6 +47,10 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 
 ## Fonctions
 
+- **Vérifier l'installation** : en un clic, six contrôles avec voyant vert / orange / rouge —
+  outils `gw`, appareil branché, firmware, rotation du lecteur (vitesse comparée à 300 et
+  360 tours/min), déplacement de la tête, lecture d'une piste (rien n'est écrit). Page affichée
+  au démarrage tant qu'une vérification complète n'a pas réussi.
 - **Choix du format par machine** : on choisit l'ordinateur d'origine (PC, Amiga, Atari ST,
   C64, Mac, Apple II, MSX, Thomson, BBC, Spectrum…) puis le format ; une fiche indique les
   machines concernées, le type de disquette, la géométrie et le fichier conseillé.

@@ -250,8 +250,10 @@ def traduire(ligne):
         lib = {"FASTEST": "Plus rapide", "SLOWEST": "Plus lente",
                "Ar.Mean": "Moyenne", "Median": "Médiane"}[m.group(1)]
         return (f"{lib} : {_vitesse_fr(m.group(2))}", "info")
-    if re.match(r"^[\d.]+ ?ms", s) or re.search(r"[\d.]+\s*rpm", s, re.I):
+    if _RE_RPM.search(s):
         return (f"Mesure : {_vitesse_fr(s)}", "info")
+    if s == "***":
+        return None
     m = re.match(r"^Pass (\d+):\s*([\d ]*)$", s)
     if m:
         return (f"Passage de nettoyage n° {int(m.group(1)) + 1} terminé.", "info")
@@ -261,8 +263,35 @@ def traduire(ligne):
     return None
 
 
+_RE_RPM = re.compile(r"Rate:\s*([\d.]+)\s*rpm\s*;\s*Period:\s*([\d.]+)\s*ms")
+
+
 def _vitesse_fr(t):
+    m = _RE_RPM.search(t)
+    if m:
+        return f"{float(m.group(1)):.1f} tours/min (un tour en {float(m.group(2)):.1f} ms)".replace(".", ",")
     return t.replace("rpm", "tours/min").replace(".", ",")
+
+
+def vitesse_mediane(sortie):
+    """Vitesse de rotation (tours/min) d'après « gw rpm » : médiane si présente, sinon moyenne
+    des mesures. None si aucune mesure."""
+    m = re.search(r"^Median:\s*Rate:\s*([\d.]+)", sortie, re.M)
+    if m:
+        return float(m.group(1))
+    valeurs = [float(x) for x in re.findall(r"Rate:\s*([\d.]+)\s*rpm", sortie)]
+    return sum(valeurs) / len(valeurs) if valeurs else None
+
+
+def verdict_vitesse(rpm):
+    """(niveau, texte) : comparaison avec les vitesses nominales 300 et 360 tours/min."""
+    for nominal, quoi in ((300, "lecteur 3½\" ou 5¼\" double densité"), (360, "lecteur 5¼\" haute densité")):
+        ecart = (rpm - nominal) / nominal * 100
+        if abs(ecart) <= 2.5:
+            return "ok", (f"{rpm:.1f} tours/min — normal pour un {quoi} "
+                          f"(écart {ecart:+.1f} %).").replace(".", ",")
+    return "alerte", (f"{rpm:.1f} tours/min — vitesse inhabituelle (attendu : 300 ou 360). Courroie, "
+                      "moteur ou réglage de vitesse à vérifier.").replace(".", ",")
 
 
 def _spec_fr(spec):

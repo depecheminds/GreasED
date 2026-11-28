@@ -37,7 +37,11 @@ PAGES = [
     ("⇄", "Convertir une image"),
     ("⚙", "Appareil et outils"),
     ("☰", "Journal et aide"),
+    ("✔", "Vérifier l'installation"),
 ]
+# Ordre d'affichage dans la barre latérale (indices des pages ci-dessus)
+ORDRE_NAVIGATION = [5, 0, 1, 2, 3, 4]
+PAGE_VERIFICATION = 5
 
 
 # --- Petits composants réutilisables ---------------------------------------------
@@ -556,7 +560,7 @@ class Application:
 
     def _maj_navigation(self, _evt=None):
         actif = self.onglets.index("current")
-        for i, (ligne, barre, lab) in enumerate(self.navigation):
+        for i, (ligne, barre, lab) in self.navigation.items():
             sel = i == actif
             fond = LATERAL_ACTIF if sel else LATERAL
             for w in (ligne, lab):
@@ -586,8 +590,9 @@ class Application:
         lateral.pack(side="left", fill="y")
         lateral.pack_propagate(False)
         tk.Frame(lateral, background=LATERAL, height=14).pack(fill="x")
-        self.navigation = []
-        for i, (icone, nom) in enumerate(PAGES):
+        self.navigation = {}
+        for i in ORDRE_NAVIGATION:
+            icone, nom = PAGES[i]
             ligne = tk.Frame(lateral, background=LATERAL, cursor="hand2")
             ligne.pack(fill="x", pady=1)
             barre = tk.Frame(ligne, background=LATERAL, width=4)
@@ -599,7 +604,9 @@ class Application:
                 w.bind("<Button-1>", lambda e, n=i: self._choisir_page(n))
                 w.bind("<Enter>", lambda e, n=i: self._survol(n, True))
                 w.bind("<Leave>", lambda e, n=i: self._survol(n, False))
-            self.navigation.append((ligne, barre, lab))
+            self.navigation[i] = (ligne, barre, lab)
+            if i == PAGE_VERIFICATION:
+                tk.Frame(lateral, background="#1f2937", height=1).pack(fill="x", padx=18, pady=6)
         tk.Label(lateral, text=f"GreasED {VERSION}", font=(P, 8), fg="#475569", bg=LATERAL,
                  anchor="w", padx=18, pady=(0)).pack(side="bottom", fill="x", pady=(0, 12))
         tk.Label(lateral, text="By Emmanuel D.", font=(P, 9, "italic"), fg="#a5b4fc", bg=LATERAL,
@@ -620,7 +627,10 @@ class Application:
         self._onglet_convertir()
         self._onglet_appareil()
         self._onglet_journal()
+        self._onglet_verification()
         self.onglets.bind("<<NotebookTabChanged>>", self._maj_navigation)
+        if not self.config.get("verification_reussie"):
+            self.onglets.select(PAGE_VERIFICATION)  # premier lancement : commencer par la vérification
         self._maj_navigation()
         self._remplir_profils()
 
@@ -1674,7 +1684,7 @@ class Application:
             return info(self.racine, "Réglage à corriger", str(err))
         self.executer(args, "Détection de l'appareil", apres=self._afficher_info)
 
-    def _afficher_info(self, code, sortie):
+    def _afficher_info(self, code, sortie, sans_dialogue=False):
         self.tableau_info.delete(*self.tableau_info.get_children())
         lignes, absent = analyse.analyser_info(sortie)
         for lib, val in lignes:
@@ -1687,8 +1697,9 @@ class Application:
                              f"port {d.get('Port', '?')}.", "ok")
         if absent:
             self.tableau_info.insert("", "end", text="Appareil", values=("non trouvé",))
-            fiche = analyse.diagnostiquer("Cannot find the Greaseweazle device")[0]
-            info(self.racine, "Appareil non trouvé", analyse.texte_fiche(fiche))
+            if not sans_dialogue:
+                fiche = analyse.diagnostiquer("Cannot find the Greaseweazle device")[0]
+                info(self.racine, "Appareil non trouvé", analyse.texte_fiche(fiche))
         self.config["device"] = self.var_device.get().strip()
 
     def mesurer_rpm(self):
@@ -1747,6 +1758,197 @@ class Application:
         if question(self.racine, "Confirmer la mise à jour du firmware", recap, oui="Mettre à jour",
                     danger=True, case="Oui, je veux mettre à jour le firmware maintenant."):
             self.executer(args, "Mise à jour du firmware")
+
+    # -- Onglet Vérifier l'installation ------------------------------------------------
+    ETAPES_VERIF = [
+        ("gw", "Outils Greaseweazle (gw)", "Le programme gw est trouvé et répond."),
+        ("appareil", "Appareil Greaseweazle branché", "L'appareil répond par USB."),
+        ("firmware", "Firmware de l'appareil", "Une mise à jour est-elle signalée ?"),
+        ("rotation", "Lecteur : rotation du disque", "Le moteur tourne et la vitesse est correcte."),
+        ("tete", "Lecteur : déplacement de la tête", "La tête revient sur la piste 0."),
+        ("lecture", "Lecture d'une piste", "Une piste est lue (rien n'est écrit sur la disquette)."),
+    ]
+    ICONES_VERIF = {"attente": ("○", "#94a3b8"), "cours": ("◔", ACCENT), "ok": ("✔", "#16a34a"),
+                    "alerte": ("!", "#d97706"), "erreur": ("✖", "#dc2626"), "saute": ("–", "#94a3b8")}
+
+    def _onglet_verification(self):
+        p = self._page("Vérifier l'installation",
+                       "Contrôle, étape par étape, que tout est prêt : outils, appareil, lecteur et "
+                       "disquette. Rien n'est écrit sur la disquette.")
+        c = etape(p, 1, "Préparer le test")
+        self.v_drive = tk.StringVar()
+        self._selecteur_lecteur(c, 0, self.v_drive)
+        self.v_disque = tk.BooleanVar(value=True)
+        ttk.Checkbutton(c, text="Une disquette est insérée dans ce lecteur (n'importe laquelle)",
+                        variable=self.v_disque).grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        aide_repliable(c, "Pourquoi une disquette ?",
+                       "Sans disquette, le lecteur ne tourne pas : seuls les outils et l'appareil peuvent "
+                       "être vérifiés. Avec une disquette, GreasED mesure aussi la vitesse de rotation, "
+                       "teste le déplacement de la tête et lit une seule piste dans un fichier temporaire, "
+                       "aussitôt supprimé. La disquette n'est jamais modifiée : vous pouvez utiliser "
+                       "n'importe laquelle, même sans valeur.").grid(row=2, column=0, columnspan=2,
+                                                                      sticky="we", pady=(4, 0))
+        c = etape(p, 2, "Contrôles")
+        self.verif_lignes = {}
+        for n, (cle, titre, aide) in enumerate(self.ETAPES_VERIF):
+            icone = tk.Label(c, text="○", font=(self.police, 14, "bold"), fg="#94a3b8", bg=CARTE, width=2)
+            icone.grid(row=n * 2, column=0, rowspan=2, sticky="n", padx=(0, 8), pady=(6, 0))
+            ttk.Label(c, text=titre, font=(self.police, 10, "bold")).grid(row=n * 2, column=1, sticky="w",
+                                                                            pady=(6, 0))
+            detail = explication(c, aide)
+            detail.grid(row=n * 2 + 1, column=1, sticky="we")
+            self.verif_lignes[cle] = (icone, detail, aide)
+        c.columnconfigure(1, weight=1)
+        self.verif_bilan = tk.Label(p, text="", bg=CARTE, anchor="w", justify="left",
+                                    font=(self.police, 11, "bold"))
+        self.verif_bilan.pack(fill="x", pady=(4, 6))
+        b = ttk.Button(p, text="Lancer la vérification  →", style="Primaire.TButton",
+                       command=self.lancer_verification)
+        b.pack(anchor="e")
+        self.boutons_action.append(b)
+
+    def _verif(self, cle, etat, texte=None):
+        icone, detail, aide = self.verif_lignes[cle]
+        sym, coul = self.ICONES_VERIF[etat]
+        icone.configure(text=sym, fg=coul)
+        detail.configure(text=texte if texte is not None else aide,
+                         foreground={"erreur": "#b91c1c", "alerte": "#9a3412"}.get(etat, GRIS))
+        self._verif_etats[cle] = etat
+
+    def lancer_verification(self):
+        if self.execution is not None:
+            return info(self.racine, "Opération en cours", "Attendez la fin de l'opération en cours.")
+        self._verif_etats = {}
+        for cle, _, _ in self.ETAPES_VERIF:
+            self._verif(cle, "attente")
+        self.verif_bilan.configure(text="Vérification en cours…", fg=ACCENT)
+        self._silencieux = True
+        if self.prefixe is None:
+            self._verif("gw", "erreur", "Greaseweazle (gw) est introuvable. " +
+                        "Utilisez « Choisir gw… » en haut à droite ; voir aussi la page Appareil et outils.")
+            return self._fin_verif()
+        self._verif("gw", "ok", f"Greaseweazle {self.version_gw or '?'} trouvé et opérationnel.")
+        self._verif("appareil", "cours", "Interrogation de l'appareil…")
+        try:
+            args = commandes.info(self.prefixe, self.var_device.get())
+        except commandes.ErreurParametre as err:
+            self._verif("appareil", "erreur", str(err))
+            return self._fin_verif()
+        self.executer(args, "Vérification : appareil", apres=self._verif_apres_info)
+
+    def _verif_apres_info(self, code, sortie):
+        lignes, absent = analyse.analyser_info(sortie)
+        d = dict(lignes)
+        self._afficher_info(code, sortie, sans_dialogue=True)
+        if absent or "Modèle" not in d:
+            self._verif("appareil", "erreur",
+                        "Appareil non trouvé. Vérifiez le câble USB (certains câbles ne servent qu'à la "
+                        "charge), rebranchez l'appareil, et sous Windows regardez s'il apparaît dans le "
+                        "Gestionnaire de périphériques (Ports COM).")
+            for cle in ("firmware", "rotation", "tete", "lecture"):
+                self._verif(cle, "saute", "Non testé : l'appareil ne répond pas.")
+            return self._fin_verif()
+        self._verif("appareil", "ok", f"{d['Modèle']} — port {d.get('Port', '?')}, firmware {d.get('Firmware', '?')}.")
+        m = re.search(r"New firmware version ([\d.]+) is available", sortie)
+        if m:
+            self._verif("firmware", "alerte", f"La version {m.group(1)} est disponible (installée : "
+                        f"{d.get('Firmware', '?')}). Mise à jour possible depuis Appareil et outils.")
+        else:
+            self._verif("firmware", "ok", f"Firmware {d.get('Firmware', '?')} : aucune mise à jour signalée "
+                        "(la vérification en ligne peut être bloquée par un pare-feu).")
+        if not self.v_disque.get():
+            for cle in ("rotation", "tete", "lecture"):
+                self._verif(cle, "saute", "Non testé : aucune disquette indiquée comme insérée.")
+            return self._fin_verif()
+        self._verif("rotation", "cours", "Mesure de la vitesse (3 tours)…")
+        try:
+            args = commandes.rpm(self.prefixe, self.v_drive.get(), 3, self.var_device.get())
+        except commandes.ErreurParametre as err:
+            self._verif("rotation", "erreur", str(err))
+            return self._fin_verif()
+        self.executer(args, "Vérification : rotation", apres=self._verif_apres_rpm)
+
+    def _verif_apres_rpm(self, code, sortie):
+        rpm = analyse.vitesse_mediane(sortie)
+        if rpm is None:
+            fiches = analyse.diagnostiquer(sortie)
+            cause = fiches[0]["titre"] if fiches else "aucune mesure obtenue"
+            self._verif("rotation", "erreur", f"Échec : {cause}. Une disquette est-elle bien insérée ? "
+                        "Le lecteur est-il alimenté ? Est-ce le bon lecteur (A/B, 0/1) ? "
+                        "Détails dans Journal et aide → Dépannage.")
+            self._rotation_ok = False
+        else:
+            niveau, texte = analyse.verdict_vitesse(rpm)
+            self._verif("rotation", niveau, texte)
+            self._rotation_ok = True
+        self._verif("tete", "cours", "Retour de la tête sur la piste 0…")
+        try:
+            args = commandes.seek(self.prefixe, self.v_drive.get(), 0, self.var_device.get())
+        except commandes.ErreurParametre as err:
+            self._verif("tete", "erreur", str(err))
+            return self._fin_verif()
+        self.executer(args, "Vérification : tête de lecture", apres=self._verif_apres_seek)
+
+    def _verif_apres_seek(self, code, sortie):
+        if code != 0 or analyse.echec_detecte(sortie):
+            fiches = analyse.diagnostiquer(sortie)
+            self._verif("tete", "erreur", "Échec : " + (fiches[0]["titre"] if fiches else "la tête ne répond pas") +
+                        ". Vérifiez le câble nappe et l'alimentation du lecteur.")
+        else:
+            self._verif("tete", "ok", "La tête se déplace et le capteur de piste 0 répond.")
+        if not getattr(self, "_rotation_ok", False):
+            self._verif("lecture", "saute", "Non testé : le disque ne tourne pas.")
+            return self._fin_verif()
+        import tempfile
+        self._verif_temp = tempfile.mkdtemp(prefix="greased-test-")
+        fichier = os.path.join(self._verif_temp, "test.scp")
+        self._verif("lecture", "cours", "Lecture de la piste 0, face 0…")
+        try:
+            args = commandes.lire(self.prefixe, fichier, self.v_drive.get(), "", revs="1",
+                                  cylindres="0", faces="0", device=self.var_device.get())
+        except commandes.ErreurParametre as err:
+            self._verif("lecture", "erreur", str(err))
+            return self._fin_verif()
+        self.executer(args, "Vérification : lecture d'une piste", apres=self._verif_apres_lecture)
+
+    def _verif_apres_lecture(self, code, sortie):
+        import shutil
+        piste = None
+        for ligne in sortie.splitlines():
+            piste = analyse.etat_piste(ligne) or piste
+        if piste and code == 0 and not analyse.echec_detecte(sortie):
+            self._verif("lecture", "ok", "Le signal magnétique de la piste 0 a été lu correctement.")
+        else:
+            fiches = analyse.diagnostiquer(sortie)
+            self._verif("lecture", "erreur", "Échec de la lecture" +
+                        (f" : {fiches[0]['titre']}" if fiches else "") + ". Voir Journal et aide.")
+        shutil.rmtree(getattr(self, "_verif_temp", ""), ignore_errors=True)
+        self._fin_verif()
+
+    def _fin_verif(self):
+        self._silencieux = False
+        etats = self._verif_etats.values()
+        if "erreur" in etats:
+            self.verif_bilan.configure(text="✖  Un problème empêche le bon fonctionnement : voir le point en "
+                                       "rouge ci-dessus.", fg="#b91c1c")
+            self.journaliser("Vérification : problème détecté.", "erreur")
+            if self.prefixe is not None:
+                self._etat_gw(f"Greaseweazle {self.version_gw or ''} — problème détecté", "attente")
+        elif "alerte" in etats:
+            self.verif_bilan.configure(text="!  Tout fonctionne, avec un point à surveiller (en orange).",
+                                       fg="#b45309")
+            self.journaliser("Vérification : terminée avec un avertissement.", "alerte")
+        elif "saute" in etats:
+            self.verif_bilan.configure(text="✔  Outils et appareil prêts. Insérez une disquette pour tester "
+                                       "aussi le lecteur.", fg="#15803d")
+            self.journaliser("Vérification : outils et appareil prêts.", "ok")
+        else:
+            self.verif_bilan.configure(text="✔  Tout est prêt : vous pouvez lire et écrire des disquettes.",
+                                       fg="#15803d")
+            self.journaliser("Vérification : tout est prêt.", "ok")
+            self._etat_gw(f"Greaseweazle {self.version_gw or ''} prêt — appareil vérifié", "ok")
+            self.config["verification_reussie"] = True
+            execution.enregistrer_config(self.config)
 
     # -- Onglet Journal et aide --------------------------------------------------------------
     def _onglet_journal(self):
@@ -2041,7 +2243,8 @@ class Application:
             else:
                 texte += ("\n\nAucune cause connue n'a été reconnue. Consultez les détails techniques "
                           "dans l'onglet « Journal et aide ».")
-            Dialogue(self.racine, f"{self._titre} — échec", texte, hauteur=16)
+            if not getattr(self, "_silencieux", False):
+                Dialogue(self.racine, f"{self._titre} — échec", texte, hauteur=16)
         elif analyse.secteurs_illisibles(sortie):
             manquants, total = analyse.secteurs_illisibles(sortie)
             detail = f"{manquants} secteur(s) illisible(s)" + (f" sur {total}" if total else "")
