@@ -215,6 +215,15 @@ class TestSortieReelle(unittest.TestCase):
         self.assertIn("protection", analyse.motif_regulier(sortie))
         self.assertFalse(analyse.echec_detecte(sortie))
 
+    def test_atarist_relecture_avec_trou(self):
+        """Deuxième lecture réelle : une piste de la zone a été récupérée (T2.1)."""
+        sortie = self._lire("sortie_reelle_atarist720_relecture.txt")
+        self.assertEqual(analyse.secteurs_illisibles(sortie), (5, 1440))
+        self.assertIn("regroupés", analyse.motif_regulier(sortie))
+        sup = analyse.support(sortie, rpm=300.0)
+        self.assertEqual((sup["densite"], sup["taille"]), ("DD", "3½"))
+        self.assertNotIn("(", sup["raison"])
+
     def test_flux_brut(self):
         sortie = self._lire("sortie_reelle_flux.txt")
         suivi = analyse.SuiviPistes()

@@ -94,8 +94,9 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 - **Deviner le format d'une archive `.scp`** : pour une archive d'origine inconnue, GreasED
   essaie les formats courants (PC, Amiga, Atari, Mac, Commodore, Apple II) sur les premières
   pistes, retient le meilleur, identifie le contenu et propose la conversion. Rien n'est modifié.
-- **Protection anti-copie possible** : quand les mêmes secteurs manquent sur plusieurs pistes
-  consécutives, le rapport le signale et conseille de garder l'archive `.scp`.
+- **Secteurs manquants regroupés** : quand le même nombre de secteurs manque sur plusieurs
+  pistes voisines, le rapport présente les deux explications possibles (protection anti-copie
+  ou zone abîmée), indique comment les départager et conseille de garder l'archive `.scp`.
 - **Écrire une disquette** : format présélectionné d'après l'extension et la taille de l'image,
   double confirmation.
 - **Convertir une image** : par exemple `.scp` → `.img` / `.adf` / `.hfe`.

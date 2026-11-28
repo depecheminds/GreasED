@@ -2938,7 +2938,7 @@ class Application:
             self._afficher_depannage(fiches)
             motif = analyse.motif_regulier(sortie)
             if motif:
-                self.journaliser("Motif régulier : protection anti-copie possible (voir le rapport).", "alerte")
+                self.journaliser("Secteurs manquants regroupés : protection anti-copie ou zone abîmée (voir le rapport).", "alerte")
             if not getattr(self, "_silencieux", False):
                 Dialogue(self.racine, f"{self._titre} — lecture incomplète",
                          f"Le fichier a été créé, mais {detail} : leur contenu manque dans l'image.\n\n"

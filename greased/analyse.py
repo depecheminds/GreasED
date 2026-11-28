@@ -219,8 +219,8 @@ def support(sortie, rpm=None):
     elif pistes is not None and pistes <= 42 and densite in ("SD", "DD"):
         taille, raison = "5¼", f"seules les pistes 0 à {pistes} contiennent des données (format 40 pistes)"
     elif (pistes is not None and pistes >= 76 and densite == "DD" and rpm and abs(rpm - 300) <= 8):
-        taille, raison = "3½", ("80 pistes en double densité à 300 tours/min : presque toujours une 3½\" "
-                                "(les 5¼\" 80 pistes en double densité sont rares)")
+        taille, raison = "3½", ("80 pistes en double densité à 300 tours/min : presque toujours une 3½\", "
+                                "les 5¼\" 80 pistes en double densité étant rares")
         probable = True
     return {"densite": densite, "flux_ms": flux_ms, "rpm": rpm, "faces": faces, "pistes": pistes,
             "taille": taille, "raison": raison, "probable": probable}
@@ -242,25 +242,28 @@ def texte_support(sup):
 
 
 def motif_regulier(sortie):
-    """Hypothèse de protection anti-copie : secteurs manquants en même nombre sur au moins
-    3 pistes consécutives, le reste de la disquette étant lu. Renvoie un texte, sinon None."""
+    """Secteurs manquants regroupés : même nombre de secteurs perdus sur au moins 3 pistes d'une
+    petite zone (quelques trous admis), le reste de la disquette étant lu. Renvoie un texte, sinon None."""
     abandons = [(int(m.group(1)), int(m.group(2)), int(m.group(3)))
                 for m in re.finditer(r"^T(\d+)\.(\d+): Giving up: (\d+) sectors missing", sortie, re.M)]
     if len(abandons) < 3:
         return None
     manquants = {n for _, _, n in abandons}
     rangs = sorted(c * 2 + h for c, h, _ in abandons)
-    consecutifs = all(b - a == 1 for a, b in zip(rangs, rangs[1:]))
+    etendue = rangs[-1] - rangs[0] + 1
+    groupe = etendue <= 2 * len(abandons) and etendue <= 16
     pistes = len(set(re.findall(r"^T(\d+\.\d+):", sortie, re.M)))
-    if len(manquants) == 1 and consecutifs and pistes >= 4 * len(abandons):
+    if len(manquants) == 1 and groupe and pistes >= 4 * len(abandons):
         n = manquants.pop()
         premier, dernier = min(abandons), max(abandons)
-        return (f"Les secteurs manquants suivent un motif régulier : {n} secteur(s) sur chacune de "
-                f"{len(abandons)} pistes consécutives (piste {premier[0]} face {premier[1]} à piste "
-                f"{dernier[0]} face {dernier[1]}), le reste de la disquette étant lu sans erreur. "
-                "Cela évoque une protection anti-copie volontaire plutôt qu'une disquette abîmée "
-                "(hypothèse, pas une certitude). Une image de secteurs ne peut pas reproduire ces "
-                "pistes : conservez l'archive flux .scp, qui les enregistre telles quelles.")
+        return (f"Les secteurs manquants sont regroupés : {n} secteur(s) sur chacune de {len(abandons)} "
+                f"pistes voisines (de la piste {premier[0]} face {premier[1]} à la piste {dernier[0]} "
+                f"face {dernier[1]}), le reste de la disquette étant lu sans erreur. Deux explications "
+                "possibles : une protection anti-copie volontaire, ou une petite zone abîmée de la "
+                "disquette. Si une nouvelle lecture donne exactement les mêmes secteurs manquants, la "
+                "protection devient plus probable ; si le résultat change, penchez pour une zone fragile "
+                "(nettoyer les têtes, essayer un autre lecteur, augmenter les nouveaux essais). Dans les "
+                "deux cas, conservez une archive flux .scp, qui enregistre ces pistes telles quelles.")
     return None
 
 
