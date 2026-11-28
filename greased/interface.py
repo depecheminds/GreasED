@@ -7,7 +7,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats, icone, machines
+from . import VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats, icone, machines, rapport
 
 TITRE = "GreasED — interface pour Greaseweazle"
 SEPARATEUR = "─── Tous les profils disponibles ───"
@@ -375,6 +375,9 @@ class Application:
         self.sortie_courante = []
         self.derniere_erreur = ""
         self._dernier_echec = False
+        self._dernier_arret = False
+        self.etats_pistes = {}
+        self._plage_courante = None
         self.boutons_action = []
 
         self.var_device = tk.StringVar(value=self.config.get("device", ""))
@@ -797,6 +800,8 @@ class Application:
         self.l_nom = tk.StringVar(value=self.config.get("nom_lecture", "disquette"))
         self.l_date = tk.BooleanVar(value=self.config.get("date_lecture", False))
         self.l_serie = tk.BooleanVar(value=self.config.get("serie_lecture", False))
+        self.l_rapport = tk.BooleanVar(value=self.config.get("rapport_lecture", True))
+        self.l_archive = tk.BooleanVar(value=self.config.get("archive_lecture", False))
         self.l_apercu = tk.StringVar()
         self.l_ext_cb = ttk.Combobox(c, state="readonly", width=70,
                                      values=[formats.libelle_extension(e) for e in formats.extensions_creables()])
@@ -821,8 +826,26 @@ class Application:
                         command=self._maj_apercu_nom).pack(side="left")
         ttk.Checkbutton(options, text="Série de disquettes : numéroter et enchaîner (-001, -002…)",
                         variable=self.l_serie, command=self._maj_apercu_nom).pack(side="left", padx=(18, 0))
-        ttk.Label(c, textvariable=self.l_apercu, style="Aide.TLabel").grid(
-            row=6, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        options2 = ttk.Frame(c)
+        options2.grid(row=6, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        self.l_archive_case = ttk.Checkbutton(
+            options2, text="Mode archivage : garder aussi l'archive flux .scp", variable=self.l_archive,
+            command=self._maj_apercu_nom)
+        self.l_archive_case.pack(side="left")
+        ttk.Checkbutton(options2, text="Créer un rapport de lecture (.txt)", variable=self.l_rapport,
+                        command=self._maj_apercu_nom).pack(side="left", padx=(18, 0))
+        aide_repliable(c, "À quoi servent le mode archivage et le rapport ?",
+                       "Mode archivage : la disquette est lue une seule fois vers une archive flux .scp "
+                       "(la copie la plus fidèle), puis l'image choisie (.adf, .st, .img…) est fabriquée à "
+                       "partir de cette archive. Vous obtenez les deux fichiers sans relire la disquette : "
+                       "l'image pour l'émulateur, l'archive pour la conservation.\n\n"
+                       "Rapport de lecture : un fichier texte à côté de l'image, qui indique la date, le "
+                       "lecteur, le format, les commandes, le résultat, la carte des pistes et les "
+                       "empreintes (CRC32, MD5, SHA-1) des fichiers. Les empreintes permettent de vérifier "
+                       "plus tard qu'une copie est intacte, ou de comparer l'image à une base de données "
+                       "de préservation.").grid(row=7, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        ttk.Label(c, textvariable=self.l_apercu, style="Aide.TLabel", justify="left").grid(
+            row=8, column=0, columnspan=2, sticky="w", pady=(4, 0))
         self.l_ext_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_ext_lecture())
         for v in (self.l_nom, self.l_dossier):
             v.trace_add("write", lambda *a: self._maj_apercu_nom())
@@ -890,9 +913,20 @@ class Application:
             self.l_ext_cb.set(formats.libelle_extension(conseil))
             self._maj_ext_lecture()
 
+    def _archivage_actif(self):
+        return self.l_archive.get() and formats.categorie(self._ext_lecture()) != formats.FLUX
+
+    def _fichiers_lecture(self, chemin):
+        """(image, archive .scp ou None, rapport ou None) pour un chemin d'image donné."""
+        base = os.path.splitext(chemin)[0]
+        scp = base + ".scp" if self._archivage_actif() else None
+        rapp = base + "_rapport.txt" if self.l_rapport.get() else None
+        return chemin, scp, rapp
+
     def _nom_lecture(self, numero=None):
         """Nom complet du fichier à créer, selon les options date/série, sans écraser
-        un fichier existant (un suffixe « (2) », « (3) »… est ajouté au besoin)."""
+        un fichier existant (un suffixe « (2) », « (3) »… est ajouté au besoin).
+        L'archive .scp et le rapport éventuels doivent eux aussi être libres."""
         base = self.l_nom.get().strip()
         ext = self._ext_lecture()
         if base.lower().endswith(ext):
@@ -900,29 +934,37 @@ class Application:
         if self.l_date.get():
             base += "_" + datetime.date.today().isoformat()
         dossier = self.l_dossier.get().strip()
+
+        def libre(chemin):
+            return not any(f and os.path.exists(f) for f in self._fichiers_lecture(chemin))
         if self.l_serie.get():
             n = numero or 1
-            while numero is None and os.path.exists(os.path.join(dossier, f"{base}-{n:03d}{ext}")):
+            while numero is None and not libre(os.path.join(dossier, f"{base}-{n:03d}{ext}")):
                 n += 1
             return os.path.join(dossier, f"{base}-{n:03d}{ext}"), n
         chemin = os.path.join(dossier, base + ext)
         k = 2
-        while os.path.exists(chemin):
+        while not libre(chemin):
             chemin = os.path.join(dossier, f"{base} ({k}){ext}")
             k += 1
         return chemin, None
 
     def _maj_apercu_nom(self):
-        if not hasattr(self, "l_ext_cb"):
+        if not hasattr(self, "l_ext_cb") or not hasattr(self, "l_archive_case"):
             return
+        flux = formats.categorie(self._ext_lecture()) == formats.FLUX
+        self.l_archive_case.state(["disabled"] if flux else ["!disabled"])
         base = self.l_nom.get().strip()
         if not base or re.search(r'[\\/:*?"<>|]', base):
             self.l_apercu.set("")
             return
         chemin, _ = self._nom_lecture()
-        texte = f"Fichier qui sera créé : {os.path.basename(chemin)}"
+        noms = [os.path.basename(f) for f in self._fichiers_lecture(chemin) if f]
+        texte = "Fichier(s) qui seront créés : " + ", ".join(noms)
         if self.l_serie.get():
-            texte += "   (le numéro augmente à chaque disquette)"
+            texte += "\n(le numéro augmente à chaque disquette)"
+        if flux and self.l_archive.get():
+            texte += "\nLe mode archivage est sans objet : le fichier choisi est déjà une archive flux."
         self.l_apercu.set(texte)
 
     def _ext_lecture(self):
@@ -974,58 +1016,147 @@ class Application:
                         "Indiquez un nom de fichier sans les caractères \\ / : * ? \" < > |.")
         ext = self._ext_lecture()
         chemin, numero = self._nom_lecture(numero_serie)
+        image, scp, chemin_rapport = self._fichiers_lecture(chemin)
+        if scp and nom == "" and formats.profil_requis(ext):
+            return info(self.racine, "Format nécessaire",
+                        f"Pour fabriquer une image {ext} à partir de l'archive flux, Greaseweazle doit "
+                        "savoir quel format décoder : choisissez le type de disquette à l'étape 2.")
+        cible = scp or image
         try:
-            args = commandes.lire(self.prefixe, chemin, self.l_drive.get(), nom,
+            args = commandes.lire(self.prefixe, cible, self.l_drive.get(), nom,
                                   self.l_revs.get(), self.l_retries.get(), self.l_seek.get(),
                                   self.l_cyl.get(), self.l_faces.get(), self.l_pas.get(),
                                   self.l_raw.get(), self.var_device.get(), self.l_densel.get(),
                                   self.l_reverse.get(), self.l_hard.get())
+            if scp:  # contrôle des paramètres de conversion avant de lire
+                commandes.specification_pistes(self.l_cyl.get(), self.l_faces.get(), self.l_pas.get())
         except commandes.ErreurParametre as err:
             return info(self.racine, "Réglage à corriger", str(err))
         cat = formats.categorie(ext)
+        fam, fmt = self.l_profil_cb.cb_famille.get(), self.l_profil_cb.cb_format.get()
         recap = [
             "Vous allez LIRE une disquette. Elle ne sera pas modifiée.",
             "",
             f"Lecteur : {self.l_drive.get()}",
-            f"Profil : {nom or 'aucun (flux brut)'}" + (f" — {formats.LIBELLES_PROFILS.get(nom, '')}" if nom else ""),
-            f"Fichier créé : {chemin}",
-            f"Type : {formats.CATEGORIES[cat][0]} ({ext})",
+            f"Ordinateur : {fam}",
+            f"Format : {fmt}" + (f"  (profil gw « {nom} »)" if nom else ""),
             "",
-            "Résultat attendu : un fichier image sur votre ordinateur. Le journal indique, piste par "
-            "piste, les secteurs lus et ceux qui posent problème.",
+        ]
+        if scp:
+            recap += [
+                "Mode archivage — une seule lecture, deux fichiers :",
+                f"  1. archive flux : {scp}",
+                f"  2. image {ext} fabriquée à partir de l'archive : {image}",
+            ]
+        else:
+            recap += [f"Fichier créé : {image}", f"Type : {formats.CATEGORIES[cat][0]} ({ext})"]
+        if chemin_rapport:
+            recap.append(f"Rapport : {chemin_rapport}")
+        recap += [
+            "",
+            "Résultat attendu : " + ("l'archive puis l'image" if scp else "un fichier image") +
+            " sur votre ordinateur. La carte des pistes montre l'état de chaque piste.",
             "",
             "Commande exécutée :",
             execution.texte_commande(args),
         ]
+        if scp:
+            recap.append("puis : gw convert (archive → image), avec le même format")
         if numero is not None:
             recap.insert(2, f"Série de disquettes : disquette n° {numero}. Après chaque lecture réussie, "
                          "GreasED proposera de lire la suivante.")
-        if os.path.exists(chemin):
-            return info(self.racine, "Fichier existant", f"Le fichier {chemin} existe déjà.")
         if numero_serie is None and not question(self.racine, "Récapitulatif de la lecture",
                                                  "\n".join(recap), oui="Lancer la lecture"):
             return
         self.config.update({
             "dossier_lecture": self.l_dossier.get().strip(), "drive": self.l_drive.get(),
             "nom_lecture": self.l_nom.get().strip(), "ext_lecture": ext, "profil_lecture": nom,
-            "date_lecture": self.l_date.get(), "serie_lecture": self.l_serie.get()})
+            "date_lecture": self.l_date.get(), "serie_lecture": self.l_serie.get(),
+            "rapport_lecture": self.l_rapport.get(), "archive_lecture": self.l_archive.get()})
         titre = "Lecture de la disquette" + (f" n° {numero}" if numero else "")
         self.suite.pack_forget()
+        contexte = {"image": image, "scp": scp, "rapport": chemin_rapport, "numero": numero,
+                    "profil": nom, "famille": fam, "format": fmt, "commandes": [execution.texte_commande(args)],
+                    "debut": datetime.datetime.now()}
 
-        def apres(code, sortie, n=numero, f=chemin):
-            self._proposer_suite(f)
-            if n:
-                self._apres_serie(n, sortie)
-        self.executer(args, titre, apres=apres)
+        def apres_lecture(code, sortie):
+            contexte.update(sortie=sortie, etats=dict(self.etats_pistes), plage=self._plage_courante,
+                            echec=self._dernier_echec, arret=self._dernier_arret)
+            if scp and not self._dernier_echec:
+                try:
+                    conv = commandes.convertir(self.prefixe, scp, image, nom, self.l_cyl.get(),
+                                               self.l_faces.get(), self.l_pas.get())
+                except commandes.ErreurParametre as err:
+                    self.journaliser(f"Image {ext} non créée : {err}", "erreur")
+                    return self._fin_lecture(contexte)
+                contexte["commandes"].append(execution.texte_commande(conv))
+                self.executer(conv, f"Création de l'image {ext} à partir de l'archive",
+                              apres=lambda c, s: self._fin_lecture(contexte))
+            else:
+                self._fin_lecture(contexte)
+        self.executer(args, titre, apres=apres_lecture)
 
-    def _proposer_suite(self, chemin):
+    def _fin_lecture(self, ctx):
+        """Dernière étape d'une lecture : rapport, « Et maintenant ? », disquette suivante."""
+        if ctx.get("arret"):
+            return
+        if ctx["scp"] and ctx.get("plage"):
+            # La carte doit montrer le résultat de la LECTURE, pas celui de la conversion.
+            self.carte.preparer(*ctx["plage"])
+            for (c, h), etat in ctx.get("etats", {}).items():
+                self.carte.marquer(c, h, etat)
+        if not ctx["echec"]:
+            manque = analyse.secteurs_illisibles(ctx.get("sortie", ""))
+            produits = " + ".join(os.path.basename(f) for f in (ctx["scp"], ctx["image"])
+                                  if f and os.path.exists(f))
+            if manque:
+                self.var_statut.set(f"Lecture terminée ({produits}), mais {manque[0]} secteur(s) illisible(s).")
+            elif ctx["scp"] and produits:
+                self.var_statut.set(f"Lecture terminée avec succès : {produits}.")
+        if ctx["rapport"] and not ctx["echec"]:
+            self._ecrire_rapport(ctx)
+        self._proposer_suite(ctx["image"] if os.path.exists(ctx["image"]) or not ctx["scp"] else ctx["scp"],
+                             ctx.get("sortie", ""), echec=ctx["echec"])
+        if ctx["numero"]:
+            self._apres_serie(ctx["numero"], ctx.get("sortie", ""), echec=ctx["echec"])
+
+    def _ecrire_rapport(self, ctx):
+        sortie = ctx.get("sortie", "")
+        manque = analyse.secteurs_illisibles(sortie)
+        if manque:
+            resultat = f"incomplet — {manque[0]} secteur(s) illisible(s)" + (f" sur {manque[1]}" if manque[1] else "")
+        else:
+            m = None
+            for m in re.finditer(r"Found (\d+) sectors of (\d+)", sortie):
+                pass
+            resultat = f"complet — {m.group(1)} secteurs sur {m.group(2)}" if m else "terminé (flux capturé)"
+        infos = [
+            ("Date de la lecture", f"{ctx['debut']:%d/%m/%Y à %H:%M:%S}"),
+            ("GreasED", VERSION),
+            ("Greaseweazle (outils)", self.version_gw or "?"),
+            ("Appareil", getattr(self, "appareil_txt", "") or "non interrogé (bouton « Détecter l'appareil »)"),
+            ("Lecteur", self.l_drive.get()),
+            ("Ordinateur", ctx["famille"]),
+            ("Format", ctx["format"] + (f" (profil gw « {ctx['profil']} »)" if ctx["profil"] else "")),
+            ("Résultat", resultat),
+        ]
+        fichiers = [f for f in (ctx["scp"], ctx["image"]) if f]
+        try:
+            texte = rapport.rediger(infos, fichiers, ctx.get("etats", {}), ctx.get("plage"),
+                                    ctx["commandes"], sortie)
+            rapport.ecrire(ctx["rapport"], texte)
+            self.journaliser(f"Rapport enregistré : {os.path.basename(ctx['rapport'])}", "ok")
+        except OSError as err:
+            self.journaliser(f"Impossible d'enregistrer le rapport : {err}", "erreur")
+
+    def _proposer_suite(self, chemin, sortie_lecture="", echec=False):
         """Après une lecture réussie : ouvrir le dossier, convertir ou écrire le fichier."""
-        if self._dernier_echec:
+        if echec or self._dernier_echec:
             self.suite.pack_forget()
             return
         self._fichier_lu = chemin
         existe = os.path.isfile(chemin)
-        incomplet = analyse.secteurs_illisibles("\n".join(self.sortie_courante))
+        incomplet = analyse.secteurs_illisibles(sortie_lecture)
         texte = (f"✔ Disquette lue : {os.path.basename(chemin)}" if existe else
                  f"✔ Disquette lue (fichiers créés dans {os.path.dirname(chemin)})")
         if incomplet:
@@ -1051,8 +1182,8 @@ class Application:
         self.e_fichier.set(self._fichier_lu)
         self.onglets.select(1)
 
-    def _apres_serie(self, numero, sortie):
-        if self._dernier_echec:
+    def _apres_serie(self, numero, sortie, echec=False):
+        if echec or self._dernier_echec:
             return
         if question(self.racine, "Disquette suivante ?",
                     f"La disquette n° {numero} a été lue.\n\nRetirez-la, insérez la disquette n° "
@@ -1549,6 +1680,8 @@ class Application:
         for lib, val in lignes:
             self.tableau_info.insert("", "end", text=lib, values=(val,))
         d = dict(lignes)
+        self.appareil_txt = (f"{d['Modèle']}, firmware {d.get('Firmware', '?')}"
+                             if not absent and "Modèle" in d else "")
         if not absent and "Modèle" in d:
             self.journaliser(f"Appareil détecté : {d['Modèle']}, firmware {d.get('Firmware', '?')}, "
                              f"port {d.get('Port', '?')}.", "ok")
@@ -1802,6 +1935,8 @@ class Application:
     def executer(self, args, titre, apres=None):
         execution.enregistrer_config(self.config)
         self.sortie_courante = []
+        self.etats_pistes = {}
+        self._plage_courante = None
         self.progression = analyse.Progression()
         self._titre = titre
         self._apres = apres
@@ -1852,11 +1987,14 @@ class Application:
         plage = analyse.plage_pistes(ligne)
         if plage:
             self.carte.preparer(*plage)
+            self._plage_courante = plage
         piste = analyse.etat_piste(ligne)
         if piste:
             self.carte.marquer(*piste)
+            self.etats_pistes[piste[:2]] = piste[2]
         if ligne.strip() == "All tracks verified":
             self.carte.tout_verifie()
+            self.etats_pistes = {k: ("ok" if v == "fait" else v) for k, v in self.etats_pistes.items()}
         tr = analyse.traduire(ligne)
         if tr:
             self.journaliser(tr[0], tr[1])
@@ -1878,6 +2016,9 @@ class Application:
         sortie = "\n".join(self.sortie_courante)
         echec = code != 0 or analyse.echec_detecte(sortie) or bool(ex and ex.arret_demande)
         self._dernier_echec = echec
+        self._dernier_arret = bool(ex and ex.arret_demande)
+        if self._dernier_arret and self._action(ex.args) in ("read", "write", "erase", "clean", "rpm", "seek"):
+            self.racine.after(600, self._remise_au_repos)
         if ex and ex.arret_demande:
             self.var_statut.set(f"{self._titre} : interrompu.")
             self.journaliser("■ Opération interrompue.", "alerte")
@@ -1924,6 +2065,22 @@ class Application:
                 self._afficher_depannage(fiches)
         if self._apres:
             self._apres(code, sortie)
+
+    def _action(self, args):
+        n = len(self.prefixe or [])
+        return args[n] if len(args) > n else ""
+
+    def _remise_au_repos(self):
+        """Après un arrêt, « gw reset » éteint le moteur et désélectionne le lecteur
+        (sous Windows, l'arrêt coupe gw sans qu'il puisse le faire lui-même)."""
+        if self.execution is not None or self.prefixe is None:
+            return
+        try:
+            args = commandes.reset(self.prefixe, self.var_device.get())
+        except commandes.ErreurParametre:
+            return
+        self.journaliser("Remise au repos automatique de l'appareil après l'arrêt.", "info")
+        self.executer(args, "Remise au repos de l'appareil")
 
     def _quitter(self):
         if self.execution is not None:

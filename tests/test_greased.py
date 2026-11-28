@@ -184,6 +184,32 @@ class TestMachines(unittest.TestCase):
         self.assertEqual(machines.extension_conseillee("commodore.1541"), ".d64")
 
 
+class TestRapport(unittest.TestCase):
+
+    def test_empreintes(self):
+        from greased import rapport
+        f = os.path.join(tempfile.mkdtemp(), "a.img")
+        with open(f, "wb") as h:
+            h.write(b"GreasED")
+        e = rapport.empreintes(f)
+        self.assertEqual(e["taille"], 7)
+        import hashlib
+        self.assertEqual(e["sha1"], hashlib.sha1(b"GreasED").hexdigest())
+        self.assertEqual(len(e["crc32"]), 8)
+        self.assertIsNone(rapport.empreintes("/inexistant"))
+
+    def test_carte_et_texte(self):
+        from greased import rapport
+        etats = {(0, 0): "ok", (0, 1): "ok", (1, 0): "partiel", (2, 1): "echec"}
+        lignes = rapport.carte_texte(etats, (3, [0, 1]))
+        self.assertTrue(any(l.startswith("  Face 0 :  .?--") for l in lignes))
+        self.assertTrue(any(l.startswith("  Face 1 :  .-X-") for l in lignes))
+        texte = rapport.rediger([("Lecteur", "A")], ["/inexistant.img"], etats, (3, [0, 1]),
+                                ["gw read --drive A x.img"], "Reading c=0-3:h=0-1 revs=2")
+        self.assertIn("Lecteur : A", texte)
+        self.assertIn("empreintes non calculées", texte)
+
+
 class TestExecution(unittest.TestCase):
 
     def _executer(self, args, scenario="ok"):

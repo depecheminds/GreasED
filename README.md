@@ -53,9 +53,15 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 - **Lire une disquette** : choix guidé du lecteur, du profil de format et du type d'image,
   aperçu du nom de fichier, ajout de la date, **série de disquettes** numérotées (-001, -002…)
   avec enchaînement « disquette suivante », jamais d'écrasement d'un fichier existant.
+- **Mode archivage** : une seule lecture produit à la fois l'archive flux `.scp` (conservation)
+  et l'image pour émulateur (`.adf`, `.st`, `.img`…), fabriquée à partir de l'archive.
+- **Rapport de lecture** (`_rapport.txt`) à côté de l'image : date, lecteur, format, résultat,
+  carte des pistes, commandes, et empreintes CRC32 / MD5 / SHA-1 de chaque fichier produit.
 - **Écrire une disquette** : format présélectionné d'après l'extension et la taille de l'image,
   double confirmation.
 - **Convertir une image** : par exemple `.scp` → `.img` / `.adf` / `.hfe`.
+- **Arrêt sûr** : après un arrêt en cours d'opération, l'appareil est remis au repos
+  automatiquement (moteur éteint, lecteur désélectionné).
 - **Appareil et outils** : détection, mesure de vitesse du lecteur, retour en piste 0,
   effacement, nettoyage des têtes, réinitialisation, mise à jour du firmware.
 - **Journal et aide** : déroulement traduit, sortie brute de `gw`, copie des détails d'erreur,
