@@ -77,11 +77,20 @@ jobs:
           $nom = "GreasED-v${{ steps.version.outputs.version }}-windows.zip"
           Compress-Archive -Path dist\GreasED -DestinationPath $nom
           "nom=$nom" >> $env:GITHUB_OUTPUT
+          $shaZip = (Get-FileHash $nom -Algorithm SHA256).Hash.ToLower()
+          $shaExe = (Get-FileHash dist\GreasED\GreasED.exe -Algorithm SHA256).Hash.ToLower()
+          "sha_zip=$shaZip" >> $env:GITHUB_OUTPUT
+          "sha_exe=$shaExe" >> $env:GITHUB_OUTPUT
+          "$shaZip  $nom" | Out-File -Encoding ascii "$nom.sha256"
+          Write-Host "SHA-256 zip : $shaZip"
+          Write-Host "SHA-256 exe : $shaExe"
 
       - uses: actions/upload-artifact@v4
         with:
           name: GreasED-windows
-          path: ${{ steps.zip.outputs.nom }}
+          path: |
+            ${{ steps.zip.outputs.nom }}
+            ${{ steps.zip.outputs.nom }}.sha256
 
       - name: Publication de la release
         if: steps.version.outputs.nouvelle == 'oui' && github.ref == 'refs/heads/main'
@@ -90,7 +99,9 @@ jobs:
           tag_name: v${{ steps.version.outputs.version }}
           target_commitish: ${{ github.sha }}
           name: GreasED v${{ steps.version.outputs.version }}
-          files: ${{ steps.zip.outputs.nom }}
+          files: |
+            ${{ steps.zip.outputs.nom }}
+            ${{ steps.zip.outputs.nom }}.sha256
           body: |
             **Téléchargez `${{ steps.zip.outputs.nom }}`** (ci-dessous, rubrique Assets), décompressez-le
             en entier, puis lancez `GreasED.exe`.
@@ -105,3 +116,19 @@ jobs:
             zip, then run `GreasED.exe`. Python is not needed; the Greaseweazle ${{ env.GW_VERSION }} tools are
             included. On first launch Windows may show “Windows protected your PC”: “More info” → “Run anyway”.
             GreasED follows the language of Windows; use the FR | EN switch to change it. See README.txt in the zip.
+
+            ---
+
+            **Empreintes SHA-256 / SHA-256 checksums**
+
+            | Fichier / File | SHA-256 |
+            |---|---|
+            | `${{ steps.zip.outputs.nom }}` | `${{ steps.zip.outputs.sha_zip }}` |
+            | `GreasED.exe` | `${{ steps.zip.outputs.sha_exe }}` |
+
+            Vérification / Check (PowerShell) : `Get-FileHash .\${{ steps.zip.outputs.nom }} -Algorithm SHA256`
+            — ou / or `certutil -hashfile ${{ steps.zip.outputs.nom }} SHA256`
+
+            L'exécutable n'est pas encore signé (Authenticode) : l'empreinte garantit que le fichier est intact,
+            pas l'identité de l'éditeur. / The executable is not code-signed yet: the checksum proves the file
+            is intact, not who published it.
