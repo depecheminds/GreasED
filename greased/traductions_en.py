@@ -1,0 +1,1536 @@
+"""Traductions anglaises de l'interface (clé = texte français). Fichier généré puis relu."""
+
+EN = {
+    '\n\n--- Détails techniques ---\n':
+        '\n\n--- Technical details ---\n',
+    "\n\nAucune cause connue n'a été reconnue. Consultez les détails techniques dans l'onglet « Journal et aide ».":
+        '\n\nNo known cause was recognised. See the technical details in the “Log and help” tab.',
+    '\n\nCe test lit le signal brut, sans décoder les secteurs : il vérifie les têtes, pas le contenu de la disquette.':
+        '\n\nThis test reads the raw signal without decoding sectors: it checks the heads, not the content of the disk.',
+    '\n\nFichier en cause : {0}':
+        '\n\nFile concerned: {0}',
+    '\n\nFichier(s) ignoré(s) : ':
+        '\n\nFile(s) skipped: ',
+    '\n(le numéro augmente à chaque disquette)':
+        '\n(the number increases with each disk)',
+    '\nCause probable : {0}.':
+        '\nProbable cause: {0}.',
+    "\nCochez la confirmation de l'étape 4 avant d'écrire.":
+        '\nTick the confirmation in step 4 before writing.',
+    '\nLe mode archivage est sans objet : le fichier choisi est déjà une archive flux.':
+        '\nArchive mode does not apply: the chosen file is already a flux archive.',
+    '\nNote : le format KryoFlux crée un fichier par piste. Le nom indiqué sert de préfixe ; prévoyez un dossier dédié.':
+        '\nNote: the KryoFlux format creates one file per track. The name given is used as a prefix; use a dedicated folder.',
+    '\nRemarque : GreasED a été préparé avec la version {0}. Les options utilisées existent depuis longtemps, mais signalez tout écart.':
+        '\nNote: GreasED was prepared with version {0}. The options used have existed for a long time, but please report any difference.',
+    '\nSans profil, Greaseweazle utilisera « {0} ».':
+        '\nWithout a profile, Greaseweazle will use “{0}”.',
+    '\nSéance du {0:%d/%m/%Y à %H:%M:%S} — GreasED {1}\n':
+        '\nSession of {0:%m/%d/%Y at %H:%M:%S} — GreasED {1}\n',
+    "\n⚠ Ce type d'image exige un profil : choisissez le type de disquette à l'étape 2.":
+        '\n⚠ This image type requires a profile: choose the disk type in step 2.',
+    '   (profil gw « {0} »)':
+        '   (gw profile “{0}”)',
+    '  (profil gw « {0} »)':
+        '  (gw profile “{0}”)',
+    '  1. archive flux : {0}':
+        '  1. flux archive: {0}',
+    "  2. image {0} fabriquée à partir de l'archive : {1}":
+        '  2. {0} image made from the archive: {1}',
+    '  Déroulement (en français)  ':
+        '  Progress (in plain English)  ',
+    '  Détails techniques : commandes exécutées et sortie brute de Greaseweazle (non traduite)  ':
+        '  Technical details: commands run and raw Greaseweazle output (untranslated)  ',
+    '  ·  Disquette insérée  ':
+        '  ·  Inserted disk  ',
+    '  —  {0} secteur(s) illisible(s)':
+        '  —  {0} unreadable sector(s)',
+    ' (obligatoire ici)':
+        ' (required here)',
+    ' (profil gw « {0} »)':
+        ' (gw profile “{0}”)',
+    ' (reste ≈ {0})':
+        ' (≈ {0} left)',
+    ' (selon la zone)':
+        ' (depending on the area)',
+    ' ({0} secteur(s) lu(s) sur {1})':
+        ' ({0} of {1} sector(s) read)',
+    ' Disquette insérée : ':
+        ' Inserted disk: ',
+    ' Le lecteur « {0} » a aussi été essayé, sans réponse.':
+        ' Drive “{0}” was also tried, with no answer.',
+    ' Voir « 3 · Solutions à vérifier ».':
+        ' See “3 · Things to check”.',
+    ' de tailles variées':
+        ' of various sizes',
+    ' de {0} octets':
+        ' of {0} bytes',
+    " sur votre ordinateur. La carte des pistes montre l'état de chaque piste.":
+        ' on your computer. The track map shows the state of each track.',
+    ' sur {0}':
+        ' of {0}',
+    " ⚠ Ce profil n'existe pas dans la version de gw installée.":
+        ' ⚠ This profile does not exist in the installed version of gw.',
+    '!  Tout fonctionne, avec un point à surveiller (en orange).':
+        '!  Everything works, with one point to watch (in orange).',
+    '!  Tout fonctionne, mais votre lecteur répond en « {0} ». Cliquez ici pour voir les solutions.':
+        '!  Everything works, but your drive answers as “{0}”. Click here to see the solutions.',
+    '(aucune réponse complète après {0} secondes)':
+        '(no complete answer after {0} seconds)',
+    '(aucune sortie)':
+        '(no output)',
+    ', même en ralentissant la tête':
+        ', even with the head slowed down',
+    ', ou choisissez simplement le lecteur « {0} » dans GreasED.':
+        ', or simply choose drive “{0}” in GreasED.',
+    '. Fichiers : {0}':
+        '. Files: {0}',
+    '. Géométrie : {0} cylindres, {1} face(s).':
+        '. Geometry: {0} cylinders, {1} side(s).',
+    '. Voir Journal et aide.':
+        '. See Log and help.',
+    '. Voir « 3 · Solutions à vérifier » : commencez par débrancher et rebrancher le Greaseweazle.':
+        '. See “3 · Things to check”: start by unplugging and replugging the Greaseweazle.',
+    '0 — bus Shugart, unité 0 (lecteurs Amiga, Mac, câble droit…)':
+        '0 — Shugart bus, unit 0 (Amiga and Mac drives, straight cable…)',
+    '1 face':
+        '1 side',
+    '1 normalement. Choisissez 2 pour une disquette 5¼" 40 pistes (360 Ko, Commodore 1541…) dans un lecteur 80 pistes (1,2 Mo) : la tête saute alors une piste sur deux (step=2).':
+        '1 normally. Choose 2 for a 40-track 5¼" disk (360 KB, Commodore 1541…) in an 80-track drive (1.2 MB): the head then skips every other track (step=2).',
+    '1 — bus Shugart, unité 1':
+        '1 — Shugart bus, unit 1',
+    '12 ms par pas':
+        '12 ms per step',
+    '2 faces':
+        '2 sides',
+    '2 — bus Shugart, unité 2':
+        '2 — Shugart bus, unit 2',
+    '20 ms par pas (lecteurs fatigués)':
+        '20 ms per step (tired drives)',
+    '3 — bus Shugart, unité 3 (firmware 1.7 ou plus récent)':
+        '3 — Shugart bus, unit 3 (firmware 1.7 or later)',
+    '30 ms par pas (très lent)':
+        '30 ms per step (very slow)',
+    '40 pistes (5¼" double densité, 3" Amstrad)':
+        '40 tracks (5¼" double density, Amstrad 3")',
+    '5 V (+ 12 V en 5¼")':
+        '5 V (+ 12 V for 5¼")',
+    '6 ms par pas':
+        '6 ms per step',
+    '80 pistes (3½", 5¼" haute densité)':
+        '80 tracks (3½", 5¼" high density)',
+    'A — lecteur PC branché après la torsade du câble (cas le plus courant)':
+        'A — PC drive connected after the twist in the cable (most common)',
+    'Acorn ADFS 160 Ko':
+        'Acorn ADFS 160 KB',
+    'Acorn ADFS 320 Ko':
+        'Acorn ADFS 320 KB',
+    'Acorn ADFS 640 Ko':
+        'Acorn ADFS 640 KB',
+    'Acorn DFS double face':
+        'Acorn DFS double-sided',
+    'Acorn DFS simple face':
+        'Acorn DFS single-sided',
+    'Action inconnue.':
+        'Unknown action.',
+    'Ajouter la date au nom':
+        'Add the date to the name',
+    'Amiga (profil par défaut : amiga.amigados)':
+        'Amiga (default profile: amiga.amigados)',
+    'Amiga double densité 880 Ko':
+        'Amiga double density 880 KB',
+    'Amiga haute densité 1,76 Mo':
+        'Amiga high density 1.76 MB',
+    'Amstrad : lecture limitée aux pistes 0 à 41, face 0 (lecteur 3" à 40 pistes, une seule tête). Voir les options avancées pour modifier.':
+        'Amstrad: reading limited to tracks 0 to 41, side 0 (40-track 3" drive, single head). See the advanced options to change this.',
+    'Appareil Greaseweazle':
+        'Greaseweazle device',
+    'Appareil Greaseweazle branché':
+        'Greaseweazle device connected',
+    'Appareil détecté : {0}, firmware {1}, port {2}.':
+        'Device detected: {0}, firmware {1}, port {2}.',
+    'Appareil et outils':
+        'Device and tools',
+    'Appareil non trouvé':
+        'Device not found',
+    'Appareil non trouvé. Voir « 3 · Solutions à vérifier ».':
+        'Device not found. See “3 · Things to check”.',
+    'Apple II DOS 3.3':
+        'Apple II DOS 3.3',
+    'Apple II ProDOS':
+        'Apple II ProDOS',
+    'Après un échec, les pistes correspondant aux messages rencontrés apparaissent en premier. Ce sont des causes possibles, pas un diagnostic certain.':
+        'After a failure, the advice matching the messages encountered is shown first. These are possible causes, not a definite diagnosis.',
+    'Archive flux':
+        'Flux archive',
+    'Archive flux nécessaire':
+        'Flux archive required',
+    "Arrêt demandé par l'utilisateur.":
+        'Stop requested by the user.',
+    'Arrêter':
+        'Stop',
+    "Arrêter l'opération ?":
+        'Stop the operation?',
+    'Atari ST compressée (MSA)':
+        'Atari ST compressed (MSA)',
+    'Atari ST double face 720 Ko':
+        'Atari ST double-sided 720 KB',
+    'Atari ST simple face 360 Ko':
+        'Atari ST single-sided 360 KB',
+    'Atari ST, image brute':
+        'Atari ST, raw image',
+    "Attendez la fin de l'opération en cours.":
+        'Wait for the current operation to finish.',
+    "Aucun des essais n'a ramené la tête en piste 0.\n\n• Vous avez vu ou entendu la tête bouger : le moteur fonctionne. Le capteur de piste 0 ne détecte pas la tête (à dépoussiérer, ou mal positionné), ou la tête bute avant d'arriver jusqu'à lui.\n\n• Rien n'a bougé, aucun bruit : les impulsions n'atteignent pas le moteur. Vérifiez la petite nappe ou le connecteur qui relie le moteur de la tête à la carte du lecteur. S'il est bien en place, l'électronique du lecteur est probablement en cause.\n\nLe ralentissement reste actif jusqu'à « Réinitialiser » ou au débranchement de l'appareil.":
+        "None of the attempts brought the head back to track 0.\n\n• You saw or heard the head move: the motor works. The track 0 sensor does not detect the head (dust it, or it is misaligned), or the head stops before reaching it.\n\n• Nothing moved, no sound: the pulses do not reach the motor. Check the small ribbon or connector linking the head motor to the drive's board. If it is properly seated, the drive's electronics are probably at fault.\n\nThe slowdown stays active until “Reset” or until the device is unplugged.",
+    "Aucun des formats courants ne décode cette archive. Elle provient peut-être d'une machine plus rare, d'une disquette protégée ou d'une disquette vierge. Elle reste utilisable telle quelle (émulateurs acceptant le .scp, écriture sur disquette).":
+        'None of the common formats decodes this archive. It may come from a rarer machine, a copy-protected disk or a blank disk. It remains usable as it is (emulators that accept .scp, writing back to a disk).',
+    'Aucun dossier accessible en écriture pour les journaux.':
+        'No writable folder is available for the logs.',
+    "Aucun décodage : Greaseweazle enregistre le signal magnétique brut, quelle que soit la machine d'origine. Choix recommandé si vous ne connaissez pas le format ou si la disquette est protégée. Exige une archive flux (.scp) ou une image de pistes (.hfe).":
+        'No decoding: Greaseweazle records the raw magnetic signal, whatever the original machine. Recommended if you do not know the format or if the disk is copy-protected. Requires a flux archive (.scp) or a track image (.hfe).',
+    "Aucun pour l'instant.\n→ Lancez « Vérifier l'installation ».":
+        'None yet.\n→ Run “Check the setup”.',
+    'Aucun profil — copie flux brute (le plus sûr si vous hésitez)':
+        'No profile — raw flux copy (the safest choice if unsure)',
+    'Aucun {0} indiqué.':
+        'No {0} given.',
+    'Aucune erreur':
+        'No error',
+    "Aucune erreur n'a été enregistrée pendant cette session.":
+        'No error has been recorded during this session.',
+    'Autres formats essayés : ':
+        'Other formats tried: ',
+    'Autres problèmes courants\n\n':
+        'Other common problems\n\n',
+    'Avec un câble PC à torsade, le lecteur branché sur le connecteur au bout de la nappe (après la partie croisée) est A ; celui du milieu est B. Avec un câble droit, ou un lecteur Amiga/Mac adapté, utilisez 0 ou 1. En cas de doute, essayez A puis vérifiez avec « Mesurer la vitesse » (page Appareil et outils).':
+        'With a PC cable with a twist, the drive on the connector at the end of the ribbon (after the crossed section) is A; the one in the middle is B. With a straight cable, or an adapted Amiga/Mac drive, use 0 or 1. If unsure, try A and then check with “Measure the speed” (Device and tools page).',
+    'Avec un profil et une archive .scp : conserve tout le flux lu, y compris pendant les nouvelles tentatives, au lieu de garder seulement la meilleure lecture.':
+        'With a profile and a .scp archive: keeps all the flux read, including during retries, instead of only the best read.',
+    'Avec une disquette remplie, idéalement double face. Lit le signal brut au bord, au milieu et au centre, sur les deux faces, sans rien décoder. Montre si chaque tête lit bien : une face muette signale une tête encrassée ou défectueuse.':
+        'With a disk that has data on it, ideally double-sided. Reads the raw signal at the edge, the middle and the centre, on both sides, without decoding anything. Shows whether each head reads properly: a silent side points to a dirty or faulty head.',
+    'Avec une disquette. Vingt mesures de la vitesse de rotation pour juger de sa régularité. Utile quand les lectures échouent au hasard : un moteur fatigué ou une disquette qui frotte font varier la vitesse.':
+        'With a disk. Twenty measurements of the rotation speed to judge how steady it is. Useful when reads fail at random: a tired motor or a disk that rubs makes the speed vary.',
+    'B — lecteur PC branché avant la torsade du câble':
+        'B — PC drive connected before the twist in the cable',
+    'Balayage : piste {0} ({1}/{2})':
+        'Sweep: track {0} ({1}/{2})',
+    'Balayage de la tête du lecteur {0} : 0 → {1} → 0, trois fois.':
+        'Sweeping the head of drive {0}: 0 → {1} → 0, three times.',
+    'Balayage interrompu':
+        'Sweep interrupted',
+    'Balayage terminé':
+        'Sweep finished',
+    "Branchez l'appareil directement sur l'ordinateur, sans concentrateur USB, et essayez un autre port.":
+        'Plug the device directly into the computer, without a USB hub, and try another port.',
+    "Branchez l'appareil, insérez une disquette, puis lancez la vérification.":
+        'Connect the device, insert a disk, then start the check.',
+    "C'est une estimation : vérifiez qu'elle correspond à la disquette d'origine.":
+        'This is an estimate: check that it matches the original disk.',
+    'CAPS CTRaw, lecture seule':
+        'CAPS CTRaw, read-only',
+    'CONSÉQUENCE : tout le contenu actuel de la disquette du lecteur {0} sera définitivement effacé et remplacé. Cette opération ne peut pas être annulée.':
+        'CONSEQUENCE: all the current content of the disk in drive {0} will be permanently erased and replaced. This cannot be undone.',
+    'CONSÉQUENCE : tout le contenu de la disquette du lecteur {0} sera définitivement perdu. Cette opération ne peut pas être annulée.':
+        'CONSEQUENCE: all the content of the disk in drive {0} will be permanently lost. This cannot be undone.',
+    'Cause probable : {0}.':
+        'Probable cause: {0}.',
+    "Ce gw.exe a été copié seul, sans les fichiers qui l'accompagnent dans l'archive Greaseweazle (python311.dll, dossier lib…). Il ne peut pas fonctionner. Sélectionnez le gw.exe qui se trouve dans le dossier décompressé complet (par exemple greaseweazle-1.23).":
+        'This gw.exe was copied on its own, without the files that come with it in the Greaseweazle archive (python311.dll, lib folder…). It cannot work. Select the gw.exe inside the complete extracted folder (for example greaseweazle-1.23).',
+    'Ce type de fichier image exige un profil de format : choisissez le type de disquette dans la liste.':
+        'This image file type requires a format profile: choose the disk type in the list.',
+    "Chargeur d'amorçage : {0}":
+        'Bootloader: {0}',
+    'Choisir gw…':
+        'Choose gw…',
+    "Choisir l'image à convertir":
+        'Choose the image to convert',
+    "Choisir l'image à écrire":
+        'Choose the image to write',
+    'Choisir le fichier de firmware':
+        'Choose the firmware file',
+    'Choisir le fichier image à écrire':
+        'Choose the image file to write',
+    'Choisir le fichier à créer':
+        'Choose the file to create',
+    'Choisir le lecteur':
+        'Choose the drive',
+    'Choisir le type de disquette (profil de format)':
+        'Choose the disk type (format profile)',
+    'Choisir un dossier':
+        'Choose a folder',
+    'Choisissez d\'abord l\'ordinateur sur lequel la disquette était utilisée, puis le format : la fiche indique les machines concernées et comment reconnaître la disquette (étiquette HD/DD, capacité, simple ou double face). Une disquette 3½" HD a deux trous en bas, une DD n\'en a qu\'un. En cas de doute, choisissez « Je ne sais pas » : la copie flux .scp garde tout et pourra être convertie plus tard.':
+        'First choose the computer the disk was used on, then the format: the card shows the matching machines and how to recognise the disk (HD/DD label, capacity, single or double-sided). A 3½" HD disk has two holes at the bottom, a DD disk only one. If unsure, choose “I don\'t know”: the .scp flux copy keeps everything and can be converted later.',
+    "Choisissez d'abord le fichier image.":
+        'First choose the image file.',
+    "Choisissez d'abord une archive flux (.scp) comme fichier d'entrée.":
+        'First choose a flux archive (.scp) as the input file.',
+    "Choisissez l'image à écrire (étape 1).":
+        'Choose the image to write (step 1).',
+    "Choisissez le fichier d'entrée (étape 1).":
+        'Choose the input file (step 1).',
+    "Choisissez le fichier d'entrée.":
+        'Choose the input file.',
+    "Choisissez un profil dans la liste (la ligne de séparation n'en est pas un).":
+        'Choose a profile from the list (the separator line is not one).',
+    "Cliquez sur un lecteur pour l'utiliser partout.":
+        'Click a drive to use it everywhere.',
+    "Cochez la case de l'étape 4 pour confirmer que vous acceptez l'effacement du contenu de la disquette.":
+        'Tick the box in step 4 to confirm that you accept erasing the content of the disk.',
+    'Code de retour : {0}':
+        'Return code: {0}',
+    'Commande exécutée :':
+        'Command run:',
+    'Comment brancher le lecteur ? (schéma)':
+        'How to connect the drive? (diagram)',
+    'Comment brancher un lecteur sur une nappe PC à torsade':
+        'How to connect a drive to a PC ribbon cable with a twist',
+    'Comment choisir ?':
+        'How to choose?',
+    'Comment nettoyer correctement ?':
+        'How to clean properly?',
+    'Comment savoir quel lecteur choisir ?':
+        'Which drive should I choose?',
+    'Commodore 1541':
+        'Commodore 1541',
+    'Commodore 1541 (5¼")':
+        'Commodore 1541 (5¼")',
+    'Commodore 1571':
+        'Commodore 1571',
+    'Commodore 1581':
+        'Commodore 1581',
+    'Commodore 1581 (3½")':
+        'Commodore 1581 (3½")',
+    'Comprendre les termes':
+        'Understanding the terms',
+    'Confirmation nécessaire':
+        'Confirmation required',
+    "Confirmer l'effacement":
+        'Confirm erasing',
+    "Confirmer l'écriture sur la disquette":
+        'Confirm writing to the disk',
+    'Confirmer la mise à jour du firmware':
+        'Confirm the firmware update',
+    'Contenu : ':
+        'Content: ',
+    'Contenu identifié':
+        'Identified content',
+    'Contient les secteurs plus des informations sur leur organisation (numéros, tailles, densité de chaque piste). Utile pour des formats un peu irréguliers (Amstrad CPC, ImageDisk…).':
+        'Contains the sectors plus information about their layout (numbers, sizes, density of each track). Useful for slightly irregular formats (Amstrad CPC, ImageDisk…).',
+    "Contient uniquement les données utiles de la disquette, secteur par secteur, comme un fichier ordinaire. Petite et lisible par la plupart des émulateurs, mais elle perd tout ce qui n'est pas un secteur standard : protections anti-copie, pistes non conformes, défauts. Exige de choisir le bon profil de format.":
+        'Contains only the useful data of the disk, sector by sector, like an ordinary file. Small and readable by most emulators, but it loses everything that is not a standard sector: copy protection, non-standard tracks, defects. Requires choosing the right format profile.',
+    "Contrôle, étape par étape, que tout est prêt : outils, appareil, lecteur et disquette. Rien n'est écrit sur la disquette.":
+        'Checks, step by step, that everything is ready: tools, device, drive and disk. Nothing is written to the disk.',
+    'Contrôles':
+        'Checks',
+    'Conversion : {0} ({1}) → {2} ({3}).':
+        'Conversion: {0} ({1}) → {2} ({3}).',
+    "Conversion de l'image":
+        'Converting the image',
+    'Convertir  →':
+        'Convert  →',
+    'Convertir une image':
+        'Convert an image',
+    "Copie le contenu d'une disquette vers un fichier image sur votre ordinateur. La disquette n'est pas modifiée.":
+        'Copies the content of a disk to an image file on your computer. The disk is not modified.',
+    'Copie un fichier image sur une disquette.':
+        'Copies an image file to a disk.',
+    'Copier le journal':
+        'Copy the log',
+    'Copier les détails de la dernière erreur':
+        'Copy the details of the last error',
+    'Copié dans le presse-papiers.':
+        'Copied to the clipboard.',
+    "Création de l'image {0} à partir de l'archive":
+        'Creating the {0} image from the archive',
+    "Créer l'image {0} conseillée…":
+        'Create the suggested {0} image…',
+    "Créer l'image {0}…":
+        'Create the {0} image…',
+    'Créer un rapport de lecture (.txt)':
+        'Create a read report (.txt)',
+    'Cylindres :':
+        'Cylinders:',
+    'Câble droit (sans torsade) ou lecteur Amiga / Mac : choisissez « 0 » ou « 1 »':
+        'Straight cable (no twist) or Amiga / Mac drive: choose “0” or “1”',
+    "D'abord, le plus simple : débranchez le câble USB du Greaseweazle et l'alimentation du lecteur, attendez cinq secondes, rebranchez (alimentation puis USB) et relancez la vérification. Après des manipulations ou un changement de lecteur, cela suffit souvent.":
+        "First, the simplest thing: unplug the Greaseweazle's USB cable and the drive's power, wait five seconds, plug them back in (power, then USB) and run the check again. After handling the hardware or changing drives, this is often enough.",
+    "D'origine (rétablie par « Réinitialiser »)":
+        'Default (restored by “Reset”)',
+    "D'une image de secteurs vers un flux : Greaseweazle reconstruit des pistes standard. Le profil est nécessaire si l'image d'entrée ne l'indique pas (ex. .img : précisez ibm.1440, ibm.720…).":
+        'From a sector image to flux: Greaseweazle rebuilds standard tracks. The profile is needed if the input image does not specify it (e.g. .img: specify ibm.1440, ibm.720…).',
+    'D88 (machines japonaises), lecture seule':
+        'D88 (Japanese machines), read-only',
+    'DCP (PC-98), lecture seule':
+        'DCP (PC-98), read-only',
+    'DIM (X68000), lecture seule':
+        'DIM (X68000), read-only',
+    'DMK (TRS-80), lecture seule':
+        'DMK (TRS-80), read-only',
+    'DSK : CPC/Spectrum ou image brute selon le profil':
+        'DSK: CPC/Spectrum or raw image depending on the profile',
+    'Date de la lecture':
+        'Date of the read',
+    "Des avertissements ont été rencontrés : voir l'onglet Dépannage.":
+        'Warnings were encountered: see the Troubleshooting tab.',
+    'Deviner le format':
+        'Guess the format',
+    'Disquette : ':
+        'Disk: ',
+    'Disquette suivante ?':
+        'Next disk?',
+    'Dossier :':
+        'Folder:',
+    'Dossier des journaux':
+        'Log folder',
+    "Déconseillé : sans relecture, vous ne saurez pas si l'écriture a réussi.":
+        'Not recommended: without reading back, you will not know whether the write succeeded.',
+    "Décrit chaque piste comme une suite de bits magnétiques. Conserve la plupart des particularités d'une disquette et sert souvent aux émulateurs matériels comme le Gotek (format HFE).":
+        "Describes each track as a sequence of magnetic bits. Keeps most of a disk's peculiarities and is often used by hardware emulators such as the Gotek (HFE format).",
+    'Délai entre deux pas (µs)':
+        'Delay between two steps (µs)',
+    'Dépannage':
+        'Troubleshooting',
+    'Déroulement des opérations, détails techniques à copier en cas de problème, pistes de dépannage et explication des termes.':
+        'Progress of operations, technical details to copy in case of trouble, troubleshooting advice and an explanation of the terms.',
+    "Détecter l'appareil":
+        'Detect the device',
+    "Détection de l'appareil":
+        'Detecting the device',
+    'Détection du lecteur {0}':
+        'Detecting drive {0}',
+    'Détection du lecteur {0} : disquette ?':
+        'Detecting drive {0}: disk?',
+    'Détection du lecteur {0} : type de disquette':
+        'Detecting drive {0}: disk type',
+    "Efface aussi les pistes que l'image ne contient pas, pour ne laisser aucune trace de l'ancien contenu.":
+        'Also erases the tracks the image does not contain, so that no trace of the old content remains.',
+    "Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur choisi à l'étape 3. Utile avant de réutiliser une disquette pour un autre système.":
+        'Magnetically erases all the tracks of the disk in the drive chosen in step 3. Useful before reusing a disk for another system.',
+    'Effacement de la disquette':
+        'Erasing the disk',
+    'Effacement haute fréquence (--hfreq)':
+        'High-frequency erase (--hfreq)',
+    "Effacer chaque piste avant de l'écrire (--pre-erase)":
+        'Erase each track before writing it (--pre-erase)',
+    'Effacer et écrire':
+        'Erase and write',
+    'Effacer la disquette…':
+        'Erase the disk…',
+    'Effacer les pistes vides (--erase-empty)':
+        'Erase empty tracks (--erase-empty)',
+    'Effacer une disquette':
+        'Erase a disk',
+    "Enregistre les transitions magnétiques brutes telles que la tête les a lues, sur plusieurs rotations. C'est la copie la plus fidèle, adaptée à l'archivage et aux disquettes protégées ou abîmées. Les fichiers sont gros, et on peut les convertir plus tard en image de secteurs.":
+        'Records the raw magnetic transitions exactly as the head read them, over several revolutions. This is the most faithful copy, suited to archiving and to protected or damaged disks. The files are large, and they can be converted later into a sector image.',
+    'Enregistrement impossible':
+        'Could not save',
+    'Enregistrer le journal':
+        'Save the log',
+    'Entrée : {0}':
+        'Input: {0}',
+    'Essayez une autre disquette, en bon état.':
+        'Try another disk in good condition.',
+    'Et maintenant ?':
+        'What next?',
+    'Exercer la tête':
+        'Exercise the head',
+    'Exercice de la tête : essai {0}/{1}':
+        'Head exercise: attempt {0}/{1}',
+    'Exercice de la tête du lecteur {0} : 10 essais lents.':
+        'Exercising the head of drive {0}: 10 slow attempts.',
+    'Exercice de la tête — résultat':
+        'Head exercise — result',
+    'Extended DSK (Amstrad CPC, Spectrum +3)':
+        'Extended DSK (Amstrad CPC, Spectrum +3)',
+    'Extension « {0} » non reconnue par Greaseweazle. Choisissez une extension dans la liste proposée.':
+        'Extension “{0}” is not recognised by Greaseweazle. Choose an extension from the list.',
+    'FDI (PC-98), lecture seule':
+        'FDI (PC-98), read-only',
+    'FM (simple densité)':
+        'FM (single density)',
+    'Face {0}':
+        'Side {0}',
+    'Faces :':
+        'Sides:',
+    'Faces : choisissez 0, 1 ou 0-1.':
+        'Sides: choose 0, 1 or 0-1.',
+    "Facultatif : l'appareil fonctionne avec son firmware actuel. La mise à jour apporte des corrections et améliorations. Elle prend moins d'une minute ; ne débranchez pas l'appareil pendant l'opération. Une connexion Internet est nécessaire (téléchargement depuis GitHub).":
+        'Optional: the device works with its current firmware. The update brings fixes and improvements. It takes less than a minute; do not unplug the device during the operation. An Internet connection is required (download from GitHub).',
+    'Facultatif : laissez vide pour utiliser la dernière version publiée (connexion Internet nécessaire).':
+        'Optional: leave empty to use the latest published version (Internet connection required).',
+    'Facultatif, réservé aux cas particuliers (ex. v1.6 pour revenir à une version précédente).':
+        'Optional, for special cases only (e.g. v1.6 to go back to an earlier version).',
+    "Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à l'étape 3. À faire si les lectures échouent sur plusieurs disquettes.":
+        'Moves the head back and forth over a cleaning disk, in the drive chosen in step 3. Do this if reads fail on several disks.',
+    'Faut-il indiquer un port ?':
+        'Do I need to enter a port?',
+    'Fermez tout autre logiciel qui pourrait utiliser le port (autre fenêtre de GreasED, terminal série…).':
+        'Close any other software that might use the port (another GreasED window, a serial terminal…).',
+    'Fichier .upd :':
+        '.upd file:',
+    'Fichier conseillé':
+        'Suggested file',
+    'Fichier créé : {0}':
+        'File created: {0}',
+    "Fichier d'entrée":
+        'Input file',
+    'Fichier de firmware « {0} » introuvable.':
+        'Firmware file “{0}” not found.',
+    'Fichier de sortie':
+        'Output file',
+    'Fichier texte':
+        'Text file',
+    'Fichier(s) qui seront créés : ':
+        'File(s) that will be created: ',
+    'Fichiers : ':
+        'Files: ',
+    'Fil rouge = broche 1 : du même côté que la broche 1 sur le Greaseweazle':
+        'Red wire = pin 1: on the same side as pin 1 on the Greaseweazle',
+    'Firmware Greaseweazle':
+        'Greaseweazle firmware',
+    "Firmware de l'appareil":
+        'Device firmware',
+    'Firmware mis à jour : nouvelle vérification.':
+        'Firmware updated: checking again.',
+    'Firmware {0} : aucune mise à jour signalée (la vérification en ligne peut être bloquée par un pare-feu).':
+        'Firmware {0}: no update reported (the online check may be blocked by a firewall).',
+    'Flux brut 250 kbit/s (DD)':
+        'Raw flux 250 kbit/s (DD)',
+    'Flux brut 500 kbit/s (HD)':
+        'Raw flux 500 kbit/s (HD)',
+    'Flux brut non décodé (--raw)':
+        'Raw undecoded flux (--raw)',
+    'Forcer même si la version est identique (--force)':
+        'Force even if the version is the same (--force)',
+    "Format : OBLIGATOIRE pour ce type d'image, car le fichier ne dit pas comment les secteurs sont organisés sur la disquette. Choisissez l'ordinateur cible puis le format ci-dessus.":
+        'Format: REQUIRED for this image type, because the file does not say how the sectors are laid out on the disk. Choose the target computer and then the format above.',
+    'Format : {0}':
+        'Format: {0}',
+    'Format de la disquette :':
+        'Disk format:',
+    'Format nécessaire':
+        'Format required',
+    'Format probable : {0}':
+        'Probable format: {0}',
+    "Format probable de l'archive":
+        'Probable format of the archive',
+    'Formats acceptés : toutes les images que Greaseweazle sait lire (.scp, .hfe, .img, .adf, .st, .d64…). Un .ipf exige en plus la bibliothèque CAPS.':
+        'Accepted formats: any image Greaseweazle can read (.scp, .hfe, .img, .adf, .st, .d64…). An .ipf file also requires the CAPS library.',
+    'GCR Apple II':
+        'Apple II GCR',
+    'GCR Apple à vitesse variable par zone':
+        'Apple GCR with zoned variable speed',
+    'GCR Commodore':
+        'Commodore GCR',
+    "GreasED va demander dix fois au lecteur {0} de ramener sa tête en piste 0, lentement (30 ms par pas). Chaque demande envoie jusqu'à plusieurs dizaines d'impulsions au moteur de la tête.\n\nSans danger pour le lecteur et sans disquette. Si le capot est ouvert, regardez le chariot de la tête et écoutez : un « tic-tic » ou un léger mouvement montre que le moteur reçoit bien les ordres.\n\nLancer les dix essais ?":
+        'GreasED will ask drive {0} ten times to bring its head back to track 0, slowly (30 ms per step). Each request sends up to several dozen pulses to the head motor.\n\nHarmless for the drive, and no disk is needed. If the cover is open, watch the head carriage and listen: a “tick-tick” or a slight movement shows that the motor does receive the commands.\n\nStart the ten attempts?',
+    'GreasED {0}':
+        'GreasED {0}',
+    'GreasED — interface pour Greaseweazle':
+        'GreasED — a front end for Greaseweazle',
+    'Greaseweazle (gw) est introuvable. ':
+        'Greaseweazle (gw) cannot be found. ',
+    "Greaseweazle (gw) est introuvable. Voir l'onglet Appareil et outils.":
+        'Greaseweazle (gw) cannot be found. See the Device and tools tab.',
+    "Greaseweazle (l'outil « gw ») est introuvable.\n\nPour l'installer :\n• Windows : téléchargez l'archive Windows des outils depuis\n  https://github.com/keirf/Greaseweazle/releases et décompressez-la EN ENTIER.\n  gw.exe ne fonctionne pas seul : il a besoin des fichiers qui l'accompagnent\n  (python3xx.dll, dossier lib…). Laissez-le dans son dossier, puis cliquez sur\n  « Choisir gw… » et sélectionnez ce gw.exe.\n• Linux / macOS : installez les outils avec pip, par exemple\n  « pipx install git+https://github.com/keirf/greaseweazle@latest »,\n  puis vérifiez que la commande gw fonctionne dans un terminal.\n  Sous Linux, installez aussi la règle udev indiquée dans le wiki\n  pour pouvoir accéder à l'appareil sans être administrateur.":
+        'Greaseweazle (the “gw” tool) cannot be found.\n\nTo install it:\n• Windows: download the Windows archive of the tools from\n  https://github.com/keirf/Greaseweazle/releases and extract ALL of it.\n  gw.exe does not work on its own: it needs the files that come with it\n  (python3xx.dll, lib folder…). Leave it in its folder, then click\n  “Choose gw…” and select that gw.exe.\n• Linux / macOS: install the tools with pip, for example\n  “pipx install git+https://github.com/keirf/greaseweazle@latest”,\n  then check that the gw command works in a terminal.\n  On Linux, also install the udev rule given in the wiki\n  so you can access the device without being an administrator.',
+    'Greaseweazle (outils)':
+        'Greaseweazle (tools)',
+    'Greaseweazle introuvable':
+        'Greaseweazle not found',
+    'Greaseweazle introuvable — cliquez sur « Choisir gw… »':
+        'Greaseweazle not found — click “Choose gw…”',
+    'Greaseweazle ne peut pas créer de fichiers {0}.':
+        'Greaseweazle cannot create {0} files.',
+    'Greaseweazle ne peut pas lister les lecteurs : il connaît seulement les positions possibles sur le câble (A, B, ou 0 à 3). Un lecteur 3½" tourne normalement à 300 tours/min, un lecteur 5¼" HD à 360 tours/min ; une valeur très différente signale un lecteur à réviser (courroie, moteur).':
+        'Greaseweazle cannot list the drives: it only knows the possible positions on the cable (A, B, or 0 to 3). A 3½" drive normally spins at 300 rpm, a 5¼" HD drive at 360 rpm; a very different value means the drive needs servicing (belt, motor).',
+    'Greaseweazle sait lire les fichiers {0} mais ne peut pas en créer. Choisissez par exemple .scp ou .img.':
+        'Greaseweazle can read {0} files but cannot create them. Choose for example .scp or .img.',
+    'Greaseweazle {0} détecté ({1} profils de format).':
+        'Greaseweazle {0} detected ({1} format profiles).',
+    'Greaseweazle {0} prêt':
+        'Greaseweazle {0} ready',
+    'Greaseweazle {0} prêt — appareil vérifié':
+        'Greaseweazle {0} ready — device checked',
+    'Greaseweazle {0} trouvé et opérationnel.':
+        'Greaseweazle {0} found and working.',
+    'Greaseweazle {0} — problème détecté':
+        'Greaseweazle {0} — problem detected',
+    'HxC / Gotek':
+        'HxC / Gotek',
+    "Il est branché sur l'autre connecteur de la nappe. Deux solutions : déplacez-le sur le connecteur ":
+        'It is connected to the other connector of the ribbon. Two solutions: move it to the connector ',
+    'Image de pistes':
+        'Track image',
+    'Image de secteurs':
+        'Sector image',
+    'Image de secteurs (.img, .adf, .st, .d64…)\n  Le contenu « utile » de la disquette, secteur après secteur. Petite, lisible par les émulateurs,\n  mais incapable de représenter une protection anti-copie ou une piste non standard.\n  Il faut indiquer le bon profil de format pour la créer ou l\'écrire.\n\nImage de pistes (.hfe, .ipf)\n  Chaque piste décrite comme une suite de bits magnétiques. Conserve la plupart des particularités.\n  Le .hfe est le format des émulateurs de lecteur HxC et Gotek.\n\nArchive flux (.scp, .raw KryoFlux)\n  Le signal magnétique brut, sur plusieurs tours de disque. Copie la plus fidèle possible, idéale pour\n  l\'archivage, les disquettes protégées ou abîmées. On peut la convertir plus tard en image de secteurs.\n\nProfil de format (--format)\n  Description d\'un type de disquette : nombre de cylindres, de faces, de secteurs, encodage.\n  Exemples : ibm.1440 (PC 1,44 Mo), amiga.amigados (Amiga 880 Ko), atarist.720 (Atari ST).\n\nCylindre / piste / face\n  Une disquette est découpée en anneaux concentriques (pistes). Le même anneau sur les deux faces\n  forme un cylindre. Une disquette 3½" a généralement 80 cylindres et 2 faces (numérotées 0 et 1).\n\nSecteur\n  Bloc de données d\'une piste (souvent 512 octets). Une disquette PC 1,44 Mo en compte 18 par piste.\n\nRotation (--revs)\n  Nombre de tours de disque enregistrés par piste. Plus de tours = plus de chances de bien lire.\n\nDensité (DD / HD)\n  DD = double densité (720 Ko en 3½"), HD = haute densité (1,44 Mo). Une disquette 3½" HD a un trou\n  supplémentaire en face du trou de protection.\n\nLecteur A / B / 0 / 1\n  A et B : lecteurs PC sur un câble à torsade (A après la torsade). 0 à 3 : bus Shugart (câble droit,\n  lecteurs Amiga, Mac ou anciens lecteurs 5¼" et 8").\n\nPas de tête (step=2)\n  Lire une disquette 40 pistes dans un lecteur 80 pistes en sautant une piste sur deux.\n\nFirmware\n  Programme interne de l\'appareil Greaseweazle. Les outils gw peuvent le mettre à jour.\n\nIndex\n  Impulsion envoyée une fois par tour par le lecteur ; sans elle, Greaseweazle ne peut rien lire.\n':
+        'Sector image (.img, .adf, .st, .d64…)\n  The “useful” content of the disk, sector after sector. Small, readable by emulators,\n  but unable to represent copy protection or a non-standard track.\n  You must give the right format profile to create or write it.\n\nTrack image (.hfe, .ipf)\n  Each track described as a sequence of magnetic bits. Keeps most peculiarities.\n  .hfe is the format of the HxC and Gotek drive emulators.\n\nFlux archive (.scp, KryoFlux .raw)\n  The raw magnetic signal, over several revolutions of the disk. The most faithful copy possible, ideal for\n  archiving and for protected or damaged disks. It can be converted later into a sector image.\n\nFormat profile (--format)\n  Description of a disk type: number of cylinders, sides, sectors, encoding.\n  Examples: ibm.1440 (PC 1.44 MB), amiga.amigados (Amiga 880 KB), atarist.720 (Atari ST).\n\nCylinder / track / side\n  A disk is divided into concentric rings (tracks). The same ring on both sides\n  forms a cylinder. A 3½" disk usually has 80 cylinders and 2 sides (numbered 0 and 1).\n\nSector\n  A block of data on a track (often 512 bytes). A 1.44 MB PC disk has 18 per track.\n\nRevolutions (--revs)\n  Number of disk revolutions recorded per track. More revolutions = a better chance of a good read.\n\nDensity (DD / HD)\n  DD = double density (720 KB on 3½"), HD = high density (1.44 MB). A 3½" HD disk has an extra\n  hole opposite the write-protect hole.\n\nDrive A / B / 0 / 1\n  A and B: PC drives on a cable with a twist (A after the twist). 0 to 3: Shugart bus (straight cable,\n  Amiga or Mac drives, or old 5¼" and 8" drives).\n\nHead step (step=2)\n  Reading a 40-track disk in an 80-track drive by skipping every other track.\n\nFirmware\n  The internal program of the Greaseweazle device. The gw tools can update it.\n\nIndex\n  A pulse sent by the drive once per revolution; without it, Greaseweazle cannot read anything.\n',
+    'Image de secteurs enrichie':
+        'Enhanced sector image',
+    'Image de secteurs, image de pistes ou archive flux : laquelle choisir ?':
+        'Sector image, track image or flux archive: which one to choose?',
+    'Image {0} non créée : {1}':
+        '{0} image not created: {1}',
+    'Image écrite : {0}':
+        'Image written: {0}',
+    'Images de disquette':
+        'Disk images',
+    "Impossible d'enregistrer le rapport : {0}":
+        'Could not save the report: {0}',
+    'Impossible de lancer gw : {0}':
+        'Could not start gw: {0}',
+    'Indiquez soit un fichier, soit une version, pas les deux.':
+        'Give either a file or a version, not both.',
+    'Indiquez un cylindre.':
+        'Give a cylinder.',
+    "Indiquez un nom de fichier valide à l'étape 3.":
+        'Give a valid file name in step 3.',
+    "Installe dans l'appareil le firmware fourni avec les outils (ou téléchargé depuis GitHub). Risques : si le câble est débranché ou l'ordinateur s'éteint pendant l'opération, l'appareil peut rester en mode mise à jour ; il faudra alors relancer la mise à jour (sur certains modèles, en plaçant le cavalier de mise à jour). Ne mettez à jour que si « Détecter l'appareil » signale un firmware ancien ou si Greaseweazle le demande.":
+        'Installs the firmware supplied with the tools (or downloaded from GitHub) into the device. Risks: if the cable is unplugged or the computer shuts down during the operation, the device may stay in update mode; you will then have to run the update again (on some models, by fitting the update jumper). Only update if “Detect the device” reports an old firmware or if Greaseweazle asks for it.',
+    "Interrogation de l'appareil…":
+        'Querying the device…',
+    'Inverser les pistes (--reverse)':
+        'Reverse the tracks (--reverse)',
+    "J'ai compris que tout le contenu actuel de la disquette sera effacé.":
+        'I understand that all the current content of the disk will be erased.',
+    'Journal et aide':
+        'Log and help',
+    'Journaux indisponibles':
+        'Logs unavailable',
+    "L'appareil Greaseweazle ne répond pas":
+        'The Greaseweazle device does not respond',
+    "L'appareil répond par USB.":
+        'The device answers over USB.',
+    "L'exécutable choisi dans les réglages (« {0} ») n'existe plus. Sélectionnez-le de nouveau.":
+        'The program chosen in the settings (“{0}”) no longer exists. Select it again.',
+    "L'option --raw n'a de sens qu'avec une archive flux (.scp, .raw).":
+        'The --raw option only makes sense with a flux archive (.scp, .raw).',
+    "L'opération a échoué.":
+        'The operation failed.',
+    "L'opération en cours va être interrompue. Si une écriture était en cours, la disquette sera incomplète. Pensez ensuite à « Réinitialiser » l'appareil (onglet Appareil et outils).":
+        'The current operation will be stopped. If a write was in progress, the disk will be incomplete. Remember to “Reset” the device afterwards (Device and tools tab).',
+    'La disquette est-elle bien enfoncée ? En 5¼", le levier est-il fermé ?':
+        'Is the disk fully inserted? On a 5¼" drive, is the lever closed?',
+    "La disquette n° {0} a été lue.\n\nRetirez-la, insérez la disquette n° {1}, puis cliquez sur « Lire la suivante ».\n\nLes réglages restent identiques ; le récapitulatif n'est plus affiché pour les disquettes suivantes.":
+        'Disk no. {0} has been read.\n\nRemove it, insert disk no. {1}, then click “Read the next one”.\n\nThe settings stay the same; the summary is no longer shown for the following disks.',
+    'La nappe est-elle dans le bon sens ? Le fil rouge (broche 1) doit être du même côté que la broche 1 sur le Greaseweazle et sur le lecteur.':
+        'Is the ribbon cable the right way round? The red wire (pin 1) must be on the same side as pin 1 on the Greaseweazle and on the drive.',
+    "La piste n'a pas pu être lue":
+        'The track could not be read',
+    'La tête a parcouru toute sa course sans erreur. Si le bruit était régulier, la mécanique de la tête est en bon état.':
+        'The head travelled its full range without error. If the sound was regular, the head mechanism is in good condition.',
+    "La tête du lecteur {0} a retrouvé la piste 0 à l'essai {1}. Relancez la vérification : si elle passe, faites encore quelques lectures pour confirmer que le défaut ne revient pas.":
+        'The head of drive {0} found track 0 again on attempt {1}. Run the check again: if it passes, do a few more reads to confirm the fault does not come back.',
+    "La tête fonctionne à {0} ms par pas (réglage conservé jusqu'au débranchement).":
+        'The head works at {0} ms per step (setting kept until the device is unplugged).',
+    "La tête n'a pas pu aller jusqu'au bout du trajet. Si l'erreur parle de piste 0, utilisez d'abord « Exercer la tête » ; sinon, voyez le détail dans le journal.":
+        'The head could not complete its travel. If the error mentions track 0, first use “Exercise the head”; otherwise, see the details in the log.',
+    'La tête ne revient pas sur la piste 0':
+        'The head does not return to track 0',
+    "La tête revient en piste 0 seulement en la ralentissant ({0} ms par pas). Ce réglage reste actif jusqu'au débranchement du Greaseweazle ; si l'échec revient, débranchez et rebranchez d'abord la carte.":
+        'The head only returns to track 0 when slowed down ({0} ms per step). This setting stays active until the Greaseweazle is unplugged; if the failure comes back, first unplug and replug the board.',
+    'La tête revient sur la piste 0.':
+        'The head returns to track 0.',
+    'La tête se déplace et le capteur de piste 0 répond.':
+        'The head moves and the track 0 sensor responds.',
+    'La version {0} est disponible (installée : {1}). Bouton de mise à jour en section 3, plus bas.':
+        'Version {0} is available (installed: {1}). Update button in section 3, below.',
+    "La vue disquette s'anime pendant les opérations.":
+        'The disk view comes alive during operations.',
+    'Laisser vide = ceux du profil. Exemples : 0-79 (toute une disquette 80 pistes), 0-39 (disquette 40 pistes), 0 (seulement la première, pour un test rapide).':
+        'Leave empty = those of the profile. Examples: 0-79 (a whole 80-track disk), 0-39 (40-track disk), 0 (only the first, for a quick test).',
+    'Lancer la lecture':
+        'Start reading',
+    'Lancer la vérification  →':
+        'Start the check  →',
+    "Le chemin ne doit pas contenir « :: » : Greaseweazle l'interprète comme le début d'options de fichier.":
+        'The path must not contain “::”: Greaseweazle treats it as the start of file options.',
+    "Le contenu ressemble à une disquette {0}, mais le format choisi est celui d'une autre machine. Format conseillé : {1} (profil « {2} »).":
+        'The content looks like a {0} disk, but the format chosen is for another machine. Suggested format: {1} (profile “{2}”).',
+    "Le disque ne tourne pas, ou aucun signal d'index":
+        'The disk does not spin, or there is no index signal',
+    "Le dossier « {0} » n'existe pas.":
+        'Folder “{0}” does not exist.',
+    "Le fichier a été créé, mais {0} : leur contenu manque dans l'image.\n\nLes pistes en orange ou en rouge sur la vue disquette, en bas à droite, sont celles qui posent problème ; survolez-les pour le détail.\n\n":
+        'The file was created, but {0}: their content is missing from the image.\n\nThe tracks in orange or red on the disk view, at the bottom right, are the problem ones; hover over them for details.\n\n',
+    "Le fichier de firmware doit avoir l'extension .upd.":
+        'The firmware file must have the .upd extension.',
+    "Le fichier de sortie doit être différent du fichier d'entrée.":
+        'The output file must be different from the input file.',
+    'Le lecteur est-il alimenté ? Un lecteur 3½" a besoin du 5 V, un 5¼" du 5 V et du 12 V (connecteur Molex ou petit connecteur Berg).':
+        'Is the drive powered? A 3½" drive needs 5 V, a 5¼" drive needs 5 V and 12 V (Molex connector or small Berg connector).',
+    'Le lecteur est-il sur le bon connecteur ? Avec une nappe à torsade : A en bout de nappe, après la torsade ; B au connecteur du milieu (voir le schéma).':
+        'Is the drive on the right connector? With a ribbon cable with a twist: A at the end of the ribbon, after the twist; B on the middle connector (see the diagram).',
+    'Le lecteur ne répond pas en « {0} » mais répond en « {1} » : {2} Voir « 3 · Solutions à vérifier ».':
+        'The drive does not answer as “{0}” but answers as “{1}”: {2} See “3 · Things to check”.',
+    'Le moteur tourne et la vitesse est correcte.':
+        'The motor spins and the speed is correct.',
+    'Le programme gw est trouvé et répond.':
+        'The gw program was found and responds.',
+    "Le ralentissement est gardé par l'appareil jusqu'à sa réinitialisation ou son débranchement (commande gw delays --step 20000).":
+        'The slowdown is kept by the device until it is reset or unplugged (command gw delays --step 20000).',
+    'Le signal magnétique de la piste 0 a été lu correctement.':
+        'The magnetic signal of track 0 was read correctly.',
+    "Le test complet d'un lecteur (rotation, tête, lecture d'une piste) se fait dans « Vérifier l'installation », avec une disquette. Ici : « Mesurer la vitesse » fait seulement tourner le disque, sans déplacer la tête.":
+        'The full drive test (rotation, head, reading a track) is in “Check the setup”, with a disk. Here, “Measure the speed” only spins the disk, without moving the head.',
+    'Le {0} « {1} » est introuvable.':
+        'The {0} “{1}” cannot be found.',
+    'Lecteur 3" (Amstrad) : il n\'a que 40 pistes et une seule tête. GreasED lit donc les pistes 0 à 41, face 0 (options avancées), pour ne pas forcer la tête contre sa butée. Chaque côté d\'une disquette 3" est une disquette à part : pour la face B, retournez-la et faites une seconde lecture (en ajoutant par exemple « -faceB » au nom). Avec un lecteur 3½" ou 5¼" 80 pistes double face, videz les champs Pistes et Faces des options avancées.':
+        '3" drive (Amstrad): it only has 40 tracks and a single head. GreasED therefore reads tracks 0 to 41, side 0 (advanced options), so as not to push the head against its end stop. Each side of a 3" disk is a separate disk: for side B, turn it over and do a second read (adding for example “-sideB” to the name). With an 80-track double-sided 3½" or 5¼" drive, empty the Tracks and Sides fields in the advanced options.',
+    'Lecteur :':
+        'Drive:',
+    'Lecteur : déplacement de la tête':
+        'Drive: head movement',
+    'Lecteur : rotation du disque':
+        'Drive: disk rotation',
+    'Lecteur : {0}':
+        'Drive: {0}',
+    'Lecteur A':
+        'Drive A',
+    'Lecteur Amiga, Mac, ou nappe sans torsade : choisissez « 0 » ou « 1 » au lieu de A / B.':
+        'Amiga or Mac drive, or a ribbon without a twist: choose “0” or “1” instead of A / B.',
+    'Lecteur B':
+        'Drive B',
+    'Lecteur ancien avec cavaliers DS0-DS3 : sur une nappe PC à torsade, il doit être réglé sur DS1.':
+        'Old drive with DS0-DS3 jumpers: on a PC ribbon with a twist, it must be set to DS1.',
+    'Lecteur invalide : choisissez A, B (câble PC) ou 0 à 3 (bus Shugart).':
+        'Invalid drive: choose A, B (PC cable) or 0 to 3 (Shugart bus).',
+    'Lecteur {0}':
+        'Drive {0}',
+    'Lecteur {0}  ·  {1}\n→  ':
+        'Drive {0}  ·  {1}\n→  ',
+    "Lecteur {0} : aucun lecteur branché à cette adresse (normal s'il n'y a qu'un lecteur).":
+        'Drive {0}: no drive connected at this address (normal if there is only one drive).',
+    'Lecteur {0} : branché — ':
+        'Drive {0}: connected — ',
+    'Lecteur {0} : branché, sans disquette lisible.':
+        'Drive {0}: connected, no readable disk.',
+    'Lecteur {0} choisi dans toutes les pages.':
+        'Drive {0} selected on every page.',
+    'Lecteur à :':
+        'Drive type:',
+    'Lecteurs de disquettes':
+        'Floppy drives',
+    "Lecture d'une piste":
+        'Reading a track',
+    'Lecture de la disquette':
+        'Reading the disk',
+    'Lecture de la piste 0, face 0…':
+        'Reading track 0, side 0…',
+    'Lecture terminée ({0}), mais {1} secteur(s) illisible(s).':
+        'Read finished ({0}), but {1} unreadable sector(s).',
+    'Lecture terminée avec succès : {0}.':
+        'Read finished successfully: {0}.',
+    'Linux : installez la règle udev indiquée dans le wiki Greaseweazle.':
+        'Linux: install the udev rule given in the Greaseweazle wiki.',
+    'Lire la disquette  →':
+        'Read the disk  →',
+    'Lire la suivante':
+        'Read the next one',
+    'Lire une disquette':
+        'Read a disk',
+    'MFM Amiga':
+        'Amiga MFM',
+    'MSX double face 720 Ko':
+        'MSX double-sided 720 KB',
+    'Macintosh 800 Ko (GCR)':
+        'Macintosh 800 KB (GCR)',
+    'Mesure de la vitesse (3 tours)…':
+        'Measuring the speed (3 revolutions)…',
+    'Mesure de la vitesse de rotation':
+        'Measuring the rotation speed',
+    'Mesure longue de la vitesse (20 tours)':
+        'Long speed measurement (20 revolutions)',
+    'Mesurer la vitesse (disquette insérée)':
+        'Measure the speed (disk inserted)',
+    'Mesuré sur la piste 0 : {0} transitions magnétiques par milliseconde (environ 200 pour une double densité, 400 pour une haute densité). Taille : {1}.':
+        'Measured on track 0: {0} magnetic transitions per millisecond (about 200 for double density, 400 for high density). Size: {1}.',
+    'Mettre à jour':
+        'Update',
+    "Mettre à jour le chargeur d'amorçage (--bootloader) — experts seulement, risque plus élevé":
+        'Update the bootloader (--bootloader) — experts only, higher risk',
+    'Mettre à jour le firmware':
+        'Update the firmware',
+    'Mettre à jour le firmware vers la version {0}…':
+        'Update the firmware to version {0}…',
+    'Mettre à jour le firmware…':
+        'Update the firmware…',
+    'Mise à jour disponible':
+        'Update available',
+    'Mise à jour du firmware':
+        'Firmware update',
+    "Mode archivage : garder aussi l'archive flux .scp":
+        'Archive mode: also keep the .scp flux archive',
+    "Mode archivage : la disquette est lue une seule fois vers une archive flux .scp (la copie la plus fidèle), puis l'image choisie (.adf, .st, .img…) est fabriquée à partir de cette archive. Vous obtenez les deux fichiers sans relire la disquette : l'image pour l'émulateur, l'archive pour la conservation.\n\nRapport de lecture : un fichier texte à côté de l'image, qui indique la date, le lecteur, le format, les commandes, le résultat, la carte des pistes et les empreintes (CRC32, MD5, SHA-1) des fichiers. Les empreintes permettent de vérifier plus tard qu'une copie est intacte, ou de comparer l'image à une base de données de préservation.":
+        'Archive mode: the disk is read only once into a .scp flux archive (the most faithful copy), then the chosen image (.adf, .st, .img…) is made from that archive. You get both files without reading the disk again: the image for the emulator, the archive for preservation.\n\nRead report: a text file next to the image, giving the date, drive, format, commands, result, track map and checksums (CRC32, MD5, SHA-1) of the files. The checksums let you check later that a copy is intact, or compare the image with a preservation database.',
+    'Mode archivage — une seule lecture, deux fichiers :':
+        'Archive mode — one read, two files:',
+    'Méthode : {0}':
+        'Method: {0}',
+    'Même repérage que pour la lecture : A après la torsade du câble PC, B avant ; 0 ou 1 pour un bus Shugart.':
+        'Same naming as for reading: A after the twist in the PC cable, B before it; 0 or 1 for a Shugart bus.',
+    'NFD (PC-98), lecture seule':
+        'NFD (PC-98), read-only',
+    'Ne pas vérifier (--no-verify)':
+        'Do not verify (--no-verify)',
+    'Nettoyage des têtes':
+        'Head cleaning',
+    'Nettoyage des têtes du lecteur {0} : {1} passage(s).':
+        'Cleaning the heads of drive {0}: {1} pass(es).',
+    'Nettoyer les têtes ?':
+        'Clean the heads?',
+    'Nettoyer les têtes du lecteur':
+        'Clean the drive heads',
+    'Nettoyer les têtes…':
+        'Clean the heads…',
+    'Nettoyez les têtes du lecteur (page Appareil et outils → Nettoyer les têtes).':
+        'Clean the drive heads (Device and tools page → Clean the heads).',
+    'Nom de fichier invalide':
+        'Invalid file name',
+    'Nom de port invalide. Exemples valides : COM3 (Windows), /dev/ttyACM0 (Linux), /dev/cu.usbmodem1 (macOS). Laissez vide pour la détection automatique.':
+        'Invalid port name. Valid examples: COM3 (Windows), /dev/ttyACM0 (Linux), /dev/cu.usbmodem1 (macOS). Leave empty for automatic detection.',
+    'Nom de profil invalide : « {0} ».':
+        'Invalid profile name: “{0}”.',
+    'Nom du fichier :':
+        'File name:',
+    'Nombre de cylindres':
+        'Number of cylinders',
+    'Nombre de mesures':
+        'Number of measurements',
+    'Nombre de passages':
+        'Number of passes',
+    'Nombre de passages :':
+        'Number of passes:',
+    'Nombre de rotations':
+        'Number of revolutions',
+    'Non testé : aucune disquette indiquée comme insérée.':
+        'Not tested: no disk was marked as inserted.',
+    "Non testé : l'appareil ne répond pas.":
+        'Not tested: the device does not respond.',
+    'Non testé : le disque ne tourne pas.':
+        'Not tested: the disk does not spin.',
+    "Non testé : sans retour en piste 0, aucune lecture n'est possible.":
+        'Not tested: without returning to track 0, no read is possible.',
+    "Non, en général : laissez vide et Greaseweazle trouve l'appareil seul. Renseignez-le seulement si plusieurs appareils sont branchés (ex. COM3 sous Windows, visible dans le Gestionnaire de périphériques ; /dev/ttyACM0 sous Linux). Ce port est utilisé par toutes les pages.":
+        'Usually not: leave it empty and Greaseweazle finds the device by itself. Only fill it in if several devices are connected (e.g. COM3 on Windows, shown in Device Manager; /dev/ttyACM0 on Linux). This port is used by every page.',
+    'North Star':
+        'North Star',
+    'Nouveau firmware disponible : version {0}':
+        'New firmware available: version {0}',
+    'Nouvelles tentatives':
+        'Retries',
+    'Nouvelles tentatives :':
+        'Retries:',
+    'OUI — opération à risque élevé':
+        'YES — high-risk operation',
+    'Options avancées':
+        'Advanced options',
+    'Opération : {0}\nCommande : {1}\nCode de retour : {2}\n\nSortie de Greaseweazle :\n{3}':
+        'Operation: {0}\nCommand: {1}\nReturn code: {2}\n\nGreaseweazle output:\n{3}',
+    'Opération en cours':
+        'Operation in progress',
+    'Ordinateur : {0}':
+        'Computer: {0}',
+    "Ordinateur d'origine :":
+        'Original computer:',
+    "Oui, je veux effacer cette disquette et y écrire l'image.":
+        'Yes, I want to erase this disk and write the image to it.',
+    'Oui, je veux effacer définitivement cette disquette.':
+        'Yes, I want to permanently erase this disk.',
+    'Oui, je veux mettre à jour le firmware maintenant.':
+        'Yes, I want to update the firmware now.',
+    'Outil Greaseweazle (gw)':
+        'Greaseweazle tool (gw)',
+    'Outils Greaseweazle (gw)':
+        'Greaseweazle tools (gw)',
+    'Outils de dépannage du lecteur':
+        'Drive troubleshooting tools',
+    'PC 3½" DMF 1,68 Mo (disquettes d\'installation Microsoft)':
+        'PC 3½" DMF 1.68 MB (Microsoft installation disks)',
+    'PC 3½" double densité (DD) 720 Ko':
+        'PC 3½" double density (DD) 720 KB',
+    'PC 3½" haute densité (HD) 1,44 Mo':
+        'PC 3½" high density (HD) 1.44 MB',
+    'PC 5¼" double densité 360 Ko':
+        'PC 5¼" double density 360 KB',
+    'PC 5¼" haute densité 1,2 Mo':
+        'PC 5¼" high density 1.2 MB',
+    'PC — détection automatique de la géométrie (lecture seulement)':
+        'PC — automatic geometry detection (reading only)',
+    "Par défaut, Greaseweazle efface en coupant le signal d'écriture. L'option --hfreq écrit à la place un signal à très haute fréquence, que certains lecteurs effacent mieux. Laissez-la décochée sauf si une disquette effacée garde des traces de son ancien contenu.":
+        'By default, Greaseweazle erases by turning off the write signal. The --hfreq option instead writes a very high-frequency signal, which some drives erase better. Leave it unticked unless an erased disk still shows traces of its old content.',
+    'Pas de retour en piste 0 : nouvel essai en ralentissant la tête ({0} ms par pas)…':
+        'No return to track 0: trying again with the head slowed down ({0} ms per step)…',
+    "Pas de réponse en « {0} » : essai du lecteur « {1} », au cas où il serait branché sur l'autre connecteur…":
+        'No answer as “{0}”: trying drive “{1}”, in case it is connected to the other connector…',
+    'Pas de tête':
+        'Head step',
+    'Pas de tête :':
+        'Head step:',
+    'Piste {0}, face {1} : {2}':
+        'Track {0}, side {1}: {2}',
+    'Pistes pour la dernière erreur\n\n':
+        'Advice for the last error\n\n',
+    'Port (facultatif) :':
+        'Port (optional):',
+    "Pour extraire des secteurs d'un flux, Greaseweazle doit savoir quel format décoder : choisissez le profil correspondant à la disquette d'origine.":
+        'To extract sectors from flux, Greaseweazle needs to know which format to decode: choose the profile matching the original disk.',
+    "Pour fabriquer une image {0} à partir de l'archive flux, Greaseweazle doit savoir quel format décoder : choisissez le type de disquette à l'étape 2.":
+        'To make a {0} image from the flux archive, Greaseweazle needs to know which format to decode: choose the disk type in step 2.',
+    "Pour la face B d'une disquette « flippy » retournée dans le lecteur.":
+        'For side B of a “flippy” disk turned over in the drive.',
+    'Pour les disquettes « hard-sectored » (North Star, Micropolis…). Cochée automatiquement quand vous choisissez un tel format.':
+        'For “hard-sectored” disks (North Star, Micropolis…). Ticked automatically when you choose such a format.',
+    "Pour les disquettes « hard-sectored » (un trou d'index par secteur : North Star, Micropolis…). Cochée automatiquement quand vous choisissez un tel format.":
+        'For “hard-sectored” disks (one index hole per sector: North Star, Micropolis…). Ticked automatically when you choose such a format.',
+    "Pour une archive .scp dont on ignore l'origine : GreasED essaie les formats courants sur les premières pistes et identifie le contenu. Rien n'est modifié.":
+        'For a .scp archive of unknown origin: GreasED tries the common formats on the first tracks and identifies the content. Nothing is modified.',
+    "Pour écrire la face B d'une disquette « flippy ».":
+        'To write side B of a “flippy” disk.',
+    'Pourquoi les lecteurs ne sont-ils pas détectés automatiquement ?':
+        "Why aren't the drives detected automatically?",
+    'Pourquoi une disquette ?':
+        'Why a disk?',
+    'Profil : facultatif. Laissez « Aucun profil » pour écrire le flux tel quel (recommandé). Un profil re-décode et réencode les pistes.':
+        'Profile: optional. Leave “No profile” to write the flux as it is (recommended). A profile decodes and re-encodes the tracks.',
+    'Profil : facultatif. Sans choix, Greaseweazle utilise « {0} ».':
+        'Profile: optional. If none is chosen, Greaseweazle uses “{0}”.',
+    'Profil : {0}':
+        'Profile: {0}',
+    'Profil Greaseweazle : {0}   ·   image conseillée : {1}':
+        'Greaseweazle profile: {0}   ·   suggested image: {1}',
+    'Profil de format':
+        'Format profile',
+    'Profil manquant':
+        'Missing profile',
+    'Profil « {0} »':
+        'Profile “{0}”',
+    'Préparer le test':
+        'Prepare the test',
+    'Prêt.':
+        'Ready.',
+    "Quand utiliser l'effacement haute fréquence ?":
+        'When should I use high-frequency erase?',
+    'Quitter GreasED ?':
+        'Quit GreasED?',
+    'Ralentissement du déplacement de la tête':
+        'Slowing down the head movement',
+    'Ramener la tête au cylindre 0':
+        'Bring the head back to cylinder 0',
+    'Rappel : convertir des secteurs en flux ne récupère aucune information perdue (protections, défauts).':
+        'Reminder: converting sectors to flux does not recover any lost information (protections, defects).',
+    'Rapport : {0}':
+        'Report: {0}',
+    'Rapport enregistré : {0}':
+        'Report saved: {0}',
+    'Recherche automatique':
+        'Automatic search',
+    "Recherche d'autres lecteurs sur le même câble…":
+        'Looking for other drives on the same cable…',
+    'Recherche de Greaseweazle…':
+        'Looking for Greaseweazle…',
+    'Recherche des lecteurs : lecteur {0}…':
+        'Looking for drives: drive {0}…',
+    'Recherche du format ({0}/{1}) : {2}':
+        'Format search ({0}/{1}): {2}',
+    'Recherche du format : aucun format courant reconnu.':
+        'Format search: no common format recognised.',
+    'Recherche du format : décodage complet avec {0}':
+        'Format search: full decode with {0}',
+    'Recherche du format : essai des formats courants sur les pistes 0 et 1…':
+        'Format search: trying the common formats on tracks 0 and 1…',
+    'Recherche du format : {0} ({1}).':
+        'Format search: {0} ({1}).',
+    'Recherche du format interrompue.':
+        'Format search interrupted.',
+    "Recommandé pour une disquette qui a déjà servi à un autre format ou si la vérification échoue. Rallonge un peu l'opération.":
+        'Recommended for a disk previously used with another format, or if verification fails. Makes the operation a little longer.',
+    'Relancer la vérification':
+        'Run the check again',
+    "Remet l'appareil dans son état de démarrage (moteurs arrêtés, lecteurs désélectionnés). Utile après une opération interrompue ou si un lecteur reste allumé.":
+        'Returns the device to its start-up state (motors off, drives deselected). Useful after an interrupted operation or if a drive stays on.',
+    "Remise au repos automatique de l'appareil après l'arrêt.":
+        'Device automatically returned to idle after the stop.',
+    "Remise au repos de l'appareil":
+        'Returning the device to idle',
+    'Repositionnements :':
+        'Repositionings:',
+    'Repositionnements de tête':
+        'Head repositionings',
+    'Repère':
+        'Tip',
+    'Retour de la tête au cylindre 0':
+        'Bringing the head back to cylinder 0',
+    'Retour de la tête sur la piste 0…':
+        'Bringing the head back to track 0…',
+    'Rotations par piste :':
+        'Revolutions per track:',
+    'Récapitulatif de la conversion':
+        'Conversion summary',
+    'Récapitulatif de la lecture':
+        'Read summary',
+    'Réglage à corriger':
+        'Setting to correct',
+    'Régularité de la rotation':
+        'Rotation steadiness',
+    "Réinitialisation de l'appareil":
+        'Resetting the device',
+    'Réinitialiser':
+        'Reset',
+    "Réinitialiser l'appareil":
+        'Reset the device',
+    'Résultat':
+        'Result',
+    'Résultat attendu : ':
+        'Expected result: ',
+    "Résultat attendu : la disquette contiendra une copie de l'image. Chaque piste est relue pour vérification ; le journal signale les pistes en échec.":
+        'Expected result: the disk will contain a copy of the image. Each track is read back for verification; the log reports the tracks that fail.',
+    'SAM Coupé / +D':
+        'SAM Coupé / +D',
+    'SPS/CAPS, lecture seule, bibliothèque CAPS requise':
+        'SPS/CAPS, read-only, CAPS library required',
+    "Sans disquette, le lecteur ne tourne pas : seuls les outils et l'appareil peuvent être vérifiés. Avec une disquette, GreasED mesure aussi la vitesse de rotation, teste le déplacement de la tête et lit une seule piste dans un fichier temporaire, aussitôt supprimé. La disquette n'est jamais modifiée : vous pouvez utiliser n'importe laquelle, même sans valeur.":
+        'Without a disk, the drive does not spin: only the tools and the device can be checked. With a disk, GreasED also measures the rotation speed, tests the head movement and reads a single track into a temporary file, deleted immediately. The disk is never modified: you can use any disk, even a worthless one.',
+    "Sans disquette. Dix demandes lentes de retour en piste 0. À utiliser quand la vérification signale « tête de lecture » en échec : aide à dégripper, et permet de voir ou d'entendre si le moteur de la tête reçoit les ordres.":
+        'No disk needed. Ten slow requests to return to track 0. Use it when the check reports “read head” as failed: it helps free a sticky head, and lets you see or hear whether the head motor receives the commands.',
+    'Sans disquette. La tête va trois fois de la piste 0 à la dernière piste et revient. Écoutez : le bruit doit être régulier sur tout le trajet. Un à-coup ou un arrêt signale un point dur sur le rail ou la vis.':
+        'No disk needed. The head travels three times from track 0 to the last track and back. Listen: the sound should be regular all the way. A jolt or a stop points to a tight spot on the rail or the screw.',
+    'Sauvegarde et écriture de disquettes avec Greaseweazle':
+        'Back up and write floppy disks with Greaseweazle',
+    'Schéma de branchement':
+        'Connection diagram',
+    'Schéma de branchement du lecteur':
+        'Drive connection diagram',
+    'Secteurs manquants regroupés : protection anti-copie ou zone abîmée (voir le rapport).':
+        'Missing sectors grouped together: copy protection or damaged area (see the report).',
+    'Secteurs matériels (--hard-sectors)':
+        'Hard sectors (--hard-sectors)',
+    'Sega SF-7000':
+        'Sega SF-7000',
+    "Si la tête bouge mais que l'erreur persiste, c'est le capteur de piste 0 qui ne répond pas : dépoussiérez la petite fourche optique située côté piste 0 (soufflette, coton-tige sec).":
+        'If the head moves but the error persists, the track 0 sensor is not responding: dust the small optical fork on the track 0 side (air blower, dry cotton swab).',
+    "Si rien n'y fait, essayez les boutons ci-dessous : exercer la tête (dix essais lents), puis ralentir son déplacement.":
+        'If nothing helps, try the buttons below: exercise the head (ten slow attempts), then slow its movement down.',
+    'Signal de densité :':
+        'Density signal:',
+    'Signal de densité : choisissez H (haut) ou L (bas).':
+        'Density signal: choose H (high) or L (low).',
+    'Solutions à vérifier':
+        'Things to check',
+    'Sortie : {0}':
+        'Output: {0}',
+    'Source du firmware : {0}':
+        'Firmware source: {0}',
+    'SuperCard Pro — archive flux de référence':
+        'SuperCard Pro — the reference flux archive',
+    'Sur les pistes 0 et 1, {0} % des secteurs attendus ont été décodés avec ce format.':
+        'On tracks 0 and 1, {0} % of the expected sectors were decoded with this format.',
+    "Sélectionner l'outil gw de Greaseweazle":
+        "Select Greaseweazle's gw tool",
+    'Série de disquettes : disquette n° {0}. Après chaque lecture réussie, GreasED proposera de lire la suivante.':
+        'Disk series: disk no. {0}. After each successful read, GreasED will offer to read the next one.',
+    'Série de disquettes : numéroter et enchaîner (-001, -002…)':
+        'Disk series: number and chain them (-001, -002…)',
+    'Série terminée : {0} disquette(s) lue(s).':
+        'Series finished: {0} disk(s) read.',
+    'Teledisk, lecture seule':
+        'Teledisk, read-only',
+    'Terminer la série':
+        'Finish the series',
+    'Test de surface : ':
+        'Surface test: ',
+    'Test de surface rapide':
+        'Quick surface test',
+    'Test de surface — résultat':
+        'Surface test — result',
+    "Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre les essais.":
+        'Tests that write nothing, to understand why a drive is not working. They use the drive chosen in step 3. Open “Log and map” at the bottom to follow the attempts.',
+    'Thomson MO/TO':
+        'Thomson MO/TO',
+    'Thomson simple face 320 Ko':
+        'Thomson single-sided 320 KB',
+    'Tous les fichiers':
+        'All files',
+    'Transforme un fichier image en un autre format, sans lecteur ni disquette. Exemple typique : une archive flux .scp vers une image de secteurs .img ou .adf pour un émulateur, ou vers .hfe pour un Gotek.':
+        'Converts an image file to another format, without a drive or disk. Typical example: a .scp flux archive to an .img or .adf sector image for an emulator, or to .hfe for a Gotek.',
+    'Type : {0} ({1})':
+        'Type: {0} ({1})',
+    "Type d'image :":
+        'Image type:',
+    'Type de disquette (profil de format)':
+        'Disk type (format profile)',
+    'USB vers le PC':
+        'USB to the PC',
+    "Un lecteur ancien peut manquer des pas si la tête est déplacée trop vite : la piste 0 n'est alors pas retrouvée, ou les lectures tombent à côté. Le réglage est gardé par l'appareil jusqu'à sa réinitialisation ou son débranchement (gw delays --step).":
+        'An old drive may miss steps if the head is moved too fast: track 0 is then not found, or reads land off-track. The setting is kept by the device until it is reset or unplugged (gw delays --step).',
+    'Une disquette de nettoyage est bien insérée.':
+        'A cleaning disk is inserted.',
+    "Une disquette est insérée dans ce lecteur (n'importe laquelle)":
+        'A disk is inserted in this drive (any disk)',
+    'Une mise à jour est-elle signalée ?':
+        'Is an update reported?',
+    "Une opération est déjà en cours. Attendez qu'elle se termine ou cliquez sur « Arrêter ».":
+        'An operation is already in progress. Wait for it to finish or click “Stop”.',
+    "Une opération est en cours. Quitter maintenant l'interrompra.":
+        'An operation is in progress. Quitting now will interrupt it.',
+    "Une piste est lue (rien n'est écrit sur la disquette).":
+        'A track is read (nothing is written to the disk).',
+    'Utiliser le lecteur {0} dans toutes les pages':
+        'Use drive {0} on every page',
+    "Utilisez un câble USB qui transporte les données : certains câbles ne servent qu'à la charge.":
+        'Use a USB cable that carries data: some cables are for charging only.',
+    "Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes avant de lire une disquette.":
+        'Use a cleaning disk (fabric disk) slightly moistened with the intended fluid or isopropyl alcohol, never a data disk: it would be scratched. 3 passes are usually enough; let it dry for a few minutes before reading a disk.',
+    'Utilisez « Choisir gw… » en haut à droite ; voir aussi la page Appareil et outils.':
+        'Use “Choose gw…” at the top right; see also the Device and tools page.',
+    'Utilisé : {0}\nVersion des outils : {1} — {2} profils disponibles.{3}':
+        'In use: {0}\nTools version: {1} — {2} profiles available.{3}',
+    'Utilisé : {0}\nVérification de la version…':
+        'In use: {0}\nChecking the version…',
+    "Utilisé par « Balayer » et « Test de surface ». Dans le doute, choisissez 40 pistes : un lecteur 40 pistes poussé jusqu'à la piste 79 force contre sa butée.":
+        'Used by “Sweep” and “Surface test”. If unsure, choose 40 tracks: a 40-track drive pushed to track 79 strains against its end stop.',
+    'Version invalide (exemple : v1.6).':
+        'Invalid version (example: v1.6).',
+    'Version précise :':
+        'Specific version:',
+    'Vide (recommandé) = ne pas toucher. Force la broche 2 (--densel) : utile seulement pour certains lecteurs qui ne détectent pas seuls la densité. Sur un lecteur PC, L sélectionne généralement la haute densité.':
+        'Empty (recommended) = leave untouched. Forces pin 2 (--densel): only useful for some drives that do not detect the density by themselves. On a PC drive, L usually selects high density.',
+    "Vide = 0. Nombre de fois où la tête est ramenée à la piste 0 puis repositionnée avant d'abandonner une piste difficile. Essayez 2 sur une disquette récalcitrante.":
+        'Empty = 0. Number of times the head is brought back to track 0 and repositioned before giving up on a difficult track. Try 2 on a stubborn disk.',
+    "Vide = 3. Nombre de relectures d'une piste dont des secteurs sont illisibles.":
+        'Empty = 3. Number of times a track with unreadable sectors is read again.',
+    "Vide = 3. Nombre de réécritures d'une piste dont la vérification échoue.":
+        'Empty = 3. Number of times a track that fails verification is rewritten.',
+    'Vide = celles du profil. 0-1 : les deux faces ; 0 : face inférieure seulement (disquettes simple face).':
+        'Empty = those of the profile. 0-1: both sides; 0: lower side only (single-sided disks).',
+    "Vide = valeur du profil (souvent 2 ou 3). Plus de rotations donnent une archive flux plus fiable pour une disquette fatiguée (ex. 5), au prix d'un fichier plus gros.":
+        "Empty = the profile's value (often 2 or 3). More revolutions give a more reliable flux archive for a tired disk (e.g. 5), at the cost of a larger file.",
+    'Vitesse de déplacement de la tête :':
+        'Head movement speed:',
+    'Vitesse de la tête : {0} ms par pas':
+        'Head speed: {0} ms per step',
+    'Voir le schéma de branchement':
+        'See the connection diagram',
+    "Vous allez CONVERTIR une image. Le fichier d'entrée n'est pas modifié.":
+        'You are about to CONVERT an image. The input file is not modified.',
+    'Vous allez EFFACER une disquette.':
+        'You are about to ERASE a disk.',
+    'Vous allez LIRE une disquette. Elle ne sera pas modifiée.':
+        'You are about to READ a disk. It will not be modified.',
+    "Vous allez METTRE À JOUR le firmware de l'appareil Greaseweazle.":
+        'You are about to UPDATE the firmware of the Greaseweazle device.',
+    'Vous allez ÉCRIRE sur une disquette.':
+        'You are about to WRITE to a disk.',
+    'Vérification : appareil':
+        'Check: device',
+    'Vérification : essai du lecteur {0}':
+        'Check: trying drive {0}',
+    "Vérification : lecture d'une piste":
+        'Check: reading a track',
+    'Vérification : outils et appareil prêts.':
+        'Check: tools and device ready.',
+    'Vérification : problème détecté.':
+        'Check: problem detected.',
+    'Vérification : ralentissement de la tête ({0} ms)':
+        'Check: slowing down the head ({0} ms)',
+    "Vérification : retour aux réglages d'origine":
+        'Check: back to the default settings',
+    'Vérification : rotation':
+        'Check: rotation',
+    'Vérification : terminée avec un avertissement.':
+        'Check: finished with a warning.',
+    'Vérification : tout est prêt.':
+        'Check: everything is ready.',
+    'Vérification : tête de lecture':
+        'Check: read head',
+    'Vérification : tête de lecture (plus lente)':
+        'Check: read head (slower)',
+    'Vérification après écriture : {0}':
+        'Verification after writing: {0}',
+    'Vérification de Greaseweazle…':
+        'Checking Greaseweazle…',
+    'Vérification de gw\n{0}\n{1}\n\nSortie :\n{2}':
+        'Checking gw\n{0}\n{1}\n\nOutput:\n{2}',
+    'Vérification de gw impossible.':
+        'Could not check gw.',
+    'Vérification en cours…':
+        'Check in progress…',
+    'Vérification terminée — {0} lecteur(s) détecté(s).':
+        'Check finished — {0} drive(s) detected.',
+    'Vérification terminée.':
+        'Check finished.',
+    "Vérifier l'installation":
+        'Check the setup',
+    "Vérifier l'installation, interroger l'appareil, tester un lecteur et mettre à jour le firmware.":
+        'Check the setup, query the device, test a drive and update the firmware.',
+    "Vérifiez l'alimentation : un bloc trop faible peut faire tourner le disque mais pas déplacer la tête. Utilisez une alimentation d'au moins 1 A.":
+        'Check the power supply: a weak supply can spin the disk but not move the head. Use a supply rated at least 1 A.',
+    "Vérifiez le connecteur, le sens de la nappe (fil rouge = broche 1) et l'alimentation du lecteur. Un seul lecteur sur la nappe pendant les tests.":
+        "Check the connector, the orientation of the ribbon (red wire = pin 1) and the drive's power. Only one drive on the ribbon during tests.",
+    "Vérifiez qu'une disquette de NETTOYAGE est insérée, et non une disquette de données.":
+        'Check that a CLEANING disk is inserted, not a data disk.',
+    "Vérifiez que la disquette n'est pas protégée en écriture et qu'elle ne contient rien d'important. Conseil : lisez-la d'abord vers un fichier .scp pour en garder une copie.":
+        'Check that the disk is not write-protected and contains nothing important. Tip: read it first into a .scp file to keep a copy.',
+    'Vérifiez que le lecteur correspond au type de disquette (3½" ou 5¼").':
+        'Check that the drive matches the disk type (3½" or 5¼").',
+    "Windows : ouvrez le Gestionnaire de périphériques ; l'appareil doit apparaître dans « Ports (COM et LPT) ».":
+        'Windows: open Device Manager; the device should appear under “Ports (COM & LPT)”.',
+    'au lieu de A / B.':
+        'instead of A / B.',
+    'au milieu de la nappe,\navant la torsade':
+        'in the middle of the ribbon,\nbefore the twist',
+    'aucun (celui de l’image ou par défaut)':
+        "none (the image's own or the default)",
+    'aucune : le signal est enregistré tel quel':
+        'none: the signal is recorded as it is',
+    'aucune mesure obtenue':
+        'no measurement obtained',
+    'branché · pas de disquette lue':
+        'connected · no disk read',
+    'chaque piste bit à bit ; garde la plupart des particularités (Gotek : .hfe).':
+        'each track bit by bit; keeps most peculiarities (Gotek: .hfe).',
+    'complet — {0} secteurs sur {1}':
+        'complete — {0} of {1} sectors',
+    'de chaque lecteur :':
+        'for each drive:',
+    'dernière version, téléchargée depuis GitHub':
+        'latest version, downloaded from GitHub',
+    'disquette présente':
+        'disk present',
+    'double densité':
+        'double density',
+    'double face':
+        'double-sided',
+    'du milieu':
+        'in the middle',
+    'détection automatique':
+        'automatic detection',
+    'détectée automatiquement, piste par piste':
+        'detected automatically, track by track',
+    'en bout de nappe,\naprès la torsade':
+        'at the end of the ribbon,\nafter the twist',
+    'en bout de nappe, après la torsade':
+        'at the end of the ribbon, after the twist',
+    'et sur le lecteur (souvent repérée par « 1 » ou par un petit triangle).':
+        'and on the drive (often marked “1” or with a small triangle).',
+    'extra-haute densité':
+        'extra-high density',
+    'exécutable choisi : {0}':
+        'program chosen: {0}',
+    'exécutable trouvé automatiquement : {0}':
+        'program found automatically: {0}',
+    'exécutable trouvé dans le PATH : {0}':
+        'program found in the PATH: {0}',
+    "fichier d'entrée":
+        'input file',
+    'fichier de destination':
+        'destination file',
+    'fichier de sortie':
+        'output file',
+    'fichier image':
+        'image file',
+    'flux Applesauce (Apple II), lecture seule':
+        'Applesauce flux (Apple II), read-only',
+    'flux KryoFlux (un fichier par piste)':
+        'KryoFlux flux (one file per track)',
+    'format Data General':
+        'Data General format',
+    'format typique des disquettes 8"':
+        'typical format of 8" disks',
+    'gw ne répond pas correctement':
+        'gw does not respond correctly',
+    'haute densité':
+        'high density',
+    'haute fréquence (--hfreq)':
+        'high frequency (--hfreq)',
+    'image brute de secteurs (PC et autres)':
+        'raw sector image (PC and others)',
+    'image brute de secteurs (PC)':
+        'raw sector image (PC)',
+    'incomplet — {0} secteur(s) illisible(s)':
+        'incomplete — {0} unreadable sector(s)',
+    'incomplète':
+        'incomplete',
+    'incomplètes':
+        'incomplete',
+    "l'archive puis l'image":
+        'the archive, then the image',
+    'la tête ne répond pas':
+        'the head does not respond',
+    "le programme n'a pas pu s'initialiser":
+        'the program could not start',
+    'le signal magnétique brut ; la copie la plus fidèle, idéale pour archiver.':
+        'the raw magnetic signal; the most faithful copy, ideal for archiving.',
+    'les secteurs et leur organisation ; pour les formats un peu irréguliers.':
+        'the sectors and their layout; for slightly irregular formats.',
+    'liste des':
+        'list of',
+    'lue après relecture':
+        'read after a retry',
+    "module Python « greaseweazle » de l'interpréteur courant":
+        'Python module “greaseweazle” of the current interpreter',
+    'ne répond pas':
+        'does not respond',
+    "non interrogé (bouton « Détecter l'appareil »)":
+        'not queried (“Detect the device” button)',
+    'non trouvé':
+        'not found',
+    'programme incompatible avec ce Windows (32/64 bits)':
+        'program incompatible with this Windows (32/64-bit)',
+    'puis : gw convert (archive → image), avec le même format':
+        'then: gw convert (archive → image), with the same format',
+    'relecture en cours':
+        'retrying',
+    'secteurs matériels Micropolis':
+        'Micropolis hard sectors',
+    'secteurs matériels North Star':
+        'North Star hard sectors',
+    'seulement les données ; petite, pour les émulateurs ; exige le bon profil.':
+        'the data only; small, for emulators; requires the right profile.',
+    'simple densité':
+        'single density',
+    'simple densité (FM)':
+        'single density (FM)',
+    'simple face':
+        'single-sided',
+    'terminé (flux capturé)':
+        'done (flux captured)',
+    'traitée':
+        'processed',
+    'un fichier DLL nécessaire est introuvable (gw.exe séparé de ses fichiers ?)':
+        'a required DLL file cannot be found (gw.exe separated from its files?)',
+    'un fichier image':
+        'an image file',
+    'version {0} téléchargée depuis GitHub':
+        'version {0} downloaded from GitHub',
+    "{0}\n⚠ Impossible d'obtenir la version de Greaseweazle.\n{1}\nDétails dans « Journal et aide ».\n\n":
+        '{0}\n⚠ Could not get the Greaseweazle version.\n{1}\nDetails in “Log and help”.\n\n',
+    '{0}  →  lecteur {1}  ·  {2}':
+        '{0}  →  drive {1}  ·  {2}',
+    '{0} : interrompu.':
+        '{0}: interrupted.',
+    '{0} : la valeur doit être comprise entre {1} et {2}.':
+        '{0}: the value must be between {1} and {2}.',
+    '{0} : plage « {1} » incorrecte (maximum {2}).':
+        '{0}: invalid range “{1}” (maximum {2}).',
+    '{0} : terminé avec succès.':
+        '{0}: finished successfully.',
+    '{0} : terminé, mais {1}.':
+        '{0}: finished, but {1}.',
+    '{0} : un nombre entier est attendu.':
+        '{0}: a whole number is expected.',
+    '{0} : ÉCHEC (code {1}). Voir Journal et aide.':
+        '{0}: FAILED (code {1}). See Log and help.',
+    '{0} : écrivez un nombre (ex. 0), une plage (ex. 0-79) ou une liste séparée par des virgules (ex. 0-39,41).':
+        '{0}: enter a number (e.g. 0), a range (e.g. 0-79) or a comma-separated list (e.g. 0-39,41).',
+    '{0} cylindres × {1} face(s)':
+        '{0} cylinders × {1} side(s)',
+    '{0} en cours…':
+        '{0} in progress…',
+    '{0} kbit/s':
+        '{0} kbit/s',
+    '{0} min {1:02d} s':
+        '{0} min {1:02d} s',
+    '{0} pistes':
+        '{0} tracks',
+    '{0} secteur(s) illisible(s)':
+        '{0} unreadable sector(s)',
+    '{0} secteurs{1} par piste{2}':
+        '{0} sectors{1} per track{2}',
+    '{0} tours/min':
+        '{0} rpm',
+    '{0} tr/min':
+        '{0} rpm',
+    '{0} — lecture incomplète':
+        '{0} — incomplete read',
+    '{0} — port {1}, firmware {2}.':
+        '{0} — port {1}, firmware {2}.',
+    '{0} — échec':
+        '{0} — failed',
+    '{0}, firmware {1}':
+        '{0}, firmware {1}',
+    '{0}/{1} pistes':
+        '{0}/{1} tracks',
+    'À quoi servent le mode archivage et le rapport ?':
+        'What are archive mode and the report for?',
+    'Échec : ':
+        'Failed: ',
+    'Échec : {0}.':
+        'Failed: {0}.',
+    'Échec de la lecture':
+        'Read failed',
+    "Écoutez (ou regardez, sans disquette) pendant la vérification : la tête doit bouger avec de petits « tic-tic ». Si elle ne bouge pas, la mécanique est sans doute grippée : lecteur débranché, faites-la glisser doucement à la main, nettoyez le rail et la vis à l'alcool isopropylique puis remettez une trace de graisse légère (pas de WD-40).":
+        'Listen (or look, with no disk) during the check: the head should move with small “tick-tick” sounds. If it does not move, the mechanism is probably stuck: with the drive unplugged, slide the head gently by hand, clean the rail and the screw with isopropyl alcohol, then add a trace of light grease (no WD-40).',
+    'Écrire sur la disquette  →':
+        'Write to the disk  →',
+    'Écrire une disquette':
+        'Write a disk',
+    'Écriture de la disquette':
+        'Writing the disk',
+    'écrite':
+        'written',
+    "• En cas d'échec, l'appareil peut rester en mode mise à jour : relancez simplement la mise à jour.":
+        '• If it fails, the device may stay in update mode: simply run the update again.',
+    "• Le programme interne de l'appareil sera remplacé.":
+        "• The device's internal program will be replaced.",
+    "• Ne débranchez pas l'appareil et ne fermez pas GreasED pendant l'opération (généralement moins d'une minute).":
+        '• Do not unplug the device or close GreasED during the operation (usually less than a minute).',
+    '↔  Balayer toute la course':
+        '↔  Sweep the full range',
+    '↗  Ouvrir le dossier':
+        '↗  Open the folder',
+    "↺  Réinitialiser l'appareil et revérifier":
+        '↺  Reset the device and check again',
+    '⇄  Convertir ce fichier…':
+        '⇄  Convert this file…',
+    '⏱  Mesure longue de la vitesse':
+        '⏱  Long speed measurement',
+    '─── Tous les profils disponibles ───':
+        '─── All available profiles ───',
+    '■  Arrêter':
+        '■  Stop',
+    '■ Opération interrompue.':
+        '■ Operation interrupted.',
+    '▸  Journal et carte':
+        '▸  Log and map',
+    '▸ Afficher les {0} (facultatif)':
+        '▸ Show the {0} (optional)',
+    '▾  Masquer le journal':
+        '▾  Hide the log',
+    '▾ Masquer les {0}':
+        '▾ Hide the {0}',
+    '◎  Test de surface rapide':
+        '◎  Quick surface test',
+    "⚠  L'écriture efface et remplace définitivement le contenu actuel de la disquette.":
+        '⚠  Writing permanently erases and replaces the current content of the disk.',
+    "⚠ Ce profil n'existe pas dans la version de gw installée.":
+        '⚠ This profile does not exist in the installed version of gw.',
+    "⚠ Extension d'entrée {0} non reconnue par Greaseweazle.":
+        '⚠ Input extension {0} is not recognised by Greaseweazle.',
+    '⚠ Extension {0} non reconnue par Greaseweazle.':
+        '⚠ Extension {0} is not recognised by Greaseweazle.',
+    '⚠ Le fichier {0} existe déjà et sera remplacé.\n':
+        '⚠ The file {0} already exists and will be replaced.\n',
+    '⚠ Terminé avec {0}. Les pistes concernées sont en orange ou rouge sur la vue disquette.':
+        '⚠ Finished with {0}. The tracks concerned are in orange or red on the disk view.',
+    '⚠ tourne, mais la tête ne revient pas en piste 0':
+        '⚠ spins, but the head does not return to track 0',
+    '✔  Outils et appareil prêts. Insérez une disquette pour tester aussi le lecteur.':
+        '✔  Tools and device ready. Insert a disk to test the drive as well.',
+    '✔  Tout est prêt : vous pouvez lire et écrire des disquettes.':
+        '✔  Everything is ready: you can read and write disks.',
+    '✔  Tout fonctionne. Un nouveau firmware ({0}) est disponible : cliquez ici pour le mettre à jour.':
+        '✔  Everything works. A new firmware ({0}) is available: click here to update it.',
+    "✔  Vérifier l'installation…":
+        '✔  Check the setup…',
+    '✔ Balayage terminé : la tête a parcouru toute sa course.':
+        '✔ Sweep finished: the head travelled its full range.',
+    '✔ Disquette lue (fichiers créés dans {0})':
+        '✔ Disk read (files created in {0})',
+    '✔ Disquette lue : {0}':
+        '✔ Disk read: {0}',
+    "✔ Format présélectionné d'après le fichier : vérifiez qu'il correspond bien à la disquette et à la machine cible.":
+        '✔ Format preselected from the file: check that it matches the disk and the target machine.',
+    "✔ La tête a retrouvé la piste 0 à l'essai {0}.":
+        '✔ The head found track 0 again on attempt {0}.',
+    '✔ Terminé avec succès.':
+        '✔ Finished successfully.',
+    '✔ Votre lecteur répond en « {0} », pas en « {1} ».':
+        '✔ Your drive answers as “{0}”, not as “{1}”.',
+    '✖  Un problème empêche le bon fonctionnement. Cliquez ici pour voir les solutions.':
+        '✖  A problem prevents normal operation. Click here to see the solutions.',
+    '✖ Aucun retour en piste 0 après {0} essai(s).':
+        '✖ No return to track 0 after {0} attempt(s).',
+    '✖ Échec (code de retour {0}).':
+        '✖ Failed (return code {0}).',
+    '⟳  Exercer la tête':
+        '⟳  Exercise the head',
+    '⟳  Exercer la tête (10 essais lents)':
+        '⟳  Exercise the head (10 slow attempts)',
+    "⤒  L'écrire sur une autre disquette…":
+        '⤒  Write it to another disk…',
+    '🐢  Ralentir la tête (20 ms par pas) et revérifier':
+        '🐢  Slow the head down (20 ms per step) and check again',
+    "🔍  Deviner le format de l'archive":
+        "🔍  Guess the archive's format",
+    '🔍  Deviner le format…':
+        '🔍  Guess the format…',
+    'Actualiser':
+        'Refresh',
+    'Alimentation':
+        'Power',
+    'Annuler':
+        'Cancel',
+    'Appareil':
+        'Device',
+    'Appliquer':
+        'Apply',
+    'Confirmer':
+        'Confirm',
+    'Continuer':
+        'Continue',
+    'Convertir':
+        'Convert',
+    'Cylindre':
+        'Cylinder',
+    'Cylindres':
+        'Cylinders',
+    'Disquette':
+        'Disk',
+    'Effacer':
+        'Erase',
+    'Enregistrer…':
+        'Save…',
+    'Fermer':
+        'Close',
+    'Format':
+        'Format',
+    'Information':
+        'Information',
+    'Journal':
+        'Log',
+    'Lecteur':
+        'Drive',
+    'Machines':
+        'Machines',
+    'Nettoyer':
+        'Clean',
+    'Ordinateur':
+        'Computer',
+    'Organisation':
+        'Layout',
+    'Oui':
+        'Yes',
+    'Parcourir…':
+        'Browse…',
+    'Programmes':
+        'Programs',
+    'Quitter':
+        'Quit',
+    'Remarque':
+        'Note',
+    'Rester':
+        'Stay',
+    'Valeur':
+        'Value',
+    'LECTEURS DÉTECTÉS':
+        'DETECTED DRIVES',
+    'CONSÉQUENCES ET RISQUES :':
+        'CONSEQUENCES AND RISKS:',
+    'aucun':
+        'none',
+    'NON':
+        'NO',
+    'oui':
+        'yes',
+    'non':
+        'no',
+    'standard':
+        'standard',
+    '(aucune)':
+        '(none)',
+    'Vider':
+        'Clear',
+}

@@ -7,6 +7,7 @@ import time
 import unittest
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.environ["GREASED_LANGUE"] = "fr"   # les tests vérifient les textes français de référence
 sys.path.insert(0, RACINE)
 
 from greased import analyse, commandes, execution, formats  # noqa: E402
@@ -447,6 +448,37 @@ class TestExecution(unittest.TestCase):
         lignes, code = self._executer(["/chemin/inexistant/gw", "info"])
         self.assertEqual(code, -1)
 
+
+
+class TestTraduction(unittest.TestCase):
+    """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
+
+    MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats")
+    NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
+                    "DejaVu Sans Mono", "Segoe UI",
+                    "import sys; from greaseweazle.cli import main; sys.exit(main())"}
+
+    def test_couverture(self):
+        import ast
+        from greased.traductions_en import EN
+        manquants = []
+        for m in self.MODULES:
+            chemin = os.path.join(RACINE, "greased", m + ".py")
+            arbre = ast.parse(open(chemin, encoding="utf-8").read())
+            for n in ast.walk(arbre):
+                if (isinstance(n, ast.Call) and getattr(n.func, "id", "") in ("_", "_f") and n.args
+                        and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)):
+                    t = n.args[0].value
+                    if t not in EN and t not in self.NON_TRADUITS:
+                        manquants.append(f"{m}:{n.lineno}: {t[:60]!r}")
+        self.assertEqual(manquants, [], "Textes sans traduction :\n" + "\n".join(manquants))
+
+    def test_marques_identiques(self):
+        import re
+        from greased.traductions_en import EN
+        for fr, en in EN.items():
+            marques = lambda t: sorted(re.findall(r"\{(\d+)", t))
+            self.assertEqual(marques(fr), marques(en), fr)
 
 if __name__ == "__main__":
     unittest.main()

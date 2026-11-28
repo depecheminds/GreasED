@@ -6,6 +6,7 @@ l'utilisateur n'est concaténée dans une chaîne de commande.
 Les options utilisées ont été relevées dans le code de Greaseweazle v1.23.
 """
 
+from .langue import _, _f
 import os
 import re
 
@@ -27,7 +28,7 @@ def _drive(valeur):
     v = str(valeur or "").strip().upper()
     if v not in DRIVES_VALIDES:
         raise ErreurParametre(
-            "Lecteur invalide : choisissez A, B (câble PC) ou 0 à 3 (bus Shugart).")
+            _("Lecteur invalide : choisissez A, B (câble PC) ou 0 à 3 (bus Shugart)."))
     return v
 
 
@@ -37,9 +38,9 @@ def _device(valeur):
         return []
     if v.startswith("-") or not _RE_DEVICE.match(v):
         raise ErreurParametre(
-            "Nom de port invalide. Exemples valides : COM3 (Windows), "
+            _("Nom de port invalide. Exemples valides : COM3 (Windows), "
             "/dev/ttyACM0 (Linux), /dev/cu.usbmodem1 (macOS). "
-            "Laissez vide pour la détection automatique.")
+            "Laissez vide pour la détection automatique."))
     return ["--device", v]
 
 
@@ -48,11 +49,11 @@ def _profil(valeur, obligatoire=False):
     if not v:
         if obligatoire:
             raise ErreurParametre(
-                "Ce type de fichier image exige un profil de format : choisissez "
-                "le type de disquette dans la liste.")
+                _("Ce type de fichier image exige un profil de format : choisissez "
+                "le type de disquette dans la liste."))
         return []
     if not _RE_PROFIL.match(v):
-        raise ErreurParametre(f"Nom de profil invalide : « {v} ».")
+        raise ErreurParametre(_f('Nom de profil invalide : « {0} ».', v))
     return ["--format", v]
 
 
@@ -62,30 +63,29 @@ def _entier(valeur, nom, mini, maxi):
     try:
         n = int(str(valeur).strip())
     except ValueError:
-        raise ErreurParametre(f"{nom} : un nombre entier est attendu.")
+        raise ErreurParametre(_f('{0} : un nombre entier est attendu.', nom))
     if not mini <= n <= maxi:
-        raise ErreurParametre(f"{nom} : la valeur doit être comprise entre {mini} et {maxi}.")
+        raise ErreurParametre(_f('{0} : la valeur doit être comprise entre {1} et {2}.', nom, mini, maxi))
     return n
 
 
 def _chemin(valeur, doit_exister, quoi="fichier"):
     v = (valeur or "").strip()
     if not v:
-        raise ErreurParametre(f"Aucun {quoi} indiqué.")
+        raise ErreurParametre(_f('Aucun {0} indiqué.', quoi))
     if "::" in v:
         raise ErreurParametre(
-            "Le chemin ne doit pas contenir « :: » : Greaseweazle l'interprète "
-            "comme le début d'options de fichier.")
+            _("Le chemin ne doit pas contenir « :: » : Greaseweazle l'interprète "
+            "comme le début d'options de fichier."))
     chemin = os.path.abspath(v)
     if doit_exister and not os.path.isfile(chemin):
-        raise ErreurParametre(f"Le {quoi} « {chemin} » est introuvable.")
+        raise ErreurParametre(_f('Le {0} « {1} » est introuvable.', quoi, chemin))
     if not doit_exister and not os.path.isdir(os.path.dirname(chemin)):
-        raise ErreurParametre(f"Le dossier « {os.path.dirname(chemin)} » n'existe pas.")
+        raise ErreurParametre(_f("Le dossier « {0} » n'existe pas.", os.path.dirname(chemin)))
     ext = formats.extension(chemin)
     if ext not in formats.EXTENSIONS:
         raise ErreurParametre(
-            f"Extension « {ext or '(aucune)'} » non reconnue par Greaseweazle. "
-            "Choisissez une extension dans la liste proposée.")
+            _f('Extension « {0} » non reconnue par Greaseweazle. Choisissez une extension dans la liste proposée.', ext or _('(aucune)')))
     return chemin
 
 
@@ -97,26 +97,25 @@ def _plage(valeur, nom, maxi):
     for m in morceaux:
         if not _RE_PLAGE.match(m):
             raise ErreurParametre(
-                f"{nom} : écrivez un nombre (ex. 0), une plage (ex. 0-79) "
-                "ou une liste séparée par des virgules (ex. 0-39,41).")
+                _f('{0} : écrivez un nombre (ex. 0), une plage (ex. 0-79) ou une liste séparée par des virgules (ex. 0-39,41).', nom))
         bornes = [int(x) for x in m.split("-")]
         if any(b > maxi for b in bornes) or (len(bornes) == 2 and bornes[0] > bornes[1]):
-            raise ErreurParametre(f"{nom} : plage « {m} » incorrecte (maximum {maxi}).")
+            raise ErreurParametre(_f('{0} : plage « {1} » incorrecte (maximum {2}).', nom, m, maxi))
     return v
 
 
 def specification_pistes(cylindres="", faces="", pas=None):
     """Construit une spécification TSPEC, par ex. « c=0-79:h=0-1:step=2 »."""
     parts = []
-    c = _plage(cylindres, "Cylindres", 254)
+    c = _plage(cylindres, _("Cylindres"), 254)
     if c:
         parts.append("c=" + c)
     f = (faces or "").strip()
     if f:
         if f not in ("0", "1", "0-1"):
-            raise ErreurParametre("Faces : choisissez 0, 1 ou 0-1.")
+            raise ErreurParametre(_("Faces : choisissez 0, 1 ou 0-1."))
         parts.append("h=" + f)
-    p = _entier(pas, "Pas de tête", 1, 9)
+    p = _entier(pas, _("Pas de tête"), 1, 9)
     if p and p != 1:
         parts.append(f"step={p}")
     return ":".join(parts) or None
@@ -132,7 +131,7 @@ def _densel(valeur):
     if not v:
         return []
     if v not in ("H", "L"):
-        raise ErreurParametre("Signal de densité : choisissez H (haut) ou L (bas).")
+        raise ErreurParametre(_("Signal de densité : choisissez H (haut) ou L (bas)."))
     return ["--densel", v]
 
 
@@ -148,27 +147,26 @@ def info(prefixe, device="", bootloader=False):
 def lire(prefixe, fichier, drive, profil="", revs=None, retries=None,
          seek_retries=None, cylindres="", faces="", pas=None, raw=False,
          device="", densel="", reverse=False, hard_sectors=False):
-    chemin = _chemin(fichier, doit_exister=False, quoi="fichier de destination")
+    chemin = _chemin(fichier, doit_exister=False, quoi=_("fichier de destination"))
     ext = formats.extension(chemin)
     if not formats.peut_creer(ext):
         raise ErreurParametre(
-            f"Greaseweazle sait lire les fichiers {ext} mais ne peut pas en créer. "
-            "Choisissez par exemple .scp ou .img.")
+            _f('Greaseweazle sait lire les fichiers {0} mais ne peut pas en créer. Choisissez par exemple .scp ou .img.', ext))
     args = list(prefixe) + ["read"] + _device(device) + ["--drive", _drive(drive)]
     args += _profil(profil, obligatoire=formats.profil_requis(ext))
-    n = _entier(revs, "Nombre de rotations", 1, 20)
+    n = _entier(revs, _("Nombre de rotations"), 1, 20)
     if n is not None:
         args += ["--revs", str(n)]
-    n = _entier(retries, "Nouvelles tentatives", 0, 30)
+    n = _entier(retries, _("Nouvelles tentatives"), 0, 30)
     if n is not None:
         args += ["--retries", str(n)]
-    n = _entier(seek_retries, "Repositionnements de tête", 0, 30)
+    n = _entier(seek_retries, _("Repositionnements de tête"), 0, 30)
     if n is not None:
         args += ["--seek-retries", str(n)]
     args += _pistes(cylindres, faces, pas)
     if raw:
         if formats.categorie(ext) != formats.FLUX:
-            raise ErreurParametre("L'option --raw n'a de sens qu'avec une archive flux (.scp, .raw).")
+            raise ErreurParametre(_("L'option --raw n'a de sens qu'avec une archive flux (.scp, .raw)."))
         args.append("--raw")
     args += _densel(densel)
     if reverse:
@@ -182,14 +180,14 @@ def lire(prefixe, fichier, drive, profil="", revs=None, retries=None,
 def ecrire(prefixe, fichier, drive, profil="", cylindres="", faces="", pas=None,
            no_verify=False, retries=None, pre_erase=False, erase_empty=False,
            device="", densel="", reverse=False, hard_sectors=False):
-    chemin = _chemin(fichier, doit_exister=True, quoi="fichier image")
+    chemin = _chemin(fichier, doit_exister=True, quoi=_("fichier image"))
     ext = formats.extension(chemin)
     args = list(prefixe) + ["write"] + _device(device) + ["--drive", _drive(drive)]
     args += _profil(profil, obligatoire=formats.profil_requis(ext))
     args += _pistes(cylindres, faces, pas)
     if no_verify:
         args.append("--no-verify")
-    n = _entier(retries, "Nouvelles tentatives", 0, 30)
+    n = _entier(retries, _("Nouvelles tentatives"), 0, 30)
     if n is not None:
         args += ["--retries", str(n)]
     if pre_erase:
@@ -211,13 +209,13 @@ def secteurs_materiels(profil):
 
 
 def convertir(prefixe, entree, sortie, profil="", cylindres="", faces="", pas=None):
-    src = _chemin(entree, doit_exister=True, quoi="fichier d'entrée")
-    dst = _chemin(sortie, doit_exister=False, quoi="fichier de sortie")
+    src = _chemin(entree, doit_exister=True, quoi=_("fichier d'entrée"))
+    dst = _chemin(sortie, doit_exister=False, quoi=_("fichier de sortie"))
     if os.path.normcase(src) == os.path.normcase(dst):
-        raise ErreurParametre("Le fichier de sortie doit être différent du fichier d'entrée.")
+        raise ErreurParametre(_("Le fichier de sortie doit être différent du fichier d'entrée."))
     ext_dst = formats.extension(dst)
     if not formats.peut_creer(ext_dst):
-        raise ErreurParametre(f"Greaseweazle ne peut pas créer de fichiers {ext_dst}.")
+        raise ErreurParametre(_f('Greaseweazle ne peut pas créer de fichiers {0}.', ext_dst))
     obligatoire = (formats.profil_requis(ext_dst)
                    and formats.categorie(formats.extension(src)) in (formats.FLUX, formats.PISTES))
     args = list(prefixe) + ["convert"] + _profil(profil, obligatoire=obligatoire)
@@ -228,16 +226,16 @@ def convertir(prefixe, entree, sortie, profil="", cylindres="", faces="", pas=No
 
 def rpm(prefixe, drive, nombre=None, device=""):
     args = list(prefixe) + ["rpm"] + _device(device) + ["--drive", _drive(drive)]
-    n = _entier(nombre, "Nombre de mesures", 1, 50)
+    n = _entier(nombre, _("Nombre de mesures"), 1, 50)
     if n is not None:
         args += ["--nr", str(n)]
     return args
 
 
 def seek(prefixe, drive, cylindre, device=""):
-    c = _entier(cylindre, "Cylindre", 0, 254)
+    c = _entier(cylindre, _("Cylindre"), 0, 254)
     if c is None:
-        raise ErreurParametre("Indiquez un cylindre.")
+        raise ErreurParametre(_("Indiquez un cylindre."))
     return list(prefixe) + ["seek"] + _device(device) + ["--drive", _drive(drive), str(c)]
 
 
@@ -253,10 +251,10 @@ def effacer(prefixe, drive, device="", hfreq=False, cylindres="", faces=""):
 def nettoyer(prefixe, drive, device="", passes=None, cylindres=None):
     """gw clean : balaye la tête sur une disquette de nettoyage."""
     args = list(prefixe) + ["clean"] + _device(device) + ["--drive", _drive(drive)]
-    n = _entier(cylindres, "Nombre de cylindres", 1, 100)
+    n = _entier(cylindres, _("Nombre de cylindres"), 1, 100)
     if n is not None:
         args += ["--cyls", str(n)]
-    n = _entier(passes, "Nombre de passages", 1, 20)
+    n = _entier(passes, _("Nombre de passages"), 1, 20)
     if n is not None:
         args += ["--passes", str(n)]
     return args
@@ -265,7 +263,7 @@ def nettoyer(prefixe, drive, device="", passes=None, cylindres=None):
 def delais(prefixe, pas_us, device=""):
     """Délai entre deux pas de la tête, en microsecondes (gw delays --step). Réglage gardé par
     l'appareil jusqu'à « gw reset » ou au débranchement."""
-    n = _entier(pas_us, "Délai entre deux pas (µs)", 1000, 100000)
+    n = _entier(pas_us, _("Délai entre deux pas (µs)"), 1000, 100000)
     return list(prefixe) + ["delays"] + _device(device) + ["--step", str(n)]
 
 
@@ -279,16 +277,16 @@ def mise_a_jour(prefixe, device="", fichier="", tag="", force=False, bootloader=
     if f:
         chemin = os.path.abspath(f)
         if not os.path.isfile(chemin):
-            raise ErreurParametre(f"Fichier de firmware « {chemin} » introuvable.")
+            raise ErreurParametre(_f('Fichier de firmware « {0} » introuvable.', chemin))
         if not chemin.lower().endswith(".upd"):
-            raise ErreurParametre("Le fichier de firmware doit avoir l'extension .upd.")
+            raise ErreurParametre(_("Le fichier de firmware doit avoir l'extension .upd."))
         args += ["--file", chemin]
     t = (tag or "").strip()
     if t:
         if f:
-            raise ErreurParametre("Indiquez soit un fichier, soit une version, pas les deux.")
+            raise ErreurParametre(_("Indiquez soit un fichier, soit une version, pas les deux."))
         if not _RE_TAG.match(t):
-            raise ErreurParametre("Version invalide (exemple : v1.6).")
+            raise ErreurParametre(_("Version invalide (exemple : v1.6)."))
         args += ["--tag", t]
     if force:
         args.append("--force")
@@ -299,5 +297,5 @@ def mise_a_jour(prefixe, device="", fichier="", tag="", force=False, bootloader=
 
 def aide(prefixe, action):
     if action not in ("read", "write", "convert", "info", "update", "rpm"):
-        raise ErreurParametre("Action inconnue.")
+        raise ErreurParametre(_("Action inconnue."))
     return list(prefixe) + [action, "--help"]

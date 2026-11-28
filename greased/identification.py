@@ -107,7 +107,7 @@ def identifier(chemin):
 
     am = _amiga(d)
     if am:
-        _, fichiers, volume = am
+        _ign, fichiers, volume = am
         hd = len(d) == 1802240
         indices = [f"secteur de démarrage AmigaDOS ({d[:4][3]:d} : {'FFS' if d[3] & 1 else 'OFS'})"]
         if volume:
@@ -133,7 +133,7 @@ def identifier(chemin):
     if all(32 <= c < 127 for c in oem) and any(m in oem for m in (b"MSDOS", b"MSWIN", b"IBM", b"FreeDOS")):
         pc += 2
         ip.append(f"signature « {oem.decode('ascii').strip()} »")
-    noms = {n.upper() for n, _ in fichiers}
+    noms = {n.upper() for n, _ign in fichiers}
     exts = {n.rsplit(".", 1)[-1] for n in noms if "." in n}
     if exts & EXT_ATARI:
         atari += 2

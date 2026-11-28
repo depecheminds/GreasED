@@ -209,9 +209,9 @@ def support(sortie, rpm=None, famille=None, profil=None):
     faces = pistes = None
     if secteurs:
         avec = {k for k, v in secteurs.items() if v > 0}
-        if any(h == 1 for _, h in secteurs):
-            faces = "double" if any(h == 1 for _, h in avec) else "simple"
-        pistes = max((c for c, _ in avec), default=None)
+        if any(h == 1 for _ign, h in secteurs):
+            faces = "double" if any(h == 1 for _ign, h in avec) else "simple"
+        pistes = max((c for c, _ign in avec), default=None)
     taille, raison = None, "la taille (3½\", 5¼\" ou 3\") ne peut pas être déduite de ces mesures"
     probable = False
     trois_pouces = famille == "cpc" or (profil or "").startswith("zx.3dos.ss")
@@ -326,8 +326,8 @@ def motif_regulier(sortie):
                 for m in re.finditer(r"^T(\d+)\.(\d+): Giving up: (\d+) sectors missing", sortie, re.M)]
     if len(abandons) < 3:
         return None
-    manquants = {n for _, _, n in abandons}
-    rangs = sorted(c * 2 + h for c, h, _ in abandons)
+    manquants = {n for _ign, _ign, n in abandons}
+    rangs = sorted(c * 2 + h for c, h, _ign in abandons)
     etendue = rangs[-1] - rangs[0] + 1
     groupe = etendue <= 2 * len(abandons) and etendue <= 16
     pistes = len(set(re.findall(r"^T(\d+\.\d+):", sortie, re.M)))

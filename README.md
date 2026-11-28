@@ -55,6 +55,11 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 
 ## Fonctions
 
+- **Français ou anglais** : choix **FR | EN** en bas de la colonne de gauche (GreasED redémarre
+  dans la langue choisie). Au premier lancement, la langue suit celle de Windows. *English version
+  in progress: menus, pages, dialogs and checks are translated in 0.16; troubleshooting cards,
+  format descriptions and reports follow in 0.17.*
+
 - **Vérifier l'installation** : en un clic, six contrôles avec voyant vert / orange / rouge —
   outils `gw`, appareil branché, firmware, rotation du lecteur (vitesse comparée à 300 et
   360 tours/min), déplacement de la tête, lecture d'une piste (rien n'est écrit). Page affichée

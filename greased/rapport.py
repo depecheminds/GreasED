@@ -39,7 +39,7 @@ def carte_texte(etats, plage):
     if plage:
         cyl_max, faces = plage
     elif etats:
-        cyl_max, faces = max(c for c, _ in etats), sorted({h for _, h in etats})
+        cyl_max, faces = max(c for c, _ign in etats), sorted({h for _ign, h in etats})
     else:
         return ["(aucune piste n'a été traitée)"]
     n = cyl_max + 1
@@ -65,7 +65,7 @@ def rediger(infos, fichiers, etats, plage, commandes, sortie):
     infos : liste de (libellé, valeur) ; fichiers : liste de chemins ;
     commandes : liste de chaînes ; sortie : sortie brute de gw (lecture)."""
     lignes = ["GreasED — rapport de lecture de disquette", "=" * 42, ""]
-    largeur = max(len(lib) for lib, _ in infos) if infos else 0
+    largeur = max(len(lib) for lib, _ign in infos) if infos else 0
     for lib, val in infos:
         lignes.append(f"{lib.ljust(largeur)} : {val}")
     lignes += ["", "Fichiers produits", "-" * 17]

@@ -8,6 +8,7 @@ Greaseweazle indique combien de secteurs d'une piste ont été lus, pas lesquels
 un anneau est donc coloré en entier, sans prétendre localiser le défaut sur la piste.
 """
 
+from .langue import _, _f
 import math
 import tkinter as tk
 
@@ -15,8 +16,8 @@ FOND = "#0b1220"
 ATTENTE = "#1e293b"
 COULEURS = {"ok": "#22c55e", "relue": "#eab308", "partiel": "#eab308", "incomplet": "#f97316",
             "echec": "#ef4444", "fait": "#60a5fa"}
-LIBELLES = (("ok", "lue"), ("relue", "relue"), ("incomplet", "incomplète"), ("echec", "illisible"),
-            ("fait", "écrite"))
+LIBELLES = (("ok", "lue"), ("relue", "relue"), ("incomplet", _("incomplète")), ("echec", "illisible"),
+            ("fait", _("écrite")))
 TEXTE = "#94a3b8"
 TETE = "#a5b4fc"
 
@@ -40,7 +41,7 @@ class CarteDisque(tk.Canvas):
         self._bulle = []
         self.bind("<Motion>", self._survol)
         self.bind("<Leave>", lambda e: self._effacer_bulle())
-        self.dessiner_vide("La vue disquette s'anime pendant les opérations.")
+        self.dessiner_vide(_("La vue disquette s'anime pendant les opérations."))
 
     # -- géométrie ---------------------------------------------------------------
     def _pas(self):
@@ -77,7 +78,7 @@ class CarteDisque(tk.Canvas):
                                                         width=max(pas * 0.9, 1))
             self.create_oval(x - self.R_INT + 4, y - self.R_INT + 4, x + self.R_INT - 4, y + self.R_INT - 4,
                              fill=FOND, outline="#334155")
-            self.create_text(x, y + self.R_EXT + 12, text=f"Face {h}", fill=TEXTE, font=("TkDefaultFont", 8))
+            self.create_text(x, y + self.R_EXT + 12, text=_f('Face {0}', h), fill=TEXTE, font=("TkDefaultFont", 8))
             self.create_line(0, 0, 0, 0, fill="#475569", width=3, tags=(f"repere{h}",))
             self.create_line(x + self.R_EXT + 14, y, x + self.R_EXT + 14, y, fill="#cbd5e1", width=3,
                              capstyle="round", tags=(f"bras{h}",))
@@ -175,11 +176,11 @@ class CarteDisque(tk.Canvas):
                 c = int((self.R_EXT - r) / self._pas())
                 c = min(max(c, 0), self.cyl_max)
                 texte = self.details.get((c, h)) or {
-                    "ok": "lue", "relue": "lue après relecture", "partiel": "relecture en cours",
-                    "incomplet": "incomplète", "echec": "illisible", "fait": "traitée"}.get(
+                    "ok": "lue", "relue": _("lue après relecture"), "partiel": _("relecture en cours"),
+                    "incomplet": _("incomplète"), "echec": "illisible", "fait": _("traitée")}.get(
                     self.etats.get((c, h)), "pas encore lue")
                 if not texte.lower().startswith("piste"):
-                    texte = f"Piste {c}, face {h} : {texte}"
+                    texte = _f('Piste {0}, face {1} : {2}', c, h, texte)
                 t = self.create_text(0, 0, text=texte, fill="#f8fafc", anchor="nw", font=("TkDefaultFont", 9),
                                      width=260)
                 x1, y1, x2, y2 = self.bbox(t)

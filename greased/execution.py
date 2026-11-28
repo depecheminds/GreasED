@@ -1,5 +1,6 @@
 """Recherche de l'outil « gw » et exécution des commandes en arrière-plan."""
 
+from .langue import _, _f
 import importlib.util
 import json
 import os
@@ -80,10 +81,10 @@ def gw_exe_incomplet(chemin):
     return not (dll and os.path.isdir(os.path.join(dossier, "lib")))
 
 
-MESSAGE_INCOMPLET = ("Ce gw.exe a été copié seul, sans les fichiers qui l'accompagnent dans "
+MESSAGE_INCOMPLET = (_("Ce gw.exe a été copié seul, sans les fichiers qui l'accompagnent dans "
                      "l'archive Greaseweazle (python311.dll, dossier lib…). Il ne peut pas "
                      "fonctionner. Sélectionnez le gw.exe qui se trouve dans le dossier "
-                     "décompressé complet (par exemple greaseweazle-1.23).")
+                     "décompressé complet (par exemple greaseweazle-1.23)."))
 
 
 def _candidats_voisins():
@@ -108,11 +109,10 @@ def trouver_gw(chemin_config=""):
     """Renvoie (préfixe de commande, description) ou (None, explication)."""
     if chemin_config:
         if not os.path.isfile(chemin_config):
-            return None, (f"L'exécutable choisi dans les réglages (« {chemin_config} ») "
-                          "n'existe plus. Sélectionnez-le de nouveau.")
+            return None, (_f("L'exécutable choisi dans les réglages (« {0} ») n'existe plus. Sélectionnez-le de nouveau.", chemin_config))
         if EST_WINDOWS and gw_exe_incomplet(chemin_config):
-            return None, MESSAGE_INCOMPLET + f"\n\nFichier en cause : {chemin_config}"
-        return [os.path.abspath(chemin_config)], f"exécutable choisi : {chemin_config}"
+            return None, MESSAGE_INCOMPLET + _f('\n\nFichier en cause : {0}', chemin_config)
+        return [os.path.abspath(chemin_config)], _f('exécutable choisi : {0}', chemin_config)
     ignores = []
     candidats = [os.path.join(_dossier_application(), n)
                  for n in (("gw.exe", "gw") if EST_WINDOWS else ("gw",))]
@@ -122,20 +122,20 @@ def trouver_gw(chemin_config=""):
             if EST_WINDOWS and gw_exe_incomplet(c):
                 ignores.append(c)
                 continue
-            return [c], f"exécutable trouvé automatiquement : {c}"
+            return [c], _f('exécutable trouvé automatiquement : {0}', c)
     trouve = shutil.which("gw")
     if trouve and not (EST_WINDOWS and gw_exe_incomplet(trouve)):
-        return [trouve], f"exécutable trouvé dans le PATH : {trouve}"
+        return [trouve], _f('exécutable trouvé dans le PATH : {0}', trouve)
     if ignores:
-        return None, MESSAGE_INCOMPLET + "\n\nFichier(s) ignoré(s) : " + ", ".join(ignores)
+        return None, MESSAGE_INCOMPLET + _("\n\nFichier(s) ignoré(s) : ") + ", ".join(ignores)
     if not getattr(sys, "frozen", False) and importlib.util.find_spec("greaseweazle") is not None:
         return ([sys.executable, "-c",
-                 "import sys; from greaseweazle.cli import main; sys.exit(main())"],
-                "module Python « greaseweazle » de l'interpréteur courant")
+                 _("import sys; from greaseweazle.cli import main; sys.exit(main())")],
+                _("module Python « greaseweazle » de l'interpréteur courant"))
     return None, AIDE_INSTALLATION
 
 
-AIDE_INSTALLATION = """Greaseweazle (l'outil « gw ») est introuvable.
+AIDE_INSTALLATION = _("""Greaseweazle (l'outil « gw ») est introuvable.
 
 Pour l'installer :
 • Windows : téléchargez l'archive Windows des outils depuis
@@ -147,7 +147,7 @@ Pour l'installer :
   « pipx install git+https://github.com/keirf/greaseweazle@latest »,
   puis vérifiez que la commande gw fonctionne dans un terminal.
   Sous Linux, installez aussi la règle udev indiquée dans le wiki
-  pour pouvoir accéder à l'appareil sans être administrateur."""
+  pour pouvoir accéder à l'appareil sans être administrateur.""")
 
 
 def lire_version(prefixe, delai=20):
@@ -182,7 +182,7 @@ def lire_version(prefixe, delai=20):
         ex.arreter_net()
     if version is None and code is None:
         ex.arreter_net()
-        lignes.append(f"(aucune réponse complète après {delai} secondes)")
+        lignes.append(_f('(aucune réponse complète après {0} secondes)', delai))
     return version, "\n".join(lignes), code
 
 
@@ -233,9 +233,9 @@ _sans_boite_erreur_windows()
 
 # Codes de sortie Windows courants quand un programme ne peut pas démarrer
 CODES_WINDOWS = {
-    0xC0000135: "un fichier DLL nécessaire est introuvable (gw.exe séparé de ses fichiers ?)",
-    0xC000007B: "programme incompatible avec ce Windows (32/64 bits)",
-    0xC0000142: "le programme n'a pas pu s'initialiser",
+    0xC0000135: _("un fichier DLL nécessaire est introuvable (gw.exe séparé de ses fichiers ?)"),
+    0xC000007B: _("programme incompatible avec ce Windows (32/64 bits)"),
+    0xC0000142: _("le programme n'a pas pu s'initialiser"),
 }
 
 

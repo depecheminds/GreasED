@@ -1,5 +1,6 @@
 """Schémas dessinés (originaux) pour aider au branchement du matériel."""
 
+from .langue import _, _f
 import tkinter as tk
 
 ENCRE = "#0f172a"
@@ -49,7 +50,7 @@ class SchemaNappe(tk.Canvas):
         # Greaseweazle
         self.create_rectangle(10, y - 34, 128, y + 34, fill="#1e293b", outline=ENCRE)
         self._texte(69, y - 12, "Greaseweazle", 9, True, "#ffffff")
-        self._texte(69, y + 8, "USB vers le PC", 8, False, "#cbd5e1")
+        self._texte(69, y + 8, _("USB vers le PC"), 8, False, "#cbd5e1")
         self.create_rectangle(126, y - 13, 134, y + 13, fill="#334155", width=0)
         # Nappe : segment droit, connecteur du milieu, torsade, connecteur du bout
         xb, xt1, xt2, xa = 320, 410, 510, 620
@@ -67,36 +68,36 @@ class SchemaNappe(tk.Canvas):
         self._connecteur(xb, y, "B", lecteur_actif == "B")
         self._connecteur(xa, y, "A", lecteur_actif == "A")
         # Lecteurs reliés aux connecteurs
-        for x, nom, leg, code in ((xb, "Lecteur B", "au milieu de la nappe,\navant la torsade", "B"),
-                                  (xa, "Lecteur A", "en bout de nappe,\naprès la torsade", "A")):
+        for x, nom, leg, code in ((xb, _("Lecteur B"), _("au milieu de la nappe,\navant la torsade"), "B"),
+                                  (xa, _("Lecteur A"), _("en bout de nappe,\naprès la torsade"), "A")):
             self.create_line(x, y + 13, x, 140, fill=NAPPE_BORD, width=2, dash=(4, 3))
             self._lecteur(x, 140, nom, leg, lecteur_actif == code)
         # Alimentation
         self.create_rectangle(90, 156, 220, 200, fill="#fef3c7", outline="#d97706")
-        self._texte(155, 167, "Alimentation", 9, True, "#92400e")
-        self._texte(155, 181, "de chaque lecteur :", 8, False, "#92400e")
-        self._texte(155, 193, "5 V (+ 12 V en 5¼\")", 8, False, "#92400e")
+        self._texte(155, 167, _("Alimentation"), 9, True, "#92400e")
+        self._texte(155, 181, _("de chaque lecteur :"), 8, False, "#92400e")
+        self._texte(155, 193, _("5 V (+ 12 V en 5¼\")"), 8, False, "#92400e")
         self.create_line(220, 178, xb - 64, 178, fill="#d97706", width=2, arrow="last")
         # Légende
         self.create_line(14, 266, 44, 266, fill=ROUGE, width=3)
-        self._texte(52, 266, "Fil rouge = broche 1 : du même côté que la broche 1 sur le Greaseweazle", 8, False,
+        self._texte(52, 266, _("Fil rouge = broche 1 : du même côté que la broche 1 sur le Greaseweazle"), 8, False,
                     GRIS, "w")
-        self._texte(52, 282, "et sur le lecteur (souvent repérée par « 1 » ou par un petit triangle).", 8, False,
+        self._texte(52, 282, _("et sur le lecteur (souvent repérée par « 1 » ou par un petit triangle)."), 8, False,
                     GRIS, "w")
-        self._texte(14, 306, "Câble droit (sans torsade) ou lecteur Amiga / Mac : choisissez « 0 » ou « 1 »",
+        self._texte(14, 306, _("Câble droit (sans torsade) ou lecteur Amiga / Mac : choisissez « 0 » ou « 1 »"),
                     8, False, GRIS, "w")
-        self._texte(14, 322, "au lieu de A / B.", 8, False, GRIS, "w")
+        self._texte(14, 322, _("au lieu de A / B."), 8, False, GRIS, "w")
 
 
 def fenetre_schema(parent, lecteur_actif=None):
     """Fenêtre indépendante montrant le schéma de branchement."""
     f = tk.Toplevel(parent, background="#ffffff")
-    f.title("Schéma de branchement du lecteur")
+    f.title(_("Schéma de branchement du lecteur"))
     f.transient(parent)
-    tk.Label(f, text="Comment brancher un lecteur sur une nappe PC à torsade", bg="#ffffff",
+    tk.Label(f, text=_("Comment brancher un lecteur sur une nappe PC à torsade"), bg="#ffffff",
              fg=ENCRE, font=("TkDefaultFont", 12, "bold")).pack(anchor="w", padx=16, pady=(14, 4))
     SchemaNappe(f, lecteur_actif=lecteur_actif).pack(padx=16, pady=(0, 8))
-    tk.Button(f, text="Fermer", command=f.destroy).pack(anchor="e", padx=16, pady=(0, 14))
+    tk.Button(f, text=_("Fermer"), command=f.destroy).pack(anchor="e", padx=16, pady=(0, 14))
     f.bind("<Escape>", lambda e: f.destroy())
     return f
 

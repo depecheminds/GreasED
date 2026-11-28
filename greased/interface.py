@@ -1,5 +1,6 @@
 """Fenêtre principale de GreasED (Tkinter, bibliothèque standard de Python)."""
 
+from .langue import _, _f
 import datetime
 import os
 import re
@@ -7,12 +8,12 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import (VERSION, VERSION_GW_REFERENCE, analyse, commandes, execution, formats, icone, machines,
+from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, execution, formats, icone, machines,
                rapport, schemas, identification)
 from .carte import CarteDisque
 
-TITRE = "GreasED — interface pour Greaseweazle"
-SEPARATEUR = "─── Tous les profils disponibles ───"
+TITRE = _("GreasED — interface pour Greaseweazle")
+SEPARATEUR = _("─── Tous les profils disponibles ───")
 
 # Palette
 FOND = "#eef1f6"
@@ -35,12 +36,12 @@ COULEURS = {"info": "#cbd5e1", "ok": "#4ade80", "alerte": "#fbbf24", "erreur": "
             "commande": "#93c5fd", "titre": "#ffffff"}
 
 PAGES = [
-    ("⤓", "Lire une disquette"),
-    ("⤒", "Écrire une disquette"),
-    ("⇄", "Convertir une image"),
-    ("⚙", "Appareil et outils"),
-    ("☰", "Journal et aide"),
-    ("✔", "Vérifier l'installation"),
+    ("⤓", _("Lire une disquette")),
+    ("⤒", _("Écrire une disquette")),
+    ("⇄", _("Convertir une image")),
+    ("⚙", _("Appareil et outils")),
+    ("☰", _("Journal et aide")),
+    ("✔", _("Vérifier l'installation")),
 ]
 # Ordre d'affichage dans la barre latérale (indices des pages ci-dessus)
 ORDRE_NAVIGATION = [5, 0, 1, 2, 3, 4]
@@ -184,18 +185,18 @@ class SelecteurProfil(ttk.Frame):
         self.columnconfigure(1, weight=1)
         self.disponibles_gw = []
         self._formats = []  # [(profil, libellé)]
-        ttk.Label(self, text="Ordinateur d'origine :").grid(row=0, column=0, sticky="w", padx=(0, 8), pady=2)
+        ttk.Label(self, text=_("Ordinateur d'origine :")).grid(row=0, column=0, sticky="w", padx=(0, 8), pady=2)
         self.cb_famille = ttk.Combobox(self, state="readonly", height=20,
-                                       values=[nom for _, nom, _ in machines.FAMILLES])
+                                       values=[nom for _ign, nom, _ign in machines.FAMILLES])
         self.cb_famille.grid(row=0, column=1, sticky="we", pady=2)
-        ttk.Label(self, text="Format de la disquette :").grid(row=1, column=0, sticky="w", padx=(0, 8), pady=2)
+        ttk.Label(self, text=_("Format de la disquette :")).grid(row=1, column=0, sticky="w", padx=(0, 8), pady=2)
         self.cb_format = ttk.Combobox(self, state="readonly", height=20)
         self.cb_format.grid(row=1, column=1, sticky="we", pady=2)
         cadre = tk.Frame(self, background="#f5f7ff", highlightthickness=1, highlightbackground="#e0e7ff")
         cadre.grid(row=2, column=0, columnspan=2, sticky="we", pady=(8, 0))
         cadre.columnconfigure(1, weight=1)
         self._fiche = []
-        for i, titre in enumerate(("Machines", "Disquette", "Organisation", "Repère", "Fichier conseillé")):
+        for i, titre in enumerate((_("Machines"), _("Disquette"), _("Organisation"), _("Repère"), _("Fichier conseillé"))):
             tk.Label(cadre, text=titre, bg="#f5f7ff", fg="#4338ca", font=("TkDefaultFont", 9, "bold"),
                      anchor="nw").grid(row=i, column=0, sticky="nw", padx=(12, 10), pady=(6 if i == 0 else 1, 1))
             val = tk.Label(cadre, text="", bg="#f5f7ff", fg=ENCRE, anchor="w", justify="left")
@@ -229,7 +230,7 @@ class SelecteurProfil(ttk.Frame):
                 self._formats.append((p, f"{p}  —  {e[1]}" if e else p))
         else:
             self._formats = [(e[0], e[1]) for e in machines.famille(fid)[2] if self._existe(e[0])]
-        self.cb_format.configure(values=[lib for _, lib in self._formats])
+        self.cb_format.configure(values=[lib for _ign, lib in self._formats])
 
     # -- interface -------------------------------------------------------------
     def get(self):
@@ -245,7 +246,7 @@ class SelecteurProfil(ttk.Frame):
         idx = [f[0] for f in machines.FAMILLES].index(fid)
         self.cb_famille.current(idx)
         self._remplir_formats(fid)
-        noms = [p for p, _ in self._formats]
+        noms = [p for p, _ign in self._formats]
         if profil in noms:
             self.cb_format.current(noms.index(profil))
         elif self._formats:
@@ -281,14 +282,14 @@ class SelecteurProfil(ttk.Frame):
         disquette = (e[3] if e else "") or formats.disquette_auto(p) or "—"
         orga = formats.organisation(p) if p else None
         if p == "":
-            orga = "aucune : le signal est enregistré tel quel"
+            orga = _("aucune : le signal est enregistré tel quel")
         elif p == "ibm.scan":
-            orga = "détectée automatiquement, piste par piste"
+            orga = _("détectée automatiquement, piste par piste")
         if orga and p:
-            orga += f"   (profil gw « {p} »)"
+            orga += _f('   (profil gw « {0} »)', p)
         repere = (e[4] if e else "") or "—"
         if p and not self._existe(p):
-            repere = "⚠ Ce profil n'existe pas dans la version de gw installée."
+            repere = _("⚠ Ce profil n'existe pas dans la version de gw installée.")
         valeurs = [machines_txt, disquette, orga or "—", repere,
                    (e[5] if e else machines.extension_conseillee(p)) if p is not None else "—"]
         for w, v in zip(self._fiche, valeurs):
@@ -365,7 +366,7 @@ def info(parent, titre, texte):
     Dialogue(parent, titre, texte)
 
 
-def question(parent, titre, texte, oui="Oui", non="Annuler", danger=False, case=None):
+def question(parent, titre, texte, oui=_("Oui"), non=_("Annuler"), danger=False, case=None):
     return Dialogue(parent, titre, texte, boutons=((non, False), (oui, True)),
                     danger=danger, case_a_cocher=case).resultat is True
 
@@ -399,8 +400,8 @@ class Application:
         self.boutons_action = []
 
         self.var_device = tk.StringVar(value=self.config.get("device", ""))
-        self.var_etat_gw = tk.StringVar(value="Recherche de Greaseweazle…")
-        self.var_statut = tk.StringVar(value="Prêt.")
+        self.var_etat_gw = tk.StringVar(value=_("Recherche de Greaseweazle…"))
+        self.var_statut = tk.StringVar(value=_("Prêt."))
         self.var_progression = tk.StringVar(value="")
 
         try:
@@ -462,8 +463,8 @@ class Application:
     def _styles(self):
         import tkinter.font as tkfont
         familles = set(tkfont.families(self.racine))
-        base = next((f for f in ("Segoe UI", "Inter", "Cantarell", "DejaVu Sans") if f in familles), None)
-        mono = next((f for f in ("Cascadia Mono", "Consolas", "DejaVu Sans Mono") if f in familles), None)
+        base = next((f for f in (_("Segoe UI"), "Inter", "Cantarell", _("DejaVu Sans")) if f in familles), None)
+        mono = next((f for f in (_("Cascadia Mono"), "Consolas", _("DejaVu Sans Mono")) if f in familles), None)
         for nom in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont", "TkCaptionFont"):
             try:
                 f = tkfont.nametofont(nom)
@@ -591,12 +592,12 @@ class Application:
         titres = tk.Frame(haut, background=BANDEAU)
         titres.pack(side="left")
         tk.Label(titres, text="GreasED", font=(P, 15, "bold"), fg="white", bg=BANDEAU).pack(anchor="w")
-        tk.Label(titres, text="Sauvegarde et écriture de disquettes avec Greaseweazle",
+        tk.Label(titres, text=_("Sauvegarde et écriture de disquettes avec Greaseweazle"),
                  font=(P, 9), fg="#94a3b8", bg=BANDEAU).pack(anchor="w")
-        ttk.Button(haut, text="Choisir gw…", style="Sombre.TButton", command=self.choisir_gw).pack(side="right")
+        ttk.Button(haut, text=_("Choisir gw…"), style="Sombre.TButton", command=self.choisir_gw).pack(side="right")
         self.pastille = tk.Label(haut, textvariable=self.var_etat_gw, font=(P, 9, "bold"), padx=6, pady=4)
         self.pastille.pack(side="right", padx=12)
-        self._etat_gw("Recherche de Greaseweazle…", "attente")
+        self._etat_gw(_("Recherche de Greaseweazle…"), "attente")
 
         corps = tk.Frame(self.racine, background=FOND)
         corps.pack(fill="both", expand=True)
@@ -622,9 +623,10 @@ class Application:
             self.navigation[i] = (ligne, barre, lab)
             if i == PAGE_VERIFICATION:
                 tk.Frame(lateral, background="#1f2937", height=1).pack(fill="x", padx=18, pady=6)
-        tk.Label(lateral, text=f"GreasED {VERSION}", font=(P, 8), fg="#475569", bg=LATERAL,
+        self._selecteur_langue(lateral)
+        tk.Label(lateral, text=_f('GreasED {0}', VERSION), font=(P, 8), fg="#475569", bg=LATERAL,
                  anchor="w", padx=18, pady=(0)).pack(side="bottom", fill="x", pady=(0, 12))
-        tk.Label(lateral, text="By Emmanuel D.", font=(P, 9, "italic"), fg="#a5b4fc", bg=LATERAL,
+        tk.Label(lateral, text=_("By Emmanuel D."), font=(P, 9, "italic"), fg="#a5b4fc", bg=LATERAL,
                  anchor="w", padx=18).pack(side="bottom", fill="x")
         tk.Frame(lateral, background="#1f2937", height=1).pack(side="bottom", fill="x", padx=18, pady=(0, 10))
         self.panneau_lecteurs = tk.Frame(lateral, background=LATERAL)
@@ -646,7 +648,7 @@ class Application:
         self.bouton_details = ttk.Button(ligne, text="", width=24, command=self.basculer_details)
         self.bouton_details.pack(side="left", padx=(0, 10))
         ttk.Label(ligne, textvariable=self.var_statut, style="Statut.TLabel").pack(side="left")
-        self.bouton_arreter = ttk.Button(ligne, text="■  Arrêter", command=self.arreter, state="disabled")
+        self.bouton_arreter = ttk.Button(ligne, text=_("■  Arrêter"), command=self.arreter, state="disabled")
         self.bouton_arreter.pack(side="right")
         ttk.Label(ligne, textvariable=self.var_progression, style="Compteur.TLabel").pack(side="right", padx=12)
         self.barre = ttk.Progressbar(bas, mode="determinate", maximum=1000)
@@ -686,10 +688,10 @@ class Application:
         self.details_visibles = visible
         if visible:
             self.zone_details.pack(fill="both", expand=True, pady=(6, 0))
-            self.bouton_details.configure(text="▾  Masquer le journal")
+            self.bouton_details.configure(text=_("▾  Masquer le journal"))
         else:
             self.zone_details.pack_forget()
-            self.bouton_details.configure(text="▸  Journal et carte")
+            self.bouton_details.configure(text=_("▸  Journal et carte"))
 
     def basculer_details(self):
         self._afficher_details(not self.details_visibles)
@@ -706,8 +708,8 @@ class Application:
 
     # -- Sélecteurs communs -----------------------------------------------------------
     def _selecteur_lecteur(self, cadre, ligne, variable):
-        ttk.Label(cadre, text="Lecteur :").grid(row=ligne, column=0, sticky="w", padx=(0, 8))
-        cb = ttk.Combobox(cadre, state="readonly", values=[l for _, l in formats.DRIVES], width=60)
+        ttk.Label(cadre, text=_("Lecteur :")).grid(row=ligne, column=0, sticky="w", padx=(0, 8))
+        cb = ttk.Combobox(cadre, state="readonly", values=[l for _ign, l in formats.DRIVES], width=60)
         cb.grid(row=ligne, column=1, sticky="we")
         valeur = variable.get() or self.config.get("drive", "A")
         for code, lib in formats.DRIVES:
@@ -744,32 +746,32 @@ class Application:
 
     def _description_lecteur(self, l):
         if l["etat"] == "absent":
-            return "ne répond pas"
+            return _("ne répond pas")
         if l["etat"] == "vide":
-            return "branché · pas de disquette lue"
+            return _("branché · pas de disquette lue")
         if l["etat"] == "defaut":
-            return "⚠ tourne, mais la tête ne revient pas en piste 0"
+            return _("⚠ tourne, mais la tête ne revient pas en piste 0")
         morceaux = []
         if l.get("taille"):
             morceaux.append(l["taille"] + '"' + (" ?" if l.get("probable") else ""))
         if l.get("densite"):
             morceaux.append(l["densite"])
         if l.get("faces"):
-            morceaux.append("2 faces" if l["faces"] == "double" else "1 face")
+            morceaux.append(_("2 faces") if l["faces"] == "double" else _("1 face"))
         if l.get("rpm"):
-            morceaux.append(f"{round(l['rpm'])} tr/min")
-        return " · ".join(morceaux) or "disquette présente"
+            morceaux.append(_f('{0} tr/min', round(l['rpm'])))
+        return " · ".join(morceaux) or _("disquette présente")
 
     def _afficher_lecteurs(self):
         p = self.panneau_lecteurs
         for w in p.winfo_children():
             w.destroy()
         P = self.police
-        tk.Label(p, text="LECTEURS DÉTECTÉS", font=(P, 8, "bold"), fg="#64748b", bg=LATERAL,
+        tk.Label(p, text=_("LECTEURS DÉTECTÉS"), font=(P, 8, "bold"), fg="#64748b", bg=LATERAL,
                  anchor="w", padx=18).pack(fill="x", pady=(0, 4))
         presents = [c for c in self.ORDRE_LECTEURS if c in self.lecteurs and self.lecteurs[c]["etat"] != "absent"]
         if not presents:
-            l = tk.Label(p, text="Aucun pour l'instant.\n→ Lancez « Vérifier l'installation ».",
+            l = tk.Label(p, text=_("Aucun pour l'instant.\n→ Lancez « Vérifier l'installation »."),
                          font=(P, 9), fg="#94a3b8", bg=LATERAL, anchor="w", justify="left", padx=18,
                          cursor="hand2", wraplength=185)
             l.pack(fill="x")
@@ -790,7 +792,7 @@ class Application:
             badge.pack(side="left", padx=(6, 8), pady=5)
             col = tk.Frame(ligne, background=fond)
             col.pack(side="left", fill="x", expand=True)
-            t = tk.Label(col, text=f"Lecteur {code}" + ("  ✓" if actif else ""), font=(P, 10, "bold"),
+            t = tk.Label(col, text=_f('Lecteur {0}', code) + ("  ✓" if actif else ""), font=(P, 10, "bold"),
                          fg="white", bg=fond, anchor="w")
             t.pack(fill="x")
             d = tk.Label(col, text=self._description_lecteur(l), font=(P, 8), fg="#94a3b8", bg=fond,
@@ -798,8 +800,42 @@ class Application:
             d.pack(fill="x")
             for w in (ligne, badge, col, t, d):
                 w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self.utiliser_lecteur, c))
-        tk.Label(p, text="Cliquez sur un lecteur pour l'utiliser partout.", font=(P, 8), fg="#64748b",
+        tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg="#64748b",
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
+
+    def _selecteur_langue(self, lateral):
+        """« FR | EN » en bas de la colonne : la langue choisie s'applique après redémarrage."""
+        ligne = tk.Frame(lateral, background=LATERAL)
+        ligne.pack(side="bottom", fill="x", padx=18, pady=(0, 6))
+        for i, (code, nom) in enumerate(langue.LANGUES):
+            if i:
+                tk.Label(ligne, text="|", font=(self.police, 9), fg="#475569", bg=LATERAL).pack(side="left", padx=4)
+            actif = code == langue.LANGUE
+            l = tk.Label(ligne, text=code.upper(), font=(self.police, 9, "bold" if actif else "normal"),
+                         fg="white" if actif else "#94a3b8", bg=LATERAL, cursor="" if actif else "hand2")
+            l.pack(side="left")
+            if not actif:
+                l.bind("<Button-1>", lambda e, c=code, n=nom: self.changer_langue(c, n))
+
+    def changer_langue(self, code, nom):
+        import subprocess
+        import sys
+        if self.execution is not None:
+            return info(self.racine, _("Opération en cours"),
+                        _("Une opération est déjà en cours. Attendez qu'elle se termine ou cliquez sur « Arrêter »."))
+        texte = ("GreasED va redémarrer en français." if code == "fr" else "GreasED will restart in English.")
+        if not question(self.racine, nom, texte, oui="OK", non=_("Annuler")):
+            return
+        self.config["langue"] = code
+        execution.enregistrer_config(self.config)
+        commande = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable] + sys.argv
+        env = dict(os.environ)
+        env.pop("GREASED_LANGUE", None)
+        try:
+            subprocess.Popen(commande, env=env, close_fds=True)
+        except OSError as err:
+            return info(self.racine, nom, str(err))
+        self.racine.destroy()
 
     def utiliser_lecteur(self, code):
         """Choisit le même lecteur dans toutes les pages."""
@@ -809,19 +845,19 @@ class Application:
             if libelle:
                 cb.set(libelle)
         self.config["drive"] = code
-        self.journaliser(f"Lecteur {code} choisi dans toutes les pages.", "ok")
+        self.journaliser(_f('Lecteur {0} choisi dans toutes les pages.', code), "ok")
         if hasattr(self, "panneau_lecteurs"):
             self._afficher_lecteurs()
 
     def _valeurs_profils(self):
-        valeurs = [lib for _, lib, _ in formats.PROFILS_COURANTS]
+        valeurs = [lib for _ign, lib, _ign in formats.PROFILS_COURANTS]
         tous = self.profils_disponibles or formats.tous_les_profils_connus()
         return valeurs + [SEPARATEUR] + tous
 
     def _profil_depuis_affichage(self, texte):
         if texte is None:
             return None
-        for nom, lib, _ in formats.PROFILS_COURANTS:
+        for nom, lib, _ign in formats.PROFILS_COURANTS:
             if texte == lib:
                 return nom
         if texte == SEPARATEUR:
@@ -830,32 +866,32 @@ class Application:
 
     def _description_profil(self, nom):
         if nom is None:
-            return "Choisissez un profil dans la liste (la ligne de séparation n'en est pas un)."
+            return _("Choisissez un profil dans la liste (la ligne de séparation n'en est pas un).")
         if nom == formats.AUCUN_PROFIL:
-            return ("Aucun décodage : Greaseweazle enregistre le signal magnétique brut, quelle que "
+            return (_("Aucun décodage : Greaseweazle enregistre le signal magnétique brut, quelle que "
                     "soit la machine d'origine. Choix recommandé si vous ne connaissez pas le format "
                     "ou si la disquette est protégée. Exige une archive flux (.scp) ou une image de "
-                    "pistes (.hfe).")
+                    "pistes (.hfe)."))
         geo = formats.geometrie(nom)
         lib = formats.LIBELLES_PROFILS.get(nom, "")
-        texte = f"Profil « {nom} »" + (f" — {lib}" if lib else "")
+        texte = _f('Profil « {0} »', nom) + (f" — {lib}" if lib else "")
         if geo:
-            texte += f". Géométrie : {geo[0]} cylindres, {geo[1]} face(s)."
+            texte += _f('. Géométrie : {0} cylindres, {1} face(s).', geo[0], geo[1])
         if self.profils_disponibles and nom not in self.profils_disponibles:
-            texte += " ⚠ Ce profil n'existe pas dans la version de gw installée."
+            texte += _(" ⚠ Ce profil n'existe pas dans la version de gw installée.")
         return texte
 
     def _choisir_dossier(self, variable):
-        d = filedialog.askdirectory(parent=self.racine, title="Choisir un dossier",
+        d = filedialog.askdirectory(parent=self.racine, title=_("Choisir un dossier"),
                                     initialdir=variable.get() or os.path.expanduser("~"))
         if d:
             variable.set(d)
 
     def _types_fichiers_image(self):
         exts = " ".join("*" + e for e in formats.EXTENSIONS)
-        return [("Images de disquette", exts), ("Tous les fichiers", "*")]
+        return [(_("Images de disquette"), exts), (_("Tous les fichiers"), "*")]
 
-    def _cadre_avance(self, parent, texte="Options avancées"):
+    def _cadre_avance(self, parent, texte=_("Options avancées")):
         """Section repliable : les options avancées n'encombrent pas le parcours principal."""
         conteneur = ttk.Frame(parent)
         conteneur.pack(fill="x", pady=(0, 10))
@@ -867,10 +903,10 @@ class Application:
         def basculer():
             if var.get():
                 interieur.pack(fill="x", pady=(6, 0))
-                bouton.configure(text=f"▾ Masquer les {texte.lower()}")
+                bouton.configure(text=_f('▾ Masquer les {0}', texte.lower()))
             else:
                 interieur.pack_forget()
-                bouton.configure(text=f"▸ Afficher les {texte.lower()} (facultatif)")
+                bouton.configure(text=_f('▸ Afficher les {0} (facultatif)', texte.lower()))
         bouton = ttk.Checkbutton(conteneur, variable=var, command=basculer, style="Toolbutton")
         bouton.pack(anchor="w")
         basculer()
@@ -887,62 +923,62 @@ class Application:
         explication(cadre, aide).grid(row=ligne, column=2, sticky="we", padx=(10, 0), pady=3)
 
     def _champs_pistes(self, cadre, ligne0, vc, vf, vp):
-        self._champ(cadre, ligne0, "Cylindres :", vc,
-                    "Laisser vide = ceux du profil. Exemples : 0-79 (toute une disquette 80 pistes), "
-                    "0-39 (disquette 40 pistes), 0 (seulement la première, pour un test rapide).")
-        ttk.Label(cadre, text="Faces :").grid(row=ligne0 + 1, column=0, sticky="nw", padx=(0, 8), pady=3)
+        self._champ(cadre, ligne0, _("Cylindres :"), vc,
+                    _("Laisser vide = ceux du profil. Exemples : 0-79 (toute une disquette 80 pistes), "
+                    "0-39 (disquette 40 pistes), 0 (seulement la première, pour un test rapide)."))
+        ttk.Label(cadre, text=_("Faces :")).grid(row=ligne0 + 1, column=0, sticky="nw", padx=(0, 8), pady=3)
         ttk.Combobox(cadre, textvariable=vf, values=["", "0-1", "0", "1"], width=8,
                      state="readonly").grid(row=ligne0 + 1, column=1, sticky="nw", pady=3)
-        explication(cadre, "Vide = celles du profil. 0-1 : les deux faces ; 0 : face inférieure "
-                    "seulement (disquettes simple face).").grid(row=ligne0 + 1, column=2, sticky="we", padx=(10, 0))
-        ttk.Label(cadre, text="Pas de tête :").grid(row=ligne0 + 2, column=0, sticky="nw", padx=(0, 8), pady=3)
+        explication(cadre, _("Vide = celles du profil. 0-1 : les deux faces ; 0 : face inférieure "
+                    "seulement (disquettes simple face).")).grid(row=ligne0 + 1, column=2, sticky="we", padx=(10, 0))
+        ttk.Label(cadre, text=_("Pas de tête :")).grid(row=ligne0 + 2, column=0, sticky="nw", padx=(0, 8), pady=3)
         ttk.Combobox(cadre, textvariable=vp, values=["1", "2"], width=8,
                      state="readonly").grid(row=ligne0 + 2, column=1, sticky="nw", pady=3)
-        explication(cadre, "1 normalement. Choisissez 2 pour une disquette 5¼\" 40 pistes (360 Ko, "
+        explication(cadre, _("1 normalement. Choisissez 2 pour une disquette 5¼\" 40 pistes (360 Ko, "
                     "Commodore 1541…) dans un lecteur 80 pistes (1,2 Mo) : la tête saute alors "
-                    "une piste sur deux (step=2).").grid(row=ligne0 + 2, column=2, sticky="we", padx=(10, 0))
+                    "une piste sur deux (step=2).")).grid(row=ligne0 + 2, column=2, sticky="we", padx=(10, 0))
 
     def _champ_densel(self, cadre, ligne, variable):
-        ttk.Label(cadre, text="Signal de densité :").grid(row=ligne, column=0, sticky="nw", padx=(0, 8), pady=3)
+        ttk.Label(cadre, text=_("Signal de densité :")).grid(row=ligne, column=0, sticky="nw", padx=(0, 8), pady=3)
         ttk.Combobox(cadre, textvariable=variable, values=["", "H", "L"], width=8,
                      state="readonly").grid(row=ligne, column=1, sticky="nw", pady=3)
-        explication(cadre, "Vide (recommandé) = ne pas toucher. Force la broche 2 (--densel) : utile "
+        explication(cadre, _("Vide (recommandé) = ne pas toucher. Force la broche 2 (--densel) : utile "
                     "seulement pour certains lecteurs qui ne détectent pas seuls la densité. "
-                    "Sur un lecteur PC, L sélectionne généralement la haute densité.").grid(
+                    "Sur un lecteur PC, L sélectionne généralement la haute densité.")).grid(
             row=ligne, column=2, sticky="we", padx=(10, 0))
 
     # -- Onglet Lire -----------------------------------------------------------------
     def _onglet_lire(self):
-        p = self._page("Lire une disquette", "Copie le contenu d'une disquette vers un fichier image sur "
-                       "votre ordinateur. La disquette n'est pas modifiée.")
+        p = self._page(_("Lire une disquette"), _("Copie le contenu d'une disquette vers un fichier image sur "
+                       "votre ordinateur. La disquette n'est pas modifiée."))
 
         self.l_drive = tk.StringVar()
-        c = etape(p, 1, "Choisir le lecteur")
+        c = etape(p, 1, _("Choisir le lecteur"))
         self._selecteur_lecteur(c, 0, self.l_drive)
-        aide_repliable(c, "Comment savoir quel lecteur choisir ?",
-                       "Avec un câble PC à torsade, le lecteur branché sur le connecteur au bout de la "
+        aide_repliable(c, _("Comment savoir quel lecteur choisir ?"),
+                       _("Avec un câble PC à torsade, le lecteur branché sur le connecteur au bout de la "
                        "nappe (après la partie croisée) est A ; celui du milieu est B. Avec un câble "
                        "droit, ou un lecteur Amiga/Mac adapté, utilisez 0 ou 1. En cas de doute, essayez "
-                       "A puis vérifiez avec « Mesurer la vitesse » (page Appareil et outils)."
+                       "A puis vérifiez avec « Mesurer la vitesse » (page Appareil et outils).")
                        ).grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
-        schema_repliable(c, "Voir le schéma de branchement").grid(row=2, column=0, columnspan=2,
+        schema_repliable(c, _("Voir le schéma de branchement")).grid(row=2, column=0, columnspan=2,
                                                                   sticky="we", pady=(2, 0))
 
-        c = etape(p, 2, "Choisir le type de disquette (profil de format)")
+        c = etape(p, 2, _("Choisir le type de disquette (profil de format)"))
         self.l_profil_cb = SelecteurProfil(c)
         self.l_profil_cb.grid(row=0, column=0, columnspan=2, sticky="we")
         self.l_profil_aide = explication(c, "")
         self.l_profil_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
-        aide_repliable(c, "Comment choisir ?",
-                       "Choisissez d'abord l'ordinateur sur lequel la disquette était utilisée, puis le "
+        aide_repliable(c, _("Comment choisir ?"),
+                       _("Choisissez d'abord l'ordinateur sur lequel la disquette était utilisée, puis le "
                        "format : la fiche indique les machines concernées et comment reconnaître la "
                        "disquette (étiquette HD/DD, capacité, simple ou double face). Une disquette 3½\" "
                        "HD a deux trous en bas, une DD n'en a qu'un. En cas de doute, choisissez « Je ne "
-                       "sais pas » : la copie flux .scp garde tout et pourra être convertie plus tard."
+                       "sais pas » : la copie flux .scp garde tout et pourra être convertie plus tard.")
                        ).grid(row=2, column=0, columnspan=2, sticky="we", pady=(6, 0))
         self.l_profil_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_profil_lecture(True))
 
-        c = etape(p, 3, "Choisir le fichier à créer")
+        c = etape(p, 3, _("Choisir le fichier à créer"))
         self.l_dossier = tk.StringVar(value=self.config.get("dossier_lecture", os.path.expanduser("~")))
         self.l_nom = tk.StringVar(value=self.config.get("nom_lecture", "disquette"))
         self.l_date = tk.BooleanVar(value=self.config.get("date_lecture", False))
@@ -952,37 +988,37 @@ class Application:
         self.l_apercu = tk.StringVar()
         self.l_ext_cb = ttk.Combobox(c, state="readonly", width=70,
                                      values=[formats.libelle_extension(e) for e in formats.extensions_creables()])
-        ttk.Label(c, text="Dossier :").grid(row=0, column=0, sticky="w", padx=(0, 8))
+        ttk.Label(c, text=_("Dossier :")).grid(row=0, column=0, sticky="w", padx=(0, 8))
         f = ttk.Frame(c)
         f.grid(row=0, column=1, sticky="we", pady=2)
         ttk.Entry(f, textvariable=self.l_dossier).pack(side="left", fill="x", expand=True)
-        ttk.Button(f, text="Parcourir…", command=lambda: self._choisir_dossier(self.l_dossier)).pack(side="left", padx=(6, 0))
-        ttk.Label(c, text="Nom du fichier :").grid(row=1, column=0, sticky="w", padx=(0, 8))
+        ttk.Button(f, text=_("Parcourir…"), command=lambda: self._choisir_dossier(self.l_dossier)).pack(side="left", padx=(6, 0))
+        ttk.Label(c, text=_("Nom du fichier :")).grid(row=1, column=0, sticky="w", padx=(0, 8))
         ttk.Entry(c, textvariable=self.l_nom).grid(row=1, column=1, sticky="we", pady=2)
-        ttk.Label(c, text="Type d'image :").grid(row=2, column=0, sticky="w", padx=(0, 8))
+        ttk.Label(c, text=_("Type d'image :")).grid(row=2, column=0, sticky="w", padx=(0, 8))
         self.l_ext_cb.grid(row=2, column=1, sticky="we", pady=2)
         self.l_ext_aide = explication(c, "")
         self.l_ext_aide.grid(row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
-        aide_repliable(c, "Image de secteurs, image de pistes ou archive flux : laquelle choisir ?",
+        aide_repliable(c, _("Image de secteurs, image de pistes ou archive flux : laquelle choisir ?"),
                        "\n\n".join(f"{t} : {d}" for t, d in (formats.CATEGORIES[k] for k in
                                    (formats.SECTEURS, formats.SECTEURS_PLUS, formats.PISTES, formats.FLUX)))
                        ).grid(row=4, column=0, columnspan=2, sticky="we", pady=(4, 0))
         options = ttk.Frame(c)
         options.grid(row=5, column=0, columnspan=2, sticky="we", pady=(8, 0))
-        ttk.Checkbutton(options, text="Ajouter la date au nom", variable=self.l_date,
+        ttk.Checkbutton(options, text=_("Ajouter la date au nom"), variable=self.l_date,
                         command=self._maj_apercu_nom).pack(side="left")
-        ttk.Checkbutton(options, text="Série de disquettes : numéroter et enchaîner (-001, -002…)",
+        ttk.Checkbutton(options, text=_("Série de disquettes : numéroter et enchaîner (-001, -002…)"),
                         variable=self.l_serie, command=self._maj_apercu_nom).pack(side="left", padx=(18, 0))
         options2 = ttk.Frame(c)
         options2.grid(row=6, column=0, columnspan=2, sticky="we", pady=(4, 0))
         self.l_archive_case = ttk.Checkbutton(
-            options2, text="Mode archivage : garder aussi l'archive flux .scp", variable=self.l_archive,
+            options2, text=_("Mode archivage : garder aussi l'archive flux .scp"), variable=self.l_archive,
             command=self._maj_apercu_nom)
         self.l_archive_case.pack(side="left")
-        ttk.Checkbutton(options2, text="Créer un rapport de lecture (.txt)", variable=self.l_rapport,
+        ttk.Checkbutton(options2, text=_("Créer un rapport de lecture (.txt)"), variable=self.l_rapport,
                         command=self._maj_apercu_nom).pack(side="left", padx=(18, 0))
-        aide_repliable(c, "À quoi servent le mode archivage et le rapport ?",
-                       "Mode archivage : la disquette est lue une seule fois vers une archive flux .scp "
+        aide_repliable(c, _("À quoi servent le mode archivage et le rapport ?"),
+                       _("Mode archivage : la disquette est lue une seule fois vers une archive flux .scp "
                        "(la copie la plus fidèle), puis l'image choisie (.adf, .st, .img…) est fabriquée à "
                        "partir de cette archive. Vous obtenez les deux fichiers sans relire la disquette : "
                        "l'image pour l'émulateur, l'archive pour la conservation.\n\n"
@@ -990,7 +1026,7 @@ class Application:
                        "lecteur, le format, les commandes, le résultat, la carte des pistes et les "
                        "empreintes (CRC32, MD5, SHA-1) des fichiers. Les empreintes permettent de vérifier "
                        "plus tard qu'une copie est intacte, ou de comparer l'image à une base de données "
-                       "de préservation.").grid(row=7, column=0, columnspan=2, sticky="we", pady=(4, 0))
+                       "de préservation.")).grid(row=7, column=0, columnspan=2, sticky="we", pady=(4, 0))
         ttk.Label(c, textvariable=self.l_apercu, style="Aide.TLabel", justify="left").grid(
             row=8, column=0, columnspan=2, sticky="w", pady=(4, 0))
         self.l_ext_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_ext_lecture())
@@ -1004,28 +1040,28 @@ class Application:
         self.l_revs, self.l_retries, self.l_seek = tk.StringVar(), tk.StringVar(), tk.StringVar()
         self.l_cyl, self.l_faces, self.l_pas = tk.StringVar(), tk.StringVar(), tk.StringVar(value="1")
         self.l_raw, self.l_reverse, self.l_densel = tk.BooleanVar(), tk.BooleanVar(), tk.StringVar()
-        self._champ(a, 0, "Rotations par piste :", self.l_revs,
-                    "Vide = valeur du profil (souvent 2 ou 3). Plus de rotations donnent une archive "
-                    "flux plus fiable pour une disquette fatiguée (ex. 5), au prix d'un fichier plus gros.")
-        self._champ(a, 1, "Nouvelles tentatives :", self.l_retries,
-                    "Vide = 3. Nombre de relectures d'une piste dont des secteurs sont illisibles.")
-        self._champ(a, 2, "Repositionnements :", self.l_seek,
-                    "Vide = 0. Nombre de fois où la tête est ramenée à la piste 0 puis repositionnée "
-                    "avant d'abandonner une piste difficile. Essayez 2 sur une disquette récalcitrante.")
+        self._champ(a, 0, _("Rotations par piste :"), self.l_revs,
+                    _("Vide = valeur du profil (souvent 2 ou 3). Plus de rotations donnent une archive "
+                    "flux plus fiable pour une disquette fatiguée (ex. 5), au prix d'un fichier plus gros."))
+        self._champ(a, 1, _("Nouvelles tentatives :"), self.l_retries,
+                    _("Vide = 3. Nombre de relectures d'une piste dont des secteurs sont illisibles."))
+        self._champ(a, 2, _("Repositionnements :"), self.l_seek,
+                    _("Vide = 0. Nombre de fois où la tête est ramenée à la piste 0 puis repositionnée "
+                    "avant d'abandonner une piste difficile. Essayez 2 sur une disquette récalcitrante."))
         self._champs_pistes(a, 3, self.l_cyl, self.l_faces, self.l_pas)
-        self._case(a, 6, "Flux brut non décodé (--raw)", self.l_raw,
-                   "Avec un profil et une archive .scp : conserve tout le flux lu, y compris pendant les "
-                   "nouvelles tentatives, au lieu de garder seulement la meilleure lecture.")
-        self._case(a, 7, "Inverser les pistes (--reverse)", self.l_reverse,
-                   "Pour la face B d'une disquette « flippy » retournée dans le lecteur.")
+        self._case(a, 6, _("Flux brut non décodé (--raw)"), self.l_raw,
+                   _("Avec un profil et une archive .scp : conserve tout le flux lu, y compris pendant les "
+                   "nouvelles tentatives, au lieu de garder seulement la meilleure lecture."))
+        self._case(a, 7, _("Inverser les pistes (--reverse)"), self.l_reverse,
+                   _("Pour la face B d'une disquette « flippy » retournée dans le lecteur."))
         self._champ_densel(a, 8, self.l_densel)
         self.l_hard = tk.BooleanVar()
-        self._case(a, 9, "Secteurs matériels (--hard-sectors)", self.l_hard,
-                   "Pour les disquettes « hard-sectored » (un trou d'index par secteur : North Star, "
-                   "Micropolis…). Cochée automatiquement quand vous choisissez un tel format.")
+        self._case(a, 9, _("Secteurs matériels (--hard-sectors)"), self.l_hard,
+                   _("Pour les disquettes « hard-sectored » (un trou d'index par secteur : North Star, "
+                   "Micropolis…). Cochée automatiquement quand vous choisissez un tel format."))
 
         boutons, self.l_resume = self._cd_courant.pied()
-        b = ttk.Button(boutons, text="Lire la disquette  →", style="Primaire.TButton", command=self.lancer_lecture)
+        b = ttk.Button(boutons, text=_("Lire la disquette  →"), style="Primaire.TButton", command=self.lancer_lecture)
         b.pack(side="right")
         self.boutons_action.append(b)
         self.l_drive.trace_add("write", lambda *a: self._maj_apercu_nom())
@@ -1046,21 +1082,21 @@ class Application:
             l.pack(fill="x")
             l.bind("<Configure>", lambda e, w=l: w.configure(wraplength=max(e.width - 10, 200)))
             self.suite_infos.append(l)
-        tk.Label(self.suite, text="Et maintenant ?", bg="#f0fdf4", fg="#166534", anchor="w").pack(
+        tk.Label(self.suite, text=_("Et maintenant ?"), bg="#f0fdf4", fg="#166534", anchor="w").pack(
             fill="x", padx=14)
         boutons = tk.Frame(self.suite, background="#f0fdf4")
         boutons.pack(fill="x", padx=14, pady=(6, 12))
-        ttk.Button(boutons, text="↗  Ouvrir le dossier",
+        ttk.Button(boutons, text=_("↗  Ouvrir le dossier"),
                    command=lambda: ouvrir_dossier(os.path.dirname(self._fichier_lu))).pack(side="left")
-        self.bouton_suite_conv = ttk.Button(boutons, text="⇄  Convertir ce fichier…",
+        self.bouton_suite_conv = ttk.Button(boutons, text=_("⇄  Convertir ce fichier…"),
                                             command=self._suite_convertir)
         self.bouton_suite_conv.pack(side="left", padx=6)
-        self.bouton_suite_ecr = ttk.Button(boutons, text="⤒  L'écrire sur une autre disquette…",
+        self.bouton_suite_ecr = ttk.Button(boutons, text=_("⤒  L'écrire sur une autre disquette…"),
                                            command=self._suite_ecrire)
         self.bouton_suite_ecr.pack(side="left")
         self.bouton_suite_conseil = ttk.Button(boutons, text="", style="Primaire.TButton",
                                                command=self._suite_conseil)
-        self.bouton_suite_deviner = ttk.Button(boutons, text="🔍  Deviner le format…",
+        self.bouton_suite_deviner = ttk.Button(boutons, text=_("🔍  Deviner le format…"),
                                                command=lambda: self.deviner_format(self._fichier_lu))
         self._fichier_lu = ""
         self._suite_ident = None
@@ -1094,13 +1130,13 @@ class Application:
             self.l_cyl.set("0-41")
             self.l_faces.set("0")
             self._trois_pouces_auto = True
-            self.journaliser("Amstrad : lecture limitée aux pistes 0 à 41, face 0 (lecteur 3\" à 40 pistes, "
-                             "une seule tête). Voir les options avancées pour modifier.", "info")
-        texte = ("Lecteur 3\" (Amstrad) : il n'a que 40 pistes et une seule tête. GreasED lit donc les pistes "
+            self.journaliser(_("Amstrad : lecture limitée aux pistes 0 à 41, face 0 (lecteur 3\" à 40 pistes, "
+                             "une seule tête). Voir les options avancées pour modifier."), "info")
+        texte = (_("Lecteur 3\" (Amstrad) : il n'a que 40 pistes et une seule tête. GreasED lit donc les pistes "
                  "0 à 41, face 0 (options avancées), pour ne pas forcer la tête contre sa butée. Chaque côté "
                  "d'une disquette 3\" est une disquette à part : pour la face B, retournez-la et faites une "
                  "seconde lecture (en ajoutant par exemple « -faceB » au nom). Avec un lecteur 3½\" ou 5¼\" "
-                 "80 pistes double face, videz les champs Pistes et Faces des options avancées.")
+                 "80 pistes double face, videz les champs Pistes et Faces des options avancées."))
         self.l_profil_aide.configure(text=texte)
         self.l_profil_aide.grid()
 
@@ -1149,18 +1185,18 @@ class Application:
         if not base or re.search(r'[\\/:*?"<>|]', base):
             self.l_apercu.set("")
             if hasattr(self, "l_resume"):
-                self.l_resume.configure(text="Indiquez un nom de fichier valide à l'étape 3.")
+                self.l_resume.configure(text=_("Indiquez un nom de fichier valide à l'étape 3."))
             return
-        chemin, _ = self._nom_lecture()
+        chemin, _ign = self._nom_lecture()
         noms = [os.path.basename(f) for f in self._fichiers_lecture(chemin) if f]
         if hasattr(self, "l_resume"):
             fmt = self.l_profil_cb.cb_format.get() if hasattr(self, "l_profil_cb") else ""
-            self.l_resume.configure(text=f"Lecteur {self.l_drive.get()}  ·  {fmt}\n→  " + ", ".join(noms))
-        texte = "Fichier(s) qui seront créés : " + ", ".join(noms)
+            self.l_resume.configure(text=_f('Lecteur {0}  ·  {1}\n→  ', self.l_drive.get(), fmt) + ", ".join(noms))
+        texte = _("Fichier(s) qui seront créés : ") + ", ".join(noms)
         if self.l_serie.get():
-            texte += "\n(le numéro augmente à chaque disquette)"
+            texte += _("\n(le numéro augmente à chaque disquette)")
         if flux and self.l_archive.get():
-            texte += "\nLe mode archivage est sans objet : le fichier choisi est déjà une archive flux."
+            texte += _("\nLe mode archivage est sans objet : le fichier choisi est déjà une archive flux.")
         self.l_apercu.set(texte)
 
     def _ext_lecture(self):
@@ -1173,12 +1209,12 @@ class Application:
         nom = self._profil_depuis_affichage(self.l_profil_cb.get())
         if cat in (formats.SECTEURS, formats.SECTEURS_PLUS) and nom == formats.AUCUN_PROFIL:
             if formats.profil_requis(ext):
-                texte += "\n⚠ Ce type d'image exige un profil : choisissez le type de disquette à l'étape 2."
+                texte += _("\n⚠ Ce type d'image exige un profil : choisissez le type de disquette à l'étape 2.")
             else:
-                texte += f"\nSans profil, Greaseweazle utilisera « {formats.PROFIL_PAR_DEFAUT[ext]} »."
+                texte += _f('\nSans profil, Greaseweazle utilisera « {0} ».', formats.PROFIL_PAR_DEFAUT[ext])
         if ext == ".raw":
-            texte += ("\nNote : le format KryoFlux crée un fichier par piste. Le nom indiqué sert de "
-                      "préfixe ; prévoyez un dossier dédié.")
+            texte += (_("\nNote : le format KryoFlux crée un fichier par piste. Le nom indiqué sert de "
+                      "préfixe ; prévoyez un dossier dédié."))
         self.l_ext_aide.configure(text=texte)
         self._maj_apercu_nom()
 
@@ -1205,18 +1241,17 @@ class Application:
             return
         nom = self._profil_depuis_affichage(self.l_profil_cb.get())
         if nom is None:
-            return info(self.racine, "Profil manquant", self._description_profil(None))
+            return info(self.racine, _("Profil manquant"), self._description_profil(None))
         base = self.l_nom.get().strip()
         if not base or re.search(r'[\\/:*?"<>|]', base):
-            return info(self.racine, "Nom de fichier invalide",
+            return info(self.racine, _("Nom de fichier invalide"),
                         "Indiquez un nom de fichier sans les caractères \\ / : * ? \" < > |.")
         ext = self._ext_lecture()
         chemin, numero = self._nom_lecture(numero_serie)
         image, scp, chemin_rapport = self._fichiers_lecture(chemin)
         if scp and nom == "" and formats.profil_requis(ext):
-            return info(self.racine, "Format nécessaire",
-                        f"Pour fabriquer une image {ext} à partir de l'archive flux, Greaseweazle doit "
-                        "savoir quel format décoder : choisissez le type de disquette à l'étape 2.")
+            return info(self.racine, _("Format nécessaire"),
+                        _f("Pour fabriquer une image {0} à partir de l'archive flux, Greaseweazle doit savoir quel format décoder : choisissez le type de disquette à l'étape 2.", ext))
         cible = scp or image
         try:
             args = commandes.lire(self.prefixe, cible, self.l_drive.get(), nom,
@@ -1227,49 +1262,48 @@ class Application:
             if scp:  # contrôle des paramètres de conversion avant de lire
                 commandes.specification_pistes(self.l_cyl.get(), self.l_faces.get(), self.l_pas.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
+            return info(self.racine, _("Réglage à corriger"), str(err))
         cat = formats.categorie(ext)
         fam, fmt = self.l_profil_cb.cb_famille.get(), self.l_profil_cb.cb_format.get()
         recap = [
-            "Vous allez LIRE une disquette. Elle ne sera pas modifiée.",
+            _("Vous allez LIRE une disquette. Elle ne sera pas modifiée."),
             "",
-            f"Lecteur : {self.l_drive.get()}",
-            f"Ordinateur : {fam}",
-            f"Format : {fmt}" + (f"  (profil gw « {nom} »)" if nom else ""),
+            _f('Lecteur : {0}', self.l_drive.get()),
+            _f('Ordinateur : {0}', fam),
+            _f('Format : {0}', fmt) + (_f('  (profil gw « {0} »)', nom) if nom else ""),
             "",
         ]
         if scp:
             recap += [
-                "Mode archivage — une seule lecture, deux fichiers :",
-                f"  1. archive flux : {scp}",
-                f"  2. image {ext} fabriquée à partir de l'archive : {image}",
+                _("Mode archivage — une seule lecture, deux fichiers :"),
+                _f('  1. archive flux : {0}', scp),
+                _f("  2. image {0} fabriquée à partir de l'archive : {1}", ext, image),
             ]
         else:
-            recap += [f"Fichier créé : {image}", f"Type : {formats.CATEGORIES[cat][0]} ({ext})"]
+            recap += [_f('Fichier créé : {0}', image), _f('Type : {0} ({1})', formats.CATEGORIES[cat][0], ext)]
         if chemin_rapport:
-            recap.append(f"Rapport : {chemin_rapport}")
+            recap.append(_f('Rapport : {0}', chemin_rapport))
         recap += [
             "",
-            "Résultat attendu : " + ("l'archive puis l'image" if scp else "un fichier image") +
-            " sur votre ordinateur. La carte des pistes montre l'état de chaque piste.",
+            _("Résultat attendu : ") + (_("l'archive puis l'image") if scp else _("un fichier image")) +
+            _(" sur votre ordinateur. La carte des pistes montre l'état de chaque piste."),
             "",
-            "Commande exécutée :",
+            _("Commande exécutée :"),
             execution.texte_commande(args),
         ]
         if scp:
-            recap.append("puis : gw convert (archive → image), avec le même format")
+            recap.append(_("puis : gw convert (archive → image), avec le même format"))
         if numero is not None:
-            recap.insert(2, f"Série de disquettes : disquette n° {numero}. Après chaque lecture réussie, "
-                         "GreasED proposera de lire la suivante.")
-        if numero_serie is None and not question(self.racine, "Récapitulatif de la lecture",
-                                                 "\n".join(recap), oui="Lancer la lecture"):
+            recap.insert(2, _f('Série de disquettes : disquette n° {0}. Après chaque lecture réussie, GreasED proposera de lire la suivante.', numero))
+        if numero_serie is None and not question(self.racine, _("Récapitulatif de la lecture"),
+                                                 "\n".join(recap), oui=_("Lancer la lecture")):
             return
         self.config.update({
             "dossier_lecture": self.l_dossier.get().strip(), "drive": self.l_drive.get(),
             "nom_lecture": self.l_nom.get().strip(), "ext_lecture": ext, "profil_lecture": nom,
             "date_lecture": self.l_date.get(), "serie_lecture": self.l_serie.get(),
             "rapport_lecture": self.l_rapport.get(), "archive_lecture": self.l_archive.get()})
-        titre = "Lecture de la disquette" + (f" n° {numero}" if numero else "")
+        titre = _("Lecture de la disquette") + (f" n° {numero}" if numero else "")
         self.suite.pack_forget()
         contexte = {"image": image, "scp": scp, "rapport": chemin_rapport, "numero": numero,
                     "lecteur": self.l_drive.get(), "fid": self.l_profil_cb._fid(),
@@ -1285,10 +1319,10 @@ class Application:
                     conv = commandes.convertir(self.prefixe, scp, image, nom, self.l_cyl.get(),
                                                self.l_faces.get(), self.l_pas.get())
                 except commandes.ErreurParametre as err:
-                    self.journaliser(f"Image {ext} non créée : {err}", "erreur")
+                    self.journaliser(_f('Image {0} non créée : {1}', ext, err), "erreur")
                     return self._fin_lecture(contexte)
                 contexte["commandes"].append(execution.texte_commande(conv))
-                self.executer(conv, f"Création de l'image {ext} à partir de l'archive",
+                self.executer(conv, _f("Création de l'image {0} à partir de l'archive", ext),
                               apres=lambda c, s: self._fin_lecture(contexte))
             else:
                 self._fin_lecture(contexte)
@@ -1309,9 +1343,9 @@ class Application:
             produits = " + ".join(os.path.basename(f) for f in (ctx["scp"], ctx["image"])
                                   if f and os.path.exists(f))
             if manque:
-                self.var_statut.set(f"Lecture terminée ({produits}), mais {manque[0]} secteur(s) illisible(s).")
+                self.var_statut.set(_f('Lecture terminée ({0}), mais {1} secteur(s) illisible(s).', produits, manque[0]))
             elif ctx["scp"] and produits:
-                self.var_statut.set(f"Lecture terminée avec succès : {produits}.")
+                self.var_statut.set(_f('Lecture terminée avec succès : {0}.', produits))
         sup = analyse.support(ctx.get("sortie", ""), famille=ctx.get("fid"), profil=ctx.get("profil"))
         ident = None
         if not ctx["echec"] and formats.categorie(formats.extension(ctx["image"])) in (
@@ -1321,11 +1355,11 @@ class Application:
             self._noter_lecteur(ctx["lecteur"], "disquette", sup=sup)
         if sup:
             ctx["support"] = analyse.texte_support(sup) + f" ({sup['raison']})"
-            self.journaliser("Disquette : " + analyse.texte_support(sup) + ".", "info")
+            self.journaliser(_("Disquette : ") + analyse.texte_support(sup) + ".", "info")
         if ident:
-            ctx["identification"] = ident.resume() + (f". Fichiers : {ident.liste_fichiers(30)}"
+            ctx["identification"] = ident.resume() + (_f('. Fichiers : {0}', ident.liste_fichiers(30))
                                                        if ident.fichiers else "")
-            self.journaliser("Contenu : " + ident.resume() + ".", "ok")
+            self.journaliser(_("Contenu : ") + ident.resume() + ".", "ok")
         if ctx["rapport"] and not ctx["echec"]:
             self._ecrire_rapport(ctx)
         self._proposer_suite(ctx["image"] if os.path.exists(ctx["image"]) or not ctx["scp"] else ctx["scp"],
@@ -1337,38 +1371,38 @@ class Application:
         sortie = ctx.get("sortie", "")
         manque = analyse.secteurs_illisibles(sortie)
         if manque:
-            resultat = f"incomplet — {manque[0]} secteur(s) illisible(s)" + (f" sur {manque[1]}" if manque[1] else "")
+            resultat = _f('incomplet — {0} secteur(s) illisible(s)', manque[0]) + (_f(' sur {0}', manque[1]) if manque[1] else "")
         else:
             m = None
             for m in re.finditer(r"Found (\d+) sectors of (\d+)", sortie):
                 pass
-            resultat = f"complet — {m.group(1)} secteurs sur {m.group(2)}" if m else "terminé (flux capturé)"
+            resultat = _f('complet — {0} secteurs sur {1}', m.group(1), m.group(2)) if m else _("terminé (flux capturé)")
         motif = analyse.motif_regulier(sortie)
         infos = [
-            ("Date de la lecture", f"{ctx['debut']:%d/%m/%Y à %H:%M:%S}"),
+            (_("Date de la lecture"), f"{ctx['debut']:%d/%m/%Y à %H:%M:%S}"),
             ("GreasED", VERSION),
-            ("Greaseweazle (outils)", self.version_gw or "?"),
-            ("Appareil", getattr(self, "appareil_txt", "") or "non interrogé (bouton « Détecter l'appareil »)"),
-            ("Lecteur", self.l_drive.get()),
-            ("Ordinateur", ctx["famille"]),
-            ("Format", ctx["format"] + (f" (profil gw « {ctx['profil']} »)" if ctx["profil"] else "")),
-            ("Résultat", resultat),
+            (_("Greaseweazle (outils)"), self.version_gw or "?"),
+            (_("Appareil"), getattr(self, "appareil_txt", "") or _("non interrogé (bouton « Détecter l'appareil »)")),
+            (_("Lecteur"), self.l_drive.get()),
+            (_("Ordinateur"), ctx["famille"]),
+            (_("Format"), ctx["format"] + (_f(' (profil gw « {0} »)', ctx['profil']) if ctx["profil"] else "")),
+            (_("Résultat"), resultat),
         ]
         if ctx.get("support"):
-            infos.append(("Disquette", ctx["support"]))
+            infos.append((_("Disquette"), ctx["support"]))
         if motif:
-            infos.append(("Remarque", motif))
+            infos.append((_("Remarque"), motif))
         ident = ctx.get("identification")
         if ident:
-            infos.append(("Contenu identifié", ident))
+            infos.append((_("Contenu identifié"), ident))
         fichiers = [f for f in (ctx["scp"], ctx["image"]) if f]
         try:
             texte = rapport.rediger(infos, fichiers, ctx.get("etats", {}), ctx.get("plage"),
                                     ctx["commandes"], sortie)
             rapport.ecrire(ctx["rapport"], texte)
-            self.journaliser(f"Rapport enregistré : {os.path.basename(ctx['rapport'])}", "ok")
+            self.journaliser(_f('Rapport enregistré : {0}', os.path.basename(ctx['rapport'])), "ok")
         except OSError as err:
-            self.journaliser(f"Impossible d'enregistrer le rapport : {err}", "erreur")
+            self.journaliser(_f("Impossible d'enregistrer le rapport : {0}", err), "erreur")
 
     def _proposer_suite(self, chemin, sortie_lecture="", echec=False, ident=None, sup=None):
         """Après une lecture réussie : ce qui a été lu, puis ouvrir, convertir ou écrire le fichier."""
@@ -1379,34 +1413,32 @@ class Application:
         self._suite_ident = ident
         existe = os.path.isfile(chemin)
         incomplet = analyse.secteurs_illisibles(sortie_lecture)
-        texte = (f"✔ Disquette lue : {os.path.basename(chemin)}" if existe else
-                 f"✔ Disquette lue (fichiers créés dans {os.path.dirname(chemin)})")
+        texte = (_f('✔ Disquette lue : {0}', os.path.basename(chemin)) if existe else
+                 _f('✔ Disquette lue (fichiers créés dans {0})', os.path.dirname(chemin)))
         if incomplet:
-            texte = texte.replace("✔", "⚠") + f"  —  {incomplet[0]} secteur(s) illisible(s)"
+            texte = texte.replace("✔", "⚠") + _f('  —  {0} secteur(s) illisible(s)', incomplet[0])
         self.suite_texte.configure(text=texte, fg="#9a3412" if incomplet else "#166534")
         if sup:
             self.suite_badge.dessiner(sup["taille"], sup["densite"])
             self.suite_badge.pack(side="left", anchor="n", padx=(0, 12), before=self.suite_texte.master)
         else:
             self.suite_badge.pack_forget()
-        lignes = ["Disquette : " + analyse.texte_support(sup) if sup else "",
-                  ("Contenu : " + ident.resume() + (f". Fichiers : {ident.liste_fichiers(8)}"
+        lignes = [_("Disquette : ") + analyse.texte_support(sup) if sup else "",
+                  (_("Contenu : ") + ident.resume() + (_f('. Fichiers : {0}', ident.liste_fichiers(8))
                                                      if ident.fichiers else "")) if ident else "",
                   ""]
         conseil = None
         choisie = machines.famille_de(self.l_profil_cb.get() or "")
         if ident and ident.famille and ident.profil and choisie != ident.famille:
             conseil = ident
-            lignes[2] = (f"Le contenu ressemble à une disquette {ident.systeme}, mais le format choisi est "
-                         f"celui d'une autre machine. Format conseillé : {ident.extension} "
-                         f"(profil « {ident.profil} »).")
+            lignes[2] = (_f("Le contenu ressemble à une disquette {0}, mais le format choisi est celui d'une autre machine. Format conseillé : {1} (profil « {2} »).", ident.systeme, ident.extension, ident.profil))
         for l, t in zip(self.suite_infos, lignes):
             l.configure(text=t)
             (l.pack if t else l.pack_forget)(fill="x")
         for b in (self.bouton_suite_conv, self.bouton_suite_ecr):
             b.state(["!disabled"] if existe else ["disabled"])
         if conseil:
-            self.bouton_suite_conseil.configure(text=f"Créer l'image {conseil.extension} conseillée…")
+            self.bouton_suite_conseil.configure(text=_f("Créer l'image {0} conseillée…", conseil.extension))
             self.bouton_suite_conseil.pack(side="left", padx=(6, 0))
         else:
             self.bouton_suite_conseil.pack_forget()
@@ -1438,12 +1470,12 @@ class Application:
         if not self._gw_pret():
             return
         if not os.path.isfile(scp) or formats.categorie(formats.extension(scp)) != formats.FLUX:
-            return info(self.racine, "Archive flux nécessaire",
-                        "Choisissez d'abord une archive flux (.scp) comme fichier d'entrée.")
+            return info(self.racine, _("Archive flux nécessaire"),
+                        _("Choisissez d'abord une archive flux (.scp) comme fichier d'entrée."))
         self._devine = {"scp": scp, "dossier": tempfile.mkdtemp(prefix="greased-format-"),
                         "scores": [], "rang": 0}
         self._silencieux = True
-        self.journaliser("Recherche du format : essai des formats courants sur les pistes 0 et 1…", "titre")
+        self.journaliser(_("Recherche du format : essai des formats courants sur les pistes 0 et 1…"), "titre")
         self._devine_suivant()
 
     def _devine_suivant(self):
@@ -1457,7 +1489,7 @@ class Application:
             args = commandes.convertir(self.prefixe, d["scp"], sortie, profil, cylindres="0-1")
         except commandes.ErreurParametre:
             return self._devine_suivant()
-        self.executer(args, f"Recherche du format ({d['rang']}/{len(self.CANDIDATS_FORMAT)}) : {profil}",
+        self.executer(args, _f('Recherche du format ({0}/{1}) : {2}', d['rang'], len(self.CANDIDATS_FORMAT), profil),
                       apres=lambda code, s, p=profil, e=ext: self._devine_score(p, e, s))
 
     def _devine_score(self, profil, ext, sortie):
@@ -1465,7 +1497,7 @@ class Application:
             import shutil
             self._silencieux = False
             shutil.rmtree(self._devine["dossier"], ignore_errors=True)
-            return self.journaliser("Recherche du format interrompue.", "alerte")
+            return self.journaliser(_("Recherche du format interrompue."), "alerte")
         lus = attendus = 0
         meilleur = {}
         for l in sortie.splitlines():
@@ -1486,13 +1518,13 @@ class Application:
         if not scores or scores[0][0] < 0.5:
             self._devine_fin(None, None, scores)
             return
-        taux, _, profil, ext = scores[0]
+        taux, _ign, profil, ext = scores[0]
         sortie = os.path.join(d["dossier"], "complet" + ext)
         try:
             args = commandes.convertir(self.prefixe, d["scp"], sortie, profil)
         except commandes.ErreurParametre:
             return self._devine_fin(scores[0], None, scores)
-        self.executer(args, f"Recherche du format : décodage complet avec {profil}",
+        self.executer(args, _f('Recherche du format : décodage complet avec {0}', profil),
                       apres=lambda code, s: self._devine_fin(scores[0], sortie, scores))
 
     def _devine_fin(self, meilleur, image, scores):
@@ -1502,32 +1534,32 @@ class Application:
         ident = identification.identifier(image) if image else None
         shutil.rmtree(d["dossier"], ignore_errors=True)
         if not meilleur:
-            texte = ("Aucun des formats courants ne décode cette archive. Elle provient peut-être d'une "
+            texte = (_("Aucun des formats courants ne décode cette archive. Elle provient peut-être d'une "
                      "machine plus rare, d'une disquette protégée ou d'une disquette vierge. Elle reste "
-                     "utilisable telle quelle (émulateurs acceptant le .scp, écriture sur disquette).")
-            self.journaliser("Recherche du format : aucun format courant reconnu.", "alerte")
-            return Dialogue(self.racine, "Deviner le format", texte)
-        taux, _, profil, ext = meilleur
+                     "utilisable telle quelle (émulateurs acceptant le .scp, écriture sur disquette)."))
+            self.journaliser(_("Recherche du format : aucun format courant reconnu."), "alerte")
+            return Dialogue(self.racine, _("Deviner le format"), texte)
+        taux, _ign, profil, ext = meilleur
         if ident and ident.profil:
             profil, ext = ident.profil, ident.extension
         e = machines.entree(profil)
         fam = machines.famille(machines.famille_de(profil))
         nom_format = f"{fam[1]} — {e[1]}" if e and fam else profil
-        lignes = [f"Format probable : {nom_format}",
-                  f"Profil Greaseweazle : {profil}   ·   image conseillée : {ext}",
-                  f"Sur les pistes 0 et 1, {round(taux * 100)} % des secteurs attendus ont été décodés avec ce format."]
+        lignes = [_f('Format probable : {0}', nom_format),
+                  _f('Profil Greaseweazle : {0}   ·   image conseillée : {1}', profil, ext),
+                  _f('Sur les pistes 0 et 1, {0} % des secteurs attendus ont été décodés avec ce format.', round(taux * 100))]
         if ident:
             lignes.append("")
-            lignes.append("Contenu : " + ident.resume() + ".")
+            lignes.append(_("Contenu : ") + ident.resume() + ".")
             if ident.fichiers:
-                lignes.append("Fichiers : " + ident.liste_fichiers(20))
-        autres = [f"{p} : {round(t * 100)} %" for t, _, p, _ in scores[1:4] if t > 0]
+                lignes.append(_("Fichiers : ") + ident.liste_fichiers(20))
+        autres = [f"{p} : {round(t * 100)} %" for t, _ign, p, _ign in scores[1:4] if t > 0]
         if autres:
-            lignes += ["", "Autres formats essayés : " + ", ".join(autres)]
-        lignes += ["", "C'est une estimation : vérifiez qu'elle correspond à la disquette d'origine."]
-        self.journaliser(f"Recherche du format : {nom_format} ({profil}).", "ok")
-        choix = Dialogue(self.racine, "Format probable de l'archive", "\n".join(lignes),
-                         boutons=(("Fermer", False), (f"Créer l'image {ext}…", True))).resultat
+            lignes += ["", _("Autres formats essayés : ") + ", ".join(autres)]
+        lignes += ["", _("C'est une estimation : vérifiez qu'elle correspond à la disquette d'origine.")]
+        self.journaliser(_f('Recherche du format : {0} ({1}).', nom_format, profil), "ok")
+        choix = Dialogue(self.racine, _("Format probable de l'archive"), "\n".join(lignes),
+                         boutons=((_("Fermer"), False), (_f("Créer l'image {0}…", ext), True))).resultat
         if choix:
             self._preparer_conversion(d["scp"], profil, ext)
 
@@ -1560,45 +1592,43 @@ class Application:
     def _apres_serie(self, numero, sortie, echec=False):
         if echec or self._dernier_echec:
             return
-        if question(self.racine, "Disquette suivante ?",
-                    f"La disquette n° {numero} a été lue.\n\nRetirez-la, insérez la disquette n° "
-                    f"{numero + 1}, puis cliquez sur « Lire la suivante ».\n\nLes réglages restent "
-                    "identiques ; le récapitulatif n'est plus affiché pour les disquettes suivantes.",
-                    oui="Lire la suivante", non="Terminer la série"):
+        if question(self.racine, _("Disquette suivante ?"),
+                    _f("La disquette n° {0} a été lue.\n\nRetirez-la, insérez la disquette n° {1}, puis cliquez sur « Lire la suivante ».\n\nLes réglages restent identiques ; le récapitulatif n'est plus affiché pour les disquettes suivantes.", numero, numero + 1),
+                    oui=_("Lire la suivante"), non=_("Terminer la série")):
             self.lancer_lecture(numero_serie=numero + 1)
         else:
-            self.journaliser(f"Série terminée : {numero} disquette(s) lue(s).", "ok")
+            self.journaliser(_f('Série terminée : {0} disquette(s) lue(s).', numero), "ok")
 
     # -- Onglet Écrire ------------------------------------------------------------------
     def _onglet_ecrire(self):
-        p = self._page("Écrire une disquette", "Copie un fichier image sur une disquette.")
+        p = self._page(_("Écrire une disquette"), _("Copie un fichier image sur une disquette."))
         alerte = tk.Frame(p, background="#fef2f2", highlightthickness=1, highlightbackground="#fecaca")
         alerte.pack(fill="x", pady=(0, 16))
-        ttk.Label(alerte, text="⚠  L'écriture efface et remplace définitivement le contenu actuel de la "
-                  "disquette.", style="Danger.TLabel", padding=(14, 10)).pack(anchor="w")
+        ttk.Label(alerte, text=_("⚠  L'écriture efface et remplace définitivement le contenu actuel de la "
+                  "disquette."), style="Danger.TLabel", padding=(14, 10)).pack(anchor="w")
 
-        c = etape(p, 1, "Choisir le fichier image à écrire")
+        c = etape(p, 1, _("Choisir le fichier image à écrire"))
         self.e_fichier = tk.StringVar()
         f = ttk.Frame(c)
         f.grid(row=0, column=0, columnspan=2, sticky="we")
         ttk.Entry(f, textvariable=self.e_fichier).pack(side="left", fill="x", expand=True)
-        ttk.Button(f, text="Parcourir…", command=self._choisir_fichier_ecriture).pack(side="left", padx=(6, 0))
-        self.e_fichier_aide = explication(c, "Formats acceptés : toutes les images que Greaseweazle sait "
+        ttk.Button(f, text=_("Parcourir…"), command=self._choisir_fichier_ecriture).pack(side="left", padx=(6, 0))
+        self.e_fichier_aide = explication(c, _("Formats acceptés : toutes les images que Greaseweazle sait "
                                           "lire (.scp, .hfe, .img, .adf, .st, .d64…). Un .ipf exige en "
-                                          "plus la bibliothèque CAPS.")
+                                          "plus la bibliothèque CAPS."))
         self.e_fichier_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
         self.e_fichier.trace_add("write", lambda *a: self._fichier_ecriture_change())
 
         self.e_drive = tk.StringVar()
-        c = etape(p, 2, "Choisir le lecteur")
+        c = etape(p, 2, _("Choisir le lecteur"))
         self._selecteur_lecteur(c, 0, self.e_drive)
-        aide_repliable(c, "Comment savoir quel lecteur choisir ?",
-                       "Même repérage que pour la lecture : A après la torsade du câble PC, B avant ; "
-                       "0 ou 1 pour un bus Shugart.").grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
-        schema_repliable(c, "Voir le schéma de branchement").grid(row=2, column=0, columnspan=2,
+        aide_repliable(c, _("Comment savoir quel lecteur choisir ?"),
+                       _("Même repérage que pour la lecture : A après la torsade du câble PC, B avant ; "
+                       "0 ou 1 pour un bus Shugart.")).grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        schema_repliable(c, _("Voir le schéma de branchement")).grid(row=2, column=0, columnspan=2,
                                                                   sticky="we", pady=(2, 0))
 
-        c = etape(p, 3, "Type de disquette (profil de format)")
+        c = etape(p, 3, _("Type de disquette (profil de format)"))
         self.e_profil_cb = SelecteurProfil(c)
         self.e_profil_cb.grid(row=0, column=0, columnspan=2, sticky="we")
         self.e_profil_aide = explication(c, "")
@@ -1611,33 +1641,33 @@ class Application:
         self.e_preerase, self.e_eraseempty = tk.BooleanVar(), tk.BooleanVar()
         self.e_reverse, self.e_densel = tk.BooleanVar(), tk.StringVar()
         self._champs_pistes(a, 0, self.e_cyl, self.e_faces, self.e_pas)
-        self._champ(a, 3, "Nouvelles tentatives :", self.e_retries,
-                    "Vide = 3. Nombre de réécritures d'une piste dont la vérification échoue.")
-        self._case(a, 4, "Effacer chaque piste avant de l'écrire (--pre-erase)", self.e_preerase,
-                   "Recommandé pour une disquette qui a déjà servi à un autre format ou si la "
-                   "vérification échoue. Rallonge un peu l'opération.")
-        self._case(a, 5, "Effacer les pistes vides (--erase-empty)", self.e_eraseempty,
-                   "Efface aussi les pistes que l'image ne contient pas, pour ne laisser aucune trace "
-                   "de l'ancien contenu.")
-        self._case(a, 6, "Ne pas vérifier (--no-verify)", self.e_noverify,
-                   "Déconseillé : sans relecture, vous ne saurez pas si l'écriture a réussi.")
-        self._case(a, 7, "Inverser les pistes (--reverse)", self.e_reverse,
-                   "Pour écrire la face B d'une disquette « flippy ».")
+        self._champ(a, 3, _("Nouvelles tentatives :"), self.e_retries,
+                    _("Vide = 3. Nombre de réécritures d'une piste dont la vérification échoue."))
+        self._case(a, 4, _("Effacer chaque piste avant de l'écrire (--pre-erase)"), self.e_preerase,
+                   _("Recommandé pour une disquette qui a déjà servi à un autre format ou si la "
+                   "vérification échoue. Rallonge un peu l'opération."))
+        self._case(a, 5, _("Effacer les pistes vides (--erase-empty)"), self.e_eraseempty,
+                   _("Efface aussi les pistes que l'image ne contient pas, pour ne laisser aucune trace "
+                   "de l'ancien contenu."))
+        self._case(a, 6, _("Ne pas vérifier (--no-verify)"), self.e_noverify,
+                   _("Déconseillé : sans relecture, vous ne saurez pas si l'écriture a réussi."))
+        self._case(a, 7, _("Inverser les pistes (--reverse)"), self.e_reverse,
+                   _("Pour écrire la face B d'une disquette « flippy »."))
         self._champ_densel(a, 8, self.e_densel)
         self.e_hard = tk.BooleanVar()
-        self._case(a, 9, "Secteurs matériels (--hard-sectors)", self.e_hard,
-                   "Pour les disquettes « hard-sectored » (North Star, Micropolis…). Cochée "
-                   "automatiquement quand vous choisissez un tel format.")
+        self._case(a, 9, _("Secteurs matériels (--hard-sectors)"), self.e_hard,
+                   _("Pour les disquettes « hard-sectored » (North Star, Micropolis…). Cochée "
+                   "automatiquement quand vous choisissez un tel format."))
 
-        c = etape(p, 4, "Confirmer")
+        c = etape(p, 4, _("Confirmer"))
         self.e_compris = tk.BooleanVar(value=False)
-        ttk.Checkbutton(c, text="J'ai compris que tout le contenu actuel de la disquette sera effacé.",
+        ttk.Checkbutton(c, text=_("J'ai compris que tout le contenu actuel de la disquette sera effacé."),
                         variable=self.e_compris).grid(row=0, column=0, sticky="w")
-        explication(c, "Vérifiez que la disquette n'est pas protégée en écriture et qu'elle ne contient "
+        explication(c, _("Vérifiez que la disquette n'est pas protégée en écriture et qu'elle ne contient "
                     "rien d'important. Conseil : lisez-la d'abord vers un fichier .scp pour en garder "
-                    "une copie.").grid(row=1, column=0, sticky="we", pady=(6, 0))
+                    "une copie.")).grid(row=1, column=0, sticky="we", pady=(6, 0))
         boutons, self.e_resume = self._cd_courant.pied()
-        b = ttk.Button(boutons, text="Écrire sur la disquette  →", style="Danger.TButton",
+        b = ttk.Button(boutons, text=_("Écrire sur la disquette  →"), style="Danger.TButton",
                        command=self.lancer_ecriture)
         b.pack(side="right")
         self.boutons_action.append(b)
@@ -1645,7 +1675,7 @@ class Application:
         self.e_compris.trace_add("write", lambda *a: self._maj_fichier_ecriture())
 
     def _choisir_fichier_ecriture(self):
-        f = filedialog.askopenfilename(parent=self.racine, title="Choisir l'image à écrire",
+        f = filedialog.askopenfilename(parent=self.racine, title=_("Choisir l'image à écrire"),
                                        initialdir=self.config.get("dossier_ecriture") or
                                        self.config.get("dossier_lecture", os.path.expanduser("~")),
                                        filetypes=self._types_fichiers_image())
@@ -1683,36 +1713,35 @@ class Application:
         if hasattr(self, "e_resume"):
             f = self.e_fichier.get().strip()
             fmt = self.e_profil_cb.cb_format.get() if f else ""
-            texte = (f"{os.path.basename(f)}  →  lecteur {self.e_drive.get()}  ·  {fmt}" if f
-                     else "Choisissez l'image à écrire (étape 1).")
+            texte = (_f('{0}  →  lecteur {1}  ·  {2}', os.path.basename(f), self.e_drive.get(), fmt) if f
+                     else _("Choisissez l'image à écrire (étape 1)."))
             if f and not self.e_compris.get():
-                texte += "\nCochez la confirmation de l'étape 4 avant d'écrire."
+                texte += _("\nCochez la confirmation de l'étape 4 avant d'écrire.")
             self.e_resume.configure(text=texte, foreground=GRIS)
         ext = formats.extension(self.e_fichier.get())
         nom = self._profil_depuis_affichage(self.e_profil_cb.get())
         if hasattr(self, "e_hard") and nom is not None:
             self.e_hard.set(commandes.secteurs_materiels(nom))
         if not ext:
-            self.e_profil_aide.configure(text="Choisissez d'abord le fichier image.")
+            self.e_profil_aide.configure(text=_("Choisissez d'abord le fichier image."))
             return
         cat = formats.categorie(ext)
         if cat is None:
-            self.e_profil_aide.configure(text=f"⚠ Extension {ext} non reconnue par Greaseweazle.")
+            self.e_profil_aide.configure(text=_f('⚠ Extension {0} non reconnue par Greaseweazle.', ext))
             return
         lignes = [f"{formats.CATEGORIES[cat][0]} ({ext}) — {formats.RESUMES[cat]}"]
         if cat in (formats.FLUX, formats.PISTES):
-            lignes.append("Profil : facultatif. Laissez « Aucun profil » pour écrire le flux tel quel "
-                          "(recommandé). Un profil re-décode et réencode les pistes.")
+            lignes.append(_("Profil : facultatif. Laissez « Aucun profil » pour écrire le flux tel quel "
+                          "(recommandé). Un profil re-décode et réencode les pistes."))
         elif ext in formats.PROFIL_PAR_DEFAUT:
-            lignes.append(f"Profil : facultatif. Sans choix, Greaseweazle utilise « "
-                          f"{formats.PROFIL_PAR_DEFAUT[ext]} ».")
+            lignes.append(_f('Profil : facultatif. Sans choix, Greaseweazle utilise « {0} ».', formats.PROFIL_PAR_DEFAUT[ext]))
         else:
-            lignes.append("Format : OBLIGATOIRE pour ce type d'image, car le fichier ne dit pas comment "
+            lignes.append(_("Format : OBLIGATOIRE pour ce type d'image, car le fichier ne dit pas comment "
                           "les secteurs sont organisés sur la disquette. Choisissez l'ordinateur cible "
-                          "puis le format ci-dessus.")
+                          "puis le format ci-dessus."))
         if nom is not None and nom == getattr(self, "_profil_devine", None):
-            lignes.append("✔ Format présélectionné d'après le fichier : vérifiez qu'il correspond "
-                          "bien à la disquette et à la machine cible.")
+            lignes.append(_("✔ Format présélectionné d'après le fichier : vérifiez qu'il correspond "
+                          "bien à la disquette et à la machine cible."))
         self.e_profil_aide.configure(text="\n".join(lignes))
 
     @staticmethod
@@ -1727,11 +1756,11 @@ class Application:
             return
         nom = self._profil_depuis_affichage(self.e_profil_cb.get())
         if nom is None:
-            return info(self.racine, "Profil manquant", self._description_profil(None))
+            return info(self.racine, _("Profil manquant"), self._description_profil(None))
         if not self.e_compris.get():
-            return info(self.racine, "Confirmation nécessaire",
-                        "Cochez la case de l'étape 4 pour confirmer que vous acceptez l'effacement "
-                        "du contenu de la disquette.")
+            return info(self.racine, _("Confirmation nécessaire"),
+                        _("Cochez la case de l'étape 4 pour confirmer que vous acceptez l'effacement "
+                        "du contenu de la disquette."))
         try:
             args = commandes.ecrire(self.prefixe, self.e_fichier.get(), self.e_drive.get(), nom,
                                     self.e_cyl.get(), self.e_faces.get(), self.e_pas.get(),
@@ -1739,76 +1768,74 @@ class Application:
                                     self.e_eraseempty.get(), self.var_device.get(), self.e_densel.get(),
                                     self.e_reverse.get(), self.e_hard.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
+            return info(self.racine, _("Réglage à corriger"), str(err))
         chemin = args[-1]
         recap = "\n".join([
-            "Vous allez ÉCRIRE sur une disquette.",
+            _("Vous allez ÉCRIRE sur une disquette."),
             "",
-            "CONSÉQUENCE : tout le contenu actuel de la disquette du lecteur "
-            f"{self.e_drive.get()} sera définitivement effacé et remplacé. Cette opération ne peut "
-            "pas être annulée.",
+            _f('CONSÉQUENCE : tout le contenu actuel de la disquette du lecteur {0} sera définitivement effacé et remplacé. Cette opération ne peut pas être annulée.', self.e_drive.get()),
             "",
-            f"Image écrite : {chemin}",
-            f"Lecteur : {self.e_drive.get()}",
-            f"Profil : {nom or 'aucun (celui de l’image ou par défaut)'}",
-            f"Vérification après écriture : {'NON' if self.e_noverify.get() else 'oui'}",
+            _f('Image écrite : {0}', chemin),
+            _f('Lecteur : {0}', self.e_drive.get()),
+            _f('Profil : {0}', nom or _('aucun (celui de l’image ou par défaut)')),
+            _f('Vérification après écriture : {0}', _('NON') if self.e_noverify.get() else _('oui')),
             "",
-            "Résultat attendu : la disquette contiendra une copie de l'image. Chaque piste est relue "
-            "pour vérification ; le journal signale les pistes en échec.",
+            _("Résultat attendu : la disquette contiendra une copie de l'image. Chaque piste est relue "
+            "pour vérification ; le journal signale les pistes en échec."),
             "",
-            "Commande exécutée :",
+            _("Commande exécutée :"),
             execution.texte_commande(args),
         ])
-        if not question(self.racine, "Confirmer l'écriture sur la disquette", recap,
-                        oui="Effacer et écrire", danger=True,
-                        case="Oui, je veux effacer cette disquette et y écrire l'image."):
+        if not question(self.racine, _("Confirmer l'écriture sur la disquette"), recap,
+                        oui=_("Effacer et écrire"), danger=True,
+                        case=_("Oui, je veux effacer cette disquette et y écrire l'image.")):
             return
         self.e_compris.set(False)
-        self.executer(args, "Écriture de la disquette")
+        self.executer(args, _("Écriture de la disquette"))
 
     # -- Onglet Convertir ------------------------------------------------------------------
     def _onglet_convertir(self):
-        p = self._page("Convertir une image", "Transforme un fichier image en un autre format, sans "
+        p = self._page(_("Convertir une image"), _("Transforme un fichier image en un autre format, sans "
                        "lecteur ni disquette. Exemple typique : une archive flux .scp vers une image de "
-                       "secteurs .img ou .adf pour un émulateur, ou vers .hfe pour un Gotek.")
+                       "secteurs .img ou .adf pour un émulateur, ou vers .hfe pour un Gotek."))
 
-        c = etape(p, 1, "Fichier d'entrée")
+        c = etape(p, 1, _("Fichier d'entrée"))
         self.c_entree = tk.StringVar()
         f = ttk.Frame(c)
         f.grid(row=0, column=0, columnspan=2, sticky="we")
         ttk.Entry(f, textvariable=self.c_entree).pack(side="left", fill="x", expand=True)
-        ttk.Button(f, text="Parcourir…", command=self._choisir_entree_conversion).pack(side="left", padx=(6, 0))
+        ttk.Button(f, text=_("Parcourir…"), command=self._choisir_entree_conversion).pack(side="left", padx=(6, 0))
         self.c_entree.trace_add("write", lambda *a: self._maj_conversion())
 
-        c = etape(p, 2, "Fichier de sortie")
+        c = etape(p, 2, _("Fichier de sortie"))
         self.c_dossier, self.c_nom = tk.StringVar(), tk.StringVar()
         self.c_ext_cb = ttk.Combobox(c, state="readonly", width=70,
                                      values=[formats.libelle_extension(e) for e in formats.extensions_creables()])
         self.c_ext_cb.set(formats.libelle_extension(
             self.config.get("ext_conversion") if self.config.get("ext_conversion") in
             formats.extensions_creables() else ".img"))
-        ttk.Label(c, text="Dossier :").grid(row=0, column=0, sticky="w", padx=(0, 8))
+        ttk.Label(c, text=_("Dossier :")).grid(row=0, column=0, sticky="w", padx=(0, 8))
         f = ttk.Frame(c)
         f.grid(row=0, column=1, sticky="we", pady=2)
         ttk.Entry(f, textvariable=self.c_dossier).pack(side="left", fill="x", expand=True)
-        ttk.Button(f, text="Parcourir…", command=lambda: self._choisir_dossier(self.c_dossier)).pack(side="left", padx=(6, 0))
-        ttk.Label(c, text="Nom du fichier :").grid(row=1, column=0, sticky="w", padx=(0, 8))
+        ttk.Button(f, text=_("Parcourir…"), command=lambda: self._choisir_dossier(self.c_dossier)).pack(side="left", padx=(6, 0))
+        ttk.Label(c, text=_("Nom du fichier :")).grid(row=1, column=0, sticky="w", padx=(0, 8))
         ttk.Entry(c, textvariable=self.c_nom).grid(row=1, column=1, sticky="we", pady=2)
-        ttk.Label(c, text="Type d'image :").grid(row=2, column=0, sticky="w", padx=(0, 8))
+        ttk.Label(c, text=_("Type d'image :")).grid(row=2, column=0, sticky="w", padx=(0, 8))
         self.c_ext_cb.grid(row=2, column=1, sticky="we", pady=2)
         self.c_ext_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_conversion())
 
-        c = etape(p, 3, "Profil de format")
+        c = etape(p, 3, _("Profil de format"))
         self.c_profil_cb = SelecteurProfil(c)
         self.c_profil_cb.grid(row=0, column=0, columnspan=2, sticky="we")
         self.c_profil_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_conversion())
         self.c_aide = explication(c, "")
         self.c_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
-        self.c_bouton_deviner = ttk.Button(c, text="🔍  Deviner le format de l'archive",
+        self.c_bouton_deviner = ttk.Button(c, text=_("🔍  Deviner le format de l'archive"),
                                            command=lambda: self.deviner_format(self.c_entree.get().strip()))
         self.c_bouton_deviner.grid(row=2, column=0, sticky="w", pady=(8, 0))
-        explication(c, "Pour une archive .scp dont on ignore l'origine : GreasED essaie les formats courants "
-                    "sur les premières pistes et identifie le contenu. Rien n'est modifié.").grid(
+        explication(c, _("Pour une archive .scp dont on ignore l'origine : GreasED essaie les formats courants "
+                    "sur les premières pistes et identifie le contenu. Rien n'est modifié.")).grid(
             row=3, column=0, columnspan=2, sticky="we", pady=(2, 0))
 
         a = self._cadre_avance(p)
@@ -1816,14 +1843,14 @@ class Application:
         self._champs_pistes(a, 0, self.c_cyl, self.c_faces, self.c_pas)
 
         boutons, self.c_resume = self._cd_courant.pied()
-        b = ttk.Button(boutons, text="Convertir  →", style="Primaire.TButton", command=self.lancer_conversion)
+        b = ttk.Button(boutons, text=_("Convertir  →"), style="Primaire.TButton", command=self.lancer_conversion)
         b.pack(side="right")
         self.boutons_action.append(b)
         for v in (self.c_nom, self.c_dossier):
             v.trace_add("write", lambda *a: self._maj_conversion())
 
     def _choisir_entree_conversion(self):
-        f = filedialog.askopenfilename(parent=self.racine, title="Choisir l'image à convertir",
+        f = filedialog.askopenfilename(parent=self.racine, title=_("Choisir l'image à convertir"),
                                        initialdir=self.config.get("dossier_lecture", os.path.expanduser("~")),
                                        filetypes=self._types_fichiers_image())
         if f:
@@ -1840,37 +1867,36 @@ class Application:
         cs, cd = formats.categorie(src), formats.categorie(dst)
         lignes = []
         if src and cs is None:
-            lignes.append(f"⚠ Extension d'entrée {src} non reconnue par Greaseweazle.")
+            lignes.append(_f("⚠ Extension d'entrée {0} non reconnue par Greaseweazle.", src))
         if cs and cd:
-            lignes.append(f"Conversion : {formats.CATEGORIES[cs][0].lower()} ({src}) → "
-                          f"{formats.CATEGORIES[cd][0].lower()} ({dst}).")
+            lignes.append(_f('Conversion : {0} ({1}) → {2} ({3}).', formats.CATEGORIES[cs][0].lower(), src, formats.CATEGORIES[cd][0].lower(), dst))
             if cs in (formats.FLUX, formats.PISTES) and cd in (formats.SECTEURS, formats.SECTEURS_PLUS):
-                lignes.append("Pour extraire des secteurs d'un flux, Greaseweazle doit savoir quel format "
-                              "décoder : choisissez le profil correspondant à la disquette d'origine."
-                              + ("" if not formats.profil_requis(dst) else " (obligatoire ici)"))
+                lignes.append(_("Pour extraire des secteurs d'un flux, Greaseweazle doit savoir quel format "
+                              "décoder : choisissez le profil correspondant à la disquette d'origine.")
+                              + ("" if not formats.profil_requis(dst) else _(" (obligatoire ici)")))
             elif cs in (formats.SECTEURS, formats.SECTEURS_PLUS) and cd in (formats.FLUX, formats.PISTES):
-                lignes.append("D'une image de secteurs vers un flux : Greaseweazle reconstruit des pistes "
+                lignes.append(_("D'une image de secteurs vers un flux : Greaseweazle reconstruit des pistes "
                               "standard. Le profil est nécessaire si l'image d'entrée ne l'indique pas "
-                              "(ex. .img : précisez ibm.1440, ibm.720…).")
+                              "(ex. .img : précisez ibm.1440, ibm.720…)."))
             if cs in (formats.SECTEURS, formats.SECTEURS_PLUS) and cd == formats.FLUX:
-                lignes.append("Rappel : convertir des secteurs en flux ne récupère aucune information "
-                              "perdue (protections, défauts).")
-        self.c_aide.configure(text="\n".join(lignes) or "Choisissez le fichier d'entrée.")
+                lignes.append(_("Rappel : convertir des secteurs en flux ne récupère aucune information "
+                              "perdue (protections, défauts)."))
+        self.c_aide.configure(text="\n".join(lignes) or _("Choisissez le fichier d'entrée."))
         if hasattr(self, "c_resume"):
             e = os.path.basename(self.c_entree.get().strip())
             n = self.c_nom.get().strip()
             self.c_resume.configure(text=f"{e}  →  {n}{dst}" if e and n else
-                                    "Choisissez le fichier d'entrée (étape 1).")
+                                    _("Choisissez le fichier d'entrée (étape 1)."))
 
     def lancer_conversion(self):
         if not self._gw_pret():
             return
         nom = self._profil_depuis_affichage(self.c_profil_cb.get())
         if nom is None:
-            return info(self.racine, "Profil manquant", self._description_profil(None))
+            return info(self.racine, _("Profil manquant"), self._description_profil(None))
         base = self.c_nom.get().strip()
         if not base or re.search(r'[\\/:*?"<>|]', base):
-            return info(self.racine, "Nom de fichier invalide",
+            return info(self.racine, _("Nom de fichier invalide"),
                         "Indiquez un nom de fichier de sortie sans les caractères \\ / : * ? \" < > |.")
         ext = self._ext_conversion()
         if base.lower().endswith(ext):
@@ -1880,20 +1906,20 @@ class Application:
             args = commandes.convertir(self.prefixe, self.c_entree.get(), sortie, nom,
                                        self.c_cyl.get(), self.c_faces.get(), self.c_pas.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
+            return info(self.racine, _("Réglage à corriger"), str(err))
         recap = [
-            "Vous allez CONVERTIR une image. Le fichier d'entrée n'est pas modifié.",
+            _("Vous allez CONVERTIR une image. Le fichier d'entrée n'est pas modifié."),
             "",
-            f"Entrée : {args[-2]}",
-            f"Sortie : {args[-1]}",
-            f"Profil : {nom or 'aucun'}",
+            _f('Entrée : {0}', args[-2]),
+            _f('Sortie : {0}', args[-1]),
+            _f('Profil : {0}', nom or _('aucun')),
             "",
-            "Commande exécutée :",
+            _("Commande exécutée :"),
             execution.texte_commande(args),
         ]
         if os.path.exists(args[-1]):
-            recap.insert(0, f"⚠ Le fichier {os.path.basename(args[-1])} existe déjà et sera remplacé.\n")
-        if question(self.racine, "Récapitulatif de la conversion", "\n".join(recap), oui="Convertir"):
+            recap.insert(0, _f('⚠ Le fichier {0} existe déjà et sera remplacé.\n', os.path.basename(args[-1])))
+        if question(self.racine, _("Récapitulatif de la conversion"), "\n".join(recap), oui=_("Convertir")):
             self.config["ext_conversion"] = ext
 
             def apres(code, sortie, image=args[-1]):
@@ -1901,169 +1927,169 @@ class Application:
                     return
                 ident = identification.identifier(image)
                 if ident:
-                    self.journaliser("Contenu : " + ident.resume() + (f". Fichiers : {ident.liste_fichiers(10)}"
+                    self.journaliser(_("Contenu : ") + ident.resume() + (_f('. Fichiers : {0}', ident.liste_fichiers(10))
                                                                       if ident.fichiers else ""), "ok")
-            self.executer(args, "Conversion de l'image", apres=apres)
+            self.executer(args, _("Conversion de l'image"), apres=apres)
 
     # -- Onglet Appareil et outils ------------------------------------------------------------
     def _onglet_appareil(self):
-        p = self._page("Appareil et outils", "Vérifier l'installation, interroger l'appareil, tester un "
-                       "lecteur et mettre à jour le firmware.")
+        p = self._page(_("Appareil et outils"), _("Vérifier l'installation, interroger l'appareil, tester un "
+                       "lecteur et mettre à jour le firmware."))
 
-        c = etape(p, 1, "Outil Greaseweazle (gw)")
+        c = etape(p, 1, _("Outil Greaseweazle (gw)"))
         self.lbl_gw = explication(c, "")
         self.lbl_gw.grid(row=0, column=0, columnspan=2, sticky="we")
         f = ttk.Frame(c)
         f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        ttk.Button(f, text="Choisir gw…", command=self.choisir_gw).pack(side="left")
-        ttk.Button(f, text="Recherche automatique", command=self.recherche_auto).pack(side="left", padx=6)
-        ttk.Button(f, text="Actualiser", command=self.localiser_gw).pack(side="left")
+        ttk.Button(f, text=_("Choisir gw…"), command=self.choisir_gw).pack(side="left")
+        ttk.Button(f, text=_("Recherche automatique"), command=self.recherche_auto).pack(side="left", padx=6)
+        ttk.Button(f, text=_("Actualiser"), command=self.localiser_gw).pack(side="left")
 
-        c = etape(p, 2, "Appareil Greaseweazle")
-        ttk.Label(c, text="Port (facultatif) :").grid(row=0, column=0, sticky="w", padx=(0, 8))
+        c = etape(p, 2, _("Appareil Greaseweazle"))
+        ttk.Label(c, text=_("Port (facultatif) :")).grid(row=0, column=0, sticky="w", padx=(0, 8))
         ttk.Entry(c, textvariable=self.var_device, width=24).grid(row=0, column=1, sticky="w")
-        aide_repliable(c, "Faut-il indiquer un port ?",
-                       "Non, en général : laissez vide et Greaseweazle trouve l'appareil seul. Renseignez-le "
+        aide_repliable(c, _("Faut-il indiquer un port ?"),
+                       _("Non, en général : laissez vide et Greaseweazle trouve l'appareil seul. Renseignez-le "
                        "seulement si plusieurs appareils sont branchés (ex. COM3 sous Windows, visible dans "
                        "le Gestionnaire de périphériques ; /dev/ttyACM0 sous Linux). Ce port est utilisé "
-                       "par toutes les pages.").grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+                       "par toutes les pages.")).grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
         f = ttk.Frame(c)
         f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        b = ttk.Button(f, text="Détecter l'appareil", style="Primaire.TButton", command=self.detecter)
+        b = ttk.Button(f, text=_("Détecter l'appareil"), style="Primaire.TButton", command=self.detecter)
         b.pack(side="left")
         self.boutons_action.append(b)
         self.tableau_info = ttk.Treeview(c, columns=("valeur",), height=7)
-        self.tableau_info.heading("#0", text="Information")
-        self.tableau_info.heading("valeur", text="Valeur")
+        self.tableau_info.heading("#0", text=_("Information"))
+        self.tableau_info.heading("valeur", text=_("Valeur"))
         self.tableau_info.column("#0", width=180, stretch=False)
         self.tableau_info.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
 
-        c = etape(p, 3, "Lecteurs de disquettes")
+        c = etape(p, 3, _("Lecteurs de disquettes"))
         f0 = ttk.Frame(c)
         f0.grid(row=0, column=0, columnspan=2, sticky="we")
-        explication(f0, "Le test complet d'un lecteur (rotation, tête, lecture d'une piste) se fait dans "
+        explication(f0, _("Le test complet d'un lecteur (rotation, tête, lecture d'une piste) se fait dans "
                     "« Vérifier l'installation », avec une disquette. Ici : « Mesurer la vitesse » fait seulement "
-                    "tourner le disque, sans déplacer la tête.").pack(side="left", fill="x", expand=True)
-        ttk.Button(f0, text="✔  Vérifier l'installation…", style="Primaire.TButton",
+                    "tourner le disque, sans déplacer la tête.")).pack(side="left", fill="x", expand=True)
+        ttk.Button(f0, text=_("✔  Vérifier l'installation…"), style="Primaire.TButton",
                    command=lambda: self._choisir_page(PAGE_VERIFICATION)).pack(side="right", padx=(10, 0))
-        aide_repliable(c, "Pourquoi les lecteurs ne sont-ils pas détectés automatiquement ?",
-                       "Greaseweazle ne peut pas lister les lecteurs : il connaît seulement les positions "
+        aide_repliable(c, _("Pourquoi les lecteurs ne sont-ils pas détectés automatiquement ?"),
+                       _("Greaseweazle ne peut pas lister les lecteurs : il connaît seulement les positions "
                        "possibles sur le câble (A, B, ou 0 à 3). Un lecteur 3½\" tourne normalement à 300 "
                        "tours/min, un lecteur 5¼\" HD à 360 tours/min ; une valeur très différente "
-                       "signale un lecteur à réviser (courroie, moteur).").grid(
+                       "signale un lecteur à réviser (courroie, moteur).")).grid(
             row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
-        schema_repliable(c, "Voir le schéma de branchement").grid(row=4, column=0, columnspan=2,
+        schema_repliable(c, _("Voir le schéma de branchement")).grid(row=4, column=0, columnspan=2,
                                                                   sticky="we", pady=(2, 0))
         self.t_drive = tk.StringVar()
         self._selecteur_lecteur(c, 1, self.t_drive)
         f = ttk.Frame(c)
         f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        for texte, cmd in (("Mesurer la vitesse (disquette insérée)", self.mesurer_rpm),
-                           ("Ramener la tête au cylindre 0", self.tete_zero)):
+        for texte, cmd in ((_("Mesurer la vitesse (disquette insérée)"), self.mesurer_rpm),
+                           (_("Ramener la tête au cylindre 0"), self.tete_zero)):
             b = ttk.Button(f, text=texte, command=cmd)
             b.pack(side="left", padx=(0, 6))
             self.boutons_action.append(b)
 
         self._outils_depannage(p)
 
-        c = etape(p, 5, "Effacer une disquette")
-        explication(c, "Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur "
-                    "choisi à l'étape 3. Utile avant de réutiliser une disquette pour un autre système.").grid(
+        c = etape(p, 5, _("Effacer une disquette"))
+        explication(c, _("Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur "
+                    "choisi à l'étape 3. Utile avant de réutiliser une disquette pour un autre système.")).grid(
             row=0, column=0, columnspan=2, sticky="we")
         self.ef_hfreq = tk.BooleanVar()
-        ttk.Checkbutton(c, text="Effacement haute fréquence (--hfreq)", variable=self.ef_hfreq).grid(
+        ttk.Checkbutton(c, text=_("Effacement haute fréquence (--hfreq)"), variable=self.ef_hfreq).grid(
             row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
-        aide_repliable(c, "Quand utiliser l'effacement haute fréquence ?",
-                       "Par défaut, Greaseweazle efface en coupant le signal d'écriture. L'option --hfreq "
+        aide_repliable(c, _("Quand utiliser l'effacement haute fréquence ?"),
+                       _("Par défaut, Greaseweazle efface en coupant le signal d'écriture. L'option --hfreq "
                        "écrit à la place un signal à très haute fréquence, que certains lecteurs effacent "
                        "mieux. Laissez-la décochée sauf si une disquette effacée garde des traces de son "
-                       "ancien contenu.").grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
-        b = ttk.Button(c, text="Effacer la disquette…", style="Danger.TButton", command=self.effacer_disquette)
+                       "ancien contenu.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        b = ttk.Button(c, text=_("Effacer la disquette…"), style="Danger.TButton", command=self.effacer_disquette)
         b.grid(row=3, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
-        c = etape(p, 6, "Nettoyer les têtes du lecteur")
-        explication(c, "Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à "
-                    "l'étape 3. À faire si les lectures échouent sur plusieurs disquettes.").grid(
+        c = etape(p, 6, _("Nettoyer les têtes du lecteur"))
+        explication(c, _("Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à "
+                    "l'étape 3. À faire si les lectures échouent sur plusieurs disquettes.")).grid(
             row=0, column=0, columnspan=2, sticky="we")
         self.nt_passes = tk.StringVar(value="3")
         f = ttk.Frame(c)
         f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
-        ttk.Label(f, text="Nombre de passages :").pack(side="left")
+        ttk.Label(f, text=_("Nombre de passages :")).pack(side="left")
         ttk.Combobox(f, textvariable=self.nt_passes, values=["1", "2", "3", "5", "8"], width=5,
                      state="readonly").pack(side="left", padx=(8, 0))
-        aide_repliable(c, "Comment nettoyer correctement ?",
-                       "Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le "
+        aide_repliable(c, _("Comment nettoyer correctement ?"),
+                       _("Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le "
                        "produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle "
                        "serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes "
-                       "avant de lire une disquette.").grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
-        b = ttk.Button(c, text="Nettoyer les têtes…", command=self.nettoyer_tetes)
+                       "avant de lire une disquette.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        b = ttk.Button(c, text=_("Nettoyer les têtes…"), command=self.nettoyer_tetes)
         b.grid(row=3, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
-        c = etape(p, 7, "Réinitialiser l'appareil")
-        explication(c, "Remet l'appareil dans son état de démarrage (moteurs arrêtés, lecteurs "
+        c = etape(p, 7, _("Réinitialiser l'appareil"))
+        explication(c, _("Remet l'appareil dans son état de démarrage (moteurs arrêtés, lecteurs "
                     "désélectionnés). Utile après une opération interrompue ou si un lecteur reste "
-                    "allumé.").grid(row=0, column=0, columnspan=2, sticky="we")
-        b = ttk.Button(c, text="Réinitialiser", command=self.reinitialiser)
+                    "allumé.")).grid(row=0, column=0, columnspan=2, sticky="we")
+        b = ttk.Button(c, text=_("Réinitialiser"), command=self.reinitialiser)
         b.grid(row=1, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
-        c = etape(p, 8, "Mettre à jour le firmware")
-        explication(c, "Installe dans l'appareil le firmware fourni avec les outils (ou téléchargé depuis "
+        c = etape(p, 8, _("Mettre à jour le firmware"))
+        explication(c, _("Installe dans l'appareil le firmware fourni avec les outils (ou téléchargé depuis "
                     "GitHub). Risques : si le câble est débranché ou l'ordinateur s'éteint pendant "
                     "l'opération, l'appareil peut rester en mode mise à jour ; il faudra alors relancer "
                     "la mise à jour (sur certains modèles, en plaçant le cavalier de mise à jour). Ne mettez "
                     "à jour que si « Détecter l'appareil » signale un firmware ancien ou si Greaseweazle le "
-                    "demande.").grid(row=0, column=0, columnspan=2, sticky="we")
+                    "demande.")).grid(row=0, column=0, columnspan=2, sticky="we")
         self.m_fichier, self.m_tag = tk.StringVar(), tk.StringVar()
         self.m_force, self.m_boot = tk.BooleanVar(), tk.BooleanVar()
-        ttk.Label(c, text="Fichier .upd :").grid(row=1, column=0, sticky="w", padx=(0, 8), pady=(8, 2))
+        ttk.Label(c, text=_("Fichier .upd :")).grid(row=1, column=0, sticky="w", padx=(0, 8), pady=(8, 2))
         f = ttk.Frame(c)
         f.grid(row=1, column=1, sticky="we", pady=(8, 2))
         ttk.Entry(f, textvariable=self.m_fichier).pack(side="left", fill="x", expand=True)
-        ttk.Button(f, text="Parcourir…", command=self._choisir_upd).pack(side="left", padx=(6, 0))
-        explication(c, "Facultatif : laissez vide pour utiliser la dernière version publiée (connexion "
-                    "Internet nécessaire).").grid(row=2, column=1, sticky="we")
-        ttk.Label(c, text="Version précise :").grid(row=3, column=0, sticky="w", padx=(0, 8), pady=2)
+        ttk.Button(f, text=_("Parcourir…"), command=self._choisir_upd).pack(side="left", padx=(6, 0))
+        explication(c, _("Facultatif : laissez vide pour utiliser la dernière version publiée (connexion "
+                    "Internet nécessaire).")).grid(row=2, column=1, sticky="we")
+        ttk.Label(c, text=_("Version précise :")).grid(row=3, column=0, sticky="w", padx=(0, 8), pady=2)
         ttk.Entry(c, textvariable=self.m_tag, width=12).grid(row=3, column=1, sticky="w", pady=2)
-        explication(c, "Facultatif, réservé aux cas particuliers (ex. v1.6 pour revenir à une version "
-                    "précédente).").grid(row=4, column=1, sticky="we")
-        ttk.Checkbutton(c, text="Forcer même si la version est identique (--force)",
+        explication(c, _("Facultatif, réservé aux cas particuliers (ex. v1.6 pour revenir à une version "
+                    "précédente).")).grid(row=4, column=1, sticky="we")
+        ttk.Checkbutton(c, text=_("Forcer même si la version est identique (--force)"),
                         variable=self.m_force).grid(row=5, column=0, columnspan=2, sticky="w", pady=2)
-        ttk.Checkbutton(c, text="Mettre à jour le chargeur d'amorçage (--bootloader) — experts seulement, "
-                        "risque plus élevé", variable=self.m_boot).grid(row=6, column=0, columnspan=2, sticky="w")
-        b = ttk.Button(c, text="Mettre à jour le firmware…", style="Danger.TButton", command=self.mettre_a_jour)
+        ttk.Checkbutton(c, text=_("Mettre à jour le chargeur d'amorçage (--bootloader) — experts seulement, "
+                        "risque plus élevé"), variable=self.m_boot).grid(row=6, column=0, columnspan=2, sticky="w")
+        b = ttk.Button(c, text=_("Mettre à jour le firmware…"), style="Danger.TButton", command=self.mettre_a_jour)
         b.grid(row=7, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
     # -- Outils de dépannage du lecteur ---------------------------------------------------
-    VITESSES_TETE = [("", "D'origine (rétablie par « Réinitialiser »)"), ("6000", "6 ms par pas"),
-                     ("12000", "12 ms par pas"), ("20000", "20 ms par pas (lecteurs fatigués)"),
-                     ("30000", "30 ms par pas (très lent)")]
+    VITESSES_TETE = [("", _("D'origine (rétablie par « Réinitialiser »)")), ("6000", _("6 ms par pas")),
+                     ("12000", _("12 ms par pas")), ("20000", _("20 ms par pas (lecteurs fatigués)")),
+                     ("30000", _("30 ms par pas (très lent)"))]
 
     def _outils_depannage(self, p):
-        c = etape(p, 4, "Outils de dépannage du lecteur")
-        explication(c, "Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils "
+        c = etape(p, 4, _("Outils de dépannage du lecteur"))
+        explication(c, _("Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils "
                     "utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre "
-                    "les essais.").grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 6))
+                    "les essais.")).grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 6))
         outils = [
-            ("⟳  Exercer la tête", lambda: self.exercer_tete(self.t_drive.get()),
-             "Sans disquette. Dix demandes lentes de retour en piste 0. À utiliser quand la vérification "
+            (_("⟳  Exercer la tête"), lambda: self.exercer_tete(self.t_drive.get()),
+             _("Sans disquette. Dix demandes lentes de retour en piste 0. À utiliser quand la vérification "
              "signale « tête de lecture » en échec : aide à dégripper, et permet de voir ou d'entendre si "
-             "le moteur de la tête reçoit les ordres."),
-            ("↔  Balayer toute la course", self.balayer_tete,
-             "Sans disquette. La tête va trois fois de la piste 0 à la dernière piste et revient. Écoutez : "
+             "le moteur de la tête reçoit les ordres.")),
+            (_("↔  Balayer toute la course"), self.balayer_tete,
+             _("Sans disquette. La tête va trois fois de la piste 0 à la dernière piste et revient. Écoutez : "
              "le bruit doit être régulier sur tout le trajet. Un à-coup ou un arrêt signale un point dur "
-             "sur le rail ou la vis."),
-            ("⏱  Mesure longue de la vitesse", self.mesure_longue,
-             "Avec une disquette. Vingt mesures de la vitesse de rotation pour juger de sa régularité. "
+             "sur le rail ou la vis.")),
+            (_("⏱  Mesure longue de la vitesse"), self.mesure_longue,
+             _("Avec une disquette. Vingt mesures de la vitesse de rotation pour juger de sa régularité. "
              "Utile quand les lectures échouent au hasard : un moteur fatigué ou une disquette qui frotte "
-             "font varier la vitesse."),
-            ("◎  Test de surface rapide", self.test_surface,
-             "Avec une disquette remplie, idéalement double face. Lit le signal brut au bord, au milieu et "
+             "font varier la vitesse.")),
+            (_("◎  Test de surface rapide"), self.test_surface,
+             _("Avec une disquette remplie, idéalement double face. Lit le signal brut au bord, au milieu et "
              "au centre, sur les deux faces, sans rien décoder. Montre si chaque tête lit bien : une face "
-             "muette signale une tête encrassée ou défectueuse."),
+             "muette signale une tête encrassée ou défectueuse.")),
         ]
         for n, (texte, cmd, aide) in enumerate(outils, 1):
             b = ttk.Button(c, text=texte, command=cmd, width=30)
@@ -2075,28 +2101,28 @@ class Application:
         self.d_cylmax = tk.StringVar(value="79")
         f = ttk.Frame(c)
         f.grid(row=n, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        ttk.Label(f, text="Lecteur à :").pack(side="left")
+        ttk.Label(f, text=_("Lecteur à :")).pack(side="left")
         cb = ttk.Combobox(f, state="readonly", width=40, values=[
-            "80 pistes (3½\", 5¼\" haute densité)", "40 pistes (5¼\" double densité, 3\" Amstrad)"])
+            _("80 pistes (3½\", 5¼\" haute densité)"), _("40 pistes (5¼\" double densité, 3\" Amstrad)")])
         cb.current(0)
         cb.pack(side="left", padx=(8, 0))
         cb.bind("<<ComboboxSelected>>", lambda e: self.d_cylmax.set("79" if cb.current() == 0 else "39"))
-        explication(c, "Utilisé par « Balayer » et « Test de surface ». Dans le doute, choisissez 40 pistes : "
-                    "un lecteur 40 pistes poussé jusqu'à la piste 79 force contre sa butée.").grid(
+        explication(c, _("Utilisé par « Balayer » et « Test de surface ». Dans le doute, choisissez 40 pistes : "
+                    "un lecteur 40 pistes poussé jusqu'à la piste 79 force contre sa butée.")).grid(
             row=n + 1, column=0, columnspan=3, sticky="we")
         n += 2
         f = ttk.Frame(c)
         f.grid(row=n, column=0, columnspan=3, sticky="w", pady=(10, 0))
-        ttk.Label(f, text="Vitesse de déplacement de la tête :").pack(side="left")
-        self.d_vitesse = ttk.Combobox(f, state="readonly", width=40, values=[l for _, l in self.VITESSES_TETE])
+        ttk.Label(f, text=_("Vitesse de déplacement de la tête :")).pack(side="left")
+        self.d_vitesse = ttk.Combobox(f, state="readonly", width=40, values=[l for _ign, l in self.VITESSES_TETE])
         self.d_vitesse.current(0)
         self.d_vitesse.pack(side="left", padx=(8, 6))
-        b = ttk.Button(f, text="Appliquer", command=self.appliquer_vitesse_tete)
+        b = ttk.Button(f, text=_("Appliquer"), command=self.appliquer_vitesse_tete)
         b.pack(side="left")
         self.boutons_action.append(b)
-        explication(c, "Un lecteur ancien peut manquer des pas si la tête est déplacée trop vite : la "
+        explication(c, _("Un lecteur ancien peut manquer des pas si la tête est déplacée trop vite : la "
                     "piste 0 n'est alors pas retrouvée, ou les lectures tombent à côté. Le réglage est gardé "
-                    "par l'appareil jusqu'à sa réinitialisation ou son débranchement (gw delays --step)."
+                    "par l'appareil jusqu'à sa réinitialisation ou son débranchement (gw delays --step).")
                     ).grid(row=n + 1, column=0, columnspan=3, sticky="we")
         c.columnconfigure(1, weight=1)
 
@@ -2107,7 +2133,7 @@ class Application:
         if not valeur:
             return self.reinitialiser()
         self.executer(commandes.delais(self.prefixe, int(valeur), self.var_device.get()),
-                      f"Vitesse de la tête : {int(valeur) // 1000} ms par pas")
+                      _f('Vitesse de la tête : {0} ms par pas', int(valeur) // 1000))
 
     def balayer_tete(self):
         if not self._gw_pret():
@@ -2115,26 +2141,26 @@ class Application:
         lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
         etapes = [0] + [fin, 0] * 3
         self._balayage = {"etapes": etapes, "n": 0, "lecteur": lecteur}
-        self.journaliser(f"Balayage de la tête du lecteur {lecteur} : 0 → {fin} → 0, trois fois.", "titre")
+        self.journaliser(_f('Balayage de la tête du lecteur {0} : 0 → {1} → 0, trois fois.', lecteur, fin), "titre")
         self._balayage_suivant()
 
     def _balayage_suivant(self, code=0, sortie=""):
         b = self._balayage
         if b["n"] and (self._dernier_arret or code != 0 or analyse.echec_detecte(sortie)):
             if not self._dernier_arret:
-                Dialogue(self.racine, "Balayage interrompu",
-                         "La tête n'a pas pu aller jusqu'au bout du trajet. Si l'erreur parle de piste 0, "
-                         "utilisez d'abord « Exercer la tête » ; sinon, voyez le détail dans le journal.")
+                Dialogue(self.racine, _("Balayage interrompu"),
+                         _("La tête n'a pas pu aller jusqu'au bout du trajet. Si l'erreur parle de piste 0, "
+                         "utilisez d'abord « Exercer la tête » ; sinon, voyez le détail dans le journal."))
             return
         if b["n"] >= len(b["etapes"]):
-            self.journaliser("✔ Balayage terminé : la tête a parcouru toute sa course.", "ok")
-            return info(self.racine, "Balayage terminé",
-                        "La tête a parcouru toute sa course sans erreur. Si le bruit était régulier, la "
-                        "mécanique de la tête est en bon état.")
+            self.journaliser(_("✔ Balayage terminé : la tête a parcouru toute sa course."), "ok")
+            return info(self.racine, _("Balayage terminé"),
+                        _("La tête a parcouru toute sa course sans erreur. Si le bruit était régulier, la "
+                        "mécanique de la tête est en bon état."))
         cyl = b["etapes"][b["n"]]
         b["n"] += 1
         self.executer(commandes.seek(self.prefixe, b["lecteur"], cyl, self.var_device.get()),
-                      f"Balayage : piste {cyl} ({b['n']}/{len(b['etapes'])})", apres=self._balayage_suivant)
+                      _f('Balayage : piste {0} ({1}/{2})', cyl, b['n'], len(b['etapes'])), apres=self._balayage_suivant)
 
     def mesure_longue(self):
         if not self._gw_pret():
@@ -2144,9 +2170,9 @@ class Application:
             niveau, texte = analyse.verdict_stabilite(sortie)
             if niveau:
                 self.journaliser(texte, niveau)
-                Dialogue(self.racine, "Régularité de la rotation", texte)
+                Dialogue(self.racine, _("Régularité de la rotation"), texte)
         self.executer(commandes.rpm(self.prefixe, self.t_drive.get(), 20, self.var_device.get()),
-                      "Mesure longue de la vitesse (20 tours)", apres=apres)
+                      _("Mesure longue de la vitesse (20 tours)"), apres=apres)
 
     def test_surface(self):
         import tempfile
@@ -2160,18 +2186,18 @@ class Application:
                                   revs="1", cylindres=f"0,{(fin + 1) // 2},{fin}", faces="0-1",
                                   device=self.var_device.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
+            return info(self.racine, _("Réglage à corriger"), str(err))
 
         def apres(code, sortie):
             shutil.rmtree(dossier, ignore_errors=True)
             if self._dernier_arret:
                 return
             niveau, texte = analyse.verdict_surface(sortie)
-            self.journaliser("Test de surface : " + texte.replace("\n", " "), niveau)
-            Dialogue(self.racine, "Test de surface — résultat",
-                     texte + "\n\nCe test lit le signal brut, sans décoder les secteurs : il vérifie les têtes, "
-                     "pas le contenu de la disquette.", hauteur=14)
-        self.executer(args, "Test de surface rapide", apres=apres)
+            self.journaliser(_("Test de surface : ") + texte.replace("\n", " "), niveau)
+            Dialogue(self.racine, _("Test de surface — résultat"),
+                     texte + _("\n\nCe test lit le signal brut, sans décoder les secteurs : il vérifie les têtes, "
+                     "pas le contenu de la disquette."), hauteur=14)
+        self.executer(args, _("Test de surface rapide"), apres=apres)
 
     def effacer_disquette(self):
         if not self._gw_pret():
@@ -2179,21 +2205,20 @@ class Application:
         try:
             args = commandes.effacer(self.prefixe, self.t_drive.get(), self.var_device.get(), self.ef_hfreq.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
+            return info(self.racine, _("Réglage à corriger"), str(err))
         recap = "\n".join([
-            "Vous allez EFFACER une disquette.",
+            _("Vous allez EFFACER une disquette."),
             "",
-            f"CONSÉQUENCE : tout le contenu de la disquette du lecteur {self.t_drive.get()} sera "
-            "définitivement perdu. Cette opération ne peut pas être annulée.",
+            _f('CONSÉQUENCE : tout le contenu de la disquette du lecteur {0} sera définitivement perdu. Cette opération ne peut pas être annulée.', self.t_drive.get()),
             "",
-            f"Méthode : {'haute fréquence (--hfreq)' if self.ef_hfreq.get() else 'standard'}",
+            _f('Méthode : {0}', _('haute fréquence (--hfreq)') if self.ef_hfreq.get() else _('standard')),
             "",
-            "Commande exécutée :",
+            _("Commande exécutée :"),
             execution.texte_commande(args),
         ])
-        if question(self.racine, "Confirmer l'effacement", recap, oui="Effacer", danger=True,
-                    case="Oui, je veux effacer définitivement cette disquette."):
-            self.executer(args, "Effacement de la disquette")
+        if question(self.racine, _("Confirmer l'effacement"), recap, oui=_("Effacer"), danger=True,
+                    case=_("Oui, je veux effacer définitivement cette disquette.")):
+            self.executer(args, _("Effacement de la disquette"))
 
     def nettoyer_tetes(self):
         if not self._gw_pret():
@@ -2202,22 +2227,22 @@ class Application:
             args = commandes.nettoyer(self.prefixe, self.t_drive.get(), self.var_device.get(),
                                       self.nt_passes.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
+            return info(self.racine, _("Réglage à corriger"), str(err))
         recap = "\n".join([
-            f"Nettoyage des têtes du lecteur {self.t_drive.get()} : {self.nt_passes.get()} passage(s).",
+            _f('Nettoyage des têtes du lecteur {0} : {1} passage(s).', self.t_drive.get(), self.nt_passes.get()),
             "",
-            "Vérifiez qu'une disquette de NETTOYAGE est insérée, et non une disquette de données.",
+            _("Vérifiez qu'une disquette de NETTOYAGE est insérée, et non une disquette de données."),
             "",
-            "Commande exécutée :",
+            _("Commande exécutée :"),
             execution.texte_commande(args),
         ])
-        if question(self.racine, "Nettoyer les têtes ?", recap, oui="Nettoyer",
-                    case="Une disquette de nettoyage est bien insérée."):
-            self.executer(args, "Nettoyage des têtes")
+        if question(self.racine, _("Nettoyer les têtes ?"), recap, oui=_("Nettoyer"),
+                    case=_("Une disquette de nettoyage est bien insérée.")):
+            self.executer(args, _("Nettoyage des têtes"))
 
     def _choisir_upd(self):
-        f = filedialog.askopenfilename(parent=self.racine, title="Choisir le fichier de firmware",
-                                       filetypes=[("Firmware Greaseweazle", "*.upd"), ("Tous les fichiers", "*")])
+        f = filedialog.askopenfilename(parent=self.racine, title=_("Choisir le fichier de firmware"),
+                                       filetypes=[(_("Firmware Greaseweazle"), "*.upd"), (_("Tous les fichiers"), "*")])
         if f:
             self.m_fichier.set(f)
 
@@ -2227,8 +2252,8 @@ class Application:
         try:
             args = commandes.info(self.prefixe, self.var_device.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
-        self.executer(args, "Détection de l'appareil", apres=self._afficher_info)
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        self.executer(args, _("Détection de l'appareil"), apres=self._afficher_info)
 
     def _afficher_info(self, code, sortie, sans_dialogue=False):
         self.tableau_info.delete(*self.tableau_info.get_children())
@@ -2236,16 +2261,15 @@ class Application:
         for lib, val in lignes:
             self.tableau_info.insert("", "end", text=lib, values=(val,))
         d = dict(lignes)
-        self.appareil_txt = (f"{d['Modèle']}, firmware {d.get('Firmware', '?')}"
+        self.appareil_txt = (_f('{0}, firmware {1}', d['Modèle'], d.get('Firmware', '?'))
                              if not absent and "Modèle" in d else "")
         if not absent and "Modèle" in d:
-            self.journaliser(f"Appareil détecté : {d['Modèle']}, firmware {d.get('Firmware', '?')}, "
-                             f"port {d.get('Port', '?')}.", "ok")
+            self.journaliser(_f('Appareil détecté : {0}, firmware {1}, port {2}.', d['Modèle'], d.get('Firmware', '?'), d.get('Port', '?')), "ok")
         if absent:
-            self.tableau_info.insert("", "end", text="Appareil", values=("non trouvé",))
+            self.tableau_info.insert("", "end", text=_("Appareil"), values=(_("non trouvé"),))
             if not sans_dialogue:
-                fiche = analyse.diagnostiquer("Cannot find the Greaseweazle device")[0]
-                info(self.racine, "Appareil non trouvé", analyse.texte_fiche(fiche))
+                fiche = analyse.diagnostiquer(_("Cannot find the Greaseweazle device"))[0]
+                info(self.racine, _("Appareil non trouvé"), analyse.texte_fiche(fiche))
         self.config["device"] = self.var_device.get().strip()
 
     def mesurer_rpm(self):
@@ -2254,8 +2278,8 @@ class Application:
         try:
             args = commandes.rpm(self.prefixe, self.t_drive.get(), 3, self.var_device.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
-        self.executer(args, "Mesure de la vitesse de rotation")
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        self.executer(args, _("Mesure de la vitesse de rotation"))
 
     def tete_zero(self):
         if not self._gw_pret():
@@ -2263,8 +2287,8 @@ class Application:
         try:
             args = commandes.seek(self.prefixe, self.t_drive.get(), 0, self.var_device.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
-        self.executer(args, "Retour de la tête au cylindre 0")
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        self.executer(args, _("Retour de la tête au cylindre 0"))
 
     def reinitialiser(self):
         if not self._gw_pret():
@@ -2272,8 +2296,8 @@ class Application:
         try:
             args = commandes.reset(self.prefixe, self.var_device.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
-        self.executer(args, "Réinitialisation de l'appareil")
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        self.executer(args, _("Réinitialisation de l'appareil"))
 
     def mettre_a_jour(self, apres=None):
         if not self._gw_pret():
@@ -2282,61 +2306,61 @@ class Application:
             args = commandes.mise_a_jour(self.prefixe, self.var_device.get(), self.m_fichier.get(),
                                          self.m_tag.get(), self.m_force.get(), self.m_boot.get())
         except commandes.ErreurParametre as err:
-            return info(self.racine, "Réglage à corriger", str(err))
+            return info(self.racine, _("Réglage à corriger"), str(err))
         source = (self.m_fichier.get().strip() or
-                  (f"version {self.m_tag.get().strip()} téléchargée depuis GitHub" if self.m_tag.get().strip()
-                   else "dernière version, téléchargée depuis GitHub"))
+                  (_f('version {0} téléchargée depuis GitHub', self.m_tag.get().strip()) if self.m_tag.get().strip()
+                   else _("dernière version, téléchargée depuis GitHub")))
         recap = "\n".join([
-            "Vous allez METTRE À JOUR le firmware de l'appareil Greaseweazle.",
+            _("Vous allez METTRE À JOUR le firmware de l'appareil Greaseweazle."),
             "",
-            f"Source du firmware : {source}",
-            f"Chargeur d'amorçage : {'OUI — opération à risque élevé' if self.m_boot.get() else 'non'}",
+            _f('Source du firmware : {0}', source),
+            _f("Chargeur d'amorçage : {0}", _('OUI — opération à risque élevé') if self.m_boot.get() else _('non')),
             "",
-            "CONSÉQUENCES ET RISQUES :",
-            "• Le programme interne de l'appareil sera remplacé.",
-            "• Ne débranchez pas l'appareil et ne fermez pas GreasED pendant l'opération "
-            "(généralement moins d'une minute).",
-            "• En cas d'échec, l'appareil peut rester en mode mise à jour : relancez simplement la mise à jour.",
+            _("CONSÉQUENCES ET RISQUES :"),
+            _("• Le programme interne de l'appareil sera remplacé."),
+            _("• Ne débranchez pas l'appareil et ne fermez pas GreasED pendant l'opération "
+            "(généralement moins d'une minute)."),
+            _("• En cas d'échec, l'appareil peut rester en mode mise à jour : relancez simplement la mise à jour."),
             "",
-            "Commande exécutée :",
+            _("Commande exécutée :"),
             execution.texte_commande(args),
         ])
-        if question(self.racine, "Confirmer la mise à jour du firmware", recap, oui="Mettre à jour",
-                    danger=True, case="Oui, je veux mettre à jour le firmware maintenant."):
-            self.executer(args, "Mise à jour du firmware", apres=apres)
+        if question(self.racine, _("Confirmer la mise à jour du firmware"), recap, oui=_("Mettre à jour"),
+                    danger=True, case=_("Oui, je veux mettre à jour le firmware maintenant.")):
+            self.executer(args, _("Mise à jour du firmware"), apres=apres)
 
     # -- Onglet Vérifier l'installation ------------------------------------------------
     ETAPES_VERIF = [
-        ("gw", "Outils Greaseweazle (gw)", "Le programme gw est trouvé et répond."),
-        ("appareil", "Appareil Greaseweazle branché", "L'appareil répond par USB."),
-        ("firmware", "Firmware de l'appareil", "Une mise à jour est-elle signalée ?"),
-        ("rotation", "Lecteur : rotation du disque", "Le moteur tourne et la vitesse est correcte."),
-        ("tete", "Lecteur : déplacement de la tête", "La tête revient sur la piste 0."),
-        ("lecture", "Lecture d'une piste", "Une piste est lue (rien n'est écrit sur la disquette)."),
+        ("gw", _("Outils Greaseweazle (gw)"), _("Le programme gw est trouvé et répond.")),
+        ("appareil", _("Appareil Greaseweazle branché"), _("L'appareil répond par USB.")),
+        ("firmware", _("Firmware de l'appareil"), _("Une mise à jour est-elle signalée ?")),
+        ("rotation", _("Lecteur : rotation du disque"), _("Le moteur tourne et la vitesse est correcte.")),
+        ("tete", _("Lecteur : déplacement de la tête"), _("La tête revient sur la piste 0.")),
+        ("lecture", _("Lecture d'une piste"), _("Une piste est lue (rien n'est écrit sur la disquette).")),
     ]
     ICONES_VERIF = {"attente": ("○", "#94a3b8"), "cours": ("◔", ACCENT), "ok": ("✔", "#16a34a"),
                     "alerte": ("!", "#d97706"), "erreur": ("✖", "#dc2626"), "saute": ("–", "#94a3b8")}
 
     def _onglet_verification(self):
-        p = self._page("Vérifier l'installation",
-                       "Contrôle, étape par étape, que tout est prêt : outils, appareil, lecteur et "
-                       "disquette. Rien n'est écrit sur la disquette.")
-        c = etape(p, 1, "Préparer le test")
+        p = self._page(_("Vérifier l'installation"),
+                       _("Contrôle, étape par étape, que tout est prêt : outils, appareil, lecteur et "
+                       "disquette. Rien n'est écrit sur la disquette."))
+        c = etape(p, 1, _("Préparer le test"))
         self.v_drive = tk.StringVar()
         self._selecteur_lecteur(c, 0, self.v_drive)
         self.v_disque = tk.BooleanVar(value=True)
-        ttk.Checkbutton(c, text="Une disquette est insérée dans ce lecteur (n'importe laquelle)",
+        ttk.Checkbutton(c, text=_("Une disquette est insérée dans ce lecteur (n'importe laquelle)"),
                         variable=self.v_disque).grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        aide_repliable(c, "Pourquoi une disquette ?",
-                       "Sans disquette, le lecteur ne tourne pas : seuls les outils et l'appareil peuvent "
+        aide_repliable(c, _("Pourquoi une disquette ?"),
+                       _("Sans disquette, le lecteur ne tourne pas : seuls les outils et l'appareil peuvent "
                        "être vérifiés. Avec une disquette, GreasED mesure aussi la vitesse de rotation, "
                        "teste le déplacement de la tête et lit une seule piste dans un fichier temporaire, "
                        "aussitôt supprimé. La disquette n'est jamais modifiée : vous pouvez utiliser "
-                       "n'importe laquelle, même sans valeur.").grid(row=2, column=0, columnspan=2,
+                       "n'importe laquelle, même sans valeur.")).grid(row=2, column=0, columnspan=2,
                                                                       sticky="we", pady=(4, 0))
-        schema_repliable(c, "Comment brancher le lecteur ? (schéma)").grid(
+        schema_repliable(c, _("Comment brancher le lecteur ? (schéma)")).grid(
             row=3, column=0, columnspan=2, sticky="we", pady=(4, 0))
-        c = etape(p, 2, "Contrôles")
+        c = etape(p, 2, _("Contrôles"))
         self.verif_lignes = {}
         for n, (cle, titre, aide) in enumerate(self.ETAPES_VERIF):
             icone = tk.Label(c, text="○", font=(self.police, 14, "bold"), fg="#94a3b8", bg=CARTE, width=2)
@@ -2350,58 +2374,58 @@ class Application:
         self.verif_page = p
         self.verif_solutions = None
         boutons, self.verif_bilan = self._cd_courant.pied()
-        self.verif_bilan.configure(text="Branchez l'appareil, insérez une disquette, puis lancez la vérification.",
+        self.verif_bilan.configure(text=_("Branchez l'appareil, insérez une disquette, puis lancez la vérification."),
                                    font=(self.police, 10, "bold"))
-        b = ttk.Button(boutons, text="Lancer la vérification  →", style="Primaire.TButton",
+        b = ttk.Button(boutons, text=_("Lancer la vérification  →"), style="Primaire.TButton",
                        command=self.lancer_verification)
         b.pack(side="right")
         self.boutons_action.append(b)
 
     SOLUTIONS = {
-        "appareil": ("L'appareil Greaseweazle ne répond pas", [
-            "Utilisez un câble USB qui transporte les données : certains câbles ne servent qu'à la charge.",
-            "Branchez l'appareil directement sur l'ordinateur, sans concentrateur USB, et essayez un autre port.",
-            "Windows : ouvrez le Gestionnaire de périphériques ; l'appareil doit apparaître dans « Ports (COM et LPT) ».",
-            "Fermez tout autre logiciel qui pourrait utiliser le port (autre fenêtre de GreasED, terminal série…).",
-            "Linux : installez la règle udev indiquée dans le wiki Greaseweazle.",
+        "appareil": (_("L'appareil Greaseweazle ne répond pas"), [
+            _("Utilisez un câble USB qui transporte les données : certains câbles ne servent qu'à la charge."),
+            _("Branchez l'appareil directement sur l'ordinateur, sans concentrateur USB, et essayez un autre port."),
+            _("Windows : ouvrez le Gestionnaire de périphériques ; l'appareil doit apparaître dans « Ports (COM et LPT) »."),
+            _("Fermez tout autre logiciel qui pourrait utiliser le port (autre fenêtre de GreasED, terminal série…)."),
+            _("Linux : installez la règle udev indiquée dans le wiki Greaseweazle."),
         ], False),
-        "rotation": ("Le disque ne tourne pas, ou aucun signal d'index", [
-            "La disquette est-elle bien enfoncée ? En 5¼\", le levier est-il fermé ?",
-            "Le lecteur est-il alimenté ? Un lecteur 3½\" a besoin du 5 V, un 5¼\" du 5 V et du 12 V "
-            "(connecteur Molex ou petit connecteur Berg).",
-            "Le lecteur est-il sur le bon connecteur ? Avec une nappe à torsade : A en bout de nappe, après la "
-            "torsade ; B au connecteur du milieu (voir le schéma).",
-            "La nappe est-elle dans le bon sens ? Le fil rouge (broche 1) doit être du même côté que la broche 1 "
-            "sur le Greaseweazle et sur le lecteur.",
-            "Lecteur ancien avec cavaliers DS0-DS3 : sur une nappe PC à torsade, il doit être réglé sur DS1.",
-            "Lecteur Amiga, Mac, ou nappe sans torsade : choisissez « 0 » ou « 1 » au lieu de A / B.",
+        "rotation": (_("Le disque ne tourne pas, ou aucun signal d'index"), [
+            _("La disquette est-elle bien enfoncée ? En 5¼\", le levier est-il fermé ?"),
+            _("Le lecteur est-il alimenté ? Un lecteur 3½\" a besoin du 5 V, un 5¼\" du 5 V et du 12 V "
+            "(connecteur Molex ou petit connecteur Berg)."),
+            _("Le lecteur est-il sur le bon connecteur ? Avec une nappe à torsade : A en bout de nappe, après la "
+            "torsade ; B au connecteur du milieu (voir le schéma)."),
+            _("La nappe est-elle dans le bon sens ? Le fil rouge (broche 1) doit être du même côté que la broche 1 "
+            "sur le Greaseweazle et sur le lecteur."),
+            _("Lecteur ancien avec cavaliers DS0-DS3 : sur une nappe PC à torsade, il doit être réglé sur DS1."),
+            _("Lecteur Amiga, Mac, ou nappe sans torsade : choisissez « 0 » ou « 1 » au lieu de A / B."),
         ], True),
-        "tete": ("La tête ne revient pas sur la piste 0", [
-            "D'abord, le plus simple : débranchez le câble USB du Greaseweazle et l'alimentation du lecteur, "
+        "tete": (_("La tête ne revient pas sur la piste 0"), [
+            _("D'abord, le plus simple : débranchez le câble USB du Greaseweazle et l'alimentation du lecteur, "
             "attendez cinq secondes, rebranchez (alimentation puis USB) et relancez la vérification. Après des "
-            "manipulations ou un changement de lecteur, cela suffit souvent.",
-            "Vérifiez le connecteur, le sens de la nappe (fil rouge = broche 1) et l'alimentation du lecteur. "
-            "Un seul lecteur sur la nappe pendant les tests.",
-            "Écoutez (ou regardez, sans disquette) pendant la vérification : la tête doit bouger avec de "
+            "manipulations ou un changement de lecteur, cela suffit souvent."),
+            _("Vérifiez le connecteur, le sens de la nappe (fil rouge = broche 1) et l'alimentation du lecteur. "
+            "Un seul lecteur sur la nappe pendant les tests."),
+            _("Écoutez (ou regardez, sans disquette) pendant la vérification : la tête doit bouger avec de "
             "petits « tic-tic ». Si elle ne bouge pas, la mécanique est sans doute grippée : lecteur "
             "débranché, faites-la glisser doucement à la main, nettoyez le rail et la vis à l'alcool "
-            "isopropylique puis remettez une trace de graisse légère (pas de WD-40).",
-            "Si la tête bouge mais que l'erreur persiste, c'est le capteur de piste 0 qui ne répond pas : "
-            "dépoussiérez la petite fourche optique située côté piste 0 (soufflette, coton-tige sec).",
-            "Vérifiez l'alimentation : un bloc trop faible peut faire tourner le disque mais pas déplacer la "
-            "tête. Utilisez une alimentation d'au moins 1 A.",
-            "Si rien n'y fait, essayez les boutons ci-dessous : exercer la tête (dix essais lents), puis "
-            "ralentir son déplacement.",
+            "isopropylique puis remettez une trace de graisse légère (pas de WD-40)."),
+            _("Si la tête bouge mais que l'erreur persiste, c'est le capteur de piste 0 qui ne répond pas : "
+            "dépoussiérez la petite fourche optique située côté piste 0 (soufflette, coton-tige sec)."),
+            _("Vérifiez l'alimentation : un bloc trop faible peut faire tourner le disque mais pas déplacer la "
+            "tête. Utilisez une alimentation d'au moins 1 A."),
+            _("Si rien n'y fait, essayez les boutons ci-dessous : exercer la tête (dix essais lents), puis "
+            "ralentir son déplacement."),
         ], True),
-        "lecture": ("La piste n'a pas pu être lue", [
-            "Essayez une autre disquette, en bon état.",
-            "Nettoyez les têtes du lecteur (page Appareil et outils → Nettoyer les têtes).",
-            "Vérifiez que le lecteur correspond au type de disquette (3½\" ou 5¼\").",
+        "lecture": (_("La piste n'a pas pu être lue"), [
+            _("Essayez une autre disquette, en bon état."),
+            _("Nettoyez les têtes du lecteur (page Appareil et outils → Nettoyer les têtes)."),
+            _("Vérifiez que le lecteur correspond au type de disquette (3½\" ou 5¼\")."),
         ], False),
     }
 
     def _afficher_support_verif(self, sup):
-        c = ttk.LabelFrame(self.verif_page, text="  ·  Disquette insérée  ", padding=(14, 8, 14, 10),
+        c = ttk.LabelFrame(self.verif_page, text=_("  ·  Disquette insérée  "), padding=(14, 8, 14, 10),
                            style="Carte.TLabelframe")
         c.pack(fill="x", pady=(0, 10))
         self.verif_support_carte = c
@@ -2409,9 +2433,7 @@ class Application:
         col = ttk.Frame(c)
         col.pack(side="left", fill="x", expand=True)
         ttk.Label(col, text=(lambda t: t[:1].upper() + t[1:])(analyse.texte_support(sup)), font=(self.police, 11, "bold")).pack(anchor="w")
-        d = explication(col, f"Mesuré sur la piste 0 : {round(sup['flux_ms'])} transitions magnétiques par "
-                        f"milliseconde (environ 200 pour une double densité, 400 pour une haute densité). "
-                        f"Taille : {sup['raison']}.")
+        d = explication(col, _f('Mesuré sur la piste 0 : {0} transitions magnétiques par milliseconde (environ 200 pour une double densité, 400 pour une haute densité). Taille : {1}.', round(sup['flux_ms']), sup['raison']))
         d.pack(fill="x", anchor="w")
 
     def _afficher_solutions(self):
@@ -2430,7 +2452,7 @@ class Application:
             self._afficher_support_verif(sup)
         if not problemes and not autre and not firmware:
             return
-        titre = "Mise à jour disponible" if firmware and not problemes and not autre else "Solutions à vérifier"
+        titre = _("Mise à jour disponible") if firmware and not problemes and not autre else _("Solutions à vérifier")
         c = ttk.LabelFrame(self.verif_page, text=f"  3  ·  {titre}  ", padding=(14, 8, 14, 10),
                            style="Carte.TLabelframe")
         c.pack(fill="x", pady=(0, 10))
@@ -2438,30 +2460,29 @@ class Application:
         if autre:
             boite = tk.Frame(c, background="#eef2ff", highlightthickness=1, highlightbackground="#c7d2fe")
             boite.pack(fill="x", pady=(0, 10))
-            tk.Label(boite, text=f"✔ Votre lecteur répond en « {autre} », pas en « {self._verif_lecteur_demande} ».",
+            tk.Label(boite, text=_f('✔ Votre lecteur répond en « {0} », pas en « {1} ».', autre, self._verif_lecteur_demande),
                      bg="#eef2ff", fg="#3730a3", font=(self.police, 10, "bold"), anchor="w").pack(
                 fill="x", padx=12, pady=(10, 2))
-            explication_txt = ("Il est branché sur l'autre connecteur de la nappe. Deux solutions : déplacez-le "
-                               "sur le connecteur " + ("en bout de nappe, après la torsade" if autre == "B" else
-                                                       "du milieu") + ", ou choisissez simplement "
-                               f"le lecteur « {autre} » dans GreasED.")
+            explication_txt = (_("Il est branché sur l'autre connecteur de la nappe. Deux solutions : déplacez-le "
+                               "sur le connecteur ") + (_("en bout de nappe, après la torsade") if autre == "B" else
+                                                       _("du milieu")) + _f(', ou choisissez simplement le lecteur « {0} » dans GreasED.', autre))
             tk.Label(boite, text=explication_txt, bg="#eef2ff", fg=ENCRE, anchor="w", justify="left",
                      wraplength=700).pack(fill="x", padx=12)
-            ttk.Button(boite, text=f"Utiliser le lecteur {autre} dans toutes les pages",
+            ttk.Button(boite, text=_f('Utiliser le lecteur {0} dans toutes les pages', autre),
                        style="Primaire.TButton",
                        command=lambda: (self.utiliser_lecteur(autre), self.lancer_verification())).pack(
                 anchor="w", padx=12, pady=(8, 12))
         if firmware:
             boite = tk.Frame(c, background="#fffbeb", highlightthickness=1, highlightbackground="#fde68a")
             boite.pack(fill="x", pady=(0, 10))
-            tk.Label(boite, text=f"Nouveau firmware disponible : version {firmware}", bg="#fffbeb", fg="#92400e",
+            tk.Label(boite, text=_f('Nouveau firmware disponible : version {0}', firmware), bg="#fffbeb", fg="#92400e",
                      font=(self.police, 10, "bold"), anchor="w").pack(fill="x", padx=12, pady=(10, 2))
-            tk.Label(boite, text="Facultatif : l'appareil fonctionne avec son firmware actuel. La mise à jour "
+            tk.Label(boite, text=_("Facultatif : l'appareil fonctionne avec son firmware actuel. La mise à jour "
                      "apporte des corrections et améliorations. Elle prend moins d'une minute ; ne débranchez "
                      "pas l'appareil pendant l'opération. Une connexion Internet est nécessaire (téléchargement "
-                     "depuis GitHub).", bg="#fffbeb", fg=ENCRE, anchor="w", justify="left",
+                     "depuis GitHub)."), bg="#fffbeb", fg=ENCRE, anchor="w", justify="left",
                      wraplength=700).pack(fill="x", padx=12)
-            ttk.Button(boite, text=f"Mettre à jour le firmware vers la version {firmware}…",
+            ttk.Button(boite, text=_f('Mettre à jour le firmware vers la version {0}…', firmware),
                        style="Danger.TButton", command=self._verif_mise_a_jour).pack(
                 anchor="w", padx=12, pady=(8, 12))
         schema = False
@@ -2477,18 +2498,18 @@ class Application:
             if cle == "tete":
                 b = ttk.Frame(c)
                 b.pack(anchor="w", pady=(6, 2))
-                ttk.Button(b, text="↺  Réinitialiser l'appareil et revérifier",
+                ttk.Button(b, text=_("↺  Réinitialiser l'appareil et revérifier"),
                            command=self._verif_reset).pack(side="left")
-                ttk.Button(b, text="🐢  Ralentir la tête (20 ms par pas) et revérifier",
+                ttk.Button(b, text=_("🐢  Ralentir la tête (20 ms par pas) et revérifier"),
                            command=self._verif_ralentir).pack(side="left", padx=(6, 0))
-                ttk.Button(b, text="⟳  Exercer la tête (10 essais lents)",
+                ttk.Button(b, text=_("⟳  Exercer la tête (10 essais lents)"),
                            command=self.exercer_tete).pack(side="left", padx=(6, 0))
-                explication(c, "Le ralentissement est gardé par l'appareil jusqu'à sa réinitialisation ou "
-                            "son débranchement (commande gw delays --step 20000).").pack(fill="x", anchor="w")
+                explication(c, _("Le ralentissement est gardé par l'appareil jusqu'à sa réinitialisation ou "
+                            "son débranchement (commande gw delays --step 20000).")).pack(fill="x", anchor="w")
         if schema or autre:
-            ttk.Label(c, text="Schéma de branchement", font=(self.police, 10, "bold")).pack(anchor="w", pady=(10, 4))
+            ttk.Label(c, text=_("Schéma de branchement"), font=(self.police, 10, "bold")).pack(anchor="w", pady=(10, 4))
             schemas.SchemaNappe(c, lecteur_actif=autre or self._verif_lecteur_demande).pack(anchor="w")
-        ttk.Button(c, text="Relancer la vérification", command=self.lancer_verification).pack(anchor="w", pady=(10, 0))
+        ttk.Button(c, text=_("Relancer la vérification"), command=self.lancer_verification).pack(anchor="w", pady=(10, 0))
         self.racine.after(200, self._defiler_vers_solutions)
         self.racine.after(600, self._defiler_vers_solutions)
 
@@ -2497,19 +2518,14 @@ class Application:
         if not self._gw_pret():
             return
         lecteur = lecteur or getattr(self, "_verif_lecteur", None) or self.v_drive.get()
-        if not question(self.racine, "Exercer la tête",
-                        f"GreasED va demander dix fois au lecteur {lecteur} de ramener sa tête en piste 0, "
-                        "lentement (30 ms par pas). Chaque demande envoie jusqu'à plusieurs dizaines "
-                        "d'impulsions au moteur de la tête.\n\n"
-                        "Sans danger pour le lecteur et sans disquette. Si le capot est ouvert, regardez le "
-                        "chariot de la tête et écoutez : un « tic-tic » ou un léger mouvement montre que le "
-                        "moteur reçoit bien les ordres.\n\nLancer les dix essais ?"):
+        if not question(self.racine, _("Exercer la tête"),
+                        _f("GreasED va demander dix fois au lecteur {0} de ramener sa tête en piste 0, lentement (30 ms par pas). Chaque demande envoie jusqu'à plusieurs dizaines d'impulsions au moteur de la tête.\n\nSans danger pour le lecteur et sans disquette. Si le capot est ouvert, regardez le chariot de la tête et écoutez : un « tic-tic » ou un léger mouvement montre que le moteur reçoit bien les ordres.\n\nLancer les dix essais ?", lecteur)):
             return
         self._exo = {"lecteur": lecteur, "n": 0, "total": 10}
         self._silencieux = self._sonde = True
-        self.journaliser(f"Exercice de la tête du lecteur {lecteur} : 10 essais lents.", "titre")
+        self.journaliser(_f('Exercice de la tête du lecteur {0} : 10 essais lents.', lecteur), "titre")
         self.executer(commandes.delais(self.prefixe, 30000, self.var_device.get()),
-                      "Ralentissement du déplacement de la tête", apres=lambda c, s: self._exo_suivant())
+                      _("Ralentissement du déplacement de la tête"), apres=lambda c, s: self._exo_suivant())
 
     def _exo_suivant(self):
         e = self._exo
@@ -2517,7 +2533,7 @@ class Application:
             return self._exo_fin(False)
         e["n"] += 1
         self.executer(commandes.seek(self.prefixe, e["lecteur"], 0, self.var_device.get()),
-                      f"Exercice de la tête : essai {e['n']}/{e['total']}", apres=self._exo_resultat)
+                      _f('Exercice de la tête : essai {0}/{1}', e['n'], e['total']), apres=self._exo_resultat)
 
     def _exo_resultat(self, code, sortie):
         if code == 0 and not analyse.echec_detecte(sortie):
@@ -2528,13 +2544,11 @@ class Application:
         self._silencieux = self._sonde = False
         e = self._exo
         if reussi:
-            self.journaliser(f"✔ La tête a retrouvé la piste 0 à l'essai {e['n']}.", "ok")
-            texte = (f"La tête du lecteur {e['lecteur']} a retrouvé la piste 0 à l'essai {e['n']}. "
-                     "Relancez la vérification : si elle passe, faites encore quelques lectures pour "
-                     "confirmer que le défaut ne revient pas.")
+            self.journaliser(_f("✔ La tête a retrouvé la piste 0 à l'essai {0}.", e['n']), "ok")
+            texte = (_f("La tête du lecteur {0} a retrouvé la piste 0 à l'essai {1}. Relancez la vérification : si elle passe, faites encore quelques lectures pour confirmer que le défaut ne revient pas.", e['lecteur'], e['n']))
         else:
-            self.journaliser(f"✖ Aucun retour en piste 0 après {e['n']} essai(s).", "erreur")
-            texte = ("Aucun des essais n'a ramené la tête en piste 0.\n\n"
+            self.journaliser(_f('✖ Aucun retour en piste 0 après {0} essai(s).', e['n']), "erreur")
+            texte = (_("Aucun des essais n'a ramené la tête en piste 0.\n\n"
                      "• Vous avez vu ou entendu la tête bouger : le moteur fonctionne. Le capteur de piste 0 "
                      "ne détecte pas la tête (à dépoussiérer, ou mal positionné), ou la tête bute avant "
                      "d'arriver jusqu'à lui.\n\n"
@@ -2542,20 +2556,20 @@ class Application:
                      "petite nappe ou le connecteur qui relie le moteur de la tête à la carte du lecteur. "
                      "S'il est bien en place, l'électronique du lecteur est probablement en cause.\n\n"
                      "Le ralentissement reste actif jusqu'à « Réinitialiser » ou au débranchement de "
-                     "l'appareil.")
-        Dialogue(self.racine, "Exercice de la tête — résultat", texte, hauteur=14)
+                     "l'appareil."))
+        Dialogue(self.racine, _("Exercice de la tête — résultat"), texte, hauteur=14)
 
     def _verif_reset(self):
         if not self._gw_pret():
             return
-        self.executer(commandes.reset(self.prefixe, self.var_device.get()), "Réinitialisation de l'appareil",
+        self.executer(commandes.reset(self.prefixe, self.var_device.get()), _("Réinitialisation de l'appareil"),
                       apres=lambda c, s: self.racine.after(300, self.lancer_verification))
 
     def _verif_ralentir(self):
         if not self._gw_pret():
             return
         self.executer(commandes.delais(self.prefixe, 20000, self.var_device.get()),
-                      "Ralentissement du déplacement de la tête",
+                      _("Ralentissement du déplacement de la tête"),
                       apres=lambda c, s: self.racine.after(300, self.lancer_verification))
 
     def _defiler_vers_solutions(self):
@@ -2571,7 +2585,7 @@ class Application:
         """Mise à jour depuis la page de vérification, puis nouvelle vérification."""
         def apres(code, sortie):
             if not self._dernier_echec:
-                self.journaliser("Firmware mis à jour : nouvelle vérification.", "ok")
+                self.journaliser(_("Firmware mis à jour : nouvelle vérification."), "ok")
                 self.racine.after(1500, self.lancer_verification)
         self.mettre_a_jour(apres=apres)
 
@@ -2585,7 +2599,7 @@ class Application:
 
     def lancer_verification(self):
         if self.execution is not None:
-            return info(self.racine, "Opération en cours", "Attendez la fin de l'opération en cours.")
+            return info(self.racine, _("Opération en cours"), _("Attendez la fin de l'opération en cours."))
         self._verif_etats = {}
         self._verif_autre_lecteur = None
         self._verif_firmware_dispo = None
@@ -2597,52 +2611,50 @@ class Application:
         if self.verif_solutions is not None:
             self.verif_solutions.destroy()
             self.verif_solutions = None
-        for cle, _, _ in self.ETAPES_VERIF:
+        for cle, _ign, _ign in self.ETAPES_VERIF:
             self._verif(cle, "attente")
-        self.verif_bilan.configure(text="Vérification en cours…", fg=ACCENT)
+        self.verif_bilan.configure(text=_("Vérification en cours…"), fg=ACCENT)
         self._silencieux = True
         if self.prefixe is None:
-            self._verif("gw", "erreur", "Greaseweazle (gw) est introuvable. " +
-                        "Utilisez « Choisir gw… » en haut à droite ; voir aussi la page Appareil et outils.")
+            self._verif("gw", "erreur", _("Greaseweazle (gw) est introuvable. ") +
+                        _("Utilisez « Choisir gw… » en haut à droite ; voir aussi la page Appareil et outils."))
             return self._fin_verif()
-        self._verif("gw", "ok", f"Greaseweazle {self.version_gw or '?'} trouvé et opérationnel.")
-        self._verif("appareil", "cours", "Interrogation de l'appareil…")
+        self._verif("gw", "ok", _f('Greaseweazle {0} trouvé et opérationnel.', self.version_gw or '?'))
+        self._verif("appareil", "cours", _("Interrogation de l'appareil…"))
         try:
             args = commandes.info(self.prefixe, self.var_device.get())
         except commandes.ErreurParametre as err:
             self._verif("appareil", "erreur", str(err))
             return self._fin_verif()
-        self.executer(args, "Vérification : appareil", apres=self._verif_apres_info)
+        self.executer(args, _("Vérification : appareil"), apres=self._verif_apres_info)
 
     def _verif_apres_info(self, code, sortie):
         lignes, absent = analyse.analyser_info(sortie)
         d = dict(lignes)
         self._afficher_info(code, sortie, sans_dialogue=True)
         if absent or "Modèle" not in d:
-            self._verif("appareil", "erreur", "Appareil non trouvé. Voir « 3 · Solutions à vérifier ».")
+            self._verif("appareil", "erreur", _("Appareil non trouvé. Voir « 3 · Solutions à vérifier »."))
             for cle in ("firmware", "rotation", "tete", "lecture"):
-                self._verif(cle, "saute", "Non testé : l'appareil ne répond pas.")
+                self._verif(cle, "saute", _("Non testé : l'appareil ne répond pas."))
             return self._fin_verif()
-        self._verif("appareil", "ok", f"{d['Modèle']} — port {d.get('Port', '?')}, firmware {d.get('Firmware', '?')}.")
+        self._verif("appareil", "ok", _f('{0} — port {1}, firmware {2}.', d['Modèle'], d.get('Port', '?'), d.get('Firmware', '?')))
         m = re.search(r"New firmware version ([\d.]+) is available", sortie)
         self._verif_firmware_dispo = m.group(1) if m else None
         if m:
-            self._verif("firmware", "alerte", f"La version {m.group(1)} est disponible (installée : "
-                        f"{d.get('Firmware', '?')}). Bouton de mise à jour en section 3, plus bas.")
+            self._verif("firmware", "alerte", _f('La version {0} est disponible (installée : {1}). Bouton de mise à jour en section 3, plus bas.', m.group(1), d.get('Firmware', '?')))
         else:
-            self._verif("firmware", "ok", f"Firmware {d.get('Firmware', '?')} : aucune mise à jour signalée "
-                        "(la vérification en ligne peut être bloquée par un pare-feu).")
+            self._verif("firmware", "ok", _f('Firmware {0} : aucune mise à jour signalée (la vérification en ligne peut être bloquée par un pare-feu).', d.get('Firmware', '?')))
         if not self.v_disque.get():
             for cle in ("rotation", "tete", "lecture"):
-                self._verif(cle, "saute", "Non testé : aucune disquette indiquée comme insérée.")
+                self._verif(cle, "saute", _("Non testé : aucune disquette indiquée comme insérée."))
             return self._fin_verif()
-        self._verif("rotation", "cours", "Mesure de la vitesse (3 tours)…")
+        self._verif("rotation", "cours", _("Mesure de la vitesse (3 tours)…"))
         try:
             args = commandes.rpm(self.prefixe, self._verif_lecteur, 3, self.var_device.get())
         except commandes.ErreurParametre as err:
             self._verif("rotation", "erreur", str(err))
             return self._fin_verif()
-        self.executer(args, "Vérification : rotation", apres=self._verif_apres_rpm)
+        self.executer(args, _("Vérification : rotation"), apres=self._verif_apres_rpm)
 
     AUTRE_LECTEUR = {"A": "B", "B": "A", "0": "1", "1": "0"}
 
@@ -2650,15 +2662,14 @@ class Application:
         rpm = analyse.vitesse_mediane(sortie)
         autre = self.AUTRE_LECTEUR.get(self._verif_lecteur)
         if rpm is None and autre and self._verif_lecteur == self._verif_lecteur_demande:
-            self._verif("rotation", "cours", f"Pas de réponse en « {self._verif_lecteur} » : essai du lecteur "
-                        f"« {autre} », au cas où il serait branché sur l'autre connecteur…")
+            self._verif("rotation", "cours", _f("Pas de réponse en « {0} » : essai du lecteur « {1} », au cas où il serait branché sur l'autre connecteur…", self._verif_lecteur, autre))
             try:
                 args = commandes.rpm(self.prefixe, autre, 3, self.var_device.get())
             except commandes.ErreurParametre:
                 args = None
             if args:
                 self._verif_essai = autre
-                return self.executer(args, f"Vérification : essai du lecteur {autre}",
+                return self.executer(args, _f('Vérification : essai du lecteur {0}', autre),
                                      apres=self._verif_apres_rpm_autre)
         self._verif_apres_rpm_final(rpm, sortie)
 
@@ -2670,8 +2681,7 @@ class Application:
             self._verif_lecteur = self._verif_essai
             niveau, texte = analyse.verdict_vitesse(rpm)
             self._verif("rotation", "alerte",
-                        f"Le lecteur ne répond pas en « {self._verif_lecteur_demande} » mais répond en "
-                        f"« {self._verif_essai} » : {texte} Voir « 3 · Solutions à vérifier ».")
+                        _f('Le lecteur ne répond pas en « {0} » mais répond en « {1} » : {2} Voir « 3 · Solutions à vérifier ».', self._verif_lecteur_demande, self._verif_essai, texte))
             self._rotation_ok = True
             return self._verif_suite_tete()
         self._verif_apres_rpm_final(None, sortie)
@@ -2679,11 +2689,11 @@ class Application:
     def _verif_apres_rpm_final(self, rpm, sortie):
         if rpm is None:
             fiches = analyse.diagnostiquer(sortie)
-            cause = fiches[0]["titre"] if fiches else "aucune mesure obtenue"
+            cause = fiches[0]["titre"] if fiches else _("aucune mesure obtenue")
             essai = self.AUTRE_LECTEUR.get(self._verif_lecteur_demande)
-            self._verif("rotation", "erreur", f"Échec : {cause}." +
-                        (f" Le lecteur « {essai} » a aussi été essayé, sans réponse." if essai else "") +
-                        " Voir « 3 · Solutions à vérifier ».")
+            self._verif("rotation", "erreur", _f('Échec : {0}.', cause) +
+                        (_f(' Le lecteur « {0} » a aussi été essayé, sans réponse.', essai) if essai else "") +
+                        _(" Voir « 3 · Solutions à vérifier »."))
             self._rotation_ok = False
         else:
             niveau, texte = analyse.verdict_vitesse(rpm)
@@ -2693,22 +2703,19 @@ class Application:
         self._verif_suite_tete()
 
     def _verif_suite_tete(self):
-        self._verif("tete", "cours", "Retour de la tête sur la piste 0…")
+        self._verif("tete", "cours", _("Retour de la tête sur la piste 0…"))
         try:
             args = commandes.seek(self.prefixe, self._verif_lecteur, 0, self.var_device.get())
         except commandes.ErreurParametre as err:
             self._verif("tete", "erreur", str(err))
             return self._fin_verif()
-        self.executer(args, "Vérification : tête de lecture", apres=self._verif_apres_seek)
+        self.executer(args, _("Vérification : tête de lecture"), apres=self._verif_apres_seek)
 
     def _verif_apres_seek(self, code, sortie):
         lent = getattr(self, "_verif_lent", None)
         if code == 0 and not analyse.echec_detecte(sortie) and lent:
-            self._verif("tete", "alerte", f"La tête revient en piste 0 seulement en la ralentissant "
-                        f"({lent // 1000} ms par pas). Ce réglage reste actif jusqu'au débranchement du "
-                        "Greaseweazle ; si l'échec revient, débranchez et rebranchez d'abord la carte.")
-            self.journaliser(f"La tête fonctionne à {lent // 1000} ms par pas (réglage conservé jusqu'au "
-                             "débranchement).", "alerte")
+            self._verif("tete", "alerte", _f("La tête revient en piste 0 seulement en la ralentissant ({0} ms par pas). Ce réglage reste actif jusqu'au débranchement du Greaseweazle ; si l'échec revient, débranchez et rebranchez d'abord la carte.", lent // 1000))
+            self.journaliser(_f("La tête fonctionne à {0} ms par pas (réglage conservé jusqu'au débranchement).", lent // 1000), "alerte")
             self._verif_lent = None
             return self._verif_apres_seek_suite()
         if (code != 0 or analyse.echec_detecte(sortie)) and re.search(r"Track ?0", sortie):
@@ -2716,49 +2723,48 @@ class Application:
             if suivants:
                 v = suivants[0]
                 self._verif_lent = v
-                self._verif("tete", "cours", f"Pas de retour en piste 0 : nouvel essai en ralentissant la tête "
-                            f"({v // 1000} ms par pas)…")
+                self._verif("tete", "cours", _f('Pas de retour en piste 0 : nouvel essai en ralentissant la tête ({0} ms par pas)…', v // 1000))
                 return self.executer(commandes.delais(self.prefixe, v, self.var_device.get()),
-                                     f"Vérification : ralentissement de la tête ({v // 1000} ms)",
+                                     _f('Vérification : ralentissement de la tête ({0} ms)', v // 1000),
                                      apres=lambda c, s: self.executer(
                                          commandes.seek(self.prefixe, self._verif_lecteur, 0, self.var_device.get()),
-                                         "Vérification : tête de lecture (plus lente)", apres=self._verif_apres_seek))
+                                         _("Vérification : tête de lecture (plus lente)"), apres=self._verif_apres_seek))
         if lent:
             self._verif_lent = None
             self.executer(commandes.reset(self.prefixe, self.var_device.get()),
-                          "Vérification : retour aux réglages d'origine",
+                          _("Vérification : retour aux réglages d'origine"),
                           apres=lambda c, s, so=sortie: self._verif_apres_seek_echec(so, ralenti=True))
             return
         if code != 0 or analyse.echec_detecte(sortie):
             return self._verif_apres_seek_echec(sortie)
-        self._verif("tete", "ok", "La tête se déplace et le capteur de piste 0 répond.")
+        self._verif("tete", "ok", _("La tête se déplace et le capteur de piste 0 répond."))
         self._verif_apres_seek_suite()
 
     def _verif_apres_seek_echec(self, sortie, ralenti=False):
         fiches = analyse.diagnostiquer(sortie)
-        self._verif("tete", "erreur", "Échec : " + (fiches[0]["titre"] if fiches else "la tête ne répond pas") +
-                    (", même en ralentissant la tête" if ralenti else "") +
-                    ". Voir « 3 · Solutions à vérifier » : commencez par débrancher et rebrancher le Greaseweazle.")
+        self._verif("tete", "erreur", _("Échec : ") + (fiches[0]["titre"] if fiches else _("la tête ne répond pas")) +
+                    (_(", même en ralentissant la tête") if ralenti else "") +
+                    _(". Voir « 3 · Solutions à vérifier » : commencez par débrancher et rebrancher le Greaseweazle."))
         self._verif_apres_seek_suite()
 
     def _verif_apres_seek_suite(self):
         if self._verif_etats.get("tete") == "erreur":
-            self._verif("lecture", "saute", "Non testé : sans retour en piste 0, aucune lecture n'est possible.")
+            self._verif("lecture", "saute", _("Non testé : sans retour en piste 0, aucune lecture n'est possible."))
             return self._fin_verif()
         if not getattr(self, "_rotation_ok", False):
-            self._verif("lecture", "saute", "Non testé : le disque ne tourne pas.")
+            self._verif("lecture", "saute", _("Non testé : le disque ne tourne pas."))
             return self._fin_verif()
         import tempfile
         self._verif_temp = tempfile.mkdtemp(prefix="greased-test-")
         fichier = os.path.join(self._verif_temp, "test.scp")
-        self._verif("lecture", "cours", "Lecture de la piste 0, face 0…")
+        self._verif("lecture", "cours", _("Lecture de la piste 0, face 0…"))
         try:
             args = commandes.lire(self.prefixe, fichier, self._verif_lecteur, "", revs="1",
                                   cylindres="0", faces="0", device=self.var_device.get())
         except commandes.ErreurParametre as err:
             self._verif("lecture", "erreur", str(err))
             return self._fin_verif()
-        self.executer(args, "Vérification : lecture d'une piste", apres=self._verif_apres_lecture)
+        self.executer(args, _("Vérification : lecture d'une piste"), apres=self._verif_apres_lecture)
 
     def _verif_apres_lecture(self, code, sortie):
         import shutil
@@ -2767,14 +2773,14 @@ class Application:
             piste = analyse.etat_piste(ligne) or piste
         if piste and code == 0 and not analyse.echec_detecte(sortie):
             self._verif_support = analyse.support(sortie, rpm=getattr(self, "_verif_rpm", None))
-            texte = "Le signal magnétique de la piste 0 a été lu correctement."
+            texte = _("Le signal magnétique de la piste 0 a été lu correctement.")
             if self._verif_support:
-                texte += " Disquette insérée : " + analyse.texte_support(self._verif_support) + "."
+                texte += _(" Disquette insérée : ") + analyse.texte_support(self._verif_support) + "."
             self._verif("lecture", "ok", texte)
         else:
             fiches = analyse.diagnostiquer(sortie)
-            self._verif("lecture", "erreur", "Échec de la lecture" +
-                        (f" : {fiches[0]['titre']}" if fiches else "") + ". Voir Journal et aide.")
+            self._verif("lecture", "erreur", _("Échec de la lecture") +
+                        (f" : {fiches[0]['titre']}" if fiches else "") + _(". Voir Journal et aide."))
         shutil.rmtree(getattr(self, "_verif_temp", ""), ignore_errors=True)
         self._fin_verif()
 
@@ -2800,7 +2806,7 @@ class Application:
                 del self.lecteurs[c]       # autre type de câble : anciennes mesures sans objet
         self._sondes = a_tester
         if a_tester:
-            self.journaliser("Recherche d'autres lecteurs sur le même câble…", "info")
+            self.journaliser(_("Recherche d'autres lecteurs sur le même câble…"), "info")
         self._sonde_suivante()
 
     def _sonde_suivante(self):
@@ -2809,12 +2815,12 @@ class Application:
             return self._fin_verif_affichage()
         self._sonde = True
         code = self._sondes.pop(0)
-        self.verif_bilan.configure(text=f"Recherche des lecteurs : lecteur {code}…", fg=ACCENT)
+        self.verif_bilan.configure(text=_f('Recherche des lecteurs : lecteur {0}…', code), fg=ACCENT)
         try:
             args = commandes.seek(self.prefixe, code, 0, self.var_device.get())
         except commandes.ErreurParametre:
             return self._sonde_suivante()
-        self.executer(args, f"Détection du lecteur {code}", apres=lambda c, s, d=code: self._sonde_seek(d, c, s))
+        self.executer(args, _f('Détection du lecteur {0}', code), apres=lambda c, s, d=code: self._sonde_seek(d, c, s))
 
     def _sonde_seek(self, code, retour, sortie):
         if self._dernier_arret:
@@ -2822,24 +2828,23 @@ class Application:
             return self._sonde_suivante()
         if retour != 0 or analyse.echec_detecte(sortie):
             self._noter_lecteur(code, "absent")
-            self.journaliser(f"Lecteur {code} : aucun lecteur branché à cette adresse "
-                             "(normal s'il n'y a qu'un lecteur).", "info")
+            self.journaliser(_f("Lecteur {0} : aucun lecteur branché à cette adresse (normal s'il n'y a qu'un lecteur).", code), "info")
             return self._sonde_suivante()
         args = commandes.rpm(self.prefixe, code, 2, self.var_device.get())
-        self.executer(args, f"Détection du lecteur {code} : disquette ?",
+        self.executer(args, _f('Détection du lecteur {0} : disquette ?', code),
                       apres=lambda c, s, d=code: self._sonde_rpm(d, s))
 
     def _sonde_rpm(self, code, sortie):
         rpm = analyse.vitesse_mediane(sortie)
         if rpm is None or self._dernier_arret:
             self._noter_lecteur(code, "vide")
-            self.journaliser(f"Lecteur {code} : branché, sans disquette lisible.", "ok")
+            self.journaliser(_f('Lecteur {0} : branché, sans disquette lisible.', code), "ok")
             return self._sonde_suivante()
         import tempfile
         dossier = tempfile.mkdtemp(prefix="greased-test-")
         args = commandes.lire(self.prefixe, os.path.join(dossier, "test.scp"), code, "", revs="1",
                               cylindres="0", faces="0", device=self.var_device.get())
-        self.executer(args, f"Détection du lecteur {code} : type de disquette",
+        self.executer(args, _f('Détection du lecteur {0} : type de disquette', code),
                       apres=lambda c, s, d=code: self._sonde_lecture(d, rpm, dossier, c, s))
 
     def _sonde_lecture(self, code, rpm, dossier, retour, sortie):
@@ -2847,14 +2852,14 @@ class Application:
         shutil.rmtree(dossier, ignore_errors=True)
         sup = analyse.support(sortie, rpm=rpm) if retour == 0 and not analyse.echec_detecte(sortie) else None
         self._noter_lecteur(code, "disquette", rpm=rpm, sup=sup)
-        self.journaliser(f"Lecteur {code} : branché — " + self._description_lecteur(self.lecteurs[code]) + ".", "ok")
+        self.journaliser(_f('Lecteur {0} : branché — ', code) + self._description_lecteur(self.lecteurs[code]) + ".", "ok")
         self._sonde_suivante()
 
     def _fin_verif_affichage(self):
         self._silencieux = False
         self._sonde = False
         n = sum(1 for l in self.lecteurs.values() if l["etat"] != "absent")
-        self.var_statut.set(f"Vérification terminée — {n} lecteur(s) détecté(s)." if n else "Vérification terminée.")
+        self.var_statut.set(_f('Vérification terminée — {0} lecteur(s) détecté(s).', n) if n else _("Vérification terminée."))
         self._afficher_solutions()
         cliquable = self.verif_solutions is not None
         self.verif_bilan.configure(cursor="hand2" if cliquable else "")
@@ -2862,74 +2867,72 @@ class Application:
                               else (lambda e: None))
         etats = self._verif_etats.values()
         if "erreur" in etats:
-            self.verif_bilan.configure(text="✖  Un problème empêche le bon fonctionnement. Cliquez ici pour voir "
-                                       "les solutions.", fg="#b91c1c")
-            self.journaliser("Vérification : problème détecté.", "erreur")
+            self.verif_bilan.configure(text=_("✖  Un problème empêche le bon fonctionnement. Cliquez ici pour voir "
+                                       "les solutions."), fg="#b91c1c")
+            self.journaliser(_("Vérification : problème détecté."), "erreur")
             if self.prefixe is not None:
-                self._etat_gw(f"Greaseweazle {self.version_gw or ''} — problème détecté", "attente")
+                self._etat_gw(_f('Greaseweazle {0} — problème détecté', self.version_gw or ''), "attente")
         elif getattr(self, "_verif_autre_lecteur", None):
-            self.verif_bilan.configure(text=f"!  Tout fonctionne, mais votre lecteur répond en "
-                                       f"« {self._verif_autre_lecteur} ». Cliquez ici pour voir les solutions.",
+            self.verif_bilan.configure(text=_f('!  Tout fonctionne, mais votre lecteur répond en « {0} ». Cliquez ici pour voir les solutions.', self._verif_autre_lecteur),
                                        fg="#b45309")
         elif getattr(self, "_verif_firmware_dispo", None) and list(etats).count("alerte") == 1:
-            self.verif_bilan.configure(text=f"✔  Tout fonctionne. Un nouveau firmware ({self._verif_firmware_dispo}) "
-                                       "est disponible : cliquez ici pour le mettre à jour.", fg="#15803d")
+            self.verif_bilan.configure(text=_f('✔  Tout fonctionne. Un nouveau firmware ({0}) est disponible : cliquez ici pour le mettre à jour.', self._verif_firmware_dispo), fg="#15803d")
         elif "alerte" in etats:
-            self.verif_bilan.configure(text="!  Tout fonctionne, avec un point à surveiller (en orange).",
+            self.verif_bilan.configure(text=_("!  Tout fonctionne, avec un point à surveiller (en orange)."),
                                        fg="#b45309")
-            self.journaliser("Vérification : terminée avec un avertissement.", "alerte")
+            self.journaliser(_("Vérification : terminée avec un avertissement."), "alerte")
         elif "saute" in etats:
-            self.verif_bilan.configure(text="✔  Outils et appareil prêts. Insérez une disquette pour tester "
-                                       "aussi le lecteur.", fg="#15803d")
-            self.journaliser("Vérification : outils et appareil prêts.", "ok")
+            self.verif_bilan.configure(text=_("✔  Outils et appareil prêts. Insérez une disquette pour tester "
+                                       "aussi le lecteur."), fg="#15803d")
+            self.journaliser(_("Vérification : outils et appareil prêts."), "ok")
         else:
-            self.verif_bilan.configure(text="✔  Tout est prêt : vous pouvez lire et écrire des disquettes.",
+            self.verif_bilan.configure(text=_("✔  Tout est prêt : vous pouvez lire et écrire des disquettes."),
                                        fg="#15803d")
-            self.journaliser("Vérification : tout est prêt.", "ok")
-            self._etat_gw(f"Greaseweazle {self.version_gw or ''} prêt — appareil vérifié", "ok")
+            self.journaliser(_("Vérification : tout est prêt."), "ok")
+            self._etat_gw(_f('Greaseweazle {0} prêt — appareil vérifié', self.version_gw or ''), "ok")
             self.config["verification_reussie"] = True
             execution.enregistrer_config(self.config)
 
     # -- Onglet Journal et aide --------------------------------------------------------------
     def _onglet_journal(self):
         cadre = ttk.Frame(self.onglets, padding=(22, 14, 22, 16))
-        self.onglets.add(cadre, text="Journal et aide")
-        ttk.Label(cadre, text="Journal et aide", style="Page.TLabel").pack(anchor="w")
-        explication(cadre, "Déroulement des opérations, détails techniques à copier en cas de problème, "
-                    "pistes de dépannage et explication des termes.").pack(fill="x", pady=(2, 14))
+        self.onglets.add(cadre, text=_("Journal et aide"))
+        ttk.Label(cadre, text=_("Journal et aide"), style="Page.TLabel").pack(anchor="w")
+        explication(cadre, _("Déroulement des opérations, détails techniques à copier en cas de problème, "
+                    "pistes de dépannage et explication des termes.")).pack(fill="x", pady=(2, 14))
         sous = ttk.Notebook(cadre)
         sous.pack(fill="both", expand=True)
 
         j = ttk.Frame(sous, padding=6)
-        sous.add(j, text="Journal")
+        sous.add(j, text=_("Journal"))
         barre = ttk.Frame(j)
         barre.pack(fill="x", pady=(0, 6))
-        ttk.Button(barre, text="Copier le journal", command=self.copier_journal).pack(side="left")
-        ttk.Button(barre, text="Copier les détails de la dernière erreur",
+        ttk.Button(barre, text=_("Copier le journal"), command=self.copier_journal).pack(side="left")
+        ttk.Button(barre, text=_("Copier les détails de la dernière erreur"),
                    command=self.copier_erreur).pack(side="left", padx=6)
-        ttk.Button(barre, text="Enregistrer…", command=self.enregistrer_journal).pack(side="left")
-        ttk.Button(barre, text="Effacer", command=self.effacer_journal).pack(side="right")
-        ttk.Button(barre, text="Dossier des journaux", command=self._ouvrir_dossier_journaux).pack(
+        ttk.Button(barre, text=_("Enregistrer…"), command=self.enregistrer_journal).pack(side="left")
+        ttk.Button(barre, text=_("Vider"), command=self.effacer_journal).pack(side="right")
+        ttk.Button(barre, text=_("Dossier des journaux"), command=self._ouvrir_dossier_journaux).pack(
             side="right", padx=(0, 6))
         panneau = ttk.PanedWindow(j, orient="vertical")
         panneau.pack(fill="both", expand=True)
-        f1 = ttk.LabelFrame(panneau, text="  Déroulement (en français)  ", padding=6, style="Carte.TLabelframe")
-        f2 = ttk.LabelFrame(panneau, text="  Détails techniques : commandes exécutées et sortie brute "
-                            "de Greaseweazle (non traduite)  ", padding=6, style="Carte.TLabelframe")
+        f1 = ttk.LabelFrame(panneau, text=_("  Déroulement (en français)  "), padding=6, style="Carte.TLabelframe")
+        f2 = ttk.LabelFrame(panneau, text=_("  Détails techniques : commandes exécutées et sortie brute "
+                            "de Greaseweazle (non traduite)  "), padding=6, style="Carte.TLabelframe")
         panneau.add(f1, weight=3)
         panneau.add(f2, weight=2)
         self.journal = self._zone_texte(f1)
         self.brut = self._zone_texte(f2)
 
         d = ttk.Frame(sous, padding=6)
-        sous.add(d, text="Dépannage")
-        explication(d, "Après un échec, les pistes correspondant aux messages rencontrés apparaissent en "
-                    "premier. Ce sont des causes possibles, pas un diagnostic certain.").pack(fill="x", pady=(0, 6))
+        sous.add(d, text=_("Dépannage"))
+        explication(d, _("Après un échec, les pistes correspondant aux messages rencontrés apparaissent en "
+                    "premier. Ce sont des causes possibles, pas un diagnostic certain.")).pack(fill="x", pady=(0, 6))
         self.depannage = self._zone_texte(d)
         self._afficher_depannage([])
 
         g = ttk.Frame(sous, padding=6)
-        sous.add(g, text="Comprendre les termes")
+        sous.add(g, text=_("Comprendre les termes"))
         zone = self._zone_texte(g)
         zone.configure(state="normal")
         zone.insert("end", GLOSSAIRE)
@@ -2971,8 +2974,7 @@ class Application:
         if not d:
             return
         self._chemin_journal = os.path.join(d, f"journal-{datetime.date.today().isoformat()}.txt")
-        self._fichier_journal("\n" + "=" * 70 + f"\nSéance du {datetime.datetime.now():%d/%m/%Y à %H:%M:%S}"
-                              f" — GreasED {VERSION}\n" + "=" * 70)
+        self._fichier_journal("\n" + "=" * 70 + _f('\nSéance du {0:%d/%m/%Y à %H:%M:%S} — GreasED {1}\n', datetime.datetime.now(), VERSION) + "=" * 70)
 
     def _fichier_journal(self, texte):
         chemin = getattr(self, "_chemin_journal", None)
@@ -2991,10 +2993,10 @@ class Application:
         z.configure(state="normal")
         z.delete("1.0", "end")
         if fiches:
-            z.insert("end", "Pistes pour la dernière erreur\n\n", "titre")
+            z.insert("end", _("Pistes pour la dernière erreur\n\n"), "titre")
             for f in fiches:
                 z.insert("end", analyse.texte_fiche(f) + "\n\n")
-            z.insert("end", "Autres problèmes courants\n\n", "titre")
+            z.insert("end", _("Autres problèmes courants\n\n"), "titre")
         for f in analyse.DEPANNAGE:
             if f not in fiches:
                 z.insert("end", analyse.texte_fiche(f) + "\n\n")
@@ -3006,33 +3008,33 @@ class Application:
     def _copier(self, texte):
         self.racine.clipboard_clear()
         self.racine.clipboard_append(texte)
-        self.var_statut.set("Copié dans le presse-papiers.")
+        self.var_statut.set(_("Copié dans le presse-papiers."))
 
     def copier_journal(self):
-        self._copier(self._texte(self.journal) + "\n\n--- Détails techniques ---\n" + self._texte(self.brut))
+        self._copier(self._texte(self.journal) + _("\n\n--- Détails techniques ---\n") + self._texte(self.brut))
 
     def copier_erreur(self):
         if not self.derniere_erreur:
-            return info(self.racine, "Aucune erreur", "Aucune erreur n'a été enregistrée pendant cette session.")
+            return info(self.racine, _("Aucune erreur"), _("Aucune erreur n'a été enregistrée pendant cette session."))
         self._copier(self.derniere_erreur)
 
     def enregistrer_journal(self):
-        f = filedialog.asksaveasfilename(parent=self.racine, title="Enregistrer le journal",
+        f = filedialog.asksaveasfilename(parent=self.racine, title=_("Enregistrer le journal"),
                                          defaultextension=".txt", initialfile="journal-greased.txt",
-                                         filetypes=[("Fichier texte", "*.txt")])
+                                         filetypes=[(_("Fichier texte"), "*.txt")])
         if f:
             try:
                 with open(f, "w", encoding="utf-8") as h:
-                    h.write(self._texte(self.journal) + "\n\n--- Détails techniques ---\n" + self._texte(self.brut))
+                    h.write(self._texte(self.journal) + _("\n\n--- Détails techniques ---\n") + self._texte(self.brut))
             except OSError as err:
-                info(self.racine, "Enregistrement impossible", str(err))
+                info(self.racine, _("Enregistrement impossible"), str(err))
 
     def _ouvrir_dossier_journaux(self):
         d = execution.dossier_journaux()
         if d:
             ouvrir_dossier(d)
         else:
-            info(self.racine, "Journaux indisponibles", "Aucun dossier accessible en écriture pour les journaux.")
+            info(self.racine, _("Journaux indisponibles"), _("Aucun dossier accessible en écriture pour les journaux."))
 
     def effacer_journal(self):
         for z in (self.journal, self.brut, self.mini_journal):
@@ -3044,12 +3046,12 @@ class Application:
     def localiser_gw(self):
         self.prefixe, desc = execution.trouver_gw(self.config.get("gw", ""))
         if self.prefixe is None:
-            self._etat_gw("Greaseweazle introuvable — cliquez sur « Choisir gw… »", "erreur")
+            self._etat_gw(_("Greaseweazle introuvable — cliquez sur « Choisir gw… »"), "erreur")
             self.lbl_gw.configure(text=desc)
-            self.journaliser("Greaseweazle (gw) est introuvable. Voir l'onglet Appareil et outils.", "erreur")
+            self.journaliser(_("Greaseweazle (gw) est introuvable. Voir l'onglet Appareil et outils."), "erreur")
             return
-        self._etat_gw("Vérification de Greaseweazle…", "attente")
-        self.lbl_gw.configure(text=f"Utilisé : {desc}\nVérification de la version…")
+        self._etat_gw(_("Vérification de Greaseweazle…"), "attente")
+        self.lbl_gw.configure(text=_f('Utilisé : {0}\nVérification de la version…', desc))
         prefixe = list(self.prefixe)
 
         def verifier():
@@ -3060,32 +3062,29 @@ class Application:
 
     def _gw_verifie(self, desc, version, profils, sortie, code=None):
         if not version:
-            self._etat_gw("gw ne répond pas correctement", "erreur")
+            self._etat_gw(_("gw ne répond pas correctement"), "erreur")
             cause = execution.expliquer_code(code)
-            details = f"Code de retour : {code}" + (f" — {cause}" if cause else "") if code is not None else ""
-            self.lbl_gw.configure(text=f"{desc}\n⚠ Impossible d'obtenir la version de Greaseweazle.\n"
-                                  f"{details}\nDétails dans « Journal et aide ».\n\n" + execution.AIDE_INSTALLATION)
-            self.journaliser("Vérification de gw impossible." + (f" {details}." if details else ""), "erreur")
+            details = _f('Code de retour : {0}', code) + (f" — {cause}" if cause else "") if code is not None else ""
+            self.lbl_gw.configure(text=_f("{0}\n⚠ Impossible d'obtenir la version de Greaseweazle.\n{1}\nDétails dans « Journal et aide ».\n\n", desc, details) + execution.AIDE_INSTALLATION)
+            self.journaliser(_("Vérification de gw impossible.") + (f" {details}." if details else ""), "erreur")
             self._ecrire(self.brut, f"$ {execution.texte_commande(self.prefixe + ['info'])}", "commande")
-            self._ecrire(self.brut, sortie or "(aucune sortie)", "info")
-            self.derniere_erreur = f"Vérification de gw\n{desc}\n{details}\n\nSortie :\n{sortie}"
+            self._ecrire(self.brut, sortie or _("(aucune sortie)"), "info")
+            self.derniere_erreur = _f('Vérification de gw\n{0}\n{1}\n\nSortie :\n{2}', desc, details, sortie)
             self.prefixe = None
             return
         self.version_gw = version
         self.profils_disponibles = profils
-        self._etat_gw(f"Greaseweazle {version} prêt", "ok")
+        self._etat_gw(_f('Greaseweazle {0} prêt', version), "ok")
         remarque = ""
         if version.split("+")[0] != VERSION_GW_REFERENCE:
-            remarque = (f"\nRemarque : GreasED a été préparé avec la version {VERSION_GW_REFERENCE}. "
-                        "Les options utilisées existent depuis longtemps, mais signalez tout écart.")
-        self.lbl_gw.configure(text=f"Utilisé : {desc}\nVersion des outils : {version} — "
-                              f"{len(profils) or 'liste des'} profils disponibles.{remarque}")
-        self.journaliser(f"Greaseweazle {version} détecté ({len(profils)} profils de format).", "ok")
+            remarque = (_f('\nRemarque : GreasED a été préparé avec la version {0}. Les options utilisées existent depuis longtemps, mais signalez tout écart.', VERSION_GW_REFERENCE))
+        self.lbl_gw.configure(text=_f('Utilisé : {0}\nVersion des outils : {1} — {2} profils disponibles.{3}', desc, version, len(profils) or _('liste des'), remarque))
+        self.journaliser(_f('Greaseweazle {0} détecté ({1} profils de format).', version, len(profils)), "ok")
         self._remplir_profils()
 
     def choisir_gw(self):
-        types = [("Greaseweazle", "gw.exe"), ("Programmes", "*.exe")] if execution.EST_WINDOWS else [("Tous les fichiers", "*")]
-        f = filedialog.askopenfilename(parent=self.racine, title="Sélectionner l'outil gw de Greaseweazle",
+        types = [("Greaseweazle", "gw.exe"), (_("Programmes"), "*.exe")] if execution.EST_WINDOWS else [(_("Tous les fichiers"), "*")]
+        f = filedialog.askopenfilename(parent=self.racine, title=_("Sélectionner l'outil gw de Greaseweazle"),
                                        filetypes=types)
         if f:
             self.config["gw"] = f
@@ -3099,11 +3098,11 @@ class Application:
 
     def _gw_pret(self):
         if self.execution is not None:
-            info(self.racine, "Opération en cours",
-                 "Une opération est déjà en cours. Attendez qu'elle se termine ou cliquez sur « Arrêter ».")
+            info(self.racine, _("Opération en cours"),
+                 _("Une opération est déjà en cours. Attendez qu'elle se termine ou cliquez sur « Arrêter »."))
             return False
         if self.prefixe is None:
-            info(self.racine, "Greaseweazle introuvable", execution.AIDE_INSTALLATION)
+            info(self.racine, _("Greaseweazle introuvable"), execution.AIDE_INSTALLATION)
             return False
         return True
 
@@ -3124,7 +3123,7 @@ class Application:
         self.journaliser(f"▶ {titre}", "titre")
         self._ecrire(self.brut, f"\n$ {execution.texte_commande(args)}", "commande")
         self._fichier_journal("    $ " + execution.texte_commande(args))
-        self.var_statut.set(f"{titre} en cours…")
+        self.var_statut.set(_f('{0} en cours…', titre))
         self.var_progression.set("")
         self.barre.configure(mode="indeterminate")
         self.barre.start(15)
@@ -3137,13 +3136,13 @@ class Application:
         self.execution.demarrer()
 
     def arreter(self):
-        if self.execution and question(self.racine, "Arrêter l'opération ?",
-                                       "L'opération en cours va être interrompue. Si une écriture était en "
+        if self.execution and question(self.racine, _("Arrêter l'opération ?"),
+                                       _("L'opération en cours va être interrompue. Si une écriture était en "
                                        "cours, la disquette sera incomplète. Pensez ensuite à "
-                                       "« Réinitialiser » l'appareil (onglet Appareil et outils).",
-                                       oui="Arrêter", non="Continuer"):
+                                       "« Réinitialiser » l'appareil (onglet Appareil et outils)."),
+                                       oui=_("Arrêter"), non=_("Continuer")):
             self.execution.arreter()
-            self.journaliser("Arrêt demandé par l'utilisateur.", "alerte")
+            self.journaliser(_("Arrêt demandé par l'utilisateur."), "alerte")
 
     def _lire_file(self):
         ex = self.execution
@@ -3154,7 +3153,7 @@ class Application:
                     if genre == "ligne":
                         self._traiter_ligne(valeur)
                     elif genre == "erreur_lancement":
-                        self.journaliser(f"Impossible de lancer gw : {valeur}", "erreur")
+                        self.journaliser(_f('Impossible de lancer gw : {0}', valeur), "erreur")
                         self.sortie_courante.append(valeur)
                     elif genre == "fin":
                         self._terminer(valeur)
@@ -3178,7 +3177,7 @@ class Application:
             detail = tr_piste[0] if tr_piste else None
             lus = self.suivi.secteurs.get(piste[:2])
             if detail and lus and piste[2] in ("incomplet", "echec"):
-                detail += f" ({lus[0]} secteur(s) lu(s) sur {lus[1]})"
+                detail += _f(' ({0} secteur(s) lu(s) sur {1})', lus[0], lus[1])
             self.carte.marquer(*piste, detail=detail)
             self.etats_pistes[piste[:2]] = piste[2]
         if ligne.strip() == "All tracks verified":
@@ -3204,8 +3203,8 @@ class Application:
         faites = len(etats) if etats else len(self.progression.vues)
         if not faites:
             return self.progression.texte()
-        morceaux = [f"{min(faites, total)}/{total} pistes" if total else f"{faites} pistes"]
-        for etat, sing, plur in (("relue", "relue", "relues"), ("incomplet", "incomplète", "incomplètes"),
+        morceaux = [_f('{0}/{1} pistes', min(faites, total), total) if total else _f('{0} pistes', faites)]
+        for etat, sing, plur in (("relue", "relue", "relues"), ("incomplet", _("incomplète"), _("incomplètes")),
                                  ("echec", "illisible", "illisibles")):
             n = etats.count(etat)
             if n:
@@ -3214,10 +3213,10 @@ class Application:
 
         def duree(sec):
             sec = int(round(sec))
-            return f"{sec // 60} min {sec % 60:02d} s" if sec >= 60 else f"{sec} s"
+            return _f('{0} min {1:02d} s', sec // 60, sec % 60) if sec >= 60 else f"{sec} s"
         temps = duree(ecoule)
         if total and 0 < faites < total and ecoule > 3:
-            temps += f" (reste ≈ {duree(ecoule / faites * (total - faites))})"
+            temps += _f(' (reste ≈ {0})', duree(ecoule / faites * (total - faites)))
         morceaux.append(temps)
         return "  ·  ".join(morceaux)
 
@@ -3236,59 +3235,54 @@ class Application:
         if self._dernier_arret and self._action(ex.args) in ("read", "write", "erase", "clean", "rpm", "seek"):
             self.racine.after(600, self._remise_au_repos)
         if ex and ex.arret_demande:
-            self.var_statut.set(f"{self._titre} : interrompu.")
-            self.journaliser("■ Opération interrompue.", "alerte")
+            self.var_statut.set(_f('{0} : interrompu.', self._titre))
+            self.journaliser(_("■ Opération interrompue."), "alerte")
         elif echec:
             self.barre["value"] = 0
-            self.var_statut.set(f"{self._titre} : ÉCHEC (code {code}). Voir Journal et aide.")
-            self.journaliser(f"✖ Échec (code de retour {code}).", "erreur")
+            self.var_statut.set(_f('{0} : ÉCHEC (code {1}). Voir Journal et aide.', self._titre, code))
+            self.journaliser(_f('✖ Échec (code de retour {0}).', code), "erreur")
             cause = execution.expliquer_code(code)
             if cause:
-                self.journaliser(f"Cause probable : {cause}.", "erreur")
-                sortie += f"\nCause probable : {cause}."
-            self.derniere_erreur = (f"Opération : {self._titre}\nCommande : "
-                                    f"{execution.texte_commande(ex.args) if ex else ''}\n"
-                                    f"Code de retour : {code}\n\nSortie de Greaseweazle :\n{sortie}")
+                self.journaliser(_f('Cause probable : {0}.', cause), "erreur")
+                sortie += _f('\nCause probable : {0}.', cause)
+            self.derniere_erreur = (_f('Opération : {0}\nCommande : {1}\nCode de retour : {2}\n\nSortie de Greaseweazle :\n{3}', self._titre, execution.texte_commande(ex.args) if ex else '', code, sortie))
             fiches = analyse.diagnostiquer(sortie)
             self._afficher_depannage(fiches)
-            texte = "L'opération a échoué."
+            texte = _("L'opération a échoué.")
             if fiches:
                 texte += "\n\n" + "\n\n".join(analyse.texte_fiche(f) for f in fiches)
             else:
-                texte += ("\n\nAucune cause connue n'a été reconnue. Consultez les détails techniques "
-                          "dans l'onglet « Journal et aide ».")
+                texte += (_("\n\nAucune cause connue n'a été reconnue. Consultez les détails techniques "
+                          "dans l'onglet « Journal et aide »."))
             if not getattr(self, "_silencieux", False):
                 branchement = any(re.search(r"No Index|Track 0", " ".join(f["motifs"])) for f in fiches)
-                boutons = ((("Voir le schéma de branchement", "schema"),) if branchement else ()) + (("OK", True),)
-                choix = Dialogue(self.racine, f"{self._titre} — échec", texte, hauteur=16, boutons=boutons).resultat
+                boutons = (((_("Voir le schéma de branchement"), "schema"),) if branchement else ()) + (("OK", True),)
+                choix = Dialogue(self.racine, _f('{0} — échec', self._titre), texte, hauteur=16, boutons=boutons).resultat
                 if choix == "schema":
                     schemas.fenetre_schema(self.racine, lecteur_actif=self._action_lecteur(ex.args) if ex else None)
         elif analyse.secteurs_illisibles(sortie):
             manquants, total = analyse.secteurs_illisibles(sortie)
-            detail = f"{manquants} secteur(s) illisible(s)" + (f" sur {total}" if total else "")
+            detail = _f('{0} secteur(s) illisible(s)', manquants) + (_f(' sur {0}', total) if total else "")
             self.barre["value"] = 1000
-            self.var_statut.set(f"{self._titre} : terminé, mais {detail}.")
-            self.journaliser(f"⚠ Terminé avec {detail}. Les pistes concernées sont en orange ou rouge "
-                             "sur la vue disquette.", "alerte")
+            self.var_statut.set(_f('{0} : terminé, mais {1}.', self._titre, detail))
+            self.journaliser(_f('⚠ Terminé avec {0}. Les pistes concernées sont en orange ou rouge sur la vue disquette.', detail), "alerte")
             fiches = analyse.diagnostiquer(sortie)
             self._afficher_depannage(fiches)
             motif = analyse.motif_regulier(sortie)
             if motif:
-                self.journaliser("Secteurs manquants regroupés : protection anti-copie ou zone abîmée (voir le rapport).", "alerte")
+                self.journaliser(_("Secteurs manquants regroupés : protection anti-copie ou zone abîmée (voir le rapport)."), "alerte")
             if not getattr(self, "_silencieux", False):
-                Dialogue(self.racine, f"{self._titre} — lecture incomplète",
-                         f"Le fichier a été créé, mais {detail} : leur contenu manque dans l'image.\n\n"
-                         "Les pistes en orange ou en rouge sur la vue disquette, en bas à droite, sont celles "
-                         "qui posent problème ; survolez-les pour le détail.\n\n"
+                Dialogue(self.racine, _f('{0} — lecture incomplète', self._titre),
+                         _f("Le fichier a été créé, mais {0} : leur contenu manque dans l'image.\n\nLes pistes en orange ou en rouge sur la vue disquette, en bas à droite, sont celles qui posent problème ; survolez-les pour le détail.\n\n", detail)
                          + (motif + "\n\n" if motif else
                             "\n\n".join(analyse.texte_fiche(f) for f in fiches)), hauteur=16)
         else:
             self.barre["value"] = 1000
-            self.var_statut.set(f"{self._titre} : terminé avec succès.")
-            self.journaliser("✔ Terminé avec succès.", "ok")
+            self.var_statut.set(_f('{0} : terminé avec succès.', self._titre))
+            self.journaliser(_("✔ Terminé avec succès."), "ok")
             fiches = analyse.diagnostiquer(sortie)
             if fiches:
-                self.journaliser("Des avertissements ont été rencontrés : voir l'onglet Dépannage.", "alerte")
+                self.journaliser(_("Des avertissements ont été rencontrés : voir l'onglet Dépannage."), "alerte")
                 self._afficher_depannage(fiches)
         self._muet = False
         if self._apres:
@@ -3310,21 +3304,21 @@ class Application:
             args = commandes.reset(self.prefixe, self.var_device.get())
         except commandes.ErreurParametre:
             return
-        self.journaliser("Remise au repos automatique de l'appareil après l'arrêt.", "info")
-        self.executer(args, "Remise au repos de l'appareil")
+        self.journaliser(_("Remise au repos automatique de l'appareil après l'arrêt."), "info")
+        self.executer(args, _("Remise au repos de l'appareil"))
 
     def _quitter(self):
         if self.execution is not None:
-            if not question(self.racine, "Quitter GreasED ?",
-                            "Une opération est en cours. Quitter maintenant l'interrompra.",
-                            oui="Quitter", non="Rester"):
+            if not question(self.racine, _("Quitter GreasED ?"),
+                            _("Une opération est en cours. Quitter maintenant l'interrompra."),
+                            oui=_("Quitter"), non=_("Rester")):
                 return
             self.execution.arreter()
         execution.enregistrer_config(self.config)
         self.racine.destroy()
 
 
-GLOSSAIRE = """Image de secteurs (.img, .adf, .st, .d64…)
+GLOSSAIRE = _("""Image de secteurs (.img, .adf, .st, .d64…)
   Le contenu « utile » de la disquette, secteur après secteur. Petite, lisible par les émulateurs,
   mais incapable de représenter une protection anti-copie ou une piste non standard.
   Il faut indiquer le bon profil de format pour la créer ou l'écrire.
@@ -3367,7 +3361,7 @@ Firmware
 
 Index
   Impulsion envoyée une fois par tour par le lecteur ; sans elle, Greaseweazle ne peut rien lire.
-"""
+""")
 
 
 def lancer():
