@@ -4,7 +4,8 @@
 Il imite les messages de Greaseweazle v1.23. Le scénario se choisit avec la
 variable d'environnement FAUX_GW_SCENARIO : « ok » (défaut), « noindex »,
 « absent », « secteurs » (secteurs illisibles), « verify », « track0 » ou
-« lecteur_b » (le lecteur ne répond qu'en B : branché sur le connecteur du milieu).
+« lecteur_b » (le lecteur ne répond qu'en B : branché sur le connecteur du milieu),
+« firmware » (une nouvelle version du firmware est signalée).
 """
 import os
 import sys
@@ -54,6 +55,9 @@ def main():
         P("  Firmware: 1.6")
         P("  Serial:   GW00A1B2C3D4E5F6")
         P("  USB:      Full Speed (12 Mbit/s), 128kB Buffer")
+        if SCENARIO == "firmware":
+            P("")
+            P("*** New firmware version 1.7 is available")
         return 0
     if SCENARIO == "absent":
         fatal("Cannot find the Greaseweazle device")

@@ -229,7 +229,7 @@ def traduire(ligne):
     m = re.match(r"^Downloading latest firmware: (\S+)", s)
     if m:
         return (f"Téléchargement du firmware : {m.group(1)}", "info")
-    m = re.match(r"^Updating (.*) to version ([\d.]+)", s)
+    m = re.match(r"^Updating (.*) to version (\d+(?:\.\d+)*)", s)
     if m:
         return (f"Mise à jour vers la version {m.group(2)} en cours… Ne débranchez pas l'appareil.", "alerte")
     if s.startswith("** UPDATE FAILED"):

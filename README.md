@@ -62,6 +62,8 @@ avertir au premier lancement (programme non signé) : « Informations complémen
   solutions à vérifier, avec un **schéma de branchement** (nappe à torsade, connecteurs A et B,
   broche 1, alimentation). Si le lecteur ne répond pas en A, GreasED essaie B (et inversement)
   et propose d'utiliser le bon lecteur d'un clic.
+- **Mise à jour du firmware en un clic** depuis la vérification, quand une nouvelle version est
+  signalée (avec confirmation des risques), suivie d'une nouvelle vérification.
 - **Choix du format par machine** : on choisit l'ordinateur d'origine (PC, Amiga, Atari ST,
   C64, Mac, Apple II, MSX, Thomson, BBC, Spectrum…) puis le format ; une fiche indique les
   machines concernées, le type de disquette, la géométrie et le fichier conseillé.

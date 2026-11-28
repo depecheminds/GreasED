@@ -1865,7 +1865,7 @@ class Application:
             return info(self.racine, "Réglage à corriger", str(err))
         self.executer(args, "Réinitialisation de l'appareil")
 
-    def mettre_a_jour(self):
+    def mettre_a_jour(self, apres=None):
         if not self._gw_pret():
             return
         try:
@@ -1893,7 +1893,7 @@ class Application:
         ])
         if question(self.racine, "Confirmer la mise à jour du firmware", recap, oui="Mettre à jour",
                     danger=True, case="Oui, je veux mettre à jour le firmware maintenant."):
-            self.executer(args, "Mise à jour du firmware")
+            self.executer(args, "Mise à jour du firmware", apres=apres)
 
     # -- Onglet Vérifier l'installation ------------------------------------------------
     ETAPES_VERIF = [
@@ -1986,9 +1986,11 @@ class Application:
         problemes = [k for k in ("appareil", "rotation", "tete", "lecture")
                      if self._verif_etats.get(k) == "erreur"]
         autre = getattr(self, "_verif_autre_lecteur", None)
-        if not problemes and not autre:
+        firmware = getattr(self, "_verif_firmware_dispo", None)
+        if not problemes and not autre and not firmware:
             return
-        c = ttk.LabelFrame(self.verif_page, text="  3  ·  Solutions à vérifier  ", padding=(14, 8, 14, 10),
+        titre = "Mise à jour disponible" if firmware and not problemes and not autre else "Solutions à vérifier"
+        c = ttk.LabelFrame(self.verif_page, text=f"  3  ·  {titre}  ", padding=(14, 8, 14, 10),
                            style="Carte.TLabelframe")
         c.pack(fill="x", pady=(0, 10))
         self.verif_solutions = c
@@ -2008,6 +2010,19 @@ class Application:
                        style="Primaire.TButton",
                        command=lambda: (self.utiliser_lecteur(autre), self.lancer_verification())).pack(
                 anchor="w", padx=12, pady=(8, 12))
+        if firmware:
+            boite = tk.Frame(c, background="#fffbeb", highlightthickness=1, highlightbackground="#fde68a")
+            boite.pack(fill="x", pady=(0, 10))
+            tk.Label(boite, text=f"Nouveau firmware disponible : version {firmware}", bg="#fffbeb", fg="#92400e",
+                     font=(self.police, 10, "bold"), anchor="w").pack(fill="x", padx=12, pady=(10, 2))
+            tk.Label(boite, text="Facultatif : l'appareil fonctionne avec son firmware actuel. La mise à jour "
+                     "apporte des corrections et améliorations. Elle prend moins d'une minute ; ne débranchez "
+                     "pas l'appareil pendant l'opération. Une connexion Internet est nécessaire (téléchargement "
+                     "depuis GitHub).", bg="#fffbeb", fg=ENCRE, anchor="w", justify="left",
+                     wraplength=700).pack(fill="x", padx=12)
+            ttk.Button(boite, text=f"Mettre à jour le firmware vers la version {firmware}…",
+                       style="Danger.TButton", command=self._verif_mise_a_jour).pack(
+                anchor="w", padx=12, pady=(8, 12))
         schema = False
         for cle in problemes:
             titre, conseils, avec_schema = self.SOLUTIONS[cle]
@@ -2022,15 +2037,25 @@ class Application:
             ttk.Label(c, text="Schéma de branchement", font=(self.police, 10, "bold")).pack(anchor="w", pady=(10, 4))
             schemas.SchemaNappe(c, lecteur_actif=autre or self._verif_lecteur_demande).pack(anchor="w")
         ttk.Button(c, text="Relancer la vérification", command=self.lancer_verification).pack(anchor="w", pady=(10, 0))
-        self.racine.after(150, self._defiler_vers_solutions)
+        self.racine.after(200, self._defiler_vers_solutions)
+        self.racine.after(600, self._defiler_vers_solutions)
 
     def _defiler_vers_solutions(self):
         self.racine.update_idletasks()
         canvas = self.verif_page.master
         canvas.configure(scrollregion=canvas.bbox("all"))
-        hauteur = max(self.verif_page.winfo_height(), 1)
-        canvas.yview_moveto(max(self.verif_solutions.winfo_y() - 20, 0) / hauteur
-                            if self.verif_solutions is not None else 1.0)
+        hauteur = max(self.verif_page.winfo_reqheight(), 1)
+        if self.verif_solutions is None:
+            return canvas.yview_moveto(1.0)
+        canvas.yview_moveto(max(self.verif_solutions.winfo_y() - 20, 0) / hauteur)
+
+    def _verif_mise_a_jour(self):
+        """Mise à jour depuis la page de vérification, puis nouvelle vérification."""
+        def apres(code, sortie):
+            if not self._dernier_echec:
+                self.journaliser("Firmware mis à jour : nouvelle vérification.", "ok")
+                self.racine.after(1500, self.lancer_verification)
+        self.mettre_a_jour(apres=apres)
 
     def _verif(self, cle, etat, texte=None):
         icone, detail, aide = self.verif_lignes[cle]
@@ -2045,6 +2070,7 @@ class Application:
             return info(self.racine, "Opération en cours", "Attendez la fin de l'opération en cours.")
         self._verif_etats = {}
         self._verif_autre_lecteur = None
+        self._verif_firmware_dispo = None
         self._verif_lecteur_demande = self.v_drive.get()
         self._verif_lecteur = self.v_drive.get()
         if self.verif_solutions is not None:
@@ -2078,9 +2104,10 @@ class Application:
             return self._fin_verif()
         self._verif("appareil", "ok", f"{d['Modèle']} — port {d.get('Port', '?')}, firmware {d.get('Firmware', '?')}.")
         m = re.search(r"New firmware version ([\d.]+) is available", sortie)
+        self._verif_firmware_dispo = m.group(1) if m else None
         if m:
             self._verif("firmware", "alerte", f"La version {m.group(1)} est disponible (installée : "
-                        f"{d.get('Firmware', '?')}). Mise à jour possible depuis Appareil et outils.")
+                        f"{d.get('Firmware', '?')}). Bouton de mise à jour en section 3, plus bas.")
         else:
             self._verif("firmware", "ok", f"Firmware {d.get('Firmware', '?')} : aucune mise à jour signalée "
                         "(la vérification en ligne peut être bloquée par un pare-feu).")
@@ -2205,6 +2232,9 @@ class Application:
             self.verif_bilan.configure(text=f"!  Tout fonctionne, mais votre lecteur répond en "
                                        f"« {self._verif_autre_lecteur} ». Cliquez ici pour voir les solutions.",
                                        fg="#b45309")
+        elif getattr(self, "_verif_firmware_dispo", None) and list(etats).count("alerte") == 1:
+            self.verif_bilan.configure(text=f"✔  Tout fonctionne. Un nouveau firmware ({self._verif_firmware_dispo}) "
+                                       "est disponible : cliquez ici pour le mettre à jour.", fg="#15803d")
         elif "alerte" in etats:
             self.verif_bilan.configure(text="!  Tout fonctionne, avec un point à surveiller (en orange).",
                                        fg="#b45309")
