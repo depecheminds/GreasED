@@ -54,13 +54,40 @@ class CadreDefilant(ttk.Frame):
     def __init__(self, parent):
         super().__init__(parent)
         self.canvas = tk.Canvas(self, highlightthickness=0, borderwidth=0, background=CARTE)
-        barre = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
+        self.barre = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
         self.interieur = ttk.Frame(self.canvas, padding=(22, 14, 22, 16))
         self._id = self.canvas.create_window((0, 0), window=self.interieur, anchor="nw")
-        self.canvas.configure(yscrollcommand=barre.set, yscrollincrement=24)
+        self.canvas.configure(yscrollcommand=self._defilement, yscrollincrement=24)
         self.canvas.pack(side="left", fill="both", expand=True)
-        barre.pack(side="right", fill="y")
+        self._barre_visible = False
         self._pied = None
+
+    def _planifier_verification(self):
+        if not getattr(self, "_verif_prevue", False):
+            self._verif_prevue = True
+            self.after_idle(self._verifier_barre)
+
+    def _verifier_barre(self):
+        self._verif_prevue = False
+        visible = self.canvas.winfo_height()
+        contenu = self.interieur.winfo_reqheight()
+        if visible > 1:
+            self._afficher_barre(contenu > visible + 1)
+            if contenu <= visible + 1:
+                self.canvas.yview_moveto(0)
+
+    def _defilement(self, haut, bas):
+        """La barre de défilement n'apparaît que si la page dépasse la hauteur visible."""
+        self.barre.set(haut, bas)
+        self._planifier_verification()
+
+    def _afficher_barre(self, utile):
+        if utile != self._barre_visible:
+            self._barre_visible = utile
+            if utile:
+                self.barre.pack(side="right", fill="y", before=self.canvas)
+            else:
+                self.barre.pack_forget()
 
     def pied(self):
         """Barre d'action fixe en bas de la page, hors de la zone qui défile :
@@ -79,9 +106,10 @@ class CadreDefilant(ttk.Frame):
             self.pied_resume.bind("<Configure>", lambda e: self.pied_resume.configure(
                 wraplength=max(e.width - 10, 200)))
         return self.pied_boutons, self.pied_resume
-        self.interieur.bind("<Configure>", lambda e: self.canvas.configure(
-            scrollregion=self.canvas.bbox("all")))
-        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self._id, width=e.width))
+        self.interieur.bind("<Configure>", lambda e: (self.canvas.configure(
+            scrollregion=self.canvas.bbox("all")), self._planifier_verification()))
+        self.canvas.bind("<Configure>", lambda e: (self.canvas.itemconfigure(self._id, width=e.width),
+                                                   self._planifier_verification()))
 
     def defiler(self, pas):
         haut, bas = self.canvas.yview()
@@ -665,7 +693,7 @@ class Application:
         bas.pack(side="bottom", fill="x")
         ligne = ttk.Frame(bas, style="Fond.TFrame")
         ligne.pack(fill="x")
-        self.bouton_details = ttk.Button(ligne, text="", width=16, command=self.basculer_details)
+        self.bouton_details = ttk.Button(ligne, text="", width=24, command=self.basculer_details)
         self.bouton_details.pack(side="left", padx=(0, 10))
         ttk.Label(ligne, textvariable=self.var_statut, style="Statut.TLabel").pack(side="left")
         self.bouton_arreter = ttk.Button(ligne, text="■  Arrêter", command=self.arreter, state="disabled")
