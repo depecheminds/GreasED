@@ -110,8 +110,12 @@ avertir au premier lancement (programme non signé) : « Informations complémen
   *Balayer toute la course* (écoute de la mécanique), *Mesure longue de la vitesse* (régularité de
   rotation sur 20 tours), *Test de surface rapide* (signal des deux têtes au bord, au milieu et au
   centre), réglage de la *vitesse de déplacement de la tête* (`gw delays --step`).
-- En cas de « Track0 signal absent », la vérification propose en un clic de réinitialiser,
-  ralentir ou exercer la tête.
+- En cas d'échec du retour en piste 0, la vérification **réessaie seule en ralentissant la tête**
+  (12 puis 20 ms par pas) et indique la vitesse qui fonctionne ; les solutions proposées commencent
+  par le plus simple : débrancher et rebrancher le Greaseweazle.
+- **Journal enregistré automatiquement** dans le dossier `journaux` à côté de GreasED (un fichier
+  par jour, une section par séance, avec la sortie brute de Greaseweazle) : pratique pour demander
+  de l'aide sans copier-coller.
 - **Appareil et outils** : détection, mesure de vitesse du lecteur, retour en piste 0,
   effacement, nettoyage des têtes, réinitialisation, mise à jour du firmware.
 - **Journal et aide** : déroulement traduit, sortie brute de `gw`, copie des détails d'erreur,

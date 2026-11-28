@@ -49,6 +49,24 @@ def _dossier_application():
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def dossier_journaux():
+    """Dossier des journaux : « journaux » à côté de GreasED si possible, sinon dans le
+    dossier des réglages. Créé au besoin ; None si aucun n'est accessible en écriture."""
+    candidats = [os.path.join(_dossier_application(), "journaux"),
+                 os.path.join(os.path.dirname(_fichier_config()), "journaux")]
+    for d in candidats:
+        try:
+            os.makedirs(d, exist_ok=True)
+            essai = os.path.join(d, ".essai")
+            with open(essai, "w", encoding="utf-8") as f:
+                f.write("")
+            os.remove(essai)
+            return d
+        except OSError:
+            continue
+    return None
+
+
 def gw_exe_incomplet(chemin):
     """Sous Windows, gw.exe (application « gelée ») ne marche qu'avec la DLL Python
     et le dossier lib livrés à côté de lui dans l'archive officielle."""

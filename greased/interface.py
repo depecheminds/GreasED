@@ -631,6 +631,7 @@ class Application:
         self.panneau_lecteurs.pack(side="bottom", fill="x", pady=(0, 8))
         self.lecteurs = dict(self.config.get("lecteurs") or {})
         self.racine.after(10, self._afficher_lecteurs)
+        self._ouvrir_journal_fichier()
 
         droite = tk.Frame(corps, background=FOND)
         droite.pack(side="left", fill="both", expand=True)
@@ -1938,8 +1939,13 @@ class Application:
         self.tableau_info.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
 
         c = etape(p, 3, "Lecteurs de disquettes")
-        explication(c, "Pour vérifier qu'un lecteur répond, insérez une disquette et mesurez sa vitesse."
-                    ).grid(row=0, column=0, columnspan=2, sticky="we")
+        f0 = ttk.Frame(c)
+        f0.grid(row=0, column=0, columnspan=2, sticky="we")
+        explication(f0, "Le test complet d'un lecteur (rotation, tête, lecture d'une piste) se fait dans "
+                    "« Vérifier l'installation », avec une disquette. Ici : « Mesurer la vitesse » fait seulement "
+                    "tourner le disque, sans déplacer la tête.").pack(side="left", fill="x", expand=True)
+        ttk.Button(f0, text="✔  Vérifier l'installation…", style="Primaire.TButton",
+                   command=lambda: self._choisir_page(PAGE_VERIFICATION)).pack(side="right", padx=(10, 0))
         aide_repliable(c, "Pourquoi les lecteurs ne sont-ils pas détectés automatiquement ?",
                        "Greaseweazle ne peut pas lister les lecteurs : il connaît seulement les positions "
                        "possibles sur le câble (A, B, ou 0 à 3). Un lecteur 3½\" tourne normalement à 300 "
@@ -2371,7 +2377,11 @@ class Application:
             "Lecteur Amiga, Mac, ou nappe sans torsade : choisissez « 0 » ou « 1 » au lieu de A / B.",
         ], True),
         "tete": ("La tête ne revient pas sur la piste 0", [
-            "Vérifiez le connecteur, le sens de la nappe (fil rouge = broche 1) et l'alimentation du lecteur.",
+            "D'abord, le plus simple : débranchez le câble USB du Greaseweazle et l'alimentation du lecteur, "
+            "attendez cinq secondes, rebranchez (alimentation puis USB) et relancez la vérification. Après des "
+            "manipulations ou un changement de lecteur, cela suffit souvent.",
+            "Vérifiez le connecteur, le sens de la nappe (fil rouge = broche 1) et l'alimentation du lecteur. "
+            "Un seul lecteur sur la nappe pendant les tests.",
             "Écoutez (ou regardez, sans disquette) pendant la vérification : la tête doit bouger avec de "
             "petits « tic-tic ». Si elle ne bouge pas, la mécanique est sans doute grippée : lecteur "
             "débranché, faites-la glisser doucement à la main, nettoyez le rail et la vis à l'alcool "
@@ -2380,7 +2390,8 @@ class Application:
             "dépoussiérez la petite fourche optique située côté piste 0 (soufflette, coton-tige sec).",
             "Vérifiez l'alimentation : un bloc trop faible peut faire tourner le disque mais pas déplacer la "
             "tête. Utilisez une alimentation d'au moins 1 A.",
-            "Essayez les deux boutons ci-dessous : réinitialiser, puis ralentir le déplacement de la tête.",
+            "Si rien n'y fait, essayez les boutons ci-dessous : exercer la tête (dix essais lents), puis "
+            "ralentir son déplacement.",
         ], True),
         "lecture": ("La piste n'a pas pu être lue", [
             "Essayez une autre disquette, en bon état.",
@@ -2578,6 +2589,7 @@ class Application:
         self._verif_etats = {}
         self._verif_autre_lecteur = None
         self._verif_firmware_dispo = None
+        self._verif_lent = None
         self._verif_support = None
         self._verif_rpm = None
         self._verif_lecteur_demande = self.v_drive.get()
@@ -2690,12 +2702,46 @@ class Application:
         self.executer(args, "Vérification : tête de lecture", apres=self._verif_apres_seek)
 
     def _verif_apres_seek(self, code, sortie):
+        lent = getattr(self, "_verif_lent", None)
+        if code == 0 and not analyse.echec_detecte(sortie) and lent:
+            self._verif("tete", "alerte", f"La tête revient en piste 0 seulement en la ralentissant "
+                        f"({lent // 1000} ms par pas). Ce réglage reste actif jusqu'au débranchement du "
+                        "Greaseweazle ; si l'échec revient, débranchez et rebranchez d'abord la carte.")
+            self.journaliser(f"La tête fonctionne à {lent // 1000} ms par pas (réglage conservé jusqu'au "
+                             "débranchement).", "alerte")
+            self._verif_lent = None
+            return self._verif_apres_seek_suite()
+        if (code != 0 or analyse.echec_detecte(sortie)) and re.search(r"Track ?0", sortie):
+            suivants = [v for v in (12000, 20000) if not lent or v > lent]
+            if suivants:
+                v = suivants[0]
+                self._verif_lent = v
+                self._verif("tete", "cours", f"Pas de retour en piste 0 : nouvel essai en ralentissant la tête "
+                            f"({v // 1000} ms par pas)…")
+                return self.executer(commandes.delais(self.prefixe, v, self.var_device.get()),
+                                     f"Vérification : ralentissement de la tête ({v // 1000} ms)",
+                                     apres=lambda c, s: self.executer(
+                                         commandes.seek(self.prefixe, self._verif_lecteur, 0, self.var_device.get()),
+                                         "Vérification : tête de lecture (plus lente)", apres=self._verif_apres_seek))
+        if lent:
+            self._verif_lent = None
+            self.executer(commandes.reset(self.prefixe, self.var_device.get()),
+                          "Vérification : retour aux réglages d'origine",
+                          apres=lambda c, s, so=sortie: self._verif_apres_seek_echec(so, ralenti=True))
+            return
         if code != 0 or analyse.echec_detecte(sortie):
-            fiches = analyse.diagnostiquer(sortie)
-            self._verif("tete", "erreur", "Échec : " + (fiches[0]["titre"] if fiches else "la tête ne répond pas") +
-                        ". Vérifiez le câble nappe et l'alimentation du lecteur.")
-        else:
-            self._verif("tete", "ok", "La tête se déplace et le capteur de piste 0 répond.")
+            return self._verif_apres_seek_echec(sortie)
+        self._verif("tete", "ok", "La tête se déplace et le capteur de piste 0 répond.")
+        self._verif_apres_seek_suite()
+
+    def _verif_apres_seek_echec(self, sortie, ralenti=False):
+        fiches = analyse.diagnostiquer(sortie)
+        self._verif("tete", "erreur", "Échec : " + (fiches[0]["titre"] if fiches else "la tête ne répond pas") +
+                    (", même en ralentissant la tête" if ralenti else "") +
+                    ". Voir « 3 · Solutions à vérifier » : commencez par débrancher et rebrancher le Greaseweazle.")
+        self._verif_apres_seek_suite()
+
+    def _verif_apres_seek_suite(self):
         if self._verif_etats.get("tete") == "erreur":
             self._verif("lecture", "saute", "Non testé : sans retour en piste 0, aucune lecture n'est possible.")
             return self._fin_verif()
@@ -2754,8 +2800,7 @@ class Application:
                 del self.lecteurs[c]       # autre type de câble : anciennes mesures sans objet
         self._sondes = a_tester
         if a_tester:
-            self.journaliser("Recherche des autres lecteurs branchés (un échec ici signifie simplement "
-                             "qu'aucun lecteur ne répond à cette adresse)…", "info")
+            self.journaliser("Recherche d'autres lecteurs sur le même câble…", "info")
         self._sonde_suivante()
 
     def _sonde_suivante(self):
@@ -2777,6 +2822,8 @@ class Application:
             return self._sonde_suivante()
         if retour != 0 or analyse.echec_detecte(sortie):
             self._noter_lecteur(code, "absent")
+            self.journaliser(f"Lecteur {code} : aucun lecteur branché à cette adresse "
+                             "(normal s'il n'y a qu'un lecteur).", "info")
             return self._sonde_suivante()
         args = commandes.rpm(self.prefixe, code, 2, self.var_device.get())
         self.executer(args, f"Détection du lecteur {code} : disquette ?",
@@ -2786,6 +2833,7 @@ class Application:
         rpm = analyse.vitesse_mediane(sortie)
         if rpm is None or self._dernier_arret:
             self._noter_lecteur(code, "vide")
+            self.journaliser(f"Lecteur {code} : branché, sans disquette lisible.", "ok")
             return self._sonde_suivante()
         import tempfile
         dossier = tempfile.mkdtemp(prefix="greased-test-")
@@ -2799,6 +2847,7 @@ class Application:
         shutil.rmtree(dossier, ignore_errors=True)
         sup = analyse.support(sortie, rpm=rpm) if retour == 0 and not analyse.echec_detecte(sortie) else None
         self._noter_lecteur(code, "disquette", rpm=rpm, sup=sup)
+        self.journaliser(f"Lecteur {code} : branché — " + self._description_lecteur(self.lecteurs[code]) + ".", "ok")
         self._sonde_suivante()
 
     def _fin_verif_affichage(self):
@@ -2860,6 +2909,8 @@ class Application:
                    command=self.copier_erreur).pack(side="left", padx=6)
         ttk.Button(barre, text="Enregistrer…", command=self.enregistrer_journal).pack(side="left")
         ttk.Button(barre, text="Effacer", command=self.effacer_journal).pack(side="right")
+        ttk.Button(barre, text="Dossier des journaux", command=self._ouvrir_dossier_journaux).pack(
+            side="right", padx=(0, 6))
         panneau = ttk.PanedWindow(j, orient="vertical")
         panneau.pack(fill="both", expand=True)
         f1 = ttk.LabelFrame(panneau, text="  Déroulement (en français)  ", padding=6, style="Carte.TLabelframe")
@@ -2907,8 +2958,31 @@ class Application:
         zone.configure(state="disabled")
 
     def journaliser(self, texte, niveau="info"):
+        if getattr(self, "_muet", False):
+            return
         self._ecrire(self.journal, texte, niveau)
         self._ecrire(self.mini_journal, texte, niveau)
+        self._fichier_journal(texte)
+
+    def _ouvrir_journal_fichier(self):
+        """Une séance = un en-tête dans le fichier du jour (journaux/journal-AAAA-MM-JJ.txt)."""
+        self._chemin_journal = None
+        d = execution.dossier_journaux()
+        if not d:
+            return
+        self._chemin_journal = os.path.join(d, f"journal-{datetime.date.today().isoformat()}.txt")
+        self._fichier_journal("\n" + "=" * 70 + f"\nSéance du {datetime.datetime.now():%d/%m/%Y à %H:%M:%S}"
+                              f" — GreasED {VERSION}\n" + "=" * 70)
+
+    def _fichier_journal(self, texte):
+        chemin = getattr(self, "_chemin_journal", None)
+        if not chemin:
+            return
+        try:
+            with open(chemin, "a", encoding="utf-8") as f:
+                f.write(texte + "\n")
+        except OSError:
+            self._chemin_journal = None
 
     def _afficher_depannage(self, fiches):
         if getattr(self, "_sonde", False):
@@ -2952,6 +3026,13 @@ class Application:
                     h.write(self._texte(self.journal) + "\n\n--- Détails techniques ---\n" + self._texte(self.brut))
             except OSError as err:
                 info(self.racine, "Enregistrement impossible", str(err))
+
+    def _ouvrir_dossier_journaux(self):
+        d = execution.dossier_journaux()
+        if d:
+            ouvrir_dossier(d)
+        else:
+            info(self.racine, "Journaux indisponibles", "Aucun dossier accessible en écriture pour les journaux.")
 
     def effacer_journal(self):
         for z in (self.journal, self.brut, self.mini_journal):
@@ -3038,9 +3119,11 @@ class Application:
         self.progression = analyse.Progression()
         self._titre = titre
         self._apres = apres
+        self._muet = bool(getattr(self, "_sonde", False))
         self.journaliser("")
         self.journaliser(f"▶ {titre}", "titre")
         self._ecrire(self.brut, f"\n$ {execution.texte_commande(args)}", "commande")
+        self._fichier_journal("    $ " + execution.texte_commande(args))
         self.var_statut.set(f"{titre} en cours…")
         self.var_progression.set("")
         self.barre.configure(mode="indeterminate")
@@ -3083,6 +3166,7 @@ class Application:
     def _traiter_ligne(self, ligne):
         self.sortie_courante.append(ligne)
         self._ecrire(self.brut, ligne, "info")
+        self._fichier_journal("    | " + ligne)
         self.progression.lire_ligne(ligne)
         plage = analyse.plage_pistes(ligne)
         if plage:
@@ -3206,6 +3290,7 @@ class Application:
             if fiches:
                 self.journaliser("Des avertissements ont été rencontrés : voir l'onglet Dépannage.", "alerte")
                 self._afficher_depannage(fiches)
+        self._muet = False
         if self._apres:
             self._apres(code, sortie)
 

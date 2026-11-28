@@ -6,3 +6,4 @@ __pycache__/
 *.hfe
 journal-greased.txt
 greased-erreur.txt
+journaux/

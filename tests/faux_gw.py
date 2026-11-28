@@ -61,6 +61,17 @@ def main():
         return 0
     if SCENARIO == "absent":
         fatal("Cannot find the Greaseweazle device")
+    etat_pas = os.path.join(os.environ.get("TMPDIR", "/tmp"), "faux_gw_pas")
+    if action == "delays":
+        open(etat_pas, "w").write(option("--step", "0"))
+    if action == "reset" and os.path.exists(etat_pas):
+        os.remove(etat_pas)
+    if action in ("seek", "read") and SCENARIO == "track0lent":
+        pas = int(open(etat_pas).read()) if os.path.exists(etat_pas) else 0
+        if pas < 12000:
+            P("** FATAL ERROR:")
+            P("Track0 signal absent after seek to cylinder 0")
+            return 1
     if action in ("seek", "read") and SCENARIO == "track0b":
         P("** FATAL ERROR:")
         P("Track0 signal absent after seek to cylinder 0")
