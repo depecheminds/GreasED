@@ -2619,4 +2619,6 @@ EN = {
         'Enter an output file name without the characters \\ / : * ? " < > |.',
     'torsade':
         'twist',
+    'Lecteur : utilisez un lecteur 5¼" de PC branché sur le Greaseweazle ; un lecteur Apple Disk II d\'origine ne s\'y branche pas directement. Disquette protégée : faites plutôt une copie flux .scp (« Je ne sais pas — copie universelle »).':
+        'Drive: use a PC 5¼" drive connected to the Greaseweazle; an original Apple Disk II drive cannot be connected to it directly. Copy-protected disk: make a .scp flux copy instead (“I don\'t know — universal copy”).',
 }

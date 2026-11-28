@@ -17,6 +17,10 @@ TOUS = "tous"
 _3 = '3½"'
 _5 = '5¼"'
 
+NOTE_APPLE2 = _("Lecteur : utilisez un lecteur 5¼\" de PC branché sur le Greaseweazle ; un lecteur Apple Disk II "
+                "d'origine ne s'y branche pas directement. Disquette protégée : faites plutôt une copie flux .scp "
+                "(« Je ne sais pas — copie universelle »).")
+
 FAMILLES = [
     (INCONNU, _("Je ne sais pas — copie universelle (recommandé en cas de doute)"), [
         ("", _("Copie flux brute, sans profil"),
@@ -153,11 +157,11 @@ FAMILLES = [
     ]),
     ("apple2", _("Apple II"), [
         ("apple2.appledos.140", _("DOS 3.3 — 140 Ko"), _("Apple II, II+, IIe, IIc"),
-         _f('{0} simple face, 16 secteurs', _5), _("Disquettes Apple DOS 3.3 (la plupart des jeux)."), ".do"),
+         _f('{0} simple face, 16 secteurs', _5), _("Disquettes Apple DOS 3.3 (la plupart des jeux).") + " " + NOTE_APPLE2, ".do"),
         ("apple2.prodos.140", _("ProDOS — 140 Ko"), _("Apple IIe, IIc, IIgs"),
-         _f('{0} simple face, 16 secteurs', _5), _("Disquettes ProDOS."), ".po"),
+         _f('{0} simple face, 16 secteurs', _5), _("Disquettes ProDOS.") + " " + NOTE_APPLE2, ".po"),
         ("apple2.nofs.140", _("Ordre physique des secteurs — 140 Ko"), _("Apple II (usage avancé)"),
-         _f('{0} simple face', _5), _("Sans hypothèse sur le système de fichiers."), ".scp"),
+         _f('{0} simple face', _5), _("Sans hypothèse sur le système de fichiers.") + " " + NOTE_APPLE2, ".scp"),
     ]),
     ("cpc", _("Amstrad CPC, PCW"), [
         ("", _("Pas de profil dédié — copie flux brute"),

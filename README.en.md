@@ -77,6 +77,9 @@ on first launch (unsigned program): “More info” → “Run anyway”.
   5¼" / 3" size when it can be deduced. The exact drive model cannot be known.
 - **3" disks (Amstrad CPC / PCW, Spectrum +3)**: reading limited to tracks 0-41, side 0, with
   explanations for side B.
+- **Apple II**: disks are read with a **PC 5¼" drive** connected to the Greaseweazle; an original
+  Apple Disk II drive cannot be connected to it directly. Greaseweazle 1.23 does not create `.woz`
+  files: for a copy-protected disk, make a `.scp` flux copy.
 - **Content identification**: after a read or conversion, GreasED looks inside the image (boot
   sector, FAT12 or AmigaDOS file system) and reports the probable machine and the first files
   (e.g. “probably Atari ST — .PRG files, AUTO folder”). If the chosen format does not match, it

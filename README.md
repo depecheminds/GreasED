@@ -96,6 +96,9 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 - **Disquettes 3" (Amstrad CPC / PCW, Spectrum +3)** : badge spécifique ; en choisissant
   « Amstrad CPC, PCW », la lecture est limitée aux pistes 0 à 41, face 0 (lecteur 3" à 40 pistes
   et une seule tête), avec l'explication pour lire la face B en retournant la disquette.
+- **Apple II** : les disquettes se lisent avec un **lecteur 5¼" de PC** branché sur le
+  Greaseweazle ; un lecteur Apple Disk II d'origine ne s'y branche pas directement. Greaseweazle
+  1.23 ne crée pas de fichiers `.woz` : pour une disquette protégée, faites une copie flux `.scp`.
 - **Identification du contenu** : après lecture ou conversion, GreasED regarde dans l'image
   (secteur de démarrage, système de fichiers FAT12 ou AmigaDOS) et indique la machine probable
   et les premiers fichiers (par exemple « Atari ST probable — fichiers .PRG, dossier AUTO »).
