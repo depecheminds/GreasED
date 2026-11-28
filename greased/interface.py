@@ -2044,7 +2044,7 @@ class Application:
         d = dict(lignes)
         self._afficher_info(code, sortie, sans_dialogue=True)
         if absent or "Modèle" not in d:
-            self._verif("appareil", "erreur", "Appareil non trouvé. Voir les solutions ci-dessous.")
+            self._verif("appareil", "erreur", "Appareil non trouvé. Voir « 3 · Solutions à vérifier ».")
             for cle in ("firmware", "rotation", "tete", "lecture"):
                 self._verif(cle, "saute", "Non testé : l'appareil ne répond pas.")
             return self._fin_verif()
@@ -2094,7 +2094,7 @@ class Application:
             niveau, texte = analyse.verdict_vitesse(rpm)
             self._verif("rotation", "alerte",
                         f"Le lecteur ne répond pas en « {self._verif_lecteur_demande} » mais répond en "
-                        f"« {self._verif_essai} » : {texte} Voir les solutions ci-dessous.")
+                        f"« {self._verif_essai} » : {texte} Voir « 3 · Solutions à vérifier ».")
             self._rotation_ok = True
             return self._verif_suite_tete()
         self._verif_apres_rpm_final(None, sortie)
@@ -2106,7 +2106,7 @@ class Application:
             essai = self.AUTRE_LECTEUR.get(self._verif_lecteur_demande)
             self._verif("rotation", "erreur", f"Échec : {cause}." +
                         (f" Le lecteur « {essai} » a aussi été essayé, sans réponse." if essai else "") +
-                        " Voir les solutions ci-dessous.")
+                        " Voir « 3 · Solutions à vérifier ».")
             self._rotation_ok = False
         else:
             niveau, texte = analyse.verdict_vitesse(rpm)
@@ -2162,16 +2162,20 @@ class Application:
     def _fin_verif(self):
         self._silencieux = False
         self._afficher_solutions()
+        cliquable = self.verif_solutions is not None
+        self.verif_bilan.configure(cursor="hand2" if cliquable else "")
+        self.verif_bilan.bind("<Button-1>", (lambda e: self._defiler_vers_solutions()) if cliquable
+                              else (lambda e: None))
         etats = self._verif_etats.values()
         if "erreur" in etats:
-            self.verif_bilan.configure(text="✖  Un problème empêche le bon fonctionnement : voir le point en "
-                                       "rouge ci-dessus.", fg="#b91c1c")
+            self.verif_bilan.configure(text="✖  Un problème empêche le bon fonctionnement. Cliquez ici pour voir "
+                                       "les solutions.", fg="#b91c1c")
             self.journaliser("Vérification : problème détecté.", "erreur")
             if self.prefixe is not None:
                 self._etat_gw(f"Greaseweazle {self.version_gw or ''} — problème détecté", "attente")
         elif getattr(self, "_verif_autre_lecteur", None):
             self.verif_bilan.configure(text=f"!  Tout fonctionne, mais votre lecteur répond en "
-                                       f"« {self._verif_autre_lecteur} » : voir les solutions ci-dessous.",
+                                       f"« {self._verif_autre_lecteur} ». Cliquez ici pour voir les solutions.",
                                        fg="#b45309")
         elif "alerte" in etats:
             self.verif_bilan.configure(text="!  Tout fonctionne, avec un point à surveiller (en orange).",
