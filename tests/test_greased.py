@@ -220,6 +220,28 @@ class TestRapport(unittest.TestCase):
         self.assertIn("empreintes non calculées", texte)
 
 
+class TestInterface(unittest.TestCase):
+    """Nécessite un affichage (ignoré sinon)."""
+
+    def test_page_suit_la_largeur(self):
+        try:
+            import tkinter as tk
+            racine = tk.Tk()
+        except Exception:
+            self.skipTest("pas d'affichage disponible")
+        from greased import interface
+        try:
+            cadre = interface.CadreDefilant(racine)
+            cadre.pack(fill="both", expand=True)
+            racine.geometry("500x300")
+            racine.update()
+            racine.geometry("900x400")
+            racine.update()
+            self.assertGreater(cadre.interieur.winfo_width(), 800)
+        finally:
+            racine.destroy()
+
+
 class TestExecution(unittest.TestCase):
 
     def _executer(self, args, scenario="ok"):

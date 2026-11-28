@@ -61,6 +61,11 @@ class CadreDefilant(ttk.Frame):
         self.canvas.pack(side="left", fill="both", expand=True)
         self._barre_visible = False
         self._pied = None
+        # Le contenu suit la largeur de la fenêtre ; la zone de défilement suit sa hauteur.
+        self.interieur.bind("<Configure>", lambda e: (self.canvas.configure(
+            scrollregion=self.canvas.bbox("all")), self._planifier_verification()))
+        self.canvas.bind("<Configure>", lambda e: (self.canvas.itemconfigure(self._id, width=e.width),
+                                                   self._planifier_verification()))
 
     def _planifier_verification(self):
         if not getattr(self, "_verif_prevue", False):
@@ -106,10 +111,6 @@ class CadreDefilant(ttk.Frame):
             self.pied_resume.bind("<Configure>", lambda e: self.pied_resume.configure(
                 wraplength=max(e.width - 10, 200)))
         return self.pied_boutons, self.pied_resume
-        self.interieur.bind("<Configure>", lambda e: (self.canvas.configure(
-            scrollregion=self.canvas.bbox("all")), self._planifier_verification()))
-        self.canvas.bind("<Configure>", lambda e: (self.canvas.itemconfigure(self._id, width=e.width),
-                                                   self._planifier_verification()))
 
     def defiler(self, pas):
         haut, bas = self.canvas.yview()
