@@ -62,7 +62,7 @@ class SchemaNappe(tk.Canvas):
         for d in (-8, -3, 2, 7):
             self.create_line(xt1, y + d, xt2, y - d, fill=NAPPE_BORD, width=2)
         self.create_line(xt1, y - 9, (xt1 + xt2) / 2, y - 2, xt2, y - 9, fill=ROUGE, width=3, smooth=True)
-        self._texte((xt1 + xt2) / 2, y + 26, "torsade", 9, True, GRIS)
+        self._texte((xt1 + xt2) / 2, y + 26, _("torsade"), 9, True, GRIS)
         self.create_rectangle(xt2, y - 9, xa - 26, y + 9, fill=NAPPE, outline=NAPPE_BORD)
         self.create_line(xt2, y - 9, xa - 26, y - 9, fill=ROUGE, width=3)
         self._connecteur(xb, y, "B", lecteur_actif == "B")
@@ -146,5 +146,5 @@ class BadgeDisquette(tk.Canvas):
         else:
             self.create_rectangle(6*k, 6*k, 58*k, 58*k, fill="#f1f5f9", outline="#94a3b8", dash=(3, 2))
             self.create_text(32*k, 26*k, text=densite, fill=coul, font=("TkDefaultFont", int(13*k), "bold"))
-            self.create_text(32*k, 44*k, text=(taille + '"') if taille else "3½ · 5¼ · 3",
+            self.create_text(32*k, 44*k, text=(_(taille) + '"') if taille else "3½ · 5¼ · 3",
                              fill="#64748b", font=("TkDefaultFont", int(7*k)))

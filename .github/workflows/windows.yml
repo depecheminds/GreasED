@@ -14,6 +14,7 @@ on:
       - "lancer_greased.pyw"
       - "assets/**"
       - "LISEZMOI.txt"
+      - "README.txt"
       - ".github/workflows/windows.yml"
   workflow_dispatch:
 
@@ -67,7 +68,7 @@ jobs:
           if ($hash -ne $env:GW_SHA256) { throw "Empreinte inattendue pour $zip : $hash" }
           Expand-Archive $zip -DestinationPath dist\GreasED
           if (-not (Test-Path "dist\GreasED\greaseweazle-$env:GW_VERSION\gw.exe")) { throw "gw.exe absent" }
-          Copy-Item LICENSE, LISEZMOI.txt, README.md dist\GreasED\
+          Copy-Item LICENSE, LISEZMOI.txt, README.txt, README.md, README.en.md dist\GreasED\
 
       - name: Création du zip
         id: zip
@@ -97,3 +98,10 @@ jobs:
             Python n'est pas nécessaire ; les outils Greaseweazle ${{ env.GW_VERSION }} sont inclus.
             Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » :
             « Informations complémentaires » → « Exécuter quand même ». Voir LISEZMOI.txt dans le zip.
+
+            ---
+
+            **English:** download `${{ steps.zip.outputs.nom }}` (below, under Assets), extract the whole
+            zip, then run `GreasED.exe`. Python is not needed; the Greaseweazle ${{ env.GW_VERSION }} tools are
+            included. On first launch Windows may show “Windows protected your PC”: “More info” → “Run anyway”.
+            GreasED follows the language of Windows; use the FR | EN switch to change it. See README.txt in the zip.

@@ -69,7 +69,8 @@ def _entier(valeur, nom, mini, maxi):
     return n
 
 
-def _chemin(valeur, doit_exister, quoi="fichier"):
+def _chemin(valeur, doit_exister, quoi=None):
+    quoi = quoi or _("fichier")
     v = (valeur or "").strip()
     if not v:
         raise ErreurParametre(_f('Aucun {0} indiqué.', quoi))

@@ -1,0 +1,131 @@
+# GreasED
+
+*[Version française](README.md)*
+
+**A friendly graphical front end for [Greaseweazle](https://github.com/keirf/greaseweazle), in English and French** — by Emmanuel D.
+
+Greaseweazle is an excellent floppy disk preservation tool, but it is used from the command line,
+with dozens of profiles with technical names (`atarist.360`, `zx.trdos.ds80`…).
+**GreasED makes it accessible to everyone**: each operation is split into numbered steps, each
+choice is explained in plain language, and nothing irreversible happens without confirmation.
+
+## A guided path, step by step
+
+![Guided format choice: original computer, format, explanation card](docs/captures/0-choix-guide.jpg)
+
+- **Start from what you know: the computer.** No need to know what an `apple2.appledos.140`
+  profile is: choose “Apple II”, then “DOS 3.3 — 140 KB”.
+- **A card explains each format**: matching machines (precise models: Macintosh 128K/512K,
+  1040 ST, MSX2, Pentagon…), disk type (3½" or 5¼", density, sides), exact layout (sectors,
+  encoding, bit rate, capacity, taken from Greaseweazle's official definitions), tips to recognise
+  it and the suggested file type. The 140 profiles of Greaseweazle 1.23 are grouped into 20 machine
+  families.
+- **Safe defaults.** If unsure, “I don't know — universal copy” produces a `.scp` flux archive that
+  keeps everything and can be converted later.
+- **The right file type is suggested automatically** from the format; when writing, the format is
+  preselected from the chosen image.
+- **Detailed explanations are one click away** (ⓘ) without cluttering the page.
+- **The action button is always visible** in a fixed bar at the bottom of each page, with a
+  summary of the current choices.
+- **A summary before every operation**: what will happen, the expected result and the exact
+  command. Writing, erasing and firmware updates require a double confirmation.
+- **A live “disk view”**: each side is a disk and each track a ring that changes colour while
+  reading or writing (green: read, yellow: re-read, orange: incomplete, red: unreadable, blue:
+  written), with the head arm following the current track.
+- **“What next?”**: after a read, one click opens the folder, converts the file or writes it to
+  another disk.
+- **Errors are translated and explained**: “No Index”, “Track 0 not found”… come with possible
+  causes and things to check.
+
+When the wiring is the problem, a picture is worth a thousand words:
+
+![Connecting a drive to a ribbon cable with a twist](docs/captures/6-schema-branchement.png)
+
+## Download (Windows)
+
+**[Releases](../../releases)** page → file `GreasED-vX.Y.Z-windows.zip`.
+
+1. Extract **the whole** zip.
+2. Run `GreasED.exe`.
+
+Python is not needed and the Greaseweazle 1.23 tools are included. Windows SmartScreen may warn
+on first launch (unsigned program): “More info” → “Run anyway”.
+
+## Features
+
+- **English or French**: **FR | EN** switch at the bottom of the left column (GreasED restarts in
+  the chosen language). On first launch, the language follows Windows.
+- **Check the setup**: six checks with green / orange / red lights — `gw` tools, device connected,
+  firmware, drive rotation (speed compared with 300 and 360 rpm), head movement, reading one track
+  (nothing is written). If the head does not find track 0, the check tries again with a slower head.
+- **Solutions and a diagram when something fails**: each failed check lists things to check, with
+  a **connection diagram** (ribbon with a twist, A and B connectors, pin 1, power). If the drive
+  does not answer as A, GreasED tries B (and vice versa).
+- **Detected drives, always visible**: the check also looks for other drives on the same cable;
+  each drive found is shown in the left column with a badge (3½" / 5¼" / 3", SD / DD / HD) and its
+  speed. One click selects it on every page.
+- **One-click firmware update** from the check page when a new version is reported.
+- **Format choice by machine**: choose the original computer (PC, Amiga, Atari ST, C64, Mac,
+  Apple II, MSX, Thomson, BBC, Spectrum…), then the format.
+- **Read a disk**: guided choice of drive, format profile and image type, date in the file name,
+  **disk series** numbered -001, -002… with “next disk”, never overwrites an existing file.
+- **Archive mode**: a single read produces both the `.scp` flux archive (preservation) and the
+  emulator image (`.adf`, `.st`, `.img`…), made from the archive.
+- **Read report** (`_rapport.txt`): date, drive, format, result, track map, commands and CRC32 /
+  MD5 / SHA-1 checksums of each file.
+- **Measured disk type**: density (SD, DD, HD) from the magnetic signal, sides and tracks, 3½" /
+  5¼" / 3" size when it can be deduced. The exact drive model cannot be known.
+- **3" disks (Amstrad CPC / PCW, Spectrum +3)**: reading limited to tracks 0-41, side 0, with
+  explanations for side B.
+- **Content identification**: after a read or conversion, GreasED looks inside the image (boot
+  sector, FAT12 or AmigaDOS file system) and reports the probable machine and the first files
+  (e.g. “probably Atari ST — .PRG files, AUTO folder”). If the chosen format does not match, it
+  offers to create the image in the right format.
+- **Guess the format of a `.scp` archive** of unknown origin: common formats are tried on the first
+  tracks, the best one is kept and the content identified.
+- **Grouped missing sectors**: the report explains the two possible causes (copy protection or a
+  damaged area) and how to tell them apart.
+- **Write a disk**, **Convert an image** (e.g. `.scp` → `.img` / `.adf` / `.hfe`).
+- **Drive troubleshooting tools** (no writing): exercise the head, sweep the full range, long
+  speed measurement, quick surface test of both heads, head step speed (`gw delays --step`).
+- **Safe stop**: after a stop, the device is returned to idle automatically.
+- **Log saved automatically** in a `journaux` folder next to GreasED (one file per day, one section
+  per session, including the raw Greaseweazle output) — handy when asking for help.
+- **Log and help**: plain-language progress, raw `gw` output, copy of error details,
+  troubleshooting cards, glossary.
+
+## Run from source
+
+Requirements: Python 3.8+ with Tkinter, and the Greaseweazle tools.
+
+- Windows: `py lancer_greased.pyw` or double-click `lancer_greased.bat`. Put the extracted
+  `greaseweazle-1.23` folder next to GreasED (or in its parent folder): it is found automatically.
+  Otherwise use “Choose gw…”. `gw.exe` does not work on its own, without the files of its archive.
+- Linux / macOS: `python3 lancer_greased.pyw`, with `gw` in the PATH (and the udev rule on Linux).
+
+Settings: `%APPDATA%\GreasED\reglages.json` (Windows) or `~/.config/GreasED/reglages.json`.
+The `GREASED_LANGUE=en` (or `fr`) environment variable forces the language.
+
+## Translations
+
+French is the reference language: texts are written in French in the code and wrapped with `_()`.
+The English translations are in `greased/traductions_en.py`. A test fails if a wrapped text has no
+English translation. Corrections from native speakers are welcome!
+
+## Tests
+
+```
+python -m unittest discover -s tests
+```
+
+`tests/faux_gw.py` simulates `gw` (scenarios selected with `FAUX_GW_SCENARIO`).
+
+## Safety
+
+- No writing, erasing or update without a tick box and then a confirmation.
+- Parameters are validated; paths containing `::` (gw file options) are refused.
+- The exact command is shown before running and kept in the log.
+
+## Licence
+
+GreasED: [MIT](LICENSE). Greaseweazle: public domain (Unlicense), by Keir Fraser.

@@ -4,22 +4,24 @@ Les motifs ci-dessous correspondent aux messages imprimés par Greaseweazle v1.2
 (tools/read.py, write.py, convert.py, info.py, update.py, usb.py).
 """
 
+from . import langue
+from .langue import _, _f
 import re
 
 ACK_FR = {
-    "Bad Command": "commande refusée par l'appareil",
-    "No Index": "aucun signal d'index (No Index)",
-    "Track 0 not found": "piste 0 introuvable (Track 0 not found)",
-    "Flux Overflow": "débordement du flux (Flux Overflow)",
-    "Flux Underflow": "manque de flux (Flux Underflow)",
-    "Disk is Write Protected": "disquette protégée en écriture",
-    "No drive unit selected": "aucun lecteur sélectionné",
-    "No bus type (eg. Shugart, IBM/PC) specified": "type de bus non indiqué",
-    "Invalid unit number": "numéro de lecteur invalide",
-    "Invalid pin": "broche invalide",
-    "Invalid cylinder": "cylindre invalide",
-    "Out of SRAM": "mémoire de l'appareil insuffisante",
-    "Out of Flash": "mémoire flash insuffisante",
+    "Bad Command": _("commande refusée par l'appareil"),
+    "No Index": _("aucun signal d'index (No Index)"),
+    "Track 0 not found": _("piste 0 introuvable (Track 0 not found)"),
+    "Flux Overflow": _("débordement du flux (Flux Overflow)"),
+    "Flux Underflow": _("manque de flux (Flux Underflow)"),
+    "Disk is Write Protected": _("disquette protégée en écriture"),
+    "No drive unit selected": _("aucun lecteur sélectionné"),
+    "No bus type (eg. Shugart, IBM/PC) specified": _("type de bus non indiqué"),
+    "Invalid unit number": _("numéro de lecteur invalide"),
+    "Invalid pin": _("broche invalide"),
+    "Invalid cylinder": _("cylindre invalide"),
+    "Out of SRAM": _("mémoire de l'appareil insuffisante"),
+    "Out of Flash": _("mémoire flash insuffisante"),
 }
 
 
@@ -86,9 +88,9 @@ class Progression:
 
     def texte(self):
         if self.total:
-            return f"{min(len(self.vues), self.total)} / {self.total} pistes"
+            return _f('{0} / {1} pistes', min(len(self.vues), self.total), self.total)
         if self.vues:
-            return f"{len(self.vues)} pistes traitées"
+            return _f('{0} pistes traitées', len(self.vues))
         return ""
 
 
@@ -212,40 +214,40 @@ def support(sortie, rpm=None, famille=None, profil=None):
         if any(h == 1 for _ign, h in secteurs):
             faces = "double" if any(h == 1 for _ign, h in avec) else "simple"
         pistes = max((c for c, _ign in avec), default=None)
-    taille, raison = None, "la taille (3½\", 5¼\" ou 3\") ne peut pas être déduite de ces mesures"
+    taille, raison = None, _("la taille (3½\", 5¼\" ou 3\") ne peut pas être déduite de ces mesures")
     probable = False
     trois_pouces = famille == "cpc" or (profil or "").startswith("zx.3dos.ss")
     if rpm and abs(rpm - 360) <= 9:
-        taille, raison = "5¼", "le disque tourne à 360 tours/min (lecteur 5¼\" haute densité)"
+        taille, raison = "5¼", _("le disque tourne à 360 tours/min (lecteur 5¼\" haute densité)")
     elif rpm and abs(rpm - 300) <= 8 and densite == "HD":
-        taille, raison = "3½", "haute densité à 300 tours/min : disquette 3½\""
+        taille, raison = "3½", _("haute densité à 300 tours/min : disquette 3½\"")
     elif trois_pouces and densite in ("SD", "DD"):
-        taille, raison = "3", ("format choisi pour Amstrad CPC / PCW ou Spectrum +3, machines à disquettes "
-                               "3\" ; sauf si vous utilisez un lecteur 3½\" ou 5¼\" externe")
+        taille, raison = "3", (_("format choisi pour Amstrad CPC / PCW ou Spectrum +3, machines à disquettes "
+                               "3\" ; sauf si vous utilisez un lecteur 3½\" ou 5¼\" externe"))
         probable = True
     elif pistes is not None and pistes <= 42 and densite in ("SD", "DD"):
-        taille, raison = "5¼ ou 3", (f"format 40 pistes (pistes 0 à {pistes}) en double densité : disquette "
-                                     "5¼\" ou 3\" (Amstrad), les deux tournent à 300 tours/min")
+        taille, raison = "5¼ ou 3", (_f('format 40 pistes (pistes 0 à {0}) en double densité : disquette 5¼" ou 3" (Amstrad), les deux tournent à 300 tours/min', pistes))
     elif (pistes is not None and pistes >= 76 and densite == "DD" and rpm and abs(rpm - 300) <= 8):
-        taille, raison = "3½", ("80 pistes en double densité à 300 tours/min : presque toujours une 3½\", "
-                                "les 5¼\" 80 pistes en double densité étant rares")
+        taille, raison = "3½", (_("80 pistes en double densité à 300 tours/min : presque toujours une 3½\", "
+                                "les 5¼\" 80 pistes en double densité étant rares"))
         probable = True
     return {"densite": densite, "flux_ms": flux_ms, "rpm": rpm, "faces": faces, "pistes": pistes,
             "taille": taille, "raison": raison, "probable": probable}
 
 
 def texte_support(sup):
-    noms = {"SD": "simple densité (SD)", "DD": "double densité (DD)", "HD": "haute densité (HD)",
-            "ED": "extra-haute densité (ED)"}
+    noms = {"SD": _("simple densité (SD)"), "DD": _("double densité (DD)"), "HD": _("haute densité (HD)"),
+            "ED": _("extra-haute densité (ED)")}
     morceaux = [noms[sup["densite"]]]
     if sup["faces"]:
-        morceaux.append("double face" if sup["faces"] == "double" else "une seule face utilisée")
+        morceaux.append(_("double face") if sup["faces"] == "double" else _("une seule face utilisée"))
     if sup["pistes"] is not None:
-        morceaux.append(f"{sup['pistes'] + 1} pistes utilisées")
+        morceaux.append(_f('{0} pistes utilisées', sup['pistes'] + 1))
     if sup["taille"]:
-        morceaux.append(f"{sup['taille']}\"" + (" probable" if sup.get("probable") else ""))
+        taille = _(sup["taille"]) + '"'
+        morceaux.append(_f("{0} probable", taille) if sup.get("probable") else taille)
     else:
-        morceaux.append("3½\", 5¼\" ou 3\"")
+        morceaux.append(_("3½\", 5¼\" ou 3\""))
     return ", ".join(morceaux)
 
 
@@ -261,19 +263,19 @@ def stabilite_vitesse(sortie):
 def verdict_stabilite(sortie):
     st = stabilite_vitesse(sortie)
     if not st:
-        return None, "Pas assez de mesures (disquette insérée ?)."
+        return None, _("Pas assez de mesures (disquette insérée ?).")
     lent, rapide, ecart = st
     def fr(x, n=1):
-        return f"{x:.{n}f}".replace(".", ",")
-    base = f"Vitesse entre {fr(lent)} et {fr(rapide)} tours/min, soit {fr(ecart, 2)} % d'écart. "
+        return langue.nombre(x, n)
+    base = _f("Vitesse entre {0} et {1} tours/min, soit {2} % d'écart. ", fr(lent), fr(rapide), fr(ecart, 2))
     if ecart <= 0.5:
-        return "ok", base + "Rotation très régulière : moteur et disquette en bon état."
+        return "ok", base + _("Rotation très régulière : moteur et disquette en bon état.")
     if ecart <= 1.5:
-        return "alerte", base + ("Rotation un peu irrégulière mais encore acceptable. Si des lectures échouent, "
-                                 "essayez une autre disquette (une disquette qui frotte freine le disque).")
-    return "erreur", base + ("Rotation irrégulière : moteur fatigué, courroie (lecteurs anciens) ou disquette "
+        return "alerte", base + (_("Rotation un peu irrégulière mais encore acceptable. Si des lectures échouent, "
+                                 "essayez une autre disquette (une disquette qui frotte freine le disque)."))
+    return "erreur", base + (_("Rotation irrégulière : moteur fatigué, courroie (lecteurs anciens) ou disquette "
                              "qui frotte. Essayez une autre disquette ; si l'écart persiste, le moteur du "
-                             "lecteur est à réviser.")
+                             "lecteur est à réviser."))
 
 
 def bilan_surface(sortie):
@@ -290,31 +292,28 @@ def verdict_surface(sortie):
     """Texte en français : chaque face lit-elle un signal ? Une tête faible ou muette ?"""
     faces = bilan_surface(sortie)
     if not faces:
-        return "erreur", "Aucune piste n'a pu être lue : voir le journal."
+        return "erreur", _("Aucune piste n'a pu être lue : voir le journal.")
     lignes, niveaux, moyennes = [], [], {}
     for h in sorted(faces):
         valeurs = faces[h]
         moy = sum(valeurs.values()) / len(valeurs)
         moyennes[h] = moy
-        detail = ", ".join(f"piste {c} : {round(v)}" for c, v in sorted(valeurs.items()))
+        detail = ", ".join(_f('piste {0} : {1}', c, round(v)) for c, v in sorted(valeurs.items()))
         if moy >= 150:
-            etat, niv = "signal normal", "ok"
+            etat, niv = _("signal normal"), "ok"
         elif moy >= 30:
-            etat, niv = "signal faible", "alerte"
+            etat, niv = _("signal faible"), "alerte"
         else:
-            etat, niv = "presque aucun signal", "erreur"
+            etat, niv = _("presque aucun signal"), "erreur"
         niveaux.append(niv)
-        lignes.append(f"Face {h} (tête {'du bas' if h == 0 else 'du haut'}) : {etat} — {detail} "
-                      "transitions par milliseconde.")
+        lignes.append(_f('Face {0} (tête {1}) : {2} — {3} transitions par milliseconde.', h, 'du bas' if h == 0 else 'du haut', etat, detail))
     if len(moyennes) == 2 and min(moyennes.values()) < 0.5 * max(moyennes.values()):
         faible = min(moyennes, key=moyennes.get)
-        lignes.append(f"La face {faible} donne nettement moins de signal que l'autre : sa tête est "
-                      "peut-être encrassée ou usée (nettoyage conseillé), ou cette face de la disquette est "
-                      "vierge ou abîmée. Refaites le test avec une disquette double face bien remplie.")
+        lignes.append(_f("La face {0} donne nettement moins de signal que l'autre : sa tête est peut-être encrassée ou usée (nettoyage conseillé), ou cette face de la disquette est vierge ou abîmée. Refaites le test avec une disquette double face bien remplie.", faible))
         niveaux.append("alerte")
     elif all(n == "ok" for n in niveaux):
-        lignes.append("Les deux têtes lisent un signal sur toute la largeur de la disquette (pistes "
-                      "extérieures, milieu et intérieures).")
+        lignes.append(_("Les deux têtes lisent un signal sur toute la largeur de la disquette (pistes "
+                      "extérieures, milieu et intérieures)."))
     niveau = "erreur" if "erreur" in niveaux else "alerte" if "alerte" in niveaux else "ok"
     return niveau, "\n".join(lignes)
 
@@ -334,14 +333,7 @@ def motif_regulier(sortie):
     if len(manquants) == 1 and groupe and pistes >= 4 * len(abandons):
         n = manquants.pop()
         premier, dernier = min(abandons), max(abandons)
-        return (f"Les secteurs manquants sont regroupés : {n} secteur(s) sur chacune de {len(abandons)} "
-                f"pistes voisines (de la piste {premier[0]} face {premier[1]} à la piste {dernier[0]} "
-                f"face {dernier[1]}), le reste de la disquette étant lu sans erreur. Deux explications "
-                "possibles : une protection anti-copie volontaire, ou une petite zone abîmée de la "
-                "disquette. Si une nouvelle lecture donne exactement les mêmes secteurs manquants, la "
-                "protection devient plus probable ; si le résultat change, penchez pour une zone fragile "
-                "(nettoyer les têtes, essayer un autre lecteur, augmenter les nouveaux essais). Dans les "
-                "deux cas, conservez une archive flux .scp, qui enregistre ces pistes telles quelles.")
+        return (_f('Les secteurs manquants sont regroupés : {0} secteur(s) sur chacune de {1} pistes voisines (de la piste {2} face {3} à la piste {4} face {5}), le reste de la disquette étant lu sans erreur. Deux explications possibles : une protection anti-copie volontaire, ou une petite zone abîmée de la disquette. Si une nouvelle lecture donne exactement les mêmes secteurs manquants, la protection devient plus probable ; si le résultat change, penchez pour une zone fragile (nettoyer les têtes, essayer un autre lecteur, augmenter les nouveaux essais). Dans les deux cas, conservez une archive flux .scp, qui enregistre ces pistes telles quelles.', n, len(abandons), premier[0], premier[1], dernier[0], dernier[1]))
     return None
 
 
@@ -373,131 +365,130 @@ def traduire(ligne):
 
     m = re.match(r"^Reading (c=\S+) revs=(\d+)", s)
     if m:
-        return (f"Lecture de {_spec_fr(m.group(1))}, {m.group(2)} rotation(s) par piste.", "info")
+        return (_f('Lecture de {0}, {1} rotation(s) par piste.', _spec_fr(m.group(1)), m.group(2)), "info")
     m = re.match(r"^Writing (c=\S+)", s)
     if m:
-        return (f"Écriture de {_spec_fr(m.group(1))}.", "info")
+        return (_f('Écriture de {0}.', _spec_fr(m.group(1))), "info")
     m = re.match(r"^Converting (c=\S+) -> (c=\S+)", s)
     if m:
-        return (f"Conversion de {_spec_fr(m.group(1))} vers {_spec_fr(m.group(2))}.", "info")
+        return (_f('Conversion de {0} vers {1}.', _spec_fr(m.group(1)), _spec_fr(m.group(2))), "info")
     m = re.match(r"^Erasing (c=[^,\s]+)", s)
     if m:
-        return (f"Effacement de {_spec_fr(m.group(1))}.", "info")
+        return (_f('Effacement de {0}.', _spec_fr(m.group(1))), "info")
     m = re.match(r"^Format (\S+)$", s)
     if m:
-        return (f"Profil de format : {m.group(1)}", "info")
+        return (_f('Profil de format : {0}', m.group(1)), "info")
 
     m = _RE_PISTE.match(s)
     if m:
         cyl, face, reste = m.group(1), m.group(2), m.group(3)
-        p = f"Piste {cyl}, face {face} : "
+        p = _f('Piste {0}, face {1} : ', cyl, face)
         if reste.startswith("Giving up"):
             n = re.search(r"(\d+) sectors missing", reste)
-            return (p + f"piste incomplète, {n.group(1) if n else '?'} secteur(s) illisible(s) "
-                    "après les relectures.", "erreur")
+            return (p + _f('piste incomplète, {0} secteur(s) illisible(s) après les relectures.', n.group(1) if n else '?'), "erreur")
         if reste.startswith("WARNING: Out of range"):
-            return (p + "hors du profil choisi — piste copiée sans décodage ou ignorée.", "alerte")
+            return (p + _("hors du profil choisi — piste copiée sans décodage ou ignorée."), "alerte")
         if reste.startswith("Erasing Track"):
             return (p + "effacement.", "info")
         if reste.startswith("Writing Track"):
             r = re.search(r"Verify Failure: Retry #(\d+)", reste)
             if r:
-                return (p + f"échec de vérification, nouvelle tentative n° {r.group(1)}.", "alerte")
-            return (p + "écriture.", "info")
+                return (p + _f('échec de vérification, nouvelle tentative n° {0}.', r.group(1)), "alerte")
+            return (p + _("écriture."), "info")
         sec = re.search(r"\((\d+)/(\d+) sectors\)", reste)
         essai = re.search(r"\(Retry #(\d+)\.(\d+)\)", reste)
         if sec:
             bons, tot = int(sec.group(1)), int(sec.group(2))
-            txt = p + f"{bons}/{tot} secteurs lus"
+            txt = p + _f('{0}/{1} secteurs lus', bons, tot)
             if essai:
-                txt += f" (nouvelle tentative {essai.group(1)}.{essai.group(2)})"
+                txt += _f(' (nouvelle tentative {0}.{1})', essai.group(1), essai.group(2))
             return (txt + ".", "ok" if bons == tot else "alerte")
         if reste.startswith("Raw Flux") or reste.startswith("Flux"):
-            return (p + "flux capturé.", "ok")
+            return (p + _("flux capturé."), "ok")
         if "Converted to" in reste:
-            return (p + "convertie en secteurs matériels.", "info")
-        return (p + "traitée.", "info")
+            return (p + _("convertie en secteurs matériels."), "info")
+        return (p + _("traitée."), "info")
 
     m = re.match(r"^Found (\d+) sectors of (\d+) \((\d+)%\)", s)
     if m:
         niveau = "ok" if m.group(1) == m.group(2) else "alerte"
-        return (f"Bilan : {m.group(1)} secteurs trouvés sur {m.group(2)} ({m.group(3)} %).", niveau)
+        return (_f('Bilan : {0} secteurs trouvés sur {1} ({2} %).', m.group(1), m.group(2), m.group(3)), niveau)
     if s == "All tracks verified":
-        return ("Toutes les pistes écrites ont été vérifiées.", "ok")
+        return (_("Toutes les pistes écrites ont été vérifiées."), "ok")
     m = re.match(r"^Command Failed: (.*)$", s)
     if m:
-        return (f"Échec de la commande : {_traduire_ack(m.group(1))}.", "erreur")
+        return (_f('Échec de la commande : {0}.', _traduire_ack(m.group(1))), "erreur")
     m = re.match(r"^Track0 signal absent after seek to cylinder (\d+)", s)
     if m:
-        return ("La tête a été ramenée vers la piste 0, mais le lecteur ne signale pas y être arrivé "
-                "(capteur de piste 0 muet).", "erreur")
+        return (_("La tête a été ramenée vers la piste 0, mais le lecteur ne signale pas y être arrivé "
+                "(capteur de piste 0 muet)."), "erreur")
     if re.match(r'^\d\. Try "gw reset"', s):
-        return ("Conseil de Greaseweazle : réinitialiser l'appareil pour recalibrer la tête.", "info")
+        return (_("Conseil de Greaseweazle : réinitialiser l'appareil pour recalibrer la tête."), "info")
     if re.match(r"^\d\. If the error persists try slowing down seek", s):
-        return ("Conseil de Greaseweazle : si l'erreur persiste, ralentir le déplacement de la tête "
-                "(bouton dans « Vérifier l'installation »).", "info")
+        return (_("Conseil de Greaseweazle : si l'erreur persiste, ralentir le déplacement de la tête "
+                "(bouton dans « Vérifier l'installation »)."), "info")
     if re.match(r'^eg\. "gw delays', s):
         return None
     if s.startswith("** FATAL ERROR"):
-        return ("Erreur fatale signalée par Greaseweazle (détail ci-dessous et dans la sortie brute).", "erreur")
+        return (_("Erreur fatale signalée par Greaseweazle (détail ci-dessous et dans la sortie brute)."), "erreur")
     if "Cannot find the Greaseweazle device" in s:
-        return ("Appareil Greaseweazle introuvable.", "erreur")
+        return (_("Appareil Greaseweazle introuvable."), "erreur")
     m = re.search(r"Unknown format '([^']*)'", s)
     if m:
-        return (f"Profil de format « {m.group(1)} » inconnu de cette version de Greaseweazle.", "erreur")
+        return (_f('Profil de format « {0} » inconnu de cette version de Greaseweazle.', m.group(1)), "erreur")
     m = re.search(r"Unrecognised file suffix '([^']*)'", s)
     if m:
-        return (f"Extension de fichier « {m.group(1)} » non reconnue.", "erreur")
+        return (_f('Extension de fichier « {0} » non reconnue.', m.group(1)), "erreur")
     m = re.search(r"Failed to verify Track (\d+)\.(\d+)", s)
     if m:
-        return (f"Impossible de vérifier la piste {m.group(1)}, face {m.group(2)}.", "erreur")
+        return (_f('Impossible de vérifier la piste {0}, face {1}.', m.group(1), m.group(2)), "erreur")
     m = re.search(r"(\d+) missing sectors in input image", s)
     if m:
-        return (f"{m.group(1)} secteur(s) manquant(s) dans l'image source.", "erreur")
+        return (_f("{0} secteur(s) manquant(s) dans l'image source.", m.group(1)), "erreur")
     if s.startswith("ERROR: Device is in Firmware Update Mode"):
-        return ("L'appareil est en mode mise à jour du firmware : seule la mise à jour est possible.", "erreur")
+        return (_("L'appareil est en mode mise à jour du firmware : seule la mise à jour est possible."), "erreur")
     if s.startswith("ERROR: Device is not in Firmware Update Mode"):
-        return ("L'appareil n'est pas en mode mise à jour du firmware.", "erreur")
+        return (_("L'appareil n'est pas en mode mise à jour du firmware."), "erreur")
     m = re.match(r"^ERROR: Device firmware version ([\d.]+) is unsupported", s)
     if m:
-        return (f"Le firmware {m.group(1)} de l'appareil n'est pas pris en charge par ces outils : mettez-le à jour.", "erreur")
+        return (_f("Le firmware {0} de l'appareil n'est pas pris en charge par ces outils : mettez-le à jour.", m.group(1)), "erreur")
     m = re.match(r"^\*\*\* New firmware version ([\d.]+) is available", s)
     if m:
-        return (f"Une nouvelle version du firmware ({m.group(1)}) est disponible.", "alerte")
+        return (_f('Une nouvelle version du firmware ({0}) est disponible.', m.group(1)), "alerte")
     m = re.match(r"^Downloading latest firmware: (\S+)", s)
     if m:
-        return (f"Téléchargement du firmware : {m.group(1)}", "info")
+        return (_f('Téléchargement du firmware : {0}', m.group(1)), "info")
     m = re.match(r"^Updating (.*) to version (\d+(?:\.\d+)*)", s)
     if m:
-        return (f"Mise à jour vers la version {m.group(2)} en cours… Ne débranchez pas l'appareil.", "alerte")
+        return (_f("Mise à jour vers la version {0} en cours… Ne débranchez pas l'appareil.", m.group(2)), "alerte")
     if s.startswith("** UPDATE FAILED"):
-        return ("ÉCHEC DE LA MISE À JOUR : relancez-la sans débrancher l'appareil.", "erreur")
+        return (_("ÉCHEC DE LA MISE À JOUR : relancez-la sans débrancher l'appareil."), "erreur")
     if s.startswith("** SKIPPING UPDATE"):
-        return ("Mise à jour non effectuée (détail ci-dessous et dans la sortie brute).", "alerte")
+        return (_("Mise à jour non effectuée (détail ci-dessous et dans la sortie brute)."), "alerte")
     if s.startswith("** Unplug device and remove the Update Jumper"):
-        return ("Débranchez l'appareil et retirez le cavalier de mise à jour.", "alerte")
+        return (_("Débranchez l'appareil et retirez le cavalier de mise à jour."), "alerte")
     if s == "Done.":
-        return ("Terminé.", "ok")
+        return (_("Terminé."), "ok")
     if "GitHub API Rate Limit" in s:
-        return ("GitHub limite temporairement les requêtes : réessayez plus tard.", "alerte")
+        return (_("GitHub limite temporairement les requêtes : réessayez plus tard."), "alerte")
     m = re.match(r"^Drive reports (\d+) hard sectors", s)
     if m:
-        return (f"Le lecteur signale {m.group(1)} secteurs matériels.", "info")
+        return (_f('Le lecteur signale {0} secteurs matériels.', m.group(1)), "info")
     m = re.match(r"^(FASTEST|SLOWEST|Ar\.Mean|Median):\s*(.*)$", s)
     if m:
-        lib = {"FASTEST": "Plus rapide", "SLOWEST": "Plus lente",
-               "Ar.Mean": "Moyenne", "Median": "Médiane"}[m.group(1)]
-        return (f"{lib} : {_vitesse_fr(m.group(2))}", "info")
+        lib = {"FASTEST": _("Plus rapide"), "SLOWEST": _("Plus lente"),
+               "Ar.Mean": _("Moyenne"), "Median": _("Médiane")}[m.group(1)]
+        return (_f("{0} : {1}", lib, _vitesse_fr(m.group(2))), "info")
     if _RE_RPM.search(s):
-        return (f"Mesure : {_vitesse_fr(s)}", "info")
+        return (_f('Mesure : {0}', _vitesse_fr(s)), "info")
     if s == "***":
         return None
     m = re.match(r"^Pass (\d+):\s*([\d ]*)$", s)
     if m:
-        return (f"Passage de nettoyage n° {int(m.group(1)) + 1} terminé.", "info")
+        return (_f('Passage de nettoyage n° {0} terminé.', int(m.group(1)) + 1), "info")
     m = re.match(r"^Time elapsed: ([\d.]+) seconds", s)
     if m:
-        return (f"Durée : {m.group(1).replace('.', ',')} s", "info")
+        return (_f('Durée : {0} s', langue.nombre(float(m.group(1)), 2)), "info")
     return None
 
 
@@ -507,8 +498,9 @@ _RE_RPM = re.compile(r"Rate:\s*([\d.]+)\s*rpm\s*;\s*Period:\s*([\d.]+)\s*ms")
 def _vitesse_fr(t):
     m = _RE_RPM.search(t)
     if m:
-        return f"{float(m.group(1)):.1f} tours/min (un tour en {float(m.group(2)):.1f} ms)".replace(".", ",")
-    return t.replace("rpm", "tours/min").replace(".", ",")
+        return _f('{0} tours/min (un tour en {1} ms)', langue.nombre(float(m.group(1))),
+                  langue.nombre(float(m.group(2))))
+    return t if langue.LANGUE == "en" else t.replace("rpm", "tours/min").replace(".", ",")
 
 
 def vitesse_mediane(sortie):
@@ -524,13 +516,13 @@ def vitesse_mediane(sortie):
 def verdict_vitesse(rpm):
     """(niveau, texte) : comparaison avec les vitesses nominales 300 et 360 tours/min."""
     def fr(x, fmt):
-        return format(x, fmt).replace(".", ",")
-    for nominal, quoi in ((300, "lecteur 3½\", 3\" ou 5¼\" double densité"), (360, "lecteur 5¼\" haute densité")):
+        t = format(x, fmt)
+        return t if langue.LANGUE == "en" else t.replace(".", ",")
+    for nominal, quoi in ((300, _("lecteur 3½\", 3\" ou 5¼\" double densité")), (360, _("lecteur 5¼\" haute densité"))):
         ecart = (rpm - nominal) / nominal * 100
         if abs(ecart) <= 2.5:
-            return "ok", f"{fr(rpm, '.1f')} tours/min — normal pour un {quoi} (écart {fr(ecart, '+.1f')} %)."
-    return "alerte", (f"{fr(rpm, '.1f')} tours/min — vitesse inhabituelle (attendu : 300 ou 360). Courroie, "
-                      "moteur ou réglage de vitesse à vérifier.")
+            return "ok", _f('{0} tours/min — normal pour un {1} (écart {2} %).', fr(rpm, '.1f'), quoi, fr(ecart, '+.1f'))
+    return "alerte", (_f('{0} tours/min — vitesse inhabituelle (attendu : 300 ou 360). Courroie, moteur ou réglage de vitesse à vérifier.', fr(rpm, '.1f')))
 
 
 def _spec_fr(spec):
@@ -538,20 +530,20 @@ def _spec_fr(spec):
     h = re.search(r"h=([^:]+)", spec)
     morceaux = []
     if c:
-        morceaux.append(f"cylindres {c.group(1)}")
+        morceaux.append(_f('cylindres {0}', c.group(1)))
     if h:
-        morceaux.append(f"face(s) {h.group(1)}")
+        morceaux.append(_f('face(s) {0}', h.group(1)))
     st = re.search(r"step=(\d+)", spec)
     if st:
-        morceaux.append(f"pas de tête {st.group(1)}")
+        morceaux.append(_f('pas de tête {0}', st.group(1)))
     return ", ".join(morceaux) or spec
 
 
 def analyser_info(sortie):
     """Extrait les informations de « gw info » sous forme de liste (libellé, valeur)."""
-    noms = {"Host Tools": "Version des outils", "Port": "Port", "Model": "Modèle",
-            "MCU": "Microcontrôleur", "Firmware": "Firmware", "Serial": "N° de série",
-            "USB": "USB", "Bootloader": "Chargeur d'amorçage"}
+    noms = {"Host Tools": _("Version des outils"), "Port": "Port", "Model": _("Modèle"),
+            "MCU": _("Microcontrôleur"), "Firmware": "Firmware", "Serial": _("N° de série"),
+            "USB": "USB", "Bootloader": _("Chargeur d'amorçage")}
     resultat = []
     appareil_absent = False
     for ligne in sortie.splitlines():
@@ -568,129 +560,129 @@ def analyser_info(sortie):
 DEPANNAGE = [
     {
         "motifs": [r"No Index"],
-        "titre": "« No Index » — aucun signal d'index",
+        "titre": _("« No Index » — aucun signal d'index"),
         "causes": [
-            "Aucune disquette dans le lecteur, ou disquette mal insérée.",
-            "Le moteur ne tourne pas : alimentation du lecteur absente ou insuffisante.",
-            "Mauvais lecteur choisi (A au lieu de B, ou bus Shugart 0/1 au lieu de A/B).",
-            "Câble nappe inversé ou mal enfiché (le fil rouge correspond à la broche 1).",
+            _("Aucune disquette dans le lecteur, ou disquette mal insérée."),
+            _("Le moteur ne tourne pas : alimentation du lecteur absente ou insuffisante."),
+            _("Mauvais lecteur choisi (A au lieu de B, ou bus Shugart 0/1 au lieu de A/B)."),
+            _("Câble nappe inversé ou mal enfiché (le fil rouge correspond à la broche 1)."),
         ],
         "actions": [
-            "Insérez une disquette, vérifiez l'alimentation 5 V/12 V du lecteur.",
-            "Lancez « Vérifier l'installation » : elle essaie aussi l'autre lecteur et montre le schéma "
-            "de branchement (A en bout de nappe après la torsade, B au milieu).",
+            _("Insérez une disquette, vérifiez l'alimentation 5 V/12 V du lecteur."),
+            _("Lancez « Vérifier l'installation » : elle essaie aussi l'autre lecteur et montre le schéma "
+            "de branchement (A en bout de nappe après la torsade, B au milieu)."),
         ],
     },
     {
         "motifs": [r"Track 0 not found", r"Track0 signal absent"],
-        "titre": "« Track 0 not found » — piste 0 introuvable",
+        "titre": _("« Track 0 not found » — piste 0 introuvable"),
         "causes": [
-            "Lecteur non alimenté ou mauvais lecteur sélectionné.",
-            "Câble inversé ou mal branché.",
-            "Capteur de piste 0 sale, tête bloquée ou mécanique grippée.",
-            "Moteur de la tête trop lent pour la vitesse de déplacement demandée.",
+            _("Lecteur non alimenté ou mauvais lecteur sélectionné."),
+            _("Câble inversé ou mal branché."),
+            _("Capteur de piste 0 sale, tête bloquée ou mécanique grippée."),
+            _("Moteur de la tête trop lent pour la vitesse de déplacement demandée."),
         ],
         "actions": [
-            "Vérifiez le câblage et l'alimentation, puis la lettre de lecteur (schéma dans « Vérifier "
-            "l'installation »).",
-            "Écoutez si la tête se déplace au lancement ; nettoyez et lubrifiez légèrement les rails si besoin.",
-            "Essayez de ralentir le déplacement de la tête (bouton dans « Vérifier l'installation »).",
+            _("Vérifiez le câblage et l'alimentation, puis la lettre de lecteur (schéma dans « Vérifier "
+            "l'installation »)."),
+            _("Écoutez si la tête se déplace au lancement ; nettoyez et lubrifiez légèrement les rails si besoin."),
+            _("Essayez de ralentir le déplacement de la tête (bouton dans « Vérifier l'installation »)."),
         ],
     },
     {
         "motifs": [r"Flux Overflow"],
-        "titre": "« Flux Overflow » — débordement de flux",
+        "titre": _("« Flux Overflow » — débordement de flux"),
         "causes": [
-            "Le transfert USB n'arrive pas à suivre : câble ou concentrateur USB de mauvaise qualité.",
-            "Ordinateur très chargé, ou logiciel de sécurité qui inspecte le port série.",
+            _("Le transfert USB n'arrive pas à suivre : câble ou concentrateur USB de mauvaise qualité."),
+            _("Ordinateur très chargé, ou logiciel de sécurité qui inspecte le port série."),
         ],
         "actions": [
-            "Branchez l'appareil directement sur l'ordinateur avec un câble court.",
-            "Fermez les programmes gourmands et réessayez.",
+            _("Branchez l'appareil directement sur l'ordinateur avec un câble court."),
+            _("Fermez les programmes gourmands et réessayez."),
         ],
     },
     {
         "motifs": [r"Flux Underflow"],
-        "titre": "« Flux Underflow » — manque de flux pendant l'écriture",
+        "titre": _("« Flux Underflow » — manque de flux pendant l'écriture"),
         "causes": [
-            "Les données n'arrivent pas assez vite à l'appareil (USB, concentrateur, charge du PC).",
+            _("Les données n'arrivent pas assez vite à l'appareil (USB, concentrateur, charge du PC)."),
         ],
         "actions": [
-            "Branchez l'appareil directement sur l'ordinateur, sans concentrateur, et réessayez.",
+            _("Branchez l'appareil directement sur l'ordinateur, sans concentrateur, et réessayez."),
         ],
     },
     {
         "motifs": [r"Verify Failure", r"Failed to verify Track"],
-        "titre": "« Verify Failure » — l'écriture n'a pas pu être vérifiée",
+        "titre": _("« Verify Failure » — l'écriture n'a pas pu être vérifiée"),
         "causes": [
-            "Disquette usée, rayée ou de mauvaise qualité.",
-            "Densité inadaptée : disquette HD formatée en DD, ou l'inverse (trou de densité).",
-            "Têtes de lecture sales.",
-            "Profil ne correspondant pas au contenu de l'image.",
+            _("Disquette usée, rayée ou de mauvaise qualité."),
+            _("Densité inadaptée : disquette HD formatée en DD, ou l'inverse (trou de densité)."),
+            _("Têtes de lecture sales."),
+            _("Profil ne correspondant pas au contenu de l'image."),
         ],
         "actions": [
-            "Essayez une autre disquette et nettoyez les têtes.",
-            "Activez « Effacer chaque piste avant de l'écrire » dans les options avancées.",
+            _("Essayez une autre disquette et nettoyez les têtes."),
+            _("Activez « Effacer chaque piste avant de l'écrire » dans les options avancées."),
         ],
     },
     {
         "motifs": [r"Write Protected"],
-        "titre": "Disquette protégée en écriture",
-        "causes": ["La languette de protection est en position « protégée »."],
-        "actions": ["Fermez le trou de protection (3½\") ou retirez l'adhésif/ajoutez-en un selon le modèle (5¼\")."],
+        "titre": _("Disquette protégée en écriture"),
+        "causes": [_("La languette de protection est en position « protégée ».")],
+        "actions": [_("Fermez le trou de protection (3½\") ou retirez l'adhésif/ajoutez-en un selon le modèle (5¼\").")],
     },
     {
         "motifs": [r"Cannot find the Greaseweazle device", r"Appareil Greaseweazle introuvable"],
-        "titre": "Appareil introuvable",
+        "titre": _("Appareil introuvable"),
         "causes": [
-            "Greaseweazle non branché, ou câble USB uniquement destiné à la charge.",
-            "Pilote/port non reconnu ; sous Linux, droits d'accès au port manquants (règle udev).",
-            "Le port est utilisé par un autre programme.",
+            _("Greaseweazle non branché, ou câble USB uniquement destiné à la charge."),
+            _("Pilote/port non reconnu ; sous Linux, droits d'accès au port manquants (règle udev)."),
+            _("Le port est utilisé par un autre programme."),
         ],
         "actions": [
-            "Rebranchez l'appareil puis cliquez sur « Détecter l'appareil ».",
-            "Si plusieurs appareils sont branchés, indiquez le port (ex. COM3) dans le champ prévu.",
+            _("Rebranchez l'appareil puis cliquez sur « Détecter l'appareil »."),
+            _("Si plusieurs appareils sont branchés, indiquez le port (ex. COM3) dans le champ prévu."),
         ],
     },
     {
         "motifs": [r"Permission denied", r"Access is denied", r"PermissionError"],
-        "titre": "Accès au port refusé",
+        "titre": _("Accès au port refusé"),
         "causes": [
-            "Sous Linux : l'utilisateur n'a pas le droit d'ouvrir le port (règle udev non installée).",
-            "Sous Windows : le port est déjà ouvert par un autre programme.",
+            _("Sous Linux : l'utilisateur n'a pas le droit d'ouvrir le port (règle udev non installée)."),
+            _("Sous Windows : le port est déjà ouvert par un autre programme."),
         ],
-        "actions": ["Installez la règle udev indiquée dans le wiki Greaseweazle, ou fermez l'autre programme."],
+        "actions": [_("Installez la règle udev indiquée dans le wiki Greaseweazle, ou fermez l'autre programme.")],
     },
     {
         "motifs": [r"sectors missing", r"Giving up"],
-        "titre": "Secteurs illisibles",
+        "titre": _("Secteurs illisibles"),
         "causes": [
-            "Disquette abîmée, moisie ou démagnétisée.",
-            "Profil de format inadapté au contenu réel de la disquette.",
-            "Têtes sales ou mal alignées.",
+            _("Disquette abîmée, moisie ou démagnétisée."),
+            _("Profil de format inadapté au contenu réel de la disquette."),
+            _("Têtes sales ou mal alignées."),
         ],
         "actions": [
-            "Augmentez « Nouvelles tentatives » et « Repositionnements de tête ».",
-            "Faites une archive flux (.scp) : elle garde tout, même les secteurs douteux, pour une analyse ultérieure.",
+            _("Augmentez « Nouvelles tentatives » et « Repositionnements de tête »."),
+            _("Faites une archive flux (.scp) : elle garde tout, même les secteurs douteux, pour une analyse ultérieure."),
         ],
     },
     {
         "motifs": [r"Unknown format"],
-        "titre": "Profil inconnu",
-        "causes": ["Le profil choisi n'existe pas dans la version de Greaseweazle installée."],
-        "actions": ["Cliquez sur « Actualiser » pour relire la liste des profils disponibles."],
+        "titre": _("Profil inconnu"),
+        "causes": [_("Le profil choisi n'existe pas dans la version de Greaseweazle installée.")],
+        "actions": [_("Cliquez sur « Actualiser » pour relire la liste des profils disponibles.")],
     },
     {
         "motifs": [r"Firmware Update Mode", r"firmware version .* is unsupported"],
-        "titre": "Problème de firmware",
-        "causes": ["Firmware trop ancien pour ces outils, ou appareil resté en mode mise à jour."],
-        "actions": ["Utilisez « Mettre à jour le firmware » dans Appareil et outils."],
+        "titre": _("Problème de firmware"),
+        "causes": [_("Firmware trop ancien pour ces outils, ou appareil resté en mode mise à jour.")],
+        "actions": [_("Utilisez « Mettre à jour le firmware » dans Appareil et outils.")],
     },
     {
         "motifs": [r"Out of range for format"],
-        "titre": "Pistes hors du profil",
-        "causes": ["La disquette ou l'image contient plus de pistes que le profil choisi n'en décrit."],
-        "actions": ["Vérifiez le profil ; ces pistes sont souvent vides et peuvent être ignorées."],
+        "titre": _("Pistes hors du profil"),
+        "causes": [_("La disquette ou l'image contient plus de pistes que le profil choisi n'en décrit.")],
+        "actions": [_("Vérifiez le profil ; ces pistes sont souvent vides et peuvent être ignorées.")],
     },
 ]
 
@@ -705,9 +697,9 @@ def diagnostiquer(texte):
 
 
 def texte_fiche(fiche):
-    lignes = [fiche["titre"], "Causes possibles (à vérifier, ce n'est pas un diagnostic certain) :"]
+    lignes = [fiche["titre"], _("Causes possibles (à vérifier, ce n'est pas un diagnostic certain) :")]
     lignes += [f"  • {c}" for c in fiche["causes"]]
-    lignes.append("Que faire :")
+    lignes.append(_("Que faire :"))
     lignes += [f"  • {a}" for a in fiche["actions"]]
     return "\n".join(lignes)
 

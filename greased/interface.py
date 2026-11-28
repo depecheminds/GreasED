@@ -753,7 +753,7 @@ class Application:
             return _("⚠ tourne, mais la tête ne revient pas en piste 0")
         morceaux = []
         if l.get("taille"):
-            morceaux.append(l["taille"] + '"' + (" ?" if l.get("probable") else ""))
+            morceaux.append(_(l["taille"]) + '"' + (" ?" if l.get("probable") else ""))
         if l.get("densite"):
             morceaux.append(l["densite"])
         if l.get("faces"):
@@ -1245,7 +1245,7 @@ class Application:
         base = self.l_nom.get().strip()
         if not base or re.search(r'[\\/:*?"<>|]', base):
             return info(self.racine, _("Nom de fichier invalide"),
-                        "Indiquez un nom de fichier sans les caractères \\ / : * ? \" < > |.")
+                        _("Indiquez un nom de fichier sans les caractères \\ / : * ? \" < > |."))
         ext = self._ext_lecture()
         chemin, numero = self._nom_lecture(numero_serie)
         image, scp, chemin_rapport = self._fichiers_lecture(chemin)
@@ -1379,7 +1379,7 @@ class Application:
             resultat = _f('complet — {0} secteurs sur {1}', m.group(1), m.group(2)) if m else _("terminé (flux capturé)")
         motif = analyse.motif_regulier(sortie)
         infos = [
-            (_("Date de la lecture"), f"{ctx['debut']:%d/%m/%Y à %H:%M:%S}"),
+            (_("Date de la lecture"), _f("{0:%d/%m/%Y à %H:%M:%S}", ctx['debut'])),
             ("GreasED", VERSION),
             (_("Greaseweazle (outils)"), self.version_gw or "?"),
             (_("Appareil"), getattr(self, "appareil_txt", "") or _("non interrogé (bouton « Détecter l'appareil »)")),
@@ -1897,7 +1897,7 @@ class Application:
         base = self.c_nom.get().strip()
         if not base or re.search(r'[\\/:*?"<>|]', base):
             return info(self.racine, _("Nom de fichier invalide"),
-                        "Indiquez un nom de fichier de sortie sans les caractères \\ / : * ? \" < > |.")
+                        _("Indiquez un nom de fichier de sortie sans les caractères \\ / : * ? \" < > |."))
         ext = self._ext_conversion()
         if base.lower().endswith(ext):
             base = base[: -len(ext)]
@@ -2261,10 +2261,10 @@ class Application:
         for lib, val in lignes:
             self.tableau_info.insert("", "end", text=lib, values=(val,))
         d = dict(lignes)
-        self.appareil_txt = (_f('{0}, firmware {1}', d['Modèle'], d.get('Firmware', '?'))
-                             if not absent and "Modèle" in d else "")
-        if not absent and "Modèle" in d:
-            self.journaliser(_f('Appareil détecté : {0}, firmware {1}, port {2}.', d['Modèle'], d.get('Firmware', '?'), d.get('Port', '?')), "ok")
+        self.appareil_txt = (_f('{0}, firmware {1}', d[_('Modèle')], d.get('Firmware', '?'))
+                             if not absent and _("Modèle") in d else "")
+        if not absent and _("Modèle") in d:
+            self.journaliser(_f('Appareil détecté : {0}, firmware {1}, port {2}.', d[_('Modèle')], d.get('Firmware', '?'), d.get('Port', '?')), "ok")
         if absent:
             self.tableau_info.insert("", "end", text=_("Appareil"), values=(_("non trouvé"),))
             if not sans_dialogue:
@@ -2502,8 +2502,10 @@ class Application:
                            command=self._verif_reset).pack(side="left")
                 ttk.Button(b, text=_("🐢  Ralentir la tête (20 ms par pas) et revérifier"),
                            command=self._verif_ralentir).pack(side="left", padx=(6, 0))
-                ttk.Button(b, text=_("⟳  Exercer la tête (10 essais lents)"),
-                           command=self.exercer_tete).pack(side="left", padx=(6, 0))
+                b2 = ttk.Frame(c)
+                b2.pack(anchor="w", pady=(0, 2))
+                ttk.Button(b2, text=_("⟳  Exercer la tête (10 essais lents)"),
+                           command=self.exercer_tete).pack(side="left")
                 explication(c, _("Le ralentissement est gardé par l'appareil jusqu'à sa réinitialisation ou "
                             "son débranchement (commande gw delays --step 20000).")).pack(fill="x", anchor="w")
         if schema or autre:
@@ -2632,12 +2634,12 @@ class Application:
         lignes, absent = analyse.analyser_info(sortie)
         d = dict(lignes)
         self._afficher_info(code, sortie, sans_dialogue=True)
-        if absent or "Modèle" not in d:
+        if absent or _("Modèle") not in d:
             self._verif("appareil", "erreur", _("Appareil non trouvé. Voir « 3 · Solutions à vérifier »."))
             for cle in ("firmware", "rotation", "tete", "lecture"):
                 self._verif(cle, "saute", _("Non testé : l'appareil ne répond pas."))
             return self._fin_verif()
-        self._verif("appareil", "ok", _f('{0} — port {1}, firmware {2}.', d['Modèle'], d.get('Port', '?'), d.get('Firmware', '?')))
+        self._verif("appareil", "ok", _f('{0} — port {1}, firmware {2}.', d[_('Modèle')], d.get('Port', '?'), d.get('Firmware', '?')))
         m = re.search(r"New firmware version ([\d.]+) is available", sortie)
         self._verif_firmware_dispo = m.group(1) if m else None
         if m:
@@ -3204,8 +3206,8 @@ class Application:
         if not faites:
             return self.progression.texte()
         morceaux = [_f('{0}/{1} pistes', min(faites, total), total) if total else _f('{0} pistes', faites)]
-        for etat, sing, plur in (("relue", "relue", "relues"), ("incomplet", _("incomplète"), _("incomplètes")),
-                                 ("echec", "illisible", "illisibles")):
+        for etat, sing, plur in (("relue", _("relue"), _("relues")), ("incomplet", _("incomplète"), _("incomplètes")),
+                                 ("echec", _("illisible"), _("illisibles"))):
             n = etats.count(etat)
             if n:
                 morceaux.append(f"{n} {plur if n > 1 else sing}")

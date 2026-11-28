@@ -6,6 +6,8 @@ permettent de vérifier plus tard qu'une copie est intacte ou de la comparer à 
 base de données de préservation.
 """
 
+from . import langue
+from .langue import _, _f
 import datetime
 import hashlib
 import os
@@ -41,21 +43,23 @@ def carte_texte(etats, plage):
     elif etats:
         cyl_max, faces = max(c for c, _ign in etats), sorted({h for _ign, h in etats})
     else:
-        return ["(aucune piste n'a été traitée)"]
+        return [_("(aucune piste n'a été traitée)")]
     n = cyl_max + 1
     marge = " " * 12
     dizaines = "".join(str(c // 10 % 10) if c % 10 == 0 else " " for c in range(n))
     unites = "".join(str(c % 10) for c in range(n))
     lignes = [(marge + dizaines).rstrip(), marge + unites]
     for h in faces:
-        lignes.append(f"  Face {h} :  " + "".join(SYMBOLES.get(etats.get((c, h)), "-") for c in range(n)))
+        lignes.append(_f('  Face {0} :  ', h) + "".join(SYMBOLES.get(etats.get((c, h)), "-") for c in range(n)))
     lignes.append("")
-    lignes.append("  .  piste lue correctement      ~  lue après relecture")
-    lignes.append("  ?  incomplète (secteurs manquants)   X  illisible   -  non lue")
+    lignes.append(_("  .  piste lue correctement      ~  lue après relecture"))
+    lignes.append(_("  ?  incomplète (secteurs manquants)   X  illisible   -  non lue"))
     return lignes
 
 
 def _taille_lisible(octets):
+    if langue.LANGUE == "en":
+        return f"{octets:,} bytes"
     return f"{octets:,}".replace(",", " ") + " octets"
 
 
@@ -64,28 +68,28 @@ def rediger(infos, fichiers, etats, plage, commandes, sortie):
 
     infos : liste de (libellé, valeur) ; fichiers : liste de chemins ;
     commandes : liste de chaînes ; sortie : sortie brute de gw (lecture)."""
-    lignes = ["GreasED — rapport de lecture de disquette", "=" * 42, ""]
+    lignes = [_("GreasED — rapport de lecture de disquette"), "=" * 42, ""]
     largeur = max(len(lib) for lib, _ign in infos) if infos else 0
     for lib, val in infos:
         lignes.append(f"{lib.ljust(largeur)} : {val}")
-    lignes += ["", "Fichiers produits", "-" * 17]
+    lignes += ["", _("Fichiers produits"), "-" * 17]
     for chemin in fichiers:
         e = empreintes(chemin)
         lignes.append(os.path.basename(chemin))
         if e:
-            lignes.append(f"    Taille : {_taille_lisible(e['taille'])}")
+            lignes.append(_f('    Taille : {0}', _taille_lisible(e['taille'])))
             lignes.append(f"    CRC32  : {e['crc32']}")
             lignes.append(f"    MD5    : {e['md5']}")
             lignes.append(f"    SHA-1  : {e['sha1']}")
         else:
-            lignes.append("    (fichier absent ou illisible : empreintes non calculées)")
-    lignes += ["", "Carte des pistes", "-" * 16]
+            lignes.append(_("    (fichier absent ou illisible : empreintes non calculées)"))
+    lignes += ["", _("Carte des pistes"), "-" * 16]
     lignes += carte_texte(etats, plage)
-    lignes += ["", "Commandes exécutées", "-" * 19]
+    lignes += ["", _("Commandes exécutées"), "-" * 19]
     lignes += [f"  {c}" for c in commandes]
-    lignes += ["", "Sortie de Greaseweazle pendant la lecture (non traduite)", "-" * 56]
+    lignes += ["", _("Sortie de Greaseweazle pendant la lecture (non traduite)"), "-" * 56]
     lignes += (sortie or "(aucune)").splitlines()
-    lignes += ["", f"Rapport créé le {datetime.datetime.now():%d/%m/%Y à %H:%M:%S}."]
+    lignes += ["", _f('Rapport créé le {0:%d/%m/%Y à %H:%M:%S}.', datetime.datetime.now())]
     return "\n".join(lignes) + "\n"
 
 

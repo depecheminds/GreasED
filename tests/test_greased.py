@@ -453,7 +453,8 @@ class TestExecution(unittest.TestCase):
 class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
-    MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats")
+    MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
+               "rapport", "identification")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
@@ -464,7 +465,8 @@ class TestTraduction(unittest.TestCase):
         manquants = []
         for m in self.MODULES:
             chemin = os.path.join(RACINE, "greased", m + ".py")
-            arbre = ast.parse(open(chemin, encoding="utf-8").read())
+            with open(chemin, encoding="utf-8") as f:
+                arbre = ast.parse(f.read())
             for n in ast.walk(arbre):
                 if (isinstance(n, ast.Call) and getattr(n.func, "id", "") in ("_", "_f") and n.args
                         and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)):

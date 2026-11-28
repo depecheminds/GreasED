@@ -3,3 +3,4 @@ LISEZMOI.txt text eol=crlf
 *.ico binary
 *.png binary
 *.jpg binary
+README.txt text eol=crlf

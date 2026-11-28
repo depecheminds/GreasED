@@ -1,0 +1,48 @@
+GreasED - back up and write floppy disks with Greaseweazle
+By Emmanuel D.
+==========================================================
+
+INSTALLATION (Windows 10 / 11)
+------------------------------
+1. Extract the whole zip into a folder, for example C:\GreasED.
+   Do not run the program from inside the zip.
+2. Double-click GreasED.exe.
+
+Python does not need to be installed. The official Greaseweazle 1.23
+tools are supplied in the greaseweazle-1.23 subfolder: GreasED finds
+them by itself. Do not move gw.exe out of that folder, it needs the
+files that come with it.
+
+On first launch, Windows may show "Windows protected your PC": the
+program is not digitally signed. Click "More info", then "Run anyway".
+Some antivirus programs are also wary of packaged Python programs;
+the full source code is available on GitHub.
+
+LANGUAGE
+--------
+GreasED follows the language of Windows on first launch. Use the
+FR | EN switch at the bottom of the left column to change it.
+
+FIRST STEPS
+-----------
+1. Plug the Greaseweazle into USB, with the floppy drive powered.
+2. Insert any disk (it will not be modified).
+3. "Check the setup" page: click "Start the check".
+   All lights should be green; otherwise, the explanation is shown.
+4. "Read a disk" page: if you do not know which format to choose,
+   keep "I don't know" and the .scp type. You can convert it later.
+
+WARNING
+-------
+Writing and erasing permanently replace the content of the disk.
+Make a .scp copy of any important disk first.
+
+If something goes wrong: "Log and help" page, button
+"Copy the details of the last error". The log is also saved in the
+"journaux" folder next to GreasED.exe.
+
+LICENCES
+--------
+GreasED: MIT licence (LICENSE file).
+Greaseweazle: public domain (Unlicense), by Keir Fraser -
+https://github.com/keirf/greaseweazle (file greaseweazle-1.23\COPYING).

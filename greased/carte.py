@@ -16,7 +16,7 @@ FOND = "#0b1220"
 ATTENTE = "#1e293b"
 COULEURS = {"ok": "#22c55e", "relue": "#eab308", "partiel": "#eab308", "incomplet": "#f97316",
             "echec": "#ef4444", "fait": "#60a5fa"}
-LIBELLES = (("ok", "lue"), ("relue", "relue"), ("incomplet", _("incomplète")), ("echec", "illisible"),
+LIBELLES = (("ok", _("lue")), ("relue", _("relue")), ("incomplet", _("incomplète")), ("echec", _("illisible")),
             ("fait", _("écrite")))
 TEXTE = "#94a3b8"
 TETE = "#a5b4fc"
@@ -176,10 +176,10 @@ class CarteDisque(tk.Canvas):
                 c = int((self.R_EXT - r) / self._pas())
                 c = min(max(c, 0), self.cyl_max)
                 texte = self.details.get((c, h)) or {
-                    "ok": "lue", "relue": _("lue après relecture"), "partiel": _("relecture en cours"),
-                    "incomplet": _("incomplète"), "echec": "illisible", "fait": _("traitée")}.get(
-                    self.etats.get((c, h)), "pas encore lue")
-                if not texte.lower().startswith("piste"):
+                    "ok": _("lue"), "relue": _("lue après relecture"), "partiel": _("relecture en cours"),
+                    "incomplet": _("incomplète"), "echec": _("illisible"), "fait": _("traitée")}.get(
+                    self.etats.get((c, h)), _("pas encore lue"))
+                if not texte.lower().startswith((_("piste"), "piste")):
                     texte = _f('Piste {0}, face {1} : {2}', c, h, texte)
                 t = self.create_text(0, 0, text=texte, fill="#f8fafc", anchor="nw", font=("TkDefaultFont", 9),
                                      width=260)

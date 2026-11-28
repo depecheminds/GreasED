@@ -1457,6 +1457,1066 @@ EN = {
         "🔍  Guess the archive's format",
     '🔍  Deviner le format…':
         '🔍  Guess the format…',
+    "commande refusée par l'appareil":
+        'command refused by the device',
+    "aucun signal d'index (No Index)":
+        'no index signal (No Index)',
+    'piste 0 introuvable (Track 0 not found)':
+        'track 0 not found (Track 0 not found)',
+    'débordement du flux (Flux Overflow)':
+        'flux overflow (Flux Overflow)',
+    'manque de flux (Flux Underflow)':
+        'flux underflow (Flux Underflow)',
+    'disquette protégée en écriture':
+        'write-protected disk',
+    'aucun lecteur sélectionné':
+        'no drive selected',
+    'type de bus non indiqué':
+        'bus type not set',
+    'numéro de lecteur invalide':
+        'invalid drive number',
+    'broche invalide':
+        'invalid pin',
+    'cylindre invalide':
+        'invalid cylinder',
+    "mémoire de l'appareil insuffisante":
+        'not enough device memory',
+    'mémoire flash insuffisante':
+        'not enough flash memory',
+    "Vitesse entre {0} et {1} tours/min, soit {2} % d'écart. ":
+        'Speed between {0} and {1} rpm, a {2} % spread. ',
+    'la taille (3½", 5¼" ou 3") ne peut pas être déduite de ces mesures':
+        'the size (3½", 5¼" or 3") cannot be deduced from these measurements',
+    'simple densité (SD)':
+        'single density (SD)',
+    'double densité (DD)':
+        'double density (DD)',
+    'haute densité (HD)':
+        'high density (HD)',
+    'extra-haute densité (ED)':
+        'extra-high density (ED)',
+    'Les secteurs manquants sont regroupés : {0} secteur(s) sur chacune de {1} pistes voisines (de la piste {2} face {3} à la piste {4} face {5}), le reste de la disquette étant lu sans erreur. Deux explications possibles : une protection anti-copie volontaire, ou une petite zone abîmée de la disquette. Si une nouvelle lecture donne exactement les mêmes secteurs manquants, la protection devient plus probable ; si le résultat change, penchez pour une zone fragile (nettoyer les têtes, essayer un autre lecteur, augmenter les nouveaux essais). Dans les deux cas, conservez une archive flux .scp, qui enregistre ces pistes telles quelles.':
+        'The missing sectors are grouped together: {0} sector(s) on each of {1} neighbouring tracks (from track {2} side {3} to track {4} side {5}), the rest of the disk being read without error. Two possible explanations: deliberate copy protection, or a small damaged area of the disk. If another read gives exactly the same missing sectors, protection becomes more likely; if the result changes, lean towards a weak area (clean the heads, try another drive, increase the retries). In both cases, keep a .scp flux archive, which records these tracks as they are.',
+    'Piste {0}, face {1} : ':
+        'Track {0}, side {1}: ',
+    '{0} tours/min (un tour en {1} ms)':
+        '{0} rpm (one revolution in {1} ms)',
+    '{0} tours/min — vitesse inhabituelle (attendu : 300 ou 360). Courroie, moteur ou réglage de vitesse à vérifier.':
+        '{0} rpm — unusual speed (expected: 300 or 360). Check the belt, the motor or the speed adjustment.',
+    'Version des outils':
+        'Tools version',
+    'Modèle':
+        'Model',
+    'Microcontrôleur':
+        'Microcontroller',
+    'N° de série':
+        'Serial no.',
+    "Chargeur d'amorçage":
+        'Bootloader',
+    "« No Index » — aucun signal d'index":
+        '“No Index” — no index signal',
+    '« Track 0 not found » — piste 0 introuvable':
+        '“Track 0 not found” — track 0 cannot be found',
+    '« Flux Overflow » — débordement de flux':
+        '“Flux Overflow” — flux overflow',
+    "« Flux Underflow » — manque de flux pendant l'écriture":
+        '“Flux Underflow” — not enough flux while writing',
+    "« Verify Failure » — l'écriture n'a pas pu être vérifiée":
+        '“Verify Failure” — the write could not be verified',
+    'Disquette protégée en écriture':
+        'Write-protected disk',
+    'Appareil introuvable':
+        'Device not found',
+    'Accès au port refusé':
+        'Access to the port denied',
+    'Secteurs illisibles':
+        'Unreadable sectors',
+    'Profil inconnu':
+        'Unknown profile',
+    'Problème de firmware':
+        'Firmware problem',
+    'Pistes hors du profil':
+        'Tracks outside the profile',
+    "Causes possibles (à vérifier, ce n'est pas un diagnostic certain) :":
+        'Possible causes (to be checked, this is not a definite diagnosis):',
+    'Que faire :':
+        'What to do:',
+    '{0} / {1} pistes':
+        '{0} / {1} tracks',
+    '{0} pistes traitées':
+        '{0} tracks processed',
+    'le disque tourne à 360 tours/min (lecteur 5¼" haute densité)':
+        'the disk spins at 360 rpm (5¼" high-density drive)',
+    '{0} pistes utilisées':
+        '{0} tracks used',
+    '3½", 5¼" ou 3"':
+        '3½", 5¼" or 3"',
+    'Pas assez de mesures (disquette insérée ?).':
+        'Not enough measurements (is a disk inserted?).',
+    "Rotation irrégulière : moteur fatigué, courroie (lecteurs anciens) ou disquette qui frotte. Essayez une autre disquette ; si l'écart persiste, le moteur du lecteur est à réviser.":
+        'Irregular rotation: tired motor, belt (old drives) or a disk that rubs. Try another disk; if the spread persists, the drive motor needs servicing.',
+    "Aucune piste n'a pu être lue : voir le journal.":
+        'No track could be read: see the log.',
+    'Face {0} (tête {1}) : {2} — {3} transitions par milliseconde.':
+        'Side {0} ({1} head): {2} — {3} transitions per millisecond.',
+    "La face {0} donne nettement moins de signal que l'autre : sa tête est peut-être encrassée ou usée (nettoyage conseillé), ou cette face de la disquette est vierge ou abîmée. Refaites le test avec une disquette double face bien remplie.":
+        'Side {0} gives clearly less signal than the other: its head may be dirty or worn (cleaning recommended), or this side of the disk is blank or damaged. Repeat the test with a well-filled double-sided disk.',
+    'Lecture de {0}, {1} rotation(s) par piste.':
+        'Reading {0}, {1} revolution(s) per track.',
+    'Écriture de {0}.':
+        'Writing {0}.',
+    'Conversion de {0} vers {1}.':
+        'Converting {0} to {1}.',
+    'Effacement de {0}.':
+        'Erasing {0}.',
+    'Profil de format : {0}':
+        'Format profile: {0}',
+    'Bilan : {0} secteurs trouvés sur {1} ({2} %).':
+        'Summary: {0} of {1} sectors found ({2} %).',
+    'Toutes les pistes écrites ont été vérifiées.':
+        'All written tracks have been verified.',
+    'Échec de la commande : {0}.':
+        'Command failed: {0}.',
+    'La tête a été ramenée vers la piste 0, mais le lecteur ne signale pas y être arrivé (capteur de piste 0 muet).':
+        'The head was driven towards track 0, but the drive does not report reaching it (track 0 sensor silent).',
+    "Conseil de Greaseweazle : réinitialiser l'appareil pour recalibrer la tête.":
+        "Greaseweazle's advice: reset the device to recalibrate the head.",
+    "Conseil de Greaseweazle : si l'erreur persiste, ralentir le déplacement de la tête (bouton dans « Vérifier l'installation »).":
+        "Greaseweazle's advice: if the error persists, slow down the head movement (button in “Check the setup”).",
+    'Erreur fatale signalée par Greaseweazle (détail ci-dessous et dans la sortie brute).':
+        'Fatal error reported by Greaseweazle (details below and in the raw output).',
+    'Appareil Greaseweazle introuvable.':
+        'Greaseweazle device not found.',
+    'Profil de format « {0} » inconnu de cette version de Greaseweazle.':
+        'Format profile “{0}” is unknown to this version of Greaseweazle.',
+    'Extension de fichier « {0} » non reconnue.':
+        'File extension “{0}” not recognised.',
+    'Impossible de vérifier la piste {0}, face {1}.':
+        'Could not verify track {0}, side {1}.',
+    "{0} secteur(s) manquant(s) dans l'image source.":
+        '{0} sector(s) missing in the source image.',
+    "L'appareil est en mode mise à jour du firmware : seule la mise à jour est possible.":
+        'The device is in firmware update mode: only an update is possible.',
+    "L'appareil n'est pas en mode mise à jour du firmware.":
+        'The device is not in firmware update mode.',
+    "Le firmware {0} de l'appareil n'est pas pris en charge par ces outils : mettez-le à jour.":
+        "The device's firmware {0} is not supported by these tools: update it.",
+    'Une nouvelle version du firmware ({0}) est disponible.':
+        'A new firmware version ({0}) is available.',
+    'Téléchargement du firmware : {0}':
+        'Downloading the firmware: {0}',
+    "Mise à jour vers la version {0} en cours… Ne débranchez pas l'appareil.":
+        'Updating to version {0}… Do not unplug the device.',
+    "ÉCHEC DE LA MISE À JOUR : relancez-la sans débrancher l'appareil.":
+        'UPDATE FAILED: run it again without unplugging the device.',
+    'Mise à jour non effectuée (détail ci-dessous et dans la sortie brute).':
+        'Update not done (details below and in the raw output).',
+    "Débranchez l'appareil et retirez le cavalier de mise à jour.":
+        'Unplug the device and remove the update jumper.',
+    'Terminé.':
+        'Done.',
+    'GitHub limite temporairement les requêtes : réessayez plus tard.':
+        'GitHub is temporarily limiting requests: try again later.',
+    'Le lecteur signale {0} secteurs matériels.':
+        'The drive reports {0} hard sectors.',
+    '{0} : {1}':
+        '{0}: {1}',
+    'Mesure : {0}':
+        'Measurement: {0}',
+    'Passage de nettoyage n° {0} terminé.':
+        'Cleaning pass no. {0} finished.',
+    'Durée : {0} s':
+        'Duration: {0} s',
+    'lecteur 3½", 3" ou 5¼" double densité':
+        '3½", 3" or 5¼" double-density drive',
+    'lecteur 5¼" haute densité':
+        '5¼" high-density drive',
+    'cylindres {0}':
+        'cylinders {0}',
+    'face(s) {0}':
+        'side(s) {0}',
+    'pas de tête {0}':
+        'head step {0}',
+    'Aucune disquette dans le lecteur, ou disquette mal insérée.':
+        'No disk in the drive, or the disk is not inserted properly.',
+    'Le moteur ne tourne pas : alimentation du lecteur absente ou insuffisante.':
+        "The motor does not spin: the drive's power is missing or insufficient.",
+    'Mauvais lecteur choisi (A au lieu de B, ou bus Shugart 0/1 au lieu de A/B).':
+        'Wrong drive chosen (A instead of B, or Shugart bus 0/1 instead of A/B).',
+    'Câble nappe inversé ou mal enfiché (le fil rouge correspond à la broche 1).':
+        'Ribbon cable reversed or badly seated (the red wire is pin 1).',
+    "Insérez une disquette, vérifiez l'alimentation 5 V/12 V du lecteur.":
+        "Insert a disk, check the drive's 5 V/12 V power.",
+    "Lancez « Vérifier l'installation » : elle essaie aussi l'autre lecteur et montre le schéma de branchement (A en bout de nappe après la torsade, B au milieu).":
+        'Run “Check the setup”: it also tries the other drive and shows the connection diagram (A at the end of the ribbon after the twist, B in the middle).',
+    'Lecteur non alimenté ou mauvais lecteur sélectionné.':
+        'Drive not powered, or wrong drive selected.',
+    'Câble inversé ou mal branché.':
+        'Cable reversed or badly connected.',
+    'Capteur de piste 0 sale, tête bloquée ou mécanique grippée.':
+        'Dirty track 0 sensor, stuck head or seized mechanism.',
+    'Moteur de la tête trop lent pour la vitesse de déplacement demandée.':
+        'Head motor too slow for the requested movement speed.',
+    "Vérifiez le câblage et l'alimentation, puis la lettre de lecteur (schéma dans « Vérifier l'installation »).":
+        'Check the wiring and the power, then the drive letter (diagram in “Check the setup”).',
+    'Écoutez si la tête se déplace au lancement ; nettoyez et lubrifiez légèrement les rails si besoin.':
+        'Listen whether the head moves at start-up; clean and lightly lubricate the rails if needed.',
+    "Essayez de ralentir le déplacement de la tête (bouton dans « Vérifier l'installation »).":
+        'Try slowing down the head movement (button in “Check the setup”).',
+    "Le transfert USB n'arrive pas à suivre : câble ou concentrateur USB de mauvaise qualité.":
+        'The USB transfer cannot keep up: poor-quality USB cable or hub.',
+    'Ordinateur très chargé, ou logiciel de sécurité qui inspecte le port série.':
+        'Heavily loaded computer, or security software inspecting the serial port.',
+    "Branchez l'appareil directement sur l'ordinateur avec un câble court.":
+        'Plug the device directly into the computer with a short cable.',
+    'Fermez les programmes gourmands et réessayez.':
+        'Close resource-hungry programs and try again.',
+    "Les données n'arrivent pas assez vite à l'appareil (USB, concentrateur, charge du PC).":
+        'Data does not reach the device fast enough (USB, hub, PC load).',
+    "Branchez l'appareil directement sur l'ordinateur, sans concentrateur, et réessayez.":
+        'Plug the device directly into the computer, without a hub, and try again.',
+    'Disquette usée, rayée ou de mauvaise qualité.':
+        'Worn, scratched or poor-quality disk.',
+    "Densité inadaptée : disquette HD formatée en DD, ou l'inverse (trou de densité).":
+        'Wrong density: HD disk formatted as DD, or the other way round (density hole).',
+    'Têtes de lecture sales.':
+        'Dirty read heads.',
+    "Profil ne correspondant pas au contenu de l'image.":
+        'Profile not matching the content of the image.',
+    'Essayez une autre disquette et nettoyez les têtes.':
+        'Try another disk and clean the heads.',
+    "Activez « Effacer chaque piste avant de l'écrire » dans les options avancées.":
+        'Enable “Erase each track before writing it” in the advanced options.',
+    'La languette de protection est en position « protégée ».':
+        'The write-protect tab is in the “protected” position.',
+    'Fermez le trou de protection (3½") ou retirez l\'adhésif/ajoutez-en un selon le modèle (5¼").':
+        'Close the write-protect hole (3½") or remove/add the tab sticker depending on the model (5¼").',
+    'Greaseweazle non branché, ou câble USB uniquement destiné à la charge.':
+        'Greaseweazle not plugged in, or a charge-only USB cable.',
+    "Pilote/port non reconnu ; sous Linux, droits d'accès au port manquants (règle udev).":
+        'Driver/port not recognised; on Linux, missing access rights to the port (udev rule).',
+    'Le port est utilisé par un autre programme.':
+        'The port is used by another program.',
+    "Rebranchez l'appareil puis cliquez sur « Détecter l'appareil ».":
+        'Plug the device back in, then click “Detect the device”.',
+    'Si plusieurs appareils sont branchés, indiquez le port (ex. COM3) dans le champ prévu.':
+        'If several devices are connected, enter the port (e.g. COM3) in the field provided.',
+    "Sous Linux : l'utilisateur n'a pas le droit d'ouvrir le port (règle udev non installée).":
+        'On Linux: the user is not allowed to open the port (udev rule not installed).',
+    'Sous Windows : le port est déjà ouvert par un autre programme.':
+        'On Windows: the port is already open in another program.',
+    "Installez la règle udev indiquée dans le wiki Greaseweazle, ou fermez l'autre programme.":
+        'Install the udev rule given in the Greaseweazle wiki, or close the other program.',
+    'Disquette abîmée, moisie ou démagnétisée.':
+        'Damaged, mouldy or demagnetised disk.',
+    'Profil de format inadapté au contenu réel de la disquette.':
+        'Format profile not suited to the actual content of the disk.',
+    'Têtes sales ou mal alignées.':
+        'Dirty or misaligned heads.',
+    'Augmentez « Nouvelles tentatives » et « Repositionnements de tête ».':
+        'Increase “Retries” and “Head repositionings”.',
+    'Faites une archive flux (.scp) : elle garde tout, même les secteurs douteux, pour une analyse ultérieure.':
+        'Make a flux archive (.scp): it keeps everything, even doubtful sectors, for later analysis.',
+    "Le profil choisi n'existe pas dans la version de Greaseweazle installée.":
+        'The chosen profile does not exist in the installed version of Greaseweazle.',
+    'Cliquez sur « Actualiser » pour relire la liste des profils disponibles.':
+        'Click “Refresh” to reload the list of available profiles.',
+    'Firmware trop ancien pour ces outils, ou appareil resté en mode mise à jour.':
+        'Firmware too old for these tools, or the device stayed in update mode.',
+    'Utilisez « Mettre à jour le firmware » dans Appareil et outils.':
+        'Use “Update the firmware” in Device and tools.',
+    "La disquette ou l'image contient plus de pistes que le profil choisi n'en décrit.":
+        'The disk or image contains more tracks than the chosen profile describes.',
+    'Vérifiez le profil ; ces pistes sont souvent vides et peuvent être ignorées.':
+        'Check the profile; these tracks are often empty and can be ignored.',
+    'haute densité à 300 tours/min : disquette 3½"':
+        'high density at 300 rpm: 3½" disk',
+    'une seule face utilisée':
+        'only one side used',
+    'Rotation très régulière : moteur et disquette en bon état.':
+        'Very steady rotation: motor and disk in good condition.',
+    'Rotation un peu irrégulière mais encore acceptable. Si des lectures échouent, essayez une autre disquette (une disquette qui frotte freine le disque).':
+        'Slightly irregular rotation, but still acceptable. If reads fail, try another disk (a disk that rubs slows the spin).',
+    'piste {0} : {1}':
+        'track {0}: {1}',
+    'signal normal':
+        'normal signal',
+    'Les deux têtes lisent un signal sur toute la largeur de la disquette (pistes extérieures, milieu et intérieures).':
+        'Both heads read a signal across the whole width of the disk (outer, middle and inner tracks).',
+    '{0}/{1} secteurs lus':
+        '{0}/{1} sectors read',
+    ' (nouvelle tentative {0}.{1})':
+        ' (retry {0}.{1})',
+    'traitée.':
+        'processed.',
+    'Plus rapide':
+        'Fastest',
+    'Plus lente':
+        'Slowest',
+    'Moyenne':
+        'Average',
+    'Médiane':
+        'Median',
+    '{0} tours/min — normal pour un {1} (écart {2} %).':
+        '{0} rpm — normal for a {1} ({2} % off).',
+    'format choisi pour Amstrad CPC / PCW ou Spectrum +3, machines à disquettes 3" ; sauf si vous utilisez un lecteur 3½" ou 5¼" externe':
+        'format chosen for Amstrad CPC / PCW or Spectrum +3, machines with 3" disks; unless you are using an external 3½" or 5¼" drive',
+    'signal faible':
+        'weak signal',
+    'presque aucun signal':
+        'almost no signal',
+    'piste incomplète, {0} secteur(s) illisible(s) après les relectures.':
+        'incomplete track, {0} unreadable sector(s) after the retries.',
+    'hors du profil choisi — piste copiée sans décodage ou ignorée.':
+        'outside the chosen profile — track copied without decoding, or skipped.',
+    'écriture.':
+        'written.',
+    'flux capturé.':
+        'flux captured.',
+    'convertie en secteurs matériels.':
+        'converted into hard sectors.',
+    '5¼ ou 3':
+        '5¼ or 3',
+    'format 40 pistes (pistes 0 à {0}) en double densité : disquette 5¼" ou 3" (Amstrad), les deux tournent à 300 tours/min':
+        '40-track format (tracks 0 to {0}) in double density: 5¼" or 3" (Amstrad) disk, both spin at 300 rpm',
+    'échec de vérification, nouvelle tentative n° {0}.':
+        'verification failed, retry no. {0}.',
+    '80 pistes en double densité à 300 tours/min : presque toujours une 3½", les 5¼" 80 pistes en double densité étant rares':
+        '80 tracks in double density at 300 rpm: almost always a 3½" disk, since 80-track double-density 5¼" disks are rare',
+    '{0} probable':
+        'probably {0}',
+    'Disquette FAT (PC ou Atari ST)':
+        'FAT disk (PC or Atari ST)',
+    'secteur de démarrage AmigaDOS ({0:d} : {1})':
+        'AmigaDOS boot sector ({0:d}: {1})',
+    'démarrage en code 68000 (Atari)':
+        'boots with 68000 code (Atari)',
+    'secteur de démarrage exécutable Atari':
+        'Atari executable boot sector',
+    'démarrage en code x86 (PC)':
+        'boots with x86 code (PC)',
+    'signature « {0} »':
+        'signature “{0}”',
+    'dossier AUTO':
+        'AUTO folder',
+    'fichiers système MS-DOS':
+        'MS-DOS system files',
+    'Atari ST':
+        'Atari ST',
+    'PC (MS-DOS / Windows)':
+        'PC (MS-DOS / Windows)',
+    'système de fichiers FAT12':
+        'FAT12 file system',
+    '… ({0} éléments)':
+        '… ({0} items)',
+    'volume « {0} »':
+        'volume “{0}”',
+    'Je ne sais pas — copie universelle (recommandé en cas de doute)':
+        "I don't know — universal copy (recommended if unsure)",
+    'PC IBM et compatibles (MS-DOS, Windows)':
+        'IBM PC and compatibles (MS-DOS, Windows)',
+    'Commodore Amiga':
+        'Commodore Amiga',
+    'Atari ST, STE, Mega ST, Falcon':
+        'Atari ST, STE, Mega ST, Falcon',
+    'Atari 8 bits (400, 800, XL, XE)':
+        'Atari 8-bit (400, 800, XL, XE)',
+    'Commodore 64, 128 (lecteurs 1541, 1571, 1581)':
+        'Commodore 64, 128 (1541, 1571, 1581 drives)',
+    'Apple Macintosh':
+        'Apple Macintosh',
+    'Apple II':
+        'Apple II',
+    'Amstrad CPC, PCW':
+        'Amstrad CPC, PCW',
+    'Thomson MO5, MO6, TO7, TO8, TO9':
+        'Thomson MO5, MO6, TO7, TO8, TO9',
+    'Acorn BBC Micro, Electron, Archimedes':
+        'Acorn BBC Micro, Electron, Archimedes',
+    'Sinclair ZX Spectrum (et interfaces disque)':
+        'Sinclair ZX Spectrum (and disk interfaces)',
+    'Tandy TRS-80 Color Computer (CoCo), Dragon':
+        'Tandy TRS-80 Color Computer (CoCo), Dragon',
+    'NEC PC-98 et machines japonaises':
+        'NEC PC-98 and Japanese machines',
+    'Instruments de musique (échantillonneurs, synthétiseurs)':
+        'Musical instruments (samplers, synthesizers)',
+    'Ordinateurs professionnels et CP/M':
+        'Business computers and CP/M',
+    'Systèmes S-100 à secteurs matériels (North Star, Micropolis)':
+        'Hard-sectored S-100 systems (North Star, Micropolis)',
+    'Luxor ABC (ABC 80, 800, 802, 806…)':
+        'Luxor ABC (ABC 80, 800, 802, 806…)',
+    'Flux brut à débit fixe (usage avancé)':
+        'Raw flux at a fixed bit rate (advanced use)',
+    'Liste complète des profils (experts)':
+        'Full list of profiles (experts)',
+    'Copie flux brute, sans profil':
+        'Raw flux copy, no profile',
+    'toutes machines':
+        'any machine',
+    'tout type de disquette':
+        'any kind of disk',
+    "Enregistre le signal magnétique tel quel. Rien n'est perdu : vous pourrez ensuite convertir le fichier .scp quand vous aurez identifié le format.":
+        'Records the magnetic signal as it is. Nothing is lost: you can convert the .scp file later, once you have identified the format.',
+    'Détection automatique (disquettes de type PC)':
+        'Automatic detection (PC-type disks)',
+    'PC et machines utilisant le même codage (MFM/FM standard)':
+        'PC and machines using the same encoding (standard MFM/FM)',
+    'géométrie détectée piste par piste':
+        'geometry detected track by track',
+    'Greaseweazle examine chaque piste et retrouve seul le nombre et la taille des secteurs. Fonctionne en lecture seulement, vers une image .imd.':
+        'Greaseweazle examines each track and finds the number and size of the sectors by itself. Works for reading only, to an .imd image.',
+    '{0} haute densité (HD) — 1,44 Mo':
+        '{0} high density (HD) — 1.44 MB',
+    'PC à partir de la fin des années 1980, PS/2, Macintosh (disquettes HD)':
+        'PCs from the late 1980s onwards, PS/2, Macintosh (HD disks)',
+    '{0} HD, double face':
+        '{0} HD, double-sided',
+    'Logo « HD » et deux trous carrés en bas de la disquette. Le format le plus courant.':
+        '“HD” logo and two square holes at the bottom of the disk. The most common format.',
+    '{0} double densité (DD) — 720 Ko':
+        '{0} double density (DD) — 720 KB',
+    'premiers PC à lecteur 3½" (IBM PC Convertible, PS/2 modèle 30…)':
+        'early PCs with a 3½" drive (IBM PC Convertible, PS/2 model 30…)',
+    '{0} DD, double face':
+        '{0} DD, double-sided',
+    'Un seul trou carré en bas (celui de protection en écriture), souvent marqué « DD » ou « 2DD ».':
+        'A single square hole at the bottom (the write-protect one), often marked “DD” or “2DD”.',
+    '{0} DMF — 1,68 Mo':
+        '{0} DMF — 1.68 MB',
+    "disquettes d'installation Microsoft (Windows 95, Office…)":
+        'Microsoft installation disks (Windows 95, Office…)',
+    '{0} HD formatée avec 21 secteurs par piste':
+        '{0} HD formatted with 21 sectors per track',
+    "Disquettes d'origine Microsoft qui contiennent plus que 1,44 Mo.":
+        'Original Microsoft disks holding more than 1.44 MB.',
+    '{0} extra-haute densité (ED) — 2,88 Mo':
+        '{0} extra-high density (ED) — 2.88 MB',
+    "rares PC et stations équipés d'un lecteur ED":
+        'rare PCs and workstations with an ED drive',
+    'Marquage « ED » ; nécessite un lecteur ED.':
+        '“ED” marking; requires an ED drive.',
+    '{0} haute densité — 1,2 Mo':
+        '{0} high density — 1.2 MB',
+    'PC AT (286) et compatibles':
+        'PC AT (286) and compatibles',
+    'Disquette souple 5¼" sans anneau de renfort au centre, marquée « HD » ou « 1.2MB ».':
+        'Floppy 5¼" disk without a reinforcing ring in the centre, marked “HD” or “1.2MB”.',
+    '{0} double densité — 360 Ko':
+        '{0} double density — 360 KB',
+    'IBM PC, PC XT et compatibles':
+        'IBM PC, PC XT and compatibles',
+    '{0} DD, double face, 40 pistes':
+        '{0} DD, double-sided, 40 tracks',
+    'Disquette souple 5¼", souvent avec anneau de renfort au centre, marquée « DS/DD ».':
+        'Floppy 5¼" disk, often with a reinforcing ring in the centre, marked “DS/DD”.',
+    '{0} — 800 Ko (10 secteurs par piste)':
+        '{0} — 800 KB (10 sectors per track)',
+    "PC avec formatage étendu ; aussi utilisé par le SAM Coupé et l'interface +D (images .mgt)":
+        'PC with extended formatting; also used by the SAM Coupé and the +D interface (.mgt images)',
+    'Disquettes DD formatées avec 10 secteurs au lieu de 9.':
+        'DD disks formatted with 10 sectors instead of 9.',
+    '{0} — 320 Ko (DOS 1.1)':
+        '{0} — 320 KB (DOS 1.1)',
+    'tout premiers PC (MS-DOS 1.x)':
+        'the very first PCs (MS-DOS 1.x)',
+    '{0} double face, 8 secteurs par piste':
+        '{0} double-sided, 8 sectors per track',
+    'Disquettes du tout début des années 1980.':
+        'Disks from the very early 1980s.',
+    '{0} simple face — 180 Ko':
+        '{0} single-sided — 180 KB',
+    'premiers PC à lecteur simple face':
+        'early PCs with a single-sided drive',
+    '{0} simple face, 9 secteurs':
+        '{0} single-sided, 9 sectors',
+    'Disquettes marquées « SS/DD ».':
+        'Disks marked “SS/DD”.',
+    '{0} simple face — 160 Ko (DOS 1.0)':
+        '{0} single-sided — 160 KB (DOS 1.0)',
+    "IBM PC d'origine (1981)":
+        'the original IBM PC (1981)',
+    '{0} simple face, 8 secteurs':
+        '{0} single-sided, 8 sectors',
+    'Les toutes premières disquettes PC.':
+        'The very first PC disks.',
+    'Double densité — 880 Ko':
+        'Double density — 880 KB',
+    'tous les Amiga (A500, A600, A1200, A2000, A3000, A4000…)':
+        'all Amigas (A500, A600, A1200, A2000, A3000, A4000…)',
+    'Le format Amiga standard : presque toutes les disquettes de jeux et de logiciels.':
+        'The standard Amiga format: almost all game and software disks.',
+    'Haute densité — 1,76 Mo':
+        'High density — 1.76 MB',
+    "Amiga équipés d'un lecteur HD (A4000, A3000 récents, ou lecteur HD ajouté)":
+        'Amigas with an HD drive (A4000, later A3000, or an added HD drive)',
+    'Disquette HD (deux trous) formatée sur un Amiga à lecteur HD.':
+        'HD disk (two holes) formatted on an Amiga with an HD drive.',
+    'Double face — 720 Ko (1040 ST, STE, Mega ST, Falcon… le plus courant)':
+        'Double-sided — 720 KB (1040 ST, STE, Mega ST, Falcon… the most common)',
+    '520 STF/STFM à lecteur double face, 1040 ST, STE, Mega ST, Falcon':
+        '520 STF/STFM with a double-sided drive, 1040 ST, STE, Mega ST, Falcon',
+    'La majorité des disquettes Atari ST formatées sur un lecteur double face.':
+        'Most Atari ST disks formatted on a double-sided drive.',
+    'Simple face — 360 Ko (premiers 520 ST / 520 STF, jeux compatibles)':
+        'Single-sided — 360 KB (early 520 ST / 520 STF, compatible games)',
+    'premiers 520 ST et 520 STF (lecteur simple face, SF354 externe…)':
+        'early 520 ST and 520 STF (single-sided drive, external SF354…)',
+    '{0} DD, une seule face utilisée':
+        '{0} DD, only one side used',
+    'Beaucoup de jeux étaient livrés en simple face pour fonctionner sur tous les ST. Si une copie en 720 Ko signale une face vide, choisissez celui-ci.':
+        'Many games were shipped single-sided so they would work on every ST. If a 720 KB copy reports an empty side, choose this one.',
+    'Double face, 10 secteurs — 800 Ko':
+        'Double-sided, 10 sectors — 800 KB',
+    'tous les ST (formatage étendu par un utilitaire)':
+        'all STs (extended formatting with a utility)',
+    '{0} DD, double face, 10 secteurs par piste':
+        '{0} DD, double-sided, 10 sectors per track',
+    'Disquettes formatées avec un utilitaire pour gagner de la place.':
+        'Disks formatted with a utility to gain space.',
+    'Simple face, 10 secteurs — 400 Ko':
+        'Single-sided, 10 sectors — 400 KB',
+    'tous les ST (formatage étendu)':
+        'all STs (extended formatting)',
+    '{0} DD, simple face, 10 secteurs':
+        '{0} DD, single-sided, 10 sectors',
+    'Variante simple face du format 10 secteurs.':
+        'Single-sided variant of the 10-sector format.',
+    'Double face, 11 secteurs — 880 Ko':
+        'Double-sided, 11 sectors — 880 KB',
+    'tous les ST (formatage à haute capacité)':
+        'all STs (high-capacity formatting)',
+    '{0} DD, double face, 11 secteurs':
+        '{0} DD, double-sided, 11 sectors',
+    'Format très compact, moins fiable sur certains lecteurs.':
+        'Very compact format, less reliable on some drives.',
+    'Simple face, 11 secteurs — 440 Ko':
+        'Single-sided, 11 sectors — 440 KB',
+    '{0} DD, simple face, 11 secteurs':
+        '{0} DD, single-sided, 11 sectors',
+    'Variante simple face du format 11 secteurs.':
+        'Single-sided variant of the 11-sector format.',
+    'Simple densité — 90 Ko':
+        'Single density — 90 KB',
+    'lecteur Atari 810 (et compatibles)':
+        'Atari 810 drive (and compatibles)',
+    '{0} simple face, simple densité':
+        '{0} single-sided, single density',
+    "Le format d'origine des Atari 8 bits.":
+        'The original Atari 8-bit format.',
+    'Densité « enhanced » — 130 Ko':
+        '“Enhanced” density — 130 KB',
+    'lecteur Atari 1050':
+        'Atari 1050 drive',
+    '{0} simple face, densité intermédiaire':
+        '{0} single-sided, intermediate density',
+    'Format propre au lecteur 1050.':
+        'Format specific to the 1050 drive.',
+    '{0} simple face — 170 Ko (lecteur 1541)':
+        '{0} single-sided — 170 KB (1541 drive)',
+    'Commodore 64, VIC-20, C128 avec lecteur 1541':
+        'Commodore 64, VIC-20, C128 with a 1541 drive',
+    '{0} simple face, codage GCR Commodore':
+        '{0} single-sided, Commodore GCR encoding',
+    "La quasi-totalité des disquettes C64. Les disquettes standard utilisent 35 pistes (170 Ko) ; le profil lit jusqu'à 40 pistes pour les disquettes étendues.":
+        'Almost all C64 disks. Standard disks use 35 tracks (170 KB); the profile reads up to 40 tracks for extended disks.',
+    '{0} double face — 340 Ko (lecteur 1571)':
+        '{0} double-sided — 340 KB (1571 drive)',
+    'Commodore 128 avec lecteur 1571':
+        'Commodore 128 with a 1571 drive',
+    '{0} double face, codage GCR':
+        '{0} double-sided, GCR encoding',
+    'Disquettes formatées en double face sur un 1571.':
+        'Disks formatted double-sided on a 1571.',
+    '{0} — 800 Ko (lecteur 1581)':
+        '{0} — 800 KB (1581 drive)',
+    'C64 / C128 avec lecteur 1581':
+        'C64 / C128 with a 1581 drive',
+    'Les disquettes 3½" Commodore.':
+        'The Commodore 3½" disks.',
+    'CMD FD-2000, {0} DD — 800 Ko':
+        'CMD FD-2000, {0} DD — 800 KB',
+    'lecteur CMD FD-2000':
+        'CMD FD-2000 drive',
+    'Disquettes du lecteur CMD FD-2000 en double densité.':
+        'CMD FD-2000 disks in double density.',
+    'CMD FD-2000, {0} HD — 1,6 Mo':
+        'CMD FD-2000, {0} HD — 1.6 MB',
+    'Disquettes du lecteur CMD FD-2000 en haute densité.':
+        'CMD FD-2000 disks in high density.',
+    'CMD FD-4000, {0} ED — 3,2 Mo':
+        'CMD FD-4000, {0} ED — 3.2 MB',
+    'lecteur CMD FD-4000':
+        'CMD FD-4000 drive',
+    'Nécessite un lecteur ED.':
+        'Requires an ED drive.',
+    'Haute densité — 1,44 Mo (Mac à lecteur SuperDrive)':
+        'High density — 1.44 MB (Macs with a SuperDrive)',
+    'Mac à lecteur SuperDrive : SE/30, Classic, LC, IIsi et suivants, PowerBook, iMac à lecteur externe':
+        'Macs with a SuperDrive: SE/30, Classic, LC, IIsi and later, PowerBook, iMac with an external drive',
+    '{0} HD, double face, codage MFM (le même que sur PC)':
+        '{0} HD, double-sided, MFM encoding (the same as on PC)',
+    'Logo « HD » et deux trous en bas. Le profil est celui des PC : seul le système de fichiers (HFS) diffère, ce qui ne change rien pour la copie.':
+        '“HD” logo and two holes at the bottom. The profile is the PC one: only the file system (HFS) differs, which changes nothing for copying.',
+    'Double face — 800 Ko (Mac 512Ke, Plus, SE, II, Classic, LC…)':
+        'Double-sided — 800 KB (Mac 512Ke, Plus, SE, II, Classic, LC…)',
+    'Macintosh 512Ke, Plus, SE, II, et tous les Mac à lecteur SuperDrive (SE/30, Classic, LC, IIsi, premiers PowerBook…), qui lisent et écrivent aussi ce format':
+        'Macintosh 512Ke, Plus, SE, II, and every Mac with a SuperDrive (SE/30, Classic, LC, IIsi, early PowerBooks…), which also read and write this format',
+    '{0} DD, double face, codage GCR Apple':
+        '{0} DD, double-sided, Apple GCR encoding',
+    'Disquettes DD formatées sur Mac. Les disquettes HD 1,44 Mo du Mac se lisent avec le profil PC « 1,44 Mo ».':
+        'DD disks formatted on a Mac. 1.44 MB Mac HD disks are read with the PC “1.44 MB” profile.',
+    'Simple face — 400 Ko (Macintosh 128K, 512K)':
+        'Single-sided — 400 KB (Macintosh 128K, 512K)',
+    'Macintosh 128K et 512K ; ces disquettes restent lisibles par les lecteurs 800 Ko et SuperDrive':
+        'Macintosh 128K and 512K; these disks remain readable by 800 KB and SuperDrive drives',
+    '{0} DD, simple face, codage GCR Apple':
+        '{0} DD, single-sided, Apple GCR encoding',
+    'Les toutes premières disquettes Mac (1984-1986).':
+        'The very first Mac disks (1984-1986).',
+    'DOS 3.3 — 140 Ko':
+        'DOS 3.3 — 140 KB',
+    'Apple II, II+, IIe, IIc':
+        'Apple II, II+, IIe, IIc',
+    '{0} simple face, 16 secteurs':
+        '{0} single-sided, 16 sectors',
+    'Disquettes Apple DOS 3.3 (la plupart des jeux).':
+        'Apple DOS 3.3 disks (most games).',
+    'ProDOS — 140 Ko':
+        'ProDOS — 140 KB',
+    'Apple IIe, IIc, IIgs':
+        'Apple IIe, IIc, IIgs',
+    'Disquettes ProDOS.':
+        'ProDOS disks.',
+    'Ordre physique des secteurs — 140 Ko':
+        'Physical sector order — 140 KB',
+    'Apple II (usage avancé)':
+        'Apple II (advanced use)',
+    '{0} simple face':
+        '{0} single-sided',
+    'Sans hypothèse sur le système de fichiers.':
+        'No assumption about the file system.',
+    'Pas de profil dédié — copie flux brute':
+        'No dedicated profile — raw flux copy',
+    'Amstrad CPC 464/664/6128, PCW':
+        'Amstrad CPC 464/664/6128, PCW',
+    '3" (ou 3½" sur lecteur externe)':
+        '3" (or 3½" with an external drive)',
+    'Greaseweazle n\'a pas de profil Amstrad. Faites une archive .scp ; elle pourra être convertie avec d\'autres outils (par exemple vers .dsk). Les disquettes 3" nécessitent un lecteur 3" (connecteur Amstrad 26 broches : un adaptateur vers 34 broches est nécessaire). Une face par lecture : retournez la disquette pour la face B.':
+        'Greaseweazle has no Amstrad profile. Make a .scp archive; it can be converted with other tools (for example to .dsk). 3" disks need a 3" drive (26-pin Amstrad connector: an adapter to 34 pins is required). One side per read: turn the disk over for side B.',
+    'Double face — 720 Ko (MSX2, MSX2+, turbo R)':
+        'Double-sided — 720 KB (MSX2, MSX2+, turbo R)',
+    'MSX2, MSX2+, MSX turbo R, et MSX1 à lecteur double face':
+        'MSX2, MSX2+, MSX turbo R, and MSX1 with a double-sided drive',
+    'Le format MSX le plus courant.':
+        'The most common MSX format.',
+    'Simple face — 360 Ko (MSX1 à lecteur simple face)':
+        'Single-sided — 360 KB (MSX1 with a single-sided drive)',
+    'MSX1 à lecteur simple face':
+        'MSX1 with a single-sided drive',
+    '{0} DD, simple face':
+        '{0} DD, single-sided',
+    'Premiers lecteurs MSX simple face.':
+        'Early single-sided MSX drives.',
+    '{0} double face — 320 Ko':
+        '{0} double-sided — 320 KB',
+    'MSX à lecteur 5¼" (rare)':
+        'MSX with a 5¼" drive (rare)',
+    '{0} double face, 40 pistes':
+        '{0} double-sided, 40 tracks',
+    'Peu courant.':
+        'Uncommon.',
+    '{0} simple face — 160 Ko':
+        '{0} single-sided — 160 KB',
+    '{0} simple face, 40 pistes':
+        '{0} single-sided, 40 tracks',
+    '{0} simple face — 320 Ko (le plus courant)':
+        '{0} single-sided — 320 KB (the most common)',
+    'Thomson à lecteur 3½"':
+        'Thomson with a 3½" drive',
+    '{0} DD, simple face, 16 secteurs de 256 octets':
+        '{0} DD, single-sided, 16 sectors of 256 bytes',
+    'Format le plus répandu chez Thomson.':
+        'The most widespread Thomson format.',
+    '{0} double face — 640 Ko':
+        '{0} double-sided — 640 KB',
+    'Thomson à lecteur 3½" double face':
+        'Thomson with a double-sided 3½" drive',
+    'Les deux faces utilisées.':
+        'Both sides used.',
+    'Thomson à lecteur 5¼"':
+        'Thomson with a 5¼" drive',
+    'Disquettes 5¼" double densité.':
+        'Double-density 5¼" disks.',
+    'Thomson à lecteur 5¼" double face':
+        'Thomson with a double-sided 5¼" drive',
+    '{0} simple densité — 80 Ko':
+        '{0} single density — 80 KB',
+    'anciens contrôleurs Thomson simple densité':
+        'early single-density Thomson controllers',
+    '{0} simple face, simple densité (FM)':
+        '{0} single-sided, single density (FM)',
+    'Format ancien et rare.':
+        'Old and rare format.',
+    'DFS simple face 40 pistes — 100 Ko':
+        'DFS single-sided 40 tracks — 100 KB',
+    'BBC Micro (DFS)':
+        'BBC Micro (DFS)',
+    'Le format BBC Micro le plus courant.':
+        'The most common BBC Micro format.',
+    'DFS double face 40 pistes — 200 Ko':
+        'DFS double-sided 40 tracks — 200 KB',
+    '{0} double face':
+        '{0} double-sided',
+    'DFS simple face 80 pistes — 200 Ko':
+        'DFS single-sided 80 tracks — 200 KB',
+    '{0} simple face, 80 pistes':
+        '{0} single-sided, 80 tracks',
+    'DFS double face 80 pistes — 400 Ko':
+        'DFS double-sided 80 tracks — 400 KB',
+    '{0} double face, 80 pistes':
+        '{0} double-sided, 80 tracks',
+    'ADFS S — 160 Ko':
+        'ADFS S — 160 KB',
+    'BBC Master, Electron (ADFS)':
+        'BBC Master, Electron (ADFS)',
+    'simple face, 40 pistes':
+        'single-sided, 40 tracks',
+    'ADFS M — 320 Ko':
+        'ADFS M — 320 KB',
+    'simple face, 80 pistes':
+        'single-sided, 80 tracks',
+    'ADFS L — 640 Ko':
+        'ADFS L — 640 KB',
+    'BBC Master, Archimedes (ADFS)':
+        'BBC Master, Archimedes (ADFS)',
+    'double face, 80 pistes':
+        'double-sided, 80 tracks',
+    'ADFS D/E — 800 Ko':
+        'ADFS D/E — 800 KB',
+    'Archimedes, Risc PC':
+        'Archimedes, Risc PC',
+    'ADFS F — 1,6 Mo':
+        'ADFS F — 1.6 MB',
+    'Archimedes et Risc PC à lecteur HD':
+        'Archimedes and Risc PC with an HD drive',
+    'Spectrum +3, disquette 3" — 180 Ko':
+        'Spectrum +3, 3" disk — 180 KB',
+    'ZX Spectrum +3 (lecteur 3" intégré)':
+        'ZX Spectrum +3 (built-in 3" drive)',
+    '3" simple face, 40 pistes':
+        '3" single-sided, 40 tracks',
+    'Les disquettes 3" nécessitent un lecteur 3" adapté.':
+        '3" disks need a suitable 3" drive.',
+    'Spectrum +3, lecteur externe double face — 720 Ko':
+        'Spectrum +3, external double-sided drive — 720 KB',
+    'ZX Spectrum +3':
+        'ZX Spectrum +3',
+    'TR-DOS / Beta Disk — 640 Ko (Pentagon, Scorpion)':
+        'TR-DOS / Beta Disk — 640 KB (Pentagon, Scorpion)',
+    'Spectrum avec Beta Disk, Pentagon, Scorpion':
+        'Spectrum with Beta Disk, Pentagon, Scorpion',
+    'DISCiPLE / +D — 780 Ko':
+        'DISCiPLE / +D — 780 KB',
+    'Spectrum avec interface DISCiPLE ou +D':
+        'Spectrum with a DISCiPLE or +D interface',
+    'Opus Discovery — double face 80 pistes':
+        'Opus Discovery — double-sided 80 tracks',
+    'Spectrum avec Opus Discovery':
+        'Spectrum with Opus Discovery',
+    'Opus Discovery — simple face 40 pistes':
+        'Opus Discovery — single-sided 40 tracks',
+    'Kempston — double face 80 pistes':
+        'Kempston — double-sided 80 tracks',
+    'Spectrum avec interface Kempston':
+        'Spectrum with a Kempston interface',
+    'Kempston — simple face 40 pistes':
+        'Kempston — single-sided 40 tracks',
+    'Watford — double face 80 pistes':
+        'Watford — double-sided 80 tracks',
+    'Spectrum avec interface Watford':
+        'Spectrum with a Watford interface',
+    'Watford — simple face 40 pistes':
+        'Watford — single-sided 40 tracks',
+    'Rocky — double face 80 pistes':
+        'Rocky — double-sided 80 tracks',
+    'Spectrum avec interface Rocky':
+        'Spectrum with a Rocky interface',
+    'Rocky — simple face 40 pistes':
+        'Rocky — single-sided 40 tracks',
+    'Turbodrive — double face 80 pistes':
+        'Turbodrive — double-sided 80 tracks',
+    'Spectrum avec Turbodrive':
+        'Spectrum with Turbodrive',
+    'Turbodrive — double face 40 pistes':
+        'Turbodrive — double-sided 40 tracks',
+    'FDD 3000 — double face 80 pistes':
+        'FDD 3000 — double-sided 80 tracks',
+    'Spectrum avec FDD 3000':
+        'Spectrum with FDD 3000',
+    'FDD 3000 — simple face 40 pistes':
+        'FDD 3000 — single-sided 40 tracks',
+    'Quorum — double face 80 pistes':
+        'Quorum — double-sided 80 tracks',
+    'Quorum (compatible Spectrum)':
+        'Quorum (Spectrum compatible)',
+    'D80 — double face 80 pistes':
+        'D80 — double-sided 80 tracks',
+    'Spectrum avec interface D80':
+        'Spectrum with a D80 interface',
+    'CoCo Disk BASIC — 35 pistes':
+        'CoCo Disk BASIC — 35 tracks',
+    'Tandy Color Computer 1, 2, 3':
+        'Tandy Color Computer 1, 2, 3',
+    'Le format standard du CoCo.':
+        'The standard CoCo format.',
+    'CoCo Disk BASIC — 40 pistes':
+        'CoCo Disk BASIC — 40 tracks',
+    'Tandy Color Computer':
+        'Tandy Color Computer',
+    'CoCo OS-9 — simple face 40 pistes':
+        'CoCo OS-9 — single-sided 40 tracks',
+    'Tandy Color Computer sous OS-9':
+        'Tandy Color Computer running OS-9',
+    'CoCo OS-9 — double face 40 pistes':
+        'CoCo OS-9 — double-sided 40 tracks',
+    'CoCo OS-9 — simple face 80 pistes':
+        'CoCo OS-9 — single-sided 80 tracks',
+    'CoCo OS-9 — double face 80 pistes':
+        'CoCo OS-9 — double-sided 80 tracks',
+    'DragonDOS — simple face 40 pistes (le plus courant)':
+        'DragonDOS — single-sided 40 tracks (the most common)',
+    'Dragon 32 / 64 sous DragonDOS':
+        'Dragon 32 / 64 running DragonDOS',
+    'DragonDOS — double face 40 pistes':
+        'DragonDOS — double-sided 40 tracks',
+    'DragonDOS — simple face 80 pistes':
+        'DragonDOS — single-sided 80 tracks',
+    'DragonDOS — double face 80 pistes':
+        'DragonDOS — double-sided 80 tracks',
+    '2HD — 1,2 Mo':
+        '2HD — 1.2 MB',
+    'haute densité, 77 cylindres':
+        'high density, 77 cylinders',
+    'Le format PC-98 le plus courant.':
+        'The most common PC-98 format.',
+    '2DD — 640 Ko':
+        '2DD — 640 KB',
+    'double densité, 80 cylindres':
+        'double density, 80 cylinders',
+    '2D — 320 Ko':
+        '2D — 320 KB',
+    'double densité, 40 cylindres':
+        'double density, 40 cylinders',
+    'N88-BASIC, haute densité':
+        'N88-BASIC, high density',
+    'Sega SC-3000 avec SF-7000':
+        'Sega SC-3000 with SF-7000',
+    'Akai — double densité, 800 Ko':
+        'Akai — double density, 800 KB',
+    'échantillonneurs Akai à lecteur DD':
+        'Akai samplers with a DD drive',
+    'Akai — haute densité, 1,6 Mo':
+        'Akai — high density, 1.6 MB',
+    'échantillonneurs Akai à lecteur HD':
+        'Akai samplers with an HD drive',
+    'Ensoniq — double densité, 800 Ko':
+        'Ensoniq — double density, 800 KB',
+    'Ensoniq à lecteur DD':
+        'Ensoniq with a DD drive',
+    'Ensoniq — haute densité, 1,6 Mo':
+        'Ensoniq — high density, 1.6 MB',
+    'Ensoniq à lecteur HD':
+        'Ensoniq with an HD drive',
+    'Ensoniq Mirage':
+        'Ensoniq Mirage',
+    'General Music S2 / S3':
+        'General Music S2 / S3',
+    'General Music S2, S3':
+        'General Music S2, S3',
+    'Sequential Prophet':
+        'Sequential Prophet',
+    'Sequential Circuits Prophet':
+        'Sequential Circuits Prophet',
+    'Kaypro — simple face, 200 Ko':
+        'Kaypro — single-sided, 200 KB',
+    'Kaypro — double face, 400 Ko':
+        'Kaypro — double-sided, 400 KB',
+    'Kaypro — double face, 800 Ko':
+        'Kaypro — double-sided, 800 KB',
+    'Epson QX-10 — 396 Ko (le plus courant)':
+        'Epson QX-10 — 396 KB (the most common)',
+    'Epson QX-10':
+        'Epson QX-10',
+    "Epson QX-10 — 320 Ko (format d'origine)":
+        'Epson QX-10 — 320 KB (original format)',
+    'Epson QX-10 — 400 Ko (CP/M Plus)':
+        'Epson QX-10 — 400 KB (CP/M Plus)',
+    'Epson QX-10 — 399 Ko':
+        'Epson QX-10 — 399 KB',
+    'Epson QX-10 — disquettes de jeux autoamorçables':
+        'Epson QX-10 — self-booting game disks',
+    'Epson QX-10 — Logo Professor':
+        'Epson QX-10 — Logo Professor',
+    'Osborne 1 — double densité':
+        'Osborne 1 — double density',
+    'Osborne 1':
+        'Osborne 1',
+    'Osborne 1 — simple densité':
+        'Osborne 1 — single density',
+    'FLEX — double face':
+        'FLEX — double-sided',
+    'ordinateurs 6809 sous TSC FLEX (SWTPC…)':
+        '6809 computers running TSC FLEX (SWTPC…)',
+    'FLEX — simple face':
+        'FLEX — single-sided',
+    'Xerox 860 — double face':
+        'Xerox 860 — double-sided',
+    'Xerox 860':
+        'Xerox 860',
+    'Xerox 860 — simple face':
+        'Xerox 860 — single-sided',
+    'Olivetti M20':
+        'Olivetti M20',
+    'DEC PDP-11 / VAX avec lecteur RX01':
+        'DEC PDP-11 / VAX with an RX01 drive',
+    '8" simple face':
+        '8" single-sided',
+    'DEC PDP-11 / VAX avec lecteur RX02':
+        'DEC PDP-11 / VAX with an RX02 drive',
+    'Eagle — simple face, 400 Ko':
+        'Eagle — single-sided, 400 KB',
+    'Eagle Computer':
+        'Eagle Computer',
+    'Eagle — double face, 800 Ko':
+        'Eagle — double-sided, 800 KB',
+    'calculateurs et ordinateurs HP série 9800 avec lecteur HP 9885':
+        'HP 9800 series calculators and computers with an HP 9885 drive',
+    '8" simple face, codage M²FM propre à HP':
+        '8" single-sided, HP\'s own M²FM encoding',
+    'ordinateurs HP avec lecteur HP 9895 ou 7902':
+        'HP computers with an HP 9895 or 7902 drive',
+    '8" double face, codage M²FM propre à HP':
+        '8" double-sided, HP\'s own M²FM encoding',
+    'Data General':
+        'Data General',
+    'mini-ordinateurs Data General':
+        'Data General minicomputers',
+    '8", 77 cylindres':
+        '8", 77 cylinders',
+    'IMS MM/1 (OS-9/68K) — variante 32':
+        'IMS MM/1 (OS-9/68K) — variant 32',
+    'IMS MM/1 (OS-9/68K) — variante 33':
+        'IMS MM/1 (OS-9/68K) — variant 33',
+    'IMS MM/1 (OS-9/68K) — variante 36':
+        'IMS MM/1 (OS-9/68K) — variant 36',
+    'IMS MM/1 (OS-9/68K) — variante 37':
+        'IMS MM/1 (OS-9/68K) — variant 37',
+    'North Star — simple densité, simple face':
+        'North Star — single density, single-sided',
+    'North Star Horizon et systèmes S-100 North Star':
+        'North Star Horizon and North Star S-100 systems',
+    "{0} à 10 secteurs matériels (trous d'index)":
+        '{0} with 10 hard sectors (index holes)',
+    'Disquettes « hard-sectored » : un trou par secteur.':
+        '“Hard-sectored” disks: one hole per sector.',
+    'North Star — simple densité, double face':
+        'North Star — single density, double-sided',
+    'North Star Horizon et systèmes S-100':
+        'North Star Horizon and S-100 systems',
+    '{0} à secteurs matériels':
+        '{0} with hard sectors',
+    'North Star — double densité, simple face':
+        'North Star — double density, single-sided',
+    'North Star — double densité, double face':
+        'North Star — double density, double-sided',
+    'Micropolis 48 tpi — simple face':
+        'Micropolis 48 tpi — single-sided',
+    'systèmes à lecteur Micropolis (Vector Graphic…)':
+        'systems with a Micropolis drive (Vector Graphic…)',
+    '{0} à 16 secteurs matériels, 48 pistes par pouce':
+        '{0} with 16 hard sectors, 48 tracks per inch',
+    'Disquettes « hard-sectored ».':
+        '“Hard-sectored” disks.',
+    'Micropolis 48 tpi — double face':
+        'Micropolis 48 tpi — double-sided',
+    'systèmes à lecteur Micropolis':
+        'systems with a Micropolis drive',
+    'Micropolis 100 tpi — simple face':
+        'Micropolis 100 tpi — single-sided',
+    '{0} à secteurs matériels, 100 pistes par pouce':
+        '{0} with hard sectors, 100 tracks per inch',
+    'Micropolis 100 tpi — double face':
+        'Micropolis 100 tpi — double-sided',
+    'Micropolis 48 tpi — simple face, variante 275':
+        'Micropolis 48 tpi — single-sided, variant 275',
+    'Micropolis 48 tpi — double face, variante 275':
+        'Micropolis 48 tpi — double-sided, variant 275',
+    'Micropolis 100 tpi — simple face, variante 275':
+        'Micropolis 100 tpi — single-sided, variant 275',
+    'Micropolis 100 tpi — double face, variante 275':
+        'Micropolis 100 tpi — double-sided, variant 275',
+    'Luxor — 80 Ko, simple densité':
+        'Luxor — 80 KB, single density',
+    'Luxor ABC':
+        'Luxor ABC',
+    'Luxor — 160 Ko':
+        'Luxor — 160 KB',
+    'Luxor — 320 Ko':
+        'Luxor — 320 KB',
+    'Luxor — 640 Ko':
+        'Luxor — 640 KB',
+    'Luxor 1000 — données':
+        'Luxor 1000 — data',
+    'Luxor ABC (système 1000)':
+        'Luxor ABC (1000 system)',
+    'Luxor 1000 — programmes':
+        'Luxor 1000 — programs',
+    'Luxor 1000 — ABCnet':
+        'Luxor 1000 — ABCnet',
+    'Luxor ABC (réseau ABCnet)':
+        'Luxor ABC (ABCnet network)',
+    'Débit 250 kbit/s (double densité)':
+        'Rate 250 kbit/s (double density)',
+    'toutes machines DD':
+        'any DD machine',
+    'Capture le flux en indiquant le débit de la double densité.':
+        'Captures the flux, specifying the double-density bit rate.',
+    'Débit 500 kbit/s (haute densité)':
+        'Rate 500 kbit/s (high density)',
+    'toutes machines HD':
+        'any HD machine',
+    'Capture le flux en indiquant le débit de la haute densité.':
+        'Captures the flux, specifying the high-density bit rate.',
+    'Débit 125 kbit/s (simple densité)':
+        'Rate 125 kbit/s (single density)',
+    'machines en simple densité (FM)':
+        'single-density (FM) machines',
+    '  .  piste lue correctement      ~  lue après relecture':
+        '  .  track read correctly      ~  read after a retry',
+    '  ?  incomplète (secteurs manquants)   X  illisible   -  non lue':
+        '  ?  incomplete (missing sectors)   X  unreadable   -  not read',
+    'GreasED — rapport de lecture de disquette':
+        'GreasED — disk read report',
+    'Fichiers produits':
+        'Files produced',
+    'Carte des pistes':
+        'Track map',
+    'Commandes exécutées':
+        'Commands run',
+    'Sortie de Greaseweazle pendant la lecture (non traduite)':
+        'Greaseweazle output during the read (untranslated)',
+    'Rapport créé le {0:%d/%m/%Y à %H:%M:%S}.':
+        'Report created on {0:%m/%d/%Y at %H:%M:%S}.',
+    "(aucune piste n'a été traitée)":
+        '(no track was processed)',
+    '  Face {0} :  ':
+        '  Side {0}:  ',
+    '    Taille : {0}':
+        '    Size: {0}',
+    '    (fichier absent ou illisible : empreintes non calculées)':
+        '    (file missing or unreadable: checksums not computed)',
     'Actualiser':
         'Refresh',
     'Alimentation':
@@ -1533,4 +2593,30 @@ EN = {
         '(none)',
     'Vider':
         'Clear',
+    '{0:%d/%m/%Y à %H:%M:%S}':
+        '{0:%m/%d/%Y at %H:%M:%S}',
+    'fichiers ':
+        'files ',
+    'lue':
+        'read',
+    'relue':
+        're-read',
+    'relues':
+        're-read',
+    'illisible':
+        'unreadable',
+    'illisibles':
+        'unreadable',
+    'pas encore lue':
+        'not read yet',
+    'piste':
+        'track',
+    'fichier':
+        'file',
+    'Indiquez un nom de fichier sans les caractères \\ / : * ? " < > |.':
+        'Enter a file name without the characters \\ / : * ? " < > |.',
+    'Indiquez un nom de fichier de sortie sans les caractères \\ / : * ? " < > |.':
+        'Enter an output file name without the characters \\ / : * ? " < > |.',
+    'torsade':
+        'twist',
 }

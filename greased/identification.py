@@ -5,6 +5,7 @@ noms de fichiers) : le résultat est toujours présenté comme « probable ».
 Formats reconnus : FAT12 (PC, Atari ST) et AmigaDOS (Amiga).
 """
 
+from .langue import _, _f
 import os
 import struct
 
@@ -29,7 +30,7 @@ class Identification:
         self.volume = volume
 
     def resume(self):
-        texte = f"{self.systeme} probable"
+        texte = _f('{0} probable', self.systeme)
         if self.indices:
             texte += " — " + ", ".join(self.indices[:3])
         return texte
@@ -37,7 +38,7 @@ class Identification:
     def liste_fichiers(self, maximum=12):
         noms = [(n + "/") if t is None else n for n, t in self.fichiers]
         if len(noms) > maximum:
-            return ", ".join(noms[:maximum]) + f"… ({len(noms)} éléments)"
+            return ", ".join(noms[:maximum]) + _f('… ({0} éléments)', len(noms))
         return ", ".join(noms)
 
 
@@ -109,9 +110,9 @@ def identifier(chemin):
     if am:
         _ign, fichiers, volume = am
         hd = len(d) == 1802240
-        indices = [f"secteur de démarrage AmigaDOS ({d[:4][3]:d} : {'FFS' if d[3] & 1 else 'OFS'})"]
+        indices = [_f('secteur de démarrage AmigaDOS ({0:d} : {1})', d[:4][3], 'FFS' if d[3] & 1 else 'OFS')]
         if volume:
-            indices.append(f"volume « {volume} »")
+            indices.append(_f('volume « {0} »', volume))
         return Identification("Amiga", "amiga", "amiga.amigados_hd" if hd else "amiga.amigados", ".adf",
                               indices, fichiers, volume)
 
@@ -122,34 +123,34 @@ def identifier(chemin):
     atari, pc, ia, ip = 0, 0, [], []
     if d[0] == 0x60:
         atari += 3
-        ia.append("démarrage en code 68000 (Atari)")
+        ia.append(_("démarrage en code 68000 (Atari)"))
     if sum(struct.unpack(">256H", d[:512])) & 0xFFFF == 0x1234:
         atari += 3
-        ia.append("secteur de démarrage exécutable Atari")
+        ia.append(_("secteur de démarrage exécutable Atari"))
     if d[0] in (0xEB, 0xE9):
         pc += 2
-        ip.append("démarrage en code x86 (PC)")
+        ip.append(_("démarrage en code x86 (PC)"))
     oem = d[3:11]
     if all(32 <= c < 127 for c in oem) and any(m in oem for m in (b"MSDOS", b"MSWIN", b"IBM", b"FreeDOS")):
         pc += 2
-        ip.append(f"signature « {oem.decode('ascii').strip()} »")
+        ip.append(_f('signature « {0} »', oem.decode('ascii').strip()))
     noms = {n.upper() for n, _ign in fichiers}
     exts = {n.rsplit(".", 1)[-1] for n in noms if "." in n}
     if exts & EXT_ATARI:
         atari += 2
-        ia.append("fichiers " + ", ".join("." + e for e in sorted(exts & EXT_ATARI)[:3]))
+        ia.append(_("fichiers ") + ", ".join("." + e for e in sorted(exts & EXT_ATARI)[:3]))
     if "AUTO" in noms and any(t is None for n, t in fichiers if n.upper() == "AUTO"):
         atari += 2
-        ia.append("dossier AUTO")
+        ia.append(_("dossier AUTO"))
     if exts & EXT_PC:
         pc += 2
-        ip.append("fichiers " + ", ".join("." + e for e in sorted(exts & EXT_PC)[:3]))
+        ip.append(_("fichiers ") + ", ".join("." + e for e in sorted(exts & EXT_PC)[:3]))
     if {"COMMAND.COM", "IO.SYS", "MSDOS.SYS", "IBMBIO.COM"} & noms:
         pc += 2
-        ip.append("fichiers système MS-DOS")
+        ip.append(_("fichiers système MS-DOS"))
     if atari >= 3 and atari > pc:
-        return Identification("Atari ST", "atarist", PROFILS_ATARI.get(len(d)), ".st", ia, fichiers, volume)
+        return Identification(_("Atari ST"), "atarist", PROFILS_ATARI.get(len(d)), ".st", ia, fichiers, volume)
     if pc >= 2 and pc > atari:
-        return Identification("PC (MS-DOS / Windows)", "pc", PROFILS_PC.get(len(d)), ".img", ip, fichiers, volume)
-    return Identification("Disquette FAT (PC ou Atari ST)", None, PROFILS_PC.get(len(d)), ".img",
-                          ["système de fichiers FAT12"], fichiers, volume)
+        return Identification(_("PC (MS-DOS / Windows)"), "pc", PROFILS_PC.get(len(d)), ".img", ip, fichiers, volume)
+    return Identification(_("Disquette FAT (PC ou Atari ST)"), None, PROFILS_PC.get(len(d)), ".img",
+                          [_("système de fichiers FAT12")], fichiers, volume)

@@ -1,6 +1,8 @@
 # GreasED
 
-**Interface graphique en français pour [Greaseweazle](https://github.com/keirf/greaseweazle)** — by Emmanuel D.
+*[English version](README.en.md)*
+
+**Interface graphique en français (et en anglais) pour [Greaseweazle](https://github.com/keirf/greaseweazle)** — by Emmanuel D.
 
 Greaseweazle est un excellent outil de préservation de disquettes, mais il s'utilise en ligne
 de commande, avec des dizaines de profils aux noms techniques (`atarist.360`, `zx.trdos.ds80`…).
@@ -56,9 +58,8 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 ## Fonctions
 
 - **Français ou anglais** : choix **FR | EN** en bas de la colonne de gauche (GreasED redémarre
-  dans la langue choisie). Au premier lancement, la langue suit celle de Windows. *English version
-  in progress: menus, pages, dialogs and checks are translated in 0.16; troubleshooting cards,
-  format descriptions and reports follow in 0.17.*
+  dans la langue choisie). Au premier lancement, la langue suit celle de Windows. Tout est traduit :
+  pages, fiches de dépannage, formats, journal et rapports.
 
 - **Vérifier l'installation** : en un clic, six contrôles avec voyant vert / orange / rouge —
   outils `gw`, appareil branché, firmware, rotation du lecteur (vitesse comparée à 300 et
