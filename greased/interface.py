@@ -2332,6 +2332,8 @@ class Application:
                            command=self._verif_reset).pack(side="left")
                 ttk.Button(b, text="🐢  Ralentir la tête (20 ms par pas) et revérifier",
                            command=self._verif_ralentir).pack(side="left", padx=(6, 0))
+                ttk.Button(b, text="⟳  Exercer la tête (10 essais lents)",
+                           command=self.exercer_tete).pack(side="left", padx=(6, 0))
                 explication(c, "Le ralentissement est gardé par l'appareil jusqu'à sa réinitialisation ou "
                             "son débranchement (commande gw delays --step 20000).").pack(fill="x", anchor="w")
         if schema or autre:
@@ -2340,6 +2342,59 @@ class Application:
         ttk.Button(c, text="Relancer la vérification", command=self.lancer_verification).pack(anchor="w", pady=(10, 0))
         self.racine.after(200, self._defiler_vers_solutions)
         self.racine.after(600, self._defiler_vers_solutions)
+
+    def exercer_tete(self):
+        """Dix demandes lentes de retour en piste 0, pour dégripper la tête et observer le lecteur."""
+        if not self._gw_pret():
+            return
+        lecteur = getattr(self, "_verif_lecteur", None) or self.v_drive.get()
+        if not question(self.racine, "Exercer la tête",
+                        f"GreasED va demander dix fois au lecteur {lecteur} de ramener sa tête en piste 0, "
+                        "lentement (30 ms par pas). Chaque demande envoie jusqu'à plusieurs dizaines "
+                        "d'impulsions au moteur de la tête.\n\n"
+                        "Sans danger pour le lecteur et sans disquette. Si le capot est ouvert, regardez le "
+                        "chariot de la tête et écoutez : un « tic-tic » ou un léger mouvement montre que le "
+                        "moteur reçoit bien les ordres.\n\nLancer les dix essais ?"):
+            return
+        self._exo = {"lecteur": lecteur, "n": 0, "total": 10}
+        self._silencieux = self._sonde = True
+        self.journaliser(f"Exercice de la tête du lecteur {lecteur} : 10 essais lents.", "titre")
+        self.executer(commandes.delais(self.prefixe, 30000, self.var_device.get()),
+                      "Ralentissement du déplacement de la tête", apres=lambda c, s: self._exo_suivant())
+
+    def _exo_suivant(self):
+        e = self._exo
+        if self._dernier_arret or e["n"] >= e["total"]:
+            return self._exo_fin(False)
+        e["n"] += 1
+        self.executer(commandes.seek(self.prefixe, e["lecteur"], 0, self.var_device.get()),
+                      f"Exercice de la tête : essai {e['n']}/{e['total']}", apres=self._exo_resultat)
+
+    def _exo_resultat(self, code, sortie):
+        if code == 0 and not analyse.echec_detecte(sortie):
+            return self._exo_fin(True)
+        self.racine.after(400, self._exo_suivant)
+
+    def _exo_fin(self, reussi):
+        self._silencieux = self._sonde = False
+        e = self._exo
+        if reussi:
+            self.journaliser(f"✔ La tête a retrouvé la piste 0 à l'essai {e['n']}.", "ok")
+            texte = (f"La tête du lecteur {e['lecteur']} a retrouvé la piste 0 à l'essai {e['n']}. "
+                     "Relancez la vérification : si elle passe, faites encore quelques lectures pour "
+                     "confirmer que le défaut ne revient pas.")
+        else:
+            self.journaliser(f"✖ Aucun retour en piste 0 après {e['n']} essai(s).", "erreur")
+            texte = ("Aucun des essais n'a ramené la tête en piste 0.\n\n"
+                     "• Vous avez vu ou entendu la tête bouger : le moteur fonctionne. Le capteur de piste 0 "
+                     "ne détecte pas la tête (à dépoussiérer, ou mal positionné), ou la tête bute avant "
+                     "d'arriver jusqu'à lui.\n\n"
+                     "• Rien n'a bougé, aucun bruit : les impulsions n'atteignent pas le moteur. Vérifiez la "
+                     "petite nappe ou le connecteur qui relie le moteur de la tête à la carte du lecteur. "
+                     "S'il est bien en place, l'électronique du lecteur est probablement en cause.\n\n"
+                     "Le ralentissement reste actif jusqu'à « Réinitialiser » ou au débranchement de "
+                     "l'appareil.")
+        Dialogue(self.racine, "Exercice de la tête — résultat", texte, hauteur=14)
 
     def _verif_reset(self):
         if not self._gw_pret():
