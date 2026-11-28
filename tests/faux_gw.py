@@ -61,6 +61,10 @@ def main():
         return 0
     if SCENARIO == "absent":
         fatal("Cannot find the Greaseweazle device")
+    lecteurs = os.environ.get("FAUX_GW_LECTEURS", "A,B,0,1,2,3").split(",")
+    if action in ("seek", "rpm", "read") and (option("--drive") or "A") not in lecteurs:
+        P("Command Failed: Track 0 not found" if action == "seek" else "Command Failed: No Index")
+        return 0
     if action == "read":
         fmt = option("--format")
         cyls, heads = (80, 2)

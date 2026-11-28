@@ -627,6 +627,10 @@ class Application:
         tk.Label(lateral, text="By Emmanuel D.", font=(P, 9, "italic"), fg="#a5b4fc", bg=LATERAL,
                  anchor="w", padx=18).pack(side="bottom", fill="x")
         tk.Frame(lateral, background="#1f2937", height=1).pack(side="bottom", fill="x", padx=18, pady=(0, 10))
+        self.panneau_lecteurs = tk.Frame(lateral, background=LATERAL)
+        self.panneau_lecteurs.pack(side="bottom", fill="x", pady=(0, 8))
+        self.lecteurs = dict(self.config.get("lecteurs") or {})
+        self.racine.after(10, self._afficher_lecteurs)
 
         droite = tk.Frame(corps, background=FOND)
         droite.pack(side="left", fill="both", expand=True)
@@ -715,6 +719,85 @@ class Application:
         self._selecteurs_lecteur.append((variable, cb))
         return cb
 
+    # -- Lecteurs détectés (colonne de gauche) ---------------------------------------
+    ORDRE_LECTEURS = ["A", "B", "0", "1", "2", "3"]
+
+    def _noter_lecteur(self, code, etat, rpm=None, sup=None):
+        """Mémorise ce que l'on sait d'un lecteur : etat = disquette / vide / absent."""
+        import datetime
+        info_l = {"etat": etat, "rpm": rpm, "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}
+        if sup:
+            info_l.update(densite=sup.get("densite"), taille=sup.get("taille"), faces=sup.get("faces"),
+                          pistes=sup.get("pistes"), probable=sup.get("probable"))
+            if rpm is None:
+                info_l["rpm"] = sup.get("rpm")
+        elif etat == "disquette" and code in self.lecteurs:
+            # même disquette : garder la densité déjà mesurée si on ne fait que remesurer la vitesse
+            for k in ("densite", "taille", "faces", "pistes", "probable"):
+                if k in self.lecteurs[code]:
+                    info_l[k] = self.lecteurs[code][k]
+        self.lecteurs[code] = info_l
+        self.config["lecteurs"] = self.lecteurs
+        execution.enregistrer_config(self.config)
+        self._afficher_lecteurs()
+
+    def _description_lecteur(self, l):
+        if l["etat"] == "absent":
+            return "ne répond pas"
+        if l["etat"] == "vide":
+            return "branché · pas de disquette lue"
+        morceaux = []
+        if l.get("taille"):
+            morceaux.append(l["taille"] + '"' + (" ?" if l.get("probable") else ""))
+        if l.get("densite"):
+            morceaux.append(l["densite"])
+        if l.get("faces"):
+            morceaux.append("2 faces" if l["faces"] == "double" else "1 face")
+        if l.get("rpm"):
+            morceaux.append(f"{round(l['rpm'])} tr/min")
+        return " · ".join(morceaux) or "disquette présente"
+
+    def _afficher_lecteurs(self):
+        p = self.panneau_lecteurs
+        for w in p.winfo_children():
+            w.destroy()
+        P = self.police
+        tk.Label(p, text="LECTEURS DÉTECTÉS", font=(P, 8, "bold"), fg="#64748b", bg=LATERAL,
+                 anchor="w", padx=18).pack(fill="x", pady=(0, 4))
+        presents = [c for c in self.ORDRE_LECTEURS if c in self.lecteurs and self.lecteurs[c]["etat"] != "absent"]
+        if not presents:
+            l = tk.Label(p, text="Aucun pour l'instant.\n→ Lancez « Vérifier l'installation ».",
+                         font=(P, 9), fg="#94a3b8", bg=LATERAL, anchor="w", justify="left", padx=18,
+                         cursor="hand2")
+            l.pack(fill="x")
+            l.bind("<Button-1>", lambda e: self._choisir_page(PAGE_VERIFICATION))
+            return
+        courant = self.config.get("drive") or (self.l_drive.get() if hasattr(self, "l_drive") else "A")
+        for code in presents:
+            l = self.lecteurs[code]
+            actif = code == courant
+            fond = "#1e293b" if actif else LATERAL
+            ligne = tk.Frame(p, background=fond, cursor="hand2", highlightthickness=1,
+                             highlightbackground="#334155" if actif else LATERAL)
+            ligne.pack(fill="x", padx=12, pady=2)
+            if l["etat"] == "disquette" and l.get("densite"):
+                badge = schemas.BadgeDisquette(ligne, l.get("taille"), l["densite"], fond=fond, cote=36)
+            else:
+                badge = tk.Label(ligne, text="▭", font=(P, 18), fg="#475569", bg=fond, width=2)
+            badge.pack(side="left", padx=(6, 8), pady=5)
+            col = tk.Frame(ligne, background=fond)
+            col.pack(side="left", fill="x", expand=True)
+            t = tk.Label(col, text=f"Lecteur {code}" + ("  ✓" if actif else ""), font=(P, 10, "bold"),
+                         fg="white", bg=fond, anchor="w")
+            t.pack(fill="x")
+            d = tk.Label(col, text=self._description_lecteur(l), font=(P, 8), fg="#94a3b8", bg=fond,
+                         anchor="w", justify="left", wraplength=140)
+            d.pack(fill="x")
+            for w in (ligne, badge, col, t, d):
+                w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self.utiliser_lecteur, c))
+        tk.Label(p, text="Cliquez sur un lecteur pour l'utiliser partout.", font=(P, 8), fg="#64748b",
+                 bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
+
     def utiliser_lecteur(self, code):
         """Choisit le même lecteur dans toutes les pages."""
         libelle = dict(formats.DRIVES).get(code)
@@ -724,6 +807,8 @@ class Application:
                 cb.set(libelle)
         self.config["drive"] = code
         self.journaliser(f"Lecteur {code} choisi dans toutes les pages.", "ok")
+        if hasattr(self, "panneau_lecteurs"):
+            self._afficher_lecteurs()
 
     def _valeurs_profils(self):
         valeurs = [lib for _, lib, _ in formats.PROFILS_COURANTS]
@@ -1160,6 +1245,7 @@ class Application:
         titre = "Lecture de la disquette" + (f" n° {numero}" if numero else "")
         self.suite.pack_forget()
         contexte = {"image": image, "scp": scp, "rapport": chemin_rapport, "numero": numero,
+                    "lecteur": self.l_drive.get(),
                     "profil": nom, "famille": fam, "format": fmt, "commandes": [execution.texte_commande(args)],
                     "debut": datetime.datetime.now()}
 
@@ -1204,6 +1290,8 @@ class Application:
         if not ctx["echec"] and formats.categorie(formats.extension(ctx["image"])) in (
                 formats.SECTEURS, formats.SECTEURS_PLUS):
             ident = identification.identifier(ctx["image"])
+        if sup and ctx.get("lecteur"):
+            self._noter_lecteur(ctx["lecteur"], "disquette", sup=sup)
         if sup:
             ctx["support"] = analyse.texte_support(sup) + f" ({sup['raison']})"
             self.journaliser("Disquette : " + analyse.texte_support(sup) + ".", "info")
@@ -2395,7 +2483,77 @@ class Application:
         self._fin_verif()
 
     def _fin_verif(self):
+        """Note le lecteur testé, puis cherche les autres lecteurs du même câble."""
+        e = self._verif_etats
+        if e.get("appareil") != "ok":
+            return self._fin_verif_affichage()
+        lecteur = self._verif_lecteur
+        if e.get("rotation") in ("ok", "alerte") and getattr(self, "_rotation_ok", False):
+            self._noter_lecteur(lecteur, "disquette", rpm=self._verif_rpm, sup=self._verif_support)
+        elif e.get("tete") == "ok":
+            self._noter_lecteur(lecteur, "vide")
+        elif e.get("tete") == "erreur":
+            self._noter_lecteur(lecteur, "absent")
+        a_tester = [lecteur] if e.get("tete") not in ("ok", "erreur") else []
+        bus = ["A", "B"] if lecteur in ("A", "B") else ["0", "1", "2"]
+        a_tester += [c for c in bus if c != lecteur]
+        for c in list(self.lecteurs):
+            if c not in bus:
+                del self.lecteurs[c]       # autre type de câble : anciennes mesures sans objet
+        self._sondes = a_tester
+        if a_tester:
+            self.journaliser("Recherche des autres lecteurs branchés (un échec ici signifie simplement "
+                             "qu'aucun lecteur ne répond à cette adresse)…", "info")
+        self._sonde_suivante()
+
+    def _sonde_suivante(self):
+        if not self._sondes:
+            self._sonde = False
+            return self._fin_verif_affichage()
+        self._sonde = True
+        code = self._sondes.pop(0)
+        self.verif_bilan.configure(text=f"Recherche des lecteurs : lecteur {code}…", fg=ACCENT)
+        try:
+            args = commandes.seek(self.prefixe, code, 0, self.var_device.get())
+        except commandes.ErreurParametre:
+            return self._sonde_suivante()
+        self.executer(args, f"Détection du lecteur {code}", apres=lambda c, s, d=code: self._sonde_seek(d, c, s))
+
+    def _sonde_seek(self, code, retour, sortie):
+        if self._dernier_arret:
+            self._sondes = []
+            return self._sonde_suivante()
+        if retour != 0 or analyse.echec_detecte(sortie):
+            self._noter_lecteur(code, "absent")
+            return self._sonde_suivante()
+        args = commandes.rpm(self.prefixe, code, 2, self.var_device.get())
+        self.executer(args, f"Détection du lecteur {code} : disquette ?",
+                      apres=lambda c, s, d=code: self._sonde_rpm(d, s))
+
+    def _sonde_rpm(self, code, sortie):
+        rpm = analyse.vitesse_mediane(sortie)
+        if rpm is None or self._dernier_arret:
+            self._noter_lecteur(code, "vide")
+            return self._sonde_suivante()
+        import tempfile
+        dossier = tempfile.mkdtemp(prefix="greased-test-")
+        args = commandes.lire(self.prefixe, os.path.join(dossier, "test.scp"), code, "", revs="1",
+                              cylindres="0", faces="0", device=self.var_device.get())
+        self.executer(args, f"Détection du lecteur {code} : type de disquette",
+                      apres=lambda c, s, d=code: self._sonde_lecture(d, rpm, dossier, c, s))
+
+    def _sonde_lecture(self, code, rpm, dossier, retour, sortie):
+        import shutil
+        shutil.rmtree(dossier, ignore_errors=True)
+        sup = analyse.support(sortie, rpm=rpm) if retour == 0 and not analyse.echec_detecte(sortie) else None
+        self._noter_lecteur(code, "disquette", rpm=rpm, sup=sup)
+        self._sonde_suivante()
+
+    def _fin_verif_affichage(self):
         self._silencieux = False
+        self._sonde = False
+        n = sum(1 for l in self.lecteurs.values() if l["etat"] != "absent")
+        self.var_statut.set(f"Vérification terminée — {n} lecteur(s) détecté(s)." if n else "Vérification terminée.")
         self._afficher_solutions()
         cliquable = self.verif_solutions is not None
         self.verif_bilan.configure(cursor="hand2" if cliquable else "")
@@ -2501,6 +2659,8 @@ class Application:
         self._ecrire(self.mini_journal, texte, niveau)
 
     def _afficher_depannage(self, fiches):
+        if getattr(self, "_sonde", False):
+            return
         z = self.depannage
         z.configure(state="normal")
         z.delete("1.0", "end")
