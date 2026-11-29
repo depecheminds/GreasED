@@ -2639,4 +2639,10 @@ EN = {
         'E-mu SP-1200 drum machine',
     'Format propre à E-mu, non décodé : le signal est capturé à 500 kbit/s et enregistré en .hfe, directement utilisable sur un émulateur Gotek. Non testé sur un vrai SP-1200 : vos retours sont bienvenus.':
         "E-mu's own format, not decoded: the signal is captured at 500 kbit/s and saved as .hfe, ready to use on a Gotek emulator. Not tested on a real SP-1200: your feedback is welcome.",
+    'Faces : choisissez 0, 1, 0-1 ou hswap.':
+        'Sides: choose 0, 1, 0-1 or hswap.',
+    'Vide = celles du profil. 0-1 : les deux faces ; 0 : face inférieure seulement (disquettes simple face). hswap : la face 1 (face B) traitée comme une disquette simple face à part, avec un profil simple face. Utile quand la machine voit chaque face comme un disque séparé (Acorn DFS, BBC Micro : lecteurs 0/2 et 1/3) : on obtient une image par face, à la bonne taille.':
+        'Empty = those of the profile. 0-1: both sides; 0: lower side only (single-sided disks). hswap: side 1 (side B) handled as a separate single-sided disk, with a single-sided profile. Useful when the machine sees each side as a separate disk (Acorn DFS, BBC Micro: drives 0/2 and 1/3): you get one image per side, at the right size.',
+    "Le profil « {0} » ne décrit qu'une face : Greaseweazle ne peut pas y ranger la face 1. Pour lire la face B dans une image séparée, choisissez « hswap » dans Faces (options avancées).":
+        'The “{0}” profile describes only one side: Greaseweazle cannot store side 1 in it. To read side B into a separate image, choose “hswap” under Sides (advanced options).',
 }

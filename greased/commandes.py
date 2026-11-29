@@ -113,9 +113,9 @@ def specification_pistes(cylindres="", faces="", pas=None):
         parts.append("c=" + c)
     f = (faces or "").strip()
     if f:
-        if f not in ("0", "1", "0-1"):
-            raise ErreurParametre(_("Faces : choisissez 0, 1 ou 0-1."))
-        parts.append("h=" + f)
+        if f not in ("0", "1", "0-1", "hswap"):
+            raise ErreurParametre(_("Faces : choisissez 0, 1, 0-1 ou hswap."))
+        parts.append("h=0:hswap" if f == "hswap" else "h=" + f)
     p = _entier(pas, _("Pas de tête"), 1, 9)
     if p and p != 1:
         parts.append(f"step={p}")

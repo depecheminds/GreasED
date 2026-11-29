@@ -8,7 +8,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, execution, formats, icone, machines,
+from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, execution, formats, icone, machines,
                rapport, schemas, identification)
 from .carte import CarteDisque
 
@@ -927,10 +927,13 @@ class Application:
                     _("Laisser vide = ceux du profil. Exemples : 0-79 (toute une disquette 80 pistes), "
                     "0-39 (disquette 40 pistes), 0 (seulement la première, pour un test rapide)."))
         ttk.Label(cadre, text=_("Faces :")).grid(row=ligne0 + 1, column=0, sticky="nw", padx=(0, 8), pady=3)
-        ttk.Combobox(cadre, textvariable=vf, values=["", "0-1", "0", "1"], width=8,
+        ttk.Combobox(cadre, textvariable=vf, values=["", "0-1", "0", "1", "hswap"], width=8,
                      state="readonly").grid(row=ligne0 + 1, column=1, sticky="nw", pady=3)
         explication(cadre, _("Vide = celles du profil. 0-1 : les deux faces ; 0 : face inférieure "
-                    "seulement (disquettes simple face).")).grid(row=ligne0 + 1, column=2, sticky="we", padx=(10, 0))
+                    "seulement (disquettes simple face). hswap : la face 1 (face B) traitée comme une "
+                    "disquette simple face à part, avec un profil simple face. Utile quand la machine "
+                    "voit chaque face comme un disque séparé (Acorn DFS, BBC Micro : lecteurs 0/2 et 1/3) : "
+                    "on obtient une image par face, à la bonne taille.")).grid(row=ligne0 + 1, column=2, sticky="we", padx=(10, 0))
         ttk.Label(cadre, text=_("Pas de tête :")).grid(row=ligne0 + 2, column=0, sticky="nw", padx=(0, 8), pady=3)
         ttk.Combobox(cadre, textvariable=vp, values=["1", "2"], width=8,
                      state="readonly").grid(row=ligne0 + 2, column=1, sticky="nw", pady=3)
@@ -1254,6 +1257,11 @@ class Application:
             return info(self.racine, _("Format nécessaire"),
                         _f("Pour fabriquer une image {0} à partir de l'archive flux, Greaseweazle doit savoir quel format décoder : choisissez le type de disquette à l'étape 2.", ext))
         cible = scp or image
+        if self.l_faces.get() == "1" and nom and geometrie.GEOMETRIE_V123.get(nom, (0, 2))[1] == 1:
+            return info(self.racine, _("Réglage à corriger"),
+                        _f("Le profil « {0} » ne décrit qu'une face : Greaseweazle ne peut pas y ranger la "
+                           "face 1. Pour lire la face B dans une image séparée, choisissez « hswap » dans "
+                           "Faces (options avancées).", nom))
         try:
             args = commandes.lire(self.prefixe, cible, self.l_drive.get(), nom,
                                   self.l_revs.get(), self.l_retries.get(), self.l_seek.get(),
@@ -1317,8 +1325,9 @@ class Application:
                             echec=self._dernier_echec, arret=self._dernier_arret)
             if scp and not self._dernier_echec:
                 try:
+                    faces_conv = "0" if self.l_faces.get() == "hswap" else self.l_faces.get()  # déjà inversée dans le .scp
                     conv = commandes.convertir(self.prefixe, scp, image, nom, self.l_cyl.get(),
-                                               self.l_faces.get(), self.l_pas.get())
+                                               faces_conv, self.l_pas.get())
                 except commandes.ErreurParametre as err:
                     self.journaliser(_f('Image {0} non créée : {1}', ext, err), "erreur")
                     return self._fin_lecture(contexte)

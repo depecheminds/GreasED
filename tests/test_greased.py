@@ -62,6 +62,15 @@ class TestCommandes(unittest.TestCase):
             with self.assertRaises(commandes.ErreurParametre):
                 commandes.specification_pistes(c, "", None)
 
+    def test_face_b_hswap(self):
+        # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
+        self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")
+        a = commandes.lire(["gw"], os.path.join(self.dossier, "b.adm"), "A", "acorn.adfs.320",
+                           cylindres="", faces="hswap")
+        self.assertIn("--tracks", a)
+        self.assertEqual(a[a.index("--tracks") + 1], "h=0:hswap")
+        self.assertEqual(analyse.plage_pistes("Reading c=0-79:h=0:hswap revs=3"), (79, [0]))
+
     def test_ecriture(self):
         f = os.path.join(self.dossier, "a.adf")
         open(f, "wb").close()
