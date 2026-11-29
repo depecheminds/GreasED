@@ -103,6 +103,17 @@ avertir au premier lancement (programme non signé) : « Informations complémen
   (secteur de démarrage, système de fichiers FAT12 ou AmigaDOS) et indique la machine probable
   et les premiers fichiers (par exemple « Atari ST probable — fichiers .PRG, dossier AUTO »).
   Si le format choisi ne correspond pas, il propose de créer l'image dans le bon format.
+- **Examiner la disquette** (page Lire) : en quelques secondes, GreasED lit seulement quelques
+  pistes, devine le format, affiche si possible le contenu et propose de l'utiliser pour la
+  lecture. Rien n'est enregistré.
+- **Instruments de musique** : échantillonneurs Akai (S900, S950, S1000, MPC60, MPC2000),
+  Ensoniq (EPS, ASR-10, Mirage), E-mu SP-1200 (image `.hfe` pour Gotek), General Music,
+  Sequential. Aussi Sharp X68000 et Epson PF-10 (lecture 40 pistes réglée d'office).
+- **Face B des disquettes** : option `hswap` pour lire chaque face dans une image séparée
+  (Acorn DFS / BBC), et « Index simulé » (`--fake-index`) pour la face B des disquettes « flippy ».
+- **Profils personnels** : pour un format inconnu de Greaseweazle, un fichier de définitions
+  (même syntaxe que `diskdefs.cfg`) ajoute ses profils aux listes ; il n'est transmis à `gw` que
+  pour ces profils.
 - **Deviner le format d'une archive `.scp`** : pour une archive d'origine inconnue, GreasED
   essaie les formats courants (PC, Amiga, Atari, Mac, Commodore, Apple II) sur les premières
   pistes, retient le meilleur, identifie le contenu et propose la conversion. Rien n'est modifié.

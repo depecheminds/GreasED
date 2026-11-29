@@ -98,6 +98,28 @@ class TestCommandes(unittest.TestCase):
             machines.definir_profils_perso([])
         self.assertNotIn(machines.PERSO, [f[0] for f in machines.FAMILLES])
 
+    def test_index_simule(self):
+        a = commandes.lire(["gw"], os.path.join(self.dossier, "f.scp"), "A", "", fake_index="300rpm")
+        self.assertEqual(a[a.index("--fake-index") + 1], "300rpm")
+        f = os.path.join(self.dossier, "f.d64")
+        open(f, "wb").close()
+        a = commandes.ecrire(["gw"], f, "A", "", fake_index="360RPM")
+        self.assertEqual(a[a.index("--fake-index") + 1], "360rpm")
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.lire(["gw"], os.path.join(self.dossier, "f.scp"), "A", "", fake_index="vite; rm")
+        # fiche « face B » seulement si l'index était simulé
+        titres = lambda t: [x["titre"] for x in analyse.diagnostiquer(t)]
+        self.assertTrue(any("Face B" in x for x in titres("Failed to verify Track 0.0\ngw write --fake-index 300rpm")))
+        self.assertFalse(any("Face B" in x for x in titres("Failed to verify Track 0.0")))
+
+    def test_image_auto_format(self):
+        # .dim indique lui-même son format : pas de profil obligatoire pour l'écrire
+        self.assertFalse(formats.profil_requis(".dim"))
+        f = os.path.join(self.dossier, "jeu.dim")
+        open(f, "wb").close()
+        a = commandes.ecrire(["gw"], f, "A", "")
+        self.assertNotIn("--format", a)
+
     def test_ecriture(self):
         f = os.path.join(self.dossier, "a.adf")
         open(f, "wb").close()

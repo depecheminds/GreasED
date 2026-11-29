@@ -950,9 +950,24 @@ class Application:
         ttk.Label(cadre, text=_("Pas de tête :")).grid(row=ligne0 + 2, column=0, sticky="nw", padx=(0, 8), pady=3)
         ttk.Combobox(cadre, textvariable=vp, values=["1", "2"], width=8,
                      state="readonly").grid(row=ligne0 + 2, column=1, sticky="nw", pady=3)
-        explication(cadre, _("1 normalement. Choisissez 2 pour une disquette 5¼\" 40 pistes (360 Ko, "
-                    "Commodore 1541…) dans un lecteur 80 pistes (1,2 Mo) : la tête saute alors "
-                    "une piste sur deux (step=2).")).grid(row=ligne0 + 2, column=2, sticky="we", padx=(10, 0))
+        explication(cadre, _("1 normalement. Choisissez 2 pour une disquette 40 pistes dans un lecteur 80 pistes : "
+                    "la tête saute alors une piste sur deux (step=2). Exemples : 5¼\" 360 Ko, Commodore 1541 "
+                    "(.d64) ou Apple II dans un lecteur 1,2 Mo ; 3½\" 40 pistes (Epson PF-10) dans un lecteur "
+                    "3½\" ordinaire. Sans ce réglage, la plupart des secteurs paraissent illisibles.")).grid(
+            row=ligne0 + 2, column=2, sticky="we", padx=(10, 0))
+
+    def _champ_index_fictif(self, cadre, ligne, variable, ecriture=False):
+        ttk.Label(cadre, text=_("Index simulé :")).grid(row=ligne, column=0, sticky="nw", padx=(0, 8), pady=3)
+        ttk.Combobox(cadre, textvariable=variable, values=["", "300rpm", "360rpm"], width=8,
+                     state="readonly").grid(row=ligne, column=1, sticky="nw", pady=3)
+        texte = _("Vide (recommandé) = utiliser le trou d'index de la disquette. Pour la face B d'une "
+                  "disquette « flippy » retournée (Commodore 1541, Apple II…) dont la pochette n'a qu'un trou "
+                  "d'index : Greaseweazle simule l'index (--fake-index). 300rpm pour un lecteur 360 Ko ou 3½\", "
+                  "360rpm pour un lecteur 1,2 Mo.")
+        if ecriture:
+            texte += _(" Attention : certains lecteurs refusent d'écrire sans vrai signal d'index ; si l'écriture "
+                       "ne laisse aucune trace, voyez l'aide « Face B : l'écriture n'a rien changé ».")
+        explication(cadre, texte).grid(row=ligne, column=2, sticky="we", padx=(10, 0))
 
     def _champ_densel(self, cadre, ligne, variable):
         ttk.Label(cadre, text=_("Signal de densité :")).grid(row=ligne, column=0, sticky="nw", padx=(0, 8), pady=3)
@@ -992,6 +1007,14 @@ class Application:
                        "HD a deux trous en bas, une DD n'en a qu'un. En cas de doute, choisissez « Je ne "
                        "sais pas » : la copie flux .scp garde tout et pourra être convertie plus tard.")
                        ).grid(row=2, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        f = ttk.Frame(c)
+        f.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        b = ttk.Button(f, text=_("🔍  Examiner la disquette"), command=self.examiner_disquette)
+        b.pack(side="left")
+        self.boutons_action.append(b)
+        explication(f, _("Lit seulement quelques pistes (quelques secondes), devine le format et, si possible, "
+                    "affiche le contenu (nom du disque, fichiers). Rien n'est enregistré.")).pack(
+            side="left", fill="x", expand=True, padx=(10, 0))
         self.l_profil_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_profil_lecture(True))
 
         c = etape(p, 3, _("Choisir le fichier à créer"))
@@ -1075,6 +1098,8 @@ class Application:
         self._case(a, 9, _("Secteurs matériels (--hard-sectors)"), self.l_hard,
                    _("Pour les disquettes « hard-sectored » (un trou d'index par secteur : North Star, "
                    "Micropolis…). Cochée automatiquement quand vous choisissez un tel format."))
+        self.l_fake = tk.StringVar()
+        self._champ_index_fictif(a, 10, self.l_fake)
 
         boutons, self.l_resume = self._cd_courant.pied()
         b = ttk.Button(boutons, text=_("Lire la disquette  →"), style="Primaire.TButton", command=self.lancer_lecture)
@@ -1303,7 +1328,7 @@ class Application:
                                   self.l_revs.get(), self.l_retries.get(), self.l_seek.get(),
                                   self.l_cyl.get(), self.l_faces.get(), self.l_pas.get(),
                                   self.l_raw.get(), self.var_device.get(), self.l_densel.get(),
-                                  self.l_reverse.get(), self.l_hard.get())
+                                  self.l_reverse.get(), self.l_hard.get(), self.l_fake.get())
             if scp:  # contrôle des paramètres de conversion avant de lire
                 commandes.specification_pistes(self.l_cyl.get(), self.l_faces.get(), self.l_pas.get())
         except commandes.ErreurParametre as err:
@@ -1509,7 +1534,35 @@ class Application:
                          ("atarist.880", ".st"), ("mac.800", ".img"), ("commodore.1581", ".d81"),
                          ("commodore.1541", ".d64"), ("apple2.appledos.140", ".do")]
 
-    def deviner_format(self, scp):
+    def examiner_disquette(self):
+        """Lecture rapide de quelques pistes en flux brut, puis recherche du format et du contenu.
+        Pistes lues : 0-1 (amorce, FAT, catalogue), 17-18 (catalogue Commodore 1541) et 40
+        (bloc racine Amiga). Le fichier temporaire est supprimé à la fin."""
+        import tempfile
+        if not self._gw_pret():
+            return
+        dossier = tempfile.mkdtemp(prefix="greased-examen-")
+        scp = os.path.join(dossier, "examen.scp")
+        pas = self.l_pas.get() if self.l_pas.get() in ("1", "2") else "1"
+        cylindres = "0-1,17-18" if pas == "2" else "0-1,17-18,40"
+        try:
+            args = commandes.lire(self.prefixe, scp, self.l_drive.get(), "", revs="2", cylindres=cylindres,
+                                  pas=pas, device=self.var_device.get(), fake_index=self.l_fake.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        self._examen = dossier
+
+        def apres(code, sortie):
+            if code != 0 or self._dernier_arret or not os.path.isfile(scp):
+                import shutil
+                shutil.rmtree(dossier, ignore_errors=True)
+                self._examen = None
+                return
+            self.deviner_format(scp, examen=True)
+        self.journaliser(_("Examen rapide : lecture de quelques pistes…"), "titre")
+        self.executer(args, _("Examen rapide de la disquette"), apres=apres)
+
+    def deviner_format(self, scp, examen=False):
         """Essaie les formats courants sur les premières pistes d'une archive flux, puis
         identifie le contenu avec le meilleur. Aucun fichier de l'utilisateur n'est modifié."""
         import tempfile
@@ -1519,7 +1572,7 @@ class Application:
             return info(self.racine, _("Archive flux nécessaire"),
                         _("Choisissez d'abord une archive flux (.scp) comme fichier d'entrée."))
         self._devine = {"scp": scp, "dossier": tempfile.mkdtemp(prefix="greased-format-"),
-                        "scores": [], "rang": 0}
+                        "scores": [], "rang": 0, "examen": examen}
         self._silencieux = True
         self.journaliser(_("Recherche du format : essai des formats courants sur les pistes 0 et 1…"), "titre")
         self._devine_suivant()
@@ -1543,6 +1596,7 @@ class Application:
             import shutil
             self._silencieux = False
             shutil.rmtree(self._devine["dossier"], ignore_errors=True)
+            self._fin_examen()
             return self.journaliser(_("Recherche du format interrompue."), "alerte")
         lus = attendus = 0
         meilleur = {}
@@ -1579,10 +1633,19 @@ class Application:
         d = self._devine
         ident = identification.identifier(image) if image else None
         shutil.rmtree(d["dossier"], ignore_errors=True)
+        examen = d.get("examen")
+        if examen:
+            self._fin_examen()
         if not meilleur:
-            texte = (_("Aucun des formats courants ne décode cette archive. Elle provient peut-être d'une "
-                     "machine plus rare, d'une disquette protégée ou d'une disquette vierge. Elle reste "
-                     "utilisable telle quelle (émulateurs acceptant le .scp, écriture sur disquette)."))
+            if examen:
+                texte = (_("Aucun des formats courants ne correspond à cette disquette. Elle vient peut-être "
+                         "d'une machine plus rare (choisissez-la dans la liste), d'une disquette protégée ou "
+                         "vierge. En cas de doute, faites une copie flux .scp (« Je ne sais pas ») : elle garde "
+                         "tout et pourra être convertie plus tard."))
+            else:
+                texte = (_("Aucun des formats courants ne décode cette archive. Elle provient peut-être d'une "
+                         "machine plus rare, d'une disquette protégée ou d'une disquette vierge. Elle reste "
+                         "utilisable telle quelle (émulateurs acceptant le .scp, écriture sur disquette)."))
             self.journaliser(_("Recherche du format : aucun format courant reconnu."), "alerte")
             return Dialogue(self.racine, _("Deviner le format"), texte)
         taux, _ign, profil, ext = meilleur
@@ -1604,10 +1667,28 @@ class Application:
             lignes += ["", _("Autres formats essayés : ") + ", ".join(autres)]
         lignes += ["", _("C'est une estimation : vérifiez qu'elle correspond à la disquette d'origine.")]
         self.journaliser(_f('Recherche du format : {0} ({1}).', nom_format, profil), "ok")
+        if examen:
+            lignes[2] = _f('Sur les premières pistes, {0} % des secteurs attendus ont été décodés avec ce format.', round(taux * 100))
+            choix = Dialogue(self.racine, _("Format probable de la disquette"), "\n".join(lignes),
+                             boutons=((_("Fermer"), False), (_("Utiliser ce format pour la lecture"), True))).resultat
+            if choix:
+                self.l_profil_cb.set(profil)
+                self._maj_profil_lecture(True)
+                if ext in formats.extensions_creables():
+                    self.l_ext_cb.set(formats.libelle_extension(ext))
+                    self._maj_ext_lecture()
+            return
         choix = Dialogue(self.racine, _("Format probable de l'archive"), "\n".join(lignes),
                          boutons=((_("Fermer"), False), (_f("Créer l'image {0}…", ext), True))).resultat
         if choix:
             self._preparer_conversion(d["scp"], profil, ext)
+
+    def _fin_examen(self):
+        dossier = getattr(self, "_examen", None)
+        if dossier:
+            import shutil
+            shutil.rmtree(dossier, ignore_errors=True)
+        self._examen = None
 
     def _preparer_conversion(self, entree, profil, ext):
         self.c_entree.set(entree)
@@ -1704,6 +1785,8 @@ class Application:
         self._case(a, 9, _("Secteurs matériels (--hard-sectors)"), self.e_hard,
                    _("Pour les disquettes « hard-sectored » (North Star, Micropolis…). Cochée "
                    "automatiquement quand vous choisissez un tel format."))
+        self.e_fake = tk.StringVar()
+        self._champ_index_fictif(a, 10, self.e_fake, ecriture=True)
 
         c = etape(p, 4, _("Confirmer"))
         self.e_compris = tk.BooleanVar(value=False)
@@ -1733,7 +1816,7 @@ class Application:
         """Profil probable d'une image, d'après son extension et sa taille (ou None)."""
         ext = formats.extension(chemin)
         taille = self._taille(chemin)
-        if formats.categorie(ext) in (formats.FLUX, formats.PISTES):
+        if formats.categorie(ext) in (formats.FLUX, formats.PISTES) or ext.lower() in formats.AUTO_FORMAT:
             return ""
         if ext in formats.PROFIL_PAR_DEFAUT:
             return formats.PROFIL_PAR_DEFAUT[ext]
@@ -1779,6 +1862,9 @@ class Application:
         if cat in (formats.FLUX, formats.PISTES):
             lignes.append(_("Profil : facultatif. Laissez « Aucun profil » pour écrire le flux tel quel "
                           "(recommandé). Un profil re-décode et réencode les pistes."))
+        elif ext.lower() in formats.AUTO_FORMAT:
+            lignes.append(_f("Profil : facultatif. Ce fichier indique lui-même son format ({0}) : Greaseweazle "
+                             "le détecte seul. Vous pouvez laisser le profil vide.", formats.AUTO_FORMAT[ext.lower()]))
         elif ext in formats.PROFIL_PAR_DEFAUT:
             lignes.append(_f('Profil : facultatif. Sans choix, Greaseweazle utilise « {0} ».', formats.PROFIL_PAR_DEFAUT[ext]))
         else:
@@ -1812,7 +1898,7 @@ class Application:
                                     self.e_cyl.get(), self.e_faces.get(), self.e_pas.get(),
                                     self.e_noverify.get(), self.e_retries.get(), self.e_preerase.get(),
                                     self.e_eraseempty.get(), self.var_device.get(), self.e_densel.get(),
-                                    self.e_reverse.get(), self.e_hard.get())
+                                    self.e_reverse.get(), self.e_hard.get(), self.e_fake.get())
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         chemin = args[-1]
@@ -3358,7 +3444,7 @@ class Application:
                 self.journaliser(_f('Cause probable : {0}.', cause), "erreur")
                 sortie += _f('\nCause probable : {0}.', cause)
             self.derniere_erreur = (_f('Opération : {0}\nCommande : {1}\nCode de retour : {2}\n\nSortie de Greaseweazle :\n{3}', self._titre, execution.texte_commande(ex.args) if ex else '', code, sortie))
-            fiches = analyse.diagnostiquer(sortie)
+            fiches = analyse.diagnostiquer(sortie + "\n" + (execution.texte_commande(ex.args) if ex else ""))
             self._afficher_depannage(fiches)
             texte = _("L'opération a échoué.")
             if fiches:

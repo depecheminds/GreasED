@@ -185,10 +185,14 @@ def libelle_extension(ext: str) -> str:
     return f"{ext}  —  {CATEGORIES[cat][0].lower()}, {desc}"
 
 
+# Images dont l'en-tête indique le format : gw le détecte seul (classes IMG_AutoFormat de gw 1.23).
+AUTO_FORMAT = {".dim": "pc98.2hd / pc98.2hs", ".dcp": "pc98"}
+
+
 def profil_requis(ext: str) -> bool:
     """Vrai si une image de ce type ne peut pas être produite sans profil."""
     cat = categorie(ext)
-    if cat in (FLUX, PISTES):
+    if cat in (FLUX, PISTES) or ext.lower() in AUTO_FORMAT:
         return False
     return ext.lower() not in PROFIL_PAR_DEFAUT
 

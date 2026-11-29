@@ -256,7 +256,7 @@ FAMILLES = [
         ("pc98.n88basic.hd", _("N88-BASIC, haute densité"), "NEC PC-88 / PC-98 (N88-BASIC)", "", "", ".img"),
         ("pc98.2hd", _("Sharp X68000 — 2HD, 1,2 Mo"), "Sharp X68000", _("haute densité, 77 cylindres"),
          _("Même format physique que le PC-98 2HD. Image habituelle : .xdf. Un lecteur 5¼\" 1,2 Mo convient "
-           "(il tourne déjà à 360 tours/min). Une image .dim se convertit d'abord en .xdf (page Convertir)."),
+           "(il tourne déjà à 360 tours/min). Une image .dim s'écrit directement : son format est détecté seul."),
          ".xdf"),
         ("sega.sf7000", _("Sega SF-7000"), _("Sega SC-3000 avec SF-7000"), "3\"", "", ".sf7"),
     ]),

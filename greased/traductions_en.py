@@ -2701,4 +2701,52 @@ EN = {
         'The PF-10 uses 3½" disks in 40-track mode. With an ordinary 3½" (80-track) drive, GreasED reads cylinders 0 to 39, skipping every other track (step=2), and detects the geometry (ibm.scan): a setting confirmed by a user. The resulting .imd image keeps its geometry.',
     'Impossible de lire le fichier de profils « {0} » : {1}':
         'Cannot read the profiles file “{0}”: {1}',
+    'Vide (recommandé) = utiliser le trou d\'index de la disquette. Pour la face B d\'une disquette « flippy » retournée (Commodore 1541, Apple II…) dont la pochette n\'a qu\'un trou d\'index : Greaseweazle simule l\'index (--fake-index). 300rpm pour un lecteur 360 Ko ou 3½", 360rpm pour un lecteur 1,2 Mo.':
+        'Empty (recommended) = use the disk\'s index hole. For side B of a flipped “flippy” disk (Commodore 1541, Apple II…) whose jacket has only one index hole: Greaseweazle simulates the index (--fake-index). 300rpm for a 360 KB or 3½" drive, 360rpm for a 1.2 MB drive.',
+    " Attention : certains lecteurs refusent d'écrire sans vrai signal d'index ; si l'écriture ne laisse aucune trace, voyez l'aide « Face B : l'écriture n'a rien changé ».":
+        ' Warning: some drives refuse to write without a real index signal; if writing leaves no trace, see the help “Side B: writing changed nothing”.',
+    'Examen rapide : lecture de quelques pistes…':
+        'Quick examination: reading a few tracks…',
+    'Examen rapide de la disquette':
+        'Quick disk examination',
+    'Sur les premières pistes, {0} % des secteurs attendus ont été décodés avec ce format.':
+        'On the first tracks, {0} % of the expected sectors were decoded with this format.',
+    '🔍  Examiner la disquette':
+        '🔍  Examine the disk',
+    "Aucun des formats courants ne correspond à cette disquette. Elle vient peut-être d'une machine plus rare (choisissez-la dans la liste), d'une disquette protégée ou vierge. En cas de doute, faites une copie flux .scp (« Je ne sais pas ») : elle garde tout et pourra être convertie plus tard.":
+        "None of the common formats matches this disk. It may come from a rarer machine (choose it in the list), or be copy-protected or blank. If in doubt, make a .scp flux copy (“I don't know”): it keeps everything and can be converted later.",
+    '1 normalement. Choisissez 2 pour une disquette 40 pistes dans un lecteur 80 pistes : la tête saute alors une piste sur deux (step=2). Exemples : 5¼" 360 Ko, Commodore 1541 (.d64) ou Apple II dans un lecteur 1,2 Mo ; 3½" 40 pistes (Epson PF-10) dans un lecteur 3½" ordinaire. Sans ce réglage, la plupart des secteurs paraissent illisibles.':
+        '1 normally. Choose 2 for a 40-track disk in an 80-track drive: the head then skips every other track (step=2). Examples: 5¼" 360 KB, Commodore 1541 (.d64) or Apple II in a 1.2 MB drive; 3½" 40-track (Epson PF-10) in an ordinary 3½" drive. Without this setting, most sectors appear unreadable.',
+    "Lit seulement quelques pistes (quelques secondes), devine le format et, si possible, affiche le contenu (nom du disque, fichiers). Rien n'est enregistré.":
+        'Reads only a few tracks (a few seconds), guesses the format and, when possible, shows the content (disk name, files). Nothing is saved.',
+    'Format probable de la disquette':
+        'Probable disk format',
+    'Profil : facultatif. Ce fichier indique lui-même son format ({0}) : Greaseweazle le détecte seul. Vous pouvez laisser le profil vide.':
+        'Profile: optional. This file states its own format ({0}): Greaseweazle detects it on its own. You can leave the profile empty.',
+    'Index simulé :':
+        'Simulated index:',
+    'Utiliser ce format pour la lecture':
+        'Use this format for reading',
+    'Index simulé : indiquez une vitesse comme 300rpm ou 360rpm (ou une période comme 200ms).':
+        'Simulated index: enter a speed such as 300rpm or 360rpm (or a period such as 200ms).',
+    'Même format physique que le PC-98 2HD. Image habituelle : .xdf. Un lecteur 5¼" 1,2 Mo convient (il tourne déjà à 360 tours/min). Une image .dim s\'écrit directement : son format est détecté seul.':
+        'Same physical format as the PC-98 2HD. Usual image: .xdf. A 5¼" 1.2 MB drive is suitable (it already spins at 360 rpm). A .dim image can be written directly: its format is detected automatically.',
+    "Face B : l'écriture n'a rien changé (ou la vérification échoue)":
+        'Side B: writing changed nothing (or verification fails)',
+    "Face B d'une disquette retournée : la pochette n'a souvent qu'un trou d'index, qui n'est plus en face du capteur.":
+        'Side B of a flipped disk: the jacket often has only one index hole, which no longer faces the sensor.',
+    'Indice utile : si un lecteur 3½" fonctionne sur le même montage mais qu\'un 5¼" ne tourne pas, vérifiez d\'abord le 12 V (connecteur Molex) : un 3½" n\'utilise que le 5 V, alors que le moteur d\'un 5¼" a besoin du 12 V.':
+        'Useful clue: if a 3½" drive works on the same setup but a 5¼" does not spin, check the 12 V first (Molex connector): a 3½" drive only uses 5 V, whereas the motor of a 5¼" drive needs 12 V.',
+    "Pour la face B d'une disquette « flippy », utilisez « Index simulé » (options avancées).":
+        'For side B of a “flippy” disk, use “Simulated index” (advanced options).',
+    "Avec un index simulé, la lecture fonctionne mais certains lecteurs refusent d'écrire : ils ne se déclarent « prêts » qu'après avoir vu de vraies impulsions d'index. L'index simulé ne trompe que Greaseweazle, pas le lecteur. C'est une explication probable, pas une certitude.":
+        'With a simulated index, reading works but some drives refuse to write: they only report “ready” after seeing real index pulses. The simulated index only fools Greaseweazle, not the drive. This is a likely explanation, not a certainty.',
+    "Dans ce cas, même avec « Ne pas vérifier », rien n'est écrit : l'ancien contenu reste sur la disquette.":
+        'In that case, even with “Do not verify”, nothing is written: the old content stays on the disk.',
+    "Percez un second trou d'index dans la pochette (disquette « flippy » véritable) pour écrire la face B sans index simulé.":
+        'Punch a second index hole in the jacket (a true “flippy” disk) to write side B without a simulated index.',
+    "Ou utilisez un lecteur qui peut ignorer le capteur d'index (certains Teac FD-55, par exemple le FD-55BV, ont un cavalier pour cela).":
+        'Or use a drive that can ignore the index sensor (some Teac FD-55 models, for example the FD-55BV, have a jumper for this).',
+    'Ne lisez pas la face B avec la tête du dessous : sur beaucoup de lecteurs elle est décalée de quelques pistes. Retournez la disquette.':
+        'Do not read side B with the lower head: on many drives it is offset by a few tracks. Flip the disk over.',
 }

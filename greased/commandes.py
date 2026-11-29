@@ -158,7 +158,7 @@ def info(prefixe, device="", bootloader=False):
 
 def lire(prefixe, fichier, drive, profil="", revs=None, retries=None,
          seek_retries=None, cylindres="", faces="", pas=None, raw=False,
-         device="", densel="", reverse=False, hard_sectors=False):
+         device="", densel="", reverse=False, hard_sectors=False, fake_index=""):
     chemin = _chemin(fichier, doit_exister=False, quoi=_("fichier de destination"))
     ext = formats.extension(chemin)
     if not formats.peut_creer(ext):
@@ -185,13 +185,14 @@ def lire(prefixe, fichier, drive, profil="", revs=None, retries=None,
         args.append("--reverse")
     if hard_sectors:
         args.append("--hard-sectors")
+    args += _index_fictif(fake_index)
     args.append(chemin)
     return args
 
 
 def ecrire(prefixe, fichier, drive, profil="", cylindres="", faces="", pas=None,
            no_verify=False, retries=None, pre_erase=False, erase_empty=False,
-           device="", densel="", reverse=False, hard_sectors=False):
+           device="", densel="", reverse=False, hard_sectors=False, fake_index=""):
     chemin = _chemin(fichier, doit_exister=True, quoi=_("fichier image"))
     ext = formats.extension(chemin)
     args = list(prefixe) + ["write"] + _device(device) + ["--drive", _drive(drive)]
@@ -211,8 +212,22 @@ def ecrire(prefixe, fichier, drive, profil="", cylindres="", faces="", pas=None,
         args.append("--reverse")
     if hard_sectors:
         args.append("--hard-sectors")
+    args += _index_fictif(fake_index)
     args.append(chemin)
     return args
+
+
+_RE_INDEX = re.compile(r"^\d{2,4}(\.\d+)?(rpm|ms)$")
+
+
+def _index_fictif(valeur):
+    """--fake-index : impulsions d'index simulées (face B d'une disquette « flippy »)."""
+    v = (valeur or "").strip().lower()
+    if not v:
+        return []
+    if not _RE_INDEX.match(v):
+        raise ErreurParametre(_("Index simulé : indiquez une vitesse comme 300rpm ou 360rpm (ou une période comme 200ms)."))
+    return ["--fake-index", v]
 
 
 def secteurs_materiels(profil):

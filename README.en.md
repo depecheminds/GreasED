@@ -84,6 +84,15 @@ on first launch (unsigned program): “More info” → “Run anyway”.
   sector, FAT12 or AmigaDOS file system) and reports the probable machine and the first files
   (e.g. “probably Atari ST — .PRG files, AUTO folder”). If the chosen format does not match, it
   offers to create the image in the right format.
+- **Examine the disk** (Read page): in a few seconds, GreasED reads only a few tracks, guesses the
+  format, shows the content when possible and offers to use it for reading. Nothing is saved.
+- **Music instruments**: Akai samplers (S900, S950, S1000, MPC60, MPC2000), Ensoniq (EPS, ASR-10,
+  Mirage), E-mu SP-1200 (`.hfe` image for Gotek), General Music, Sequential. Also Sharp X68000 and
+  Epson PF-10 (40-track reading set automatically).
+- **Side B of disks**: `hswap` option to read each side into a separate image (Acorn DFS / BBC), and
+  “Simulated index” (`--fake-index`) for side B of “flippy” disks.
+- **Personal profiles**: for a format Greaseweazle does not know, a definitions file (same syntax as
+  `diskdefs.cfg`) adds its profiles to the lists; it is passed to `gw` only for those profiles.
 - **Guess the format of a `.scp` archive** of unknown origin: common formats are tried on the first
   tracks, the best one is kept and the content identified.
 - **Grouped missing sectors**: the report explains the two possible causes (copy protection or a

@@ -566,9 +566,15 @@ DEPANNAGE = [
             _("Le moteur ne tourne pas : alimentation du lecteur absente ou insuffisante."),
             _("Mauvais lecteur choisi (A au lieu de B, ou bus Shugart 0/1 au lieu de A/B)."),
             _("Câble nappe inversé ou mal enfiché (le fil rouge correspond à la broche 1)."),
+            _("Face B d'une disquette retournée : la pochette n'a souvent qu'un trou d'index, qui n'est "
+              "plus en face du capteur."),
         ],
         "actions": [
             _("Insérez une disquette, vérifiez l'alimentation 5 V/12 V du lecteur."),
+            _("Indice utile : si un lecteur 3½\" fonctionne sur le même montage mais qu'un 5¼\" ne tourne pas, "
+              "vérifiez d'abord le 12 V (connecteur Molex) : un 3½\" n'utilise que le 5 V, alors que le moteur "
+              "d'un 5¼\" a besoin du 12 V."),
+            _("Pour la face B d'une disquette « flippy », utilisez « Index simulé » (options avancées)."),
             _("Lancez « Vérifier l'installation » : elle essaie aussi l'autre lecteur et montre le schéma "
             "de branchement (A en bout de nappe après la torsade, B au milieu)."),
         ],
@@ -609,6 +615,25 @@ DEPANNAGE = [
         ],
         "actions": [
             _("Branchez l'appareil directement sur l'ordinateur, sans concentrateur, et réessayez."),
+        ],
+    },
+    {
+        "motifs": [r"Verify Failure", r"Failed to verify Track"],
+        "et": [r"--fake-index"],
+        "titre": _("Face B : l'écriture n'a rien changé (ou la vérification échoue)"),
+        "causes": [
+            _("Avec un index simulé, la lecture fonctionne mais certains lecteurs refusent d'écrire : ils "
+              "ne se déclarent « prêts » qu'après avoir vu de vraies impulsions d'index. L'index simulé ne "
+              "trompe que Greaseweazle, pas le lecteur. C'est une explication probable, pas une certitude."),
+            _("Dans ce cas, même avec « Ne pas vérifier », rien n'est écrit : l'ancien contenu reste sur la disquette."),
+        ],
+        "actions": [
+            _("Percez un second trou d'index dans la pochette (disquette « flippy » véritable) pour écrire la "
+              "face B sans index simulé."),
+            _("Ou utilisez un lecteur qui peut ignorer le capteur d'index (certains Teac FD-55, par exemple "
+              "le FD-55BV, ont un cavalier pour cela)."),
+            _("Ne lisez pas la face B avec la tête du dessous : sur beaucoup de lecteurs elle est décalée de "
+              "quelques pistes. Retournez la disquette."),
         ],
     },
     {
@@ -691,7 +716,8 @@ def diagnostiquer(texte):
     """Renvoie les fiches de dépannage dont un motif apparaît dans le texte."""
     fiches = []
     for fiche in DEPANNAGE:
-        if any(re.search(m, texte, re.I) for m in fiche["motifs"]):
+        if any(re.search(m, texte, re.I) for m in fiche["motifs"]) and \
+                all(re.search(m, texte, re.I) for m in fiche.get("et", [])):
             fiches.append(fiche)
     return fiches
 
