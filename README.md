@@ -2,12 +2,29 @@
 
 *[English version](README.en.md)*
 
-**Interface graphique en français (et en anglais) pour [Greaseweazle](https://github.com/keirf/greaseweazle)** — by Emmanuel D.
+**Interface graphique en français (et en anglais) pour [Greaseweazle](https://github.com/keirf/greaseweazle) : disquettes d'ordinateurs anciens et d'instruments de musique** — by Emmanuel D.
 
 Greaseweazle est un excellent outil de préservation de disquettes, mais il s'utilise en ligne
 de commande, avec des dizaines de profils aux noms techniques (`atarist.360`, `zx.trdos.ds80`…).
 **GreasED le rend accessible à tous** : chaque opération est découpée en étapes numérotées, chaque
 choix est expliqué en langage courant, et rien d'irréversible ne se fait sans confirmation.
+
+## Pour qui ?
+
+- **Les amateurs d'informatique ancienne** : sauvegarder les disquettes d'Amiga, Atari ST,
+  Commodore 64, Apple II, Amstrad, BBC Micro, MSX, Macintosh, PC… avant qu'elles ne deviennent
+  illisibles, les réécrire, ou créer des images pour les émulateurs.
+- **Les musiciens** qui ont encore un échantillonneur, une boîte à rythmes ou un synthé à
+  disquettes : Akai (S900, S950, S1000, MPC60, MPC2000), Ensoniq (EPS, ASR-10, Mirage),
+  E-mu SP-1200, General Music, Sequential… GreasED permet de **sauvegarder** vos disquettes de sons
+  et de séquences sur l'ordinateur, de **refaire des disquettes** à partir de ces sauvegardes, et
+  de créer des **images pour un Gotek** (l'émulateur de lecteur sur clé USB qui remplace le lecteur
+  d'origine). Les formats « musique » sont récents : vos retours sont précieux.
+
+Il faut un boîtier USB **Greaseweazle** et un **lecteur de disquette de PC** (3½" ou 5¼" selon vos
+disquettes). Le logiciel est gratuit, pour Windows.
+
+<p align="center"><img src="docs/captures/musiciens.jpg" width="420" alt="GreasED pour les musiciens : échantillonneurs Akai, Ensoniq, E-mu"></p>
 
 ## Un parcours guidé, pas à pas
 

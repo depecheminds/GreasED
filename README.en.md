@@ -2,12 +2,27 @@
 
 *[Version française](README.md)*
 
-**A friendly graphical front end for [Greaseweazle](https://github.com/keirf/greaseweazle), in English and French** — by Emmanuel D.
+**A friendly graphical front end for [Greaseweazle](https://github.com/keirf/greaseweazle), in English and French: floppy disks from vintage computers and music instruments** — by Emmanuel D.
 
 Greaseweazle is an excellent floppy disk preservation tool, but it is used from the command line,
 with dozens of profiles with technical names (`atarist.360`, `zx.trdos.ds80`…).
 **GreasED makes it accessible to everyone**: each operation is split into numbered steps, each
 choice is explained in plain language, and nothing irreversible happens without confirmation.
+
+## Who is it for?
+
+- **Vintage computer enthusiasts**: back up Amiga, Atari ST, Commodore 64, Apple II, Amstrad,
+  BBC Micro, MSX, Macintosh, PC… disks before they become unreadable, rewrite them, or create
+  images for emulators.
+- **Musicians** who still own a floppy-based sampler, drum machine or synth: Akai (S900, S950,
+  S1000, MPC60, MPC2000), Ensoniq (EPS, ASR-10, Mirage), E-mu SP-1200, General Music,
+  Sequential… GreasED lets you **back up** your sound and sequence disks to your computer,
+  **make new disks** from those backups, and create **Gotek images** (the USB-stick floppy
+  emulator that replaces the original drive). The music formats are new: your feedback is
+  very welcome.
+
+You need a **Greaseweazle** USB device and a **PC floppy drive** (3½" or 5¼" depending on your
+disks). The software is free, for Windows.
 
 ## A guided path, step by step
 
