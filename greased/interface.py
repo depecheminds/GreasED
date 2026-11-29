@@ -8,7 +8,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, execution, formats, icone, machines,
+from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, profils_perso, execution, formats, icone, machines,
                rapport, schemas, identification)
 from .carte import CarteDisque
 
@@ -212,9 +212,14 @@ class SelecteurProfil(ttk.Frame):
         """Liste des profils proposés par la version de gw installée (vide = inconnue)."""
         actuel = self.get()
         self.disponibles_gw = list(liste)
+        self.cb_famille.configure(values=[nom for _ign, nom, _ign in machines.FAMILLES])
+        if actuel and not self._existe(actuel):
+            actuel = machines.FAMILLES[0][2][0][0]
         self.set(actuel if actuel is not None else "")
 
     def _existe(self, profil):
+        if profils_perso.est_perso(profil):
+            return profil in machines.PAR_PROFIL
         return not profil or not self.disponibles_gw or profil in self.disponibles_gw
 
     def _fid(self):
@@ -225,11 +230,13 @@ class SelecteurProfil(ttk.Frame):
         if fid == machines.TOUS:
             tous = self.disponibles_gw or formats.tous_les_profils_connus()
             self._formats = []
+            self._entrees = []
             for p in sorted(tous):
                 e = machines.entree(p)
                 self._formats.append((p, f"{p}  —  {e[1]}" if e else p))
         else:
-            self._formats = [(e[0], e[1]) for e in machines.famille(fid)[2] if self._existe(e[0])]
+            self._entrees = [e for e in machines.famille(fid)[2] if self._existe(e[0])]
+            self._formats = [(e[0], e[1]) for e in self._entrees]
         self.cb_format.configure(values=[lib for _ign, lib in self._formats])
 
     # -- interface -------------------------------------------------------------
@@ -267,7 +274,12 @@ class SelecteurProfil(ttk.Frame):
         self.event_generate("<<ComboboxSelected>>")
 
     def _entree_courante(self, p):
-        """Fiche du profil dans la famille affichée (un même profil peut servir à plusieurs machines)."""
+        """Fiche du profil dans la famille affichée (un même profil peut servir à plusieurs machines,
+        parfois dans la même famille : on prend alors l'entrée réellement sélectionnée)."""
+        i = self.cb_format.current()
+        entrees = getattr(self, "_entrees", [])
+        if 0 <= i < len(entrees) and entrees[i][0] == p:
+            return entrees[i]
         fam = machines.famille(self._fid())
         if fam:
             for e in fam[2]:
@@ -386,6 +398,7 @@ class Application:
         self._styles()
 
         self.config = execution.charger_config()
+        self._profils_perso_message = self._charger_profils_perso(self.config.get("diskdefs_perso", ""))
         self.prefixe = None
         self.version_gw = None
         self.profils_disponibles = []
@@ -1113,6 +1126,7 @@ class Application:
         self.l_profil_aide.configure(text=texte)
         (self.l_profil_aide.grid if texte else self.l_profil_aide.grid_remove)()
         self._conseil_trois_pouces()
+        self._reglages_proposes(nom)
         if changer_ext and nom is not None:
             e = self.l_profil_cb._entree_courante(nom)
             conseil = e[5] if e else machines.extension_conseillee(nom)
@@ -1120,6 +1134,28 @@ class Application:
                 conseil = ".img" if nom else ".scp"
             self.l_ext_cb.set(formats.libelle_extension(conseil))
             self._maj_ext_lecture()
+
+    def _reglages_proposes(self, nom):
+        """Remplit Cylindres / Faces / Pas pour les entrées qui en ont besoin (ex. Epson PF-10),
+        seulement si l'utilisateur ne les a pas déjà renseignés ; les retire si on change d'entrée."""
+        cle = (self.l_profil_cb._fid(), nom)
+        preset = machines.PRESETS.get(cle)
+        ancien = getattr(self, "_preset_auto", None)
+        if ancien and ancien != cle:
+            c, f, p_, _ign = machines.PRESETS[ancien]
+            if (self.l_cyl.get(), self.l_faces.get(), self.l_pas.get()) == (c, f, p_):
+                self.l_cyl.set("")
+                self.l_faces.set("")
+                self.l_pas.set("1")
+            self._preset_auto = None
+        if preset and ancien != cle and not self.l_cyl.get().strip() and not self.l_faces.get().strip() \
+                and self.l_pas.get() in ("", "1"):
+            c, f, p_, message = preset
+            self.l_cyl.set(c)
+            self.l_faces.set(f)
+            self.l_pas.set(p_)
+            self._preset_auto = cle
+            self.journaliser(message, "info")
 
     def _conseil_trois_pouces(self):
         """Amstrad CPC / PCW : lecteur 3" à 40 pistes et une seule tête. On limite la lecture pour ne
@@ -2072,6 +2108,70 @@ class Application:
         b = ttk.Button(c, text=_("Mettre à jour le firmware…"), style="Danger.TButton", command=self.mettre_a_jour)
         b.grid(row=7, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
+
+        self._etape_profils_perso(p, 9)
+
+    # -- Profils personnels (fichier diskdefs) -------------------------------------------
+    def _charger_profils_perso(self, chemin):
+        """Déclare les profils du fichier ; renvoie un texte d'état (pas de journal : appelé au démarrage)."""
+        commandes.FICHIER_PROFILS_PERSO = None
+        machines.definir_profils_perso([])
+        if not chemin:
+            return _("Aucun fichier de profils personnels.")
+        try:
+            noms = profils_perso.noms(chemin)
+        except profils_perso.ErreurProfilsPerso as err:
+            return str(err)
+        if not noms:
+            return _f("Le fichier « {0} » ne contient aucune définition « disk … ».", chemin)
+        commandes.FICHIER_PROFILS_PERSO = chemin
+        machines.definir_profils_perso(noms, chemin)
+        return _f("Fichier : {0}\n{1} profil(s) : {2}", chemin, len(noms), ", ".join(noms[:12]) + (" …" if len(noms) > 12 else ""))
+
+    def _etape_profils_perso(self, p, numero):
+        c = etape(p, numero, _("Profils personnels (usage avancé)"))
+        explication(c, _("Pour un format que Greaseweazle ne connaît pas (DEC RX50, machine rare…), vous pouvez "
+                    "écrire vos propres définitions dans un fichier texte, avec la même syntaxe que les fichiers "
+                    "diskdefs*.cfg de Greaseweazle. Ses profils apparaissent alors dans une famille « Profils "
+                    "personnels » des pages Lire, Écrire et Convertir. GreasED ne transmet ce fichier à gw "
+                    "(option --diskdefs) que lorsque vous choisissez l'un de ses profils.")).grid(
+            row=0, column=0, columnspan=2, sticky="we")
+        aide_repliable(c, _("À quoi ressemble une définition ?"),
+                       _("Exemple pour une disquette 80 pistes, 2 faces, 10 secteurs de 512 octets en MFM "
+                         "double densité, numérotés à partir de 1 :\n\n"
+                         "disk mon.format\n    cyls = 80\n    heads = 2\n    tracks * ibm.mfm\n"
+                         "        secs = 10\n        bps = 512\n        id = 1\n        rate = 250\n"
+                         "    end\nend\n\n"
+                         "Les fichiers diskdefs*.cfg fournis avec Greaseweazle (dossier data) donnent de "
+                         "nombreux modèles. Après une modification du fichier, cliquez sur « Recharger ».")).grid(
+            row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        self.lbl_perso = explication(c, self._profils_perso_message)
+        self.lbl_perso.grid(row=2, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        f = ttk.Frame(c)
+        f.grid(row=3, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        ttk.Button(f, text=_("Choisir un fichier…"), command=self._choisir_profils_perso).pack(side="left")
+        ttk.Button(f, text=_("Recharger"), command=lambda: self._appliquer_profils_perso(
+            self.config.get("diskdefs_perso", ""))).pack(side="left", padx=6)
+        ttk.Button(f, text=_("Ne plus utiliser"), command=lambda: self._appliquer_profils_perso("")).pack(side="left")
+
+    def _choisir_profils_perso(self):
+        f = filedialog.askopenfilename(parent=self.racine, title=_("Fichier de définitions de formats"),
+                                       filetypes=[(_("Définitions Greaseweazle"), "*.cfg"),
+                                                  (_("Tous les fichiers"), "*")])
+        if f:
+            self._appliquer_profils_perso(f)
+
+    def _appliquer_profils_perso(self, chemin):
+        texte = self._charger_profils_perso(chemin)
+        if chemin:
+            self.config["diskdefs_perso"] = chemin
+        else:
+            self.config.pop("diskdefs_perso", None)
+        execution.enregistrer_config(self.config)
+        self.lbl_perso.configure(text=texte)
+        self.journaliser(_("Profils personnels : ") + texte.replace("\n", " — "),
+                         "ok" if commandes.FICHIER_PROFILS_PERSO else "info")
+        self._remplir_profils()
 
     # -- Outils de dépannage du lecteur ---------------------------------------------------
     VITESSES_TETE = [("", _("D'origine (rétablie par « Réinitialiser »)")), ("6000", _("6 ms par pas")),

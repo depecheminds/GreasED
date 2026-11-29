@@ -71,6 +71,33 @@ class TestCommandes(unittest.TestCase):
         self.assertEqual(a[a.index("--tracks") + 1], "h=0:hswap")
         self.assertEqual(analyse.plage_pistes("Reading c=0-79:h=0:hswap revs=3"), (79, [0]))
 
+    def test_profils_perso(self):
+        from greased import profils_perso, machines
+        sous = os.path.join(self.dossier, "sous.cfg")
+        with open(sous, "w") as f:
+            f.write("disk b\n  cyls = 40\nend\n")
+        defs = os.path.join(self.dossier, "perso.cfg")
+        with open(defs, "w") as f:
+            f.write("# essai\ndisk rx50\n  cyls = 80\nend\nimport dec. \"sous.cfg\"\n")
+        self.assertEqual(profils_perso.noms(defs), ["rx50", "dec.b"])
+        machines.definir_profils_perso(["rx50"], defs)
+        try:
+            self.assertEqual(machines.famille_de("perso:rx50"), machines.PERSO)
+            commandes.FICHIER_PROFILS_PERSO = defs
+            a = commandes.lire(["gw"], os.path.join(self.dossier, "r.img"), "A", "perso:rx50")
+            self.assertEqual(a[a.index("--diskdefs") + 1], defs)
+            self.assertEqual(a[a.index("--format") + 1], "rx50")
+            # un profil officiel n'emporte jamais le fichier personnel
+            a = commandes.lire(["gw"], os.path.join(self.dossier, "r.img"), "A", "ibm.800")
+            self.assertNotIn("--diskdefs", a)
+            commandes.FICHIER_PROFILS_PERSO = None
+            with self.assertRaises(commandes.ErreurParametre):
+                commandes.lire(["gw"], os.path.join(self.dossier, "r.img"), "A", "perso:rx50")
+        finally:
+            commandes.FICHIER_PROFILS_PERSO = None
+            machines.definir_profils_perso([])
+        self.assertNotIn(machines.PERSO, [f[0] for f in machines.FAMILLES])
+
     def test_ecriture(self):
         f = os.path.join(self.dossier, "a.adf")
         open(f, "wb").close()
@@ -463,7 +490,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification")
+               "rapport", "identification", "profils_perso")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}

@@ -10,7 +10,10 @@ from .langue import _, _f
 import os
 import re
 
-from . import formats
+from . import formats, profils_perso
+
+# Fichier de profils personnels (--diskdefs), choisi dans « Appareil et outils ». None = aucun.
+FICHIER_PROFILS_PERSO = None
 
 
 class ErreurParametre(ValueError):
@@ -52,6 +55,14 @@ def _profil(valeur, obligatoire=False):
                 _("Ce type de fichier image exige un profil de format : choisissez "
                 "le type de disquette dans la liste."))
         return []
+    if profils_perso.est_perso(v):
+        nom = profils_perso.nom_gw(v)
+        if not _RE_PROFIL.match(nom):
+            raise ErreurParametre(_f('Nom de profil invalide : « {0} ».', nom))
+        if not FICHIER_PROFILS_PERSO or not os.path.isfile(FICHIER_PROFILS_PERSO):
+            raise ErreurParametre(_f("Le profil personnel « {0} » vient d'un fichier de profils qui n'est plus "
+                                     "disponible. Choisissez-le de nouveau dans « Appareil et outils ».", nom))
+        return ["--diskdefs", FICHIER_PROFILS_PERSO, "--format", nom]
     if not _RE_PROFIL.match(v):
         raise ErreurParametre(_f('Nom de profil invalide : « {0} ».', v))
     return ["--format", v]

@@ -2645,4 +2645,60 @@ EN = {
         'Empty = those of the profile. 0-1: both sides; 0: lower side only (single-sided disks). hswap: side 1 (side B) handled as a separate single-sided disk, with a single-sided profile. Useful when the machine sees each side as a separate disk (Acorn DFS, BBC Micro: drives 0/2 and 1/3): you get one image per side, at the right size.',
     "Le profil « {0} » ne décrit qu'une face : Greaseweazle ne peut pas y ranger la face 1. Pour lire la face B dans une image séparée, choisissez « hswap » dans Faces (options avancées).":
         'The “{0}” profile describes only one side: Greaseweazle cannot store side 1 in it. To read side B into a separate image, choose “hswap” under Sides (advanced options).',
+    'Fichier : {0}\n{1} profil(s) : {2}':
+        'File: {0}\n{1} profile(s): {2}',
+    'Aucun fichier de profils personnels.':
+        'No personal profiles file.',
+    'Le fichier « {0} » ne contient aucune définition « disk … ».':
+        'The file “{0}” contains no “disk …” definition.',
+    'Profils personnels (usage avancé)':
+        'Personal profiles (advanced)',
+    'Fichier de définitions de formats':
+        'Format definitions file',
+    'Profils personnels : ':
+        'Personal profiles: ',
+    "Pour un format que Greaseweazle ne connaît pas (DEC RX50, machine rare…), vous pouvez écrire vos propres définitions dans un fichier texte, avec la même syntaxe que les fichiers diskdefs*.cfg de Greaseweazle. Ses profils apparaissent alors dans une famille « Profils personnels » des pages Lire, Écrire et Convertir. GreasED ne transmet ce fichier à gw (option --diskdefs) que lorsque vous choisissez l'un de ses profils.":
+        "For a format Greaseweazle does not know (DEC RX50, rare machine…), you can write your own definitions in a text file, using the same syntax as Greaseweazle's diskdefs*.cfg files. Its profiles then appear in a “Personal profiles” family on the Read, Write and Convert pages. GreasED passes this file to gw (--diskdefs option) only when you choose one of its profiles.",
+    'À quoi ressemble une définition ?':
+        'What does a definition look like?',
+    'Exemple pour une disquette 80 pistes, 2 faces, 10 secteurs de 512 octets en MFM double densité, numérotés à partir de 1 :\n\ndisk mon.format\n    cyls = 80\n    heads = 2\n    tracks * ibm.mfm\n        secs = 10\n        bps = 512\n        id = 1\n        rate = 250\n    end\nend\n\nLes fichiers diskdefs*.cfg fournis avec Greaseweazle (dossier data) donnent de nombreux modèles. Après une modification du fichier, cliquez sur « Recharger ».':
+        'Example for an 80-track, 2-sided disk with 10 sectors of 512 bytes in double-density MFM, numbered from 1:\n\ndisk mon.format\n    cyls = 80\n    heads = 2\n    tracks * ibm.mfm\n        secs = 10\n        bps = 512\n        id = 1\n        rate = 250\n    end\nend\n\nThe diskdefs*.cfg files supplied with Greaseweazle (data folder) give many examples. After changing the file, click “Reload”.',
+    'Choisir un fichier…':
+        'Choose a file…',
+    'Recharger':
+        'Reload',
+    'Ne plus utiliser':
+        'Stop using',
+    'Définitions Greaseweazle':
+        'Greaseweazle definitions',
+    "Le profil personnel « {0} » vient d'un fichier de profils qui n'est plus disponible. Choisissez-le de nouveau dans « Appareil et outils ».":
+        'The personal profile “{0}” comes from a profiles file that is no longer available. Choose it again in “Device and tools”.',
+    'Epson PF-10 : lecture des cylindres 0 à 39 avec un pas de tête de 2 (disquette 40 pistes dans un lecteur 80 pistes). Voir les options avancées pour modifier.':
+        'Epson PF-10: reading cylinders 0 to 39 with a head step of 2 (40-track disk in an 80-track drive). See the advanced options to change this.',
+    'profil personnel':
+        'personal profile',
+    'Défini dans votre fichier de profils « {0} ».':
+        'Defined in your profiles file “{0}”.',
+    'Profils personnels (votre fichier de définitions)':
+        'Personal profiles (your definitions file)',
+    'Sharp X68000 — 2HD, 1,2 Mo':
+        'Sharp X68000 — 2HD, 1.2 MB',
+    'Même format physique que le PC-98 2HD. Image habituelle : .xdf. Un lecteur 5¼" 1,2 Mo convient (il tourne déjà à 360 tours/min). Une image .dim se convertit d\'abord en .xdf (page Convertir).':
+        'Same physical format as the PC-98 2HD. Usual image: .xdf. A 5¼" 1.2 MB drive is suitable (it already spins at 360 rpm). A .dim image must first be converted to .xdf (Convert page).',
+    'Akai MPC60 / MPC60 II — 800 Ko':
+        'Akai MPC60 / MPC60 II — 800 KB',
+    'Akai MPC60, MPC60 II':
+        'Akai MPC60, MPC60 II',
+    "10 secteurs de 512 octets par piste, numérotés à partir de 1 : c'est le format ibm.800. En cas d'échec, essayez « PC — détection automatique » (ibm.scan) et signalez-le.":
+        '10 sectors of 512 bytes per track, numbered from 1: this is the ibm.800 format. If it fails, try “PC — automatic detection” (ibm.scan) and report it.',
+    'Epson PF-10 (PX-8, PX-4) — 3½" 40 pistes':
+        'Epson PF-10 (PX-8, PX-4) — 3½" 40 tracks',
+    'lecteur portable Epson PF-10':
+        'Epson PF-10 portable drive',
+    '{0} 40 pistes double face':
+        '{0} 40 tracks, double-sided',
+    'Le PF-10 utilise des disquettes 3½" en 40 pistes. Avec un lecteur 3½" ordinaire (80 pistes), GreasED lit les cylindres 0 à 39 en sautant une piste sur deux (step=2) et détecte la géométrie (ibm.scan) : réglage confirmé par un utilisateur. L\'image .imd obtenue garde sa géométrie.':
+        'The PF-10 uses 3½" disks in 40-track mode. With an ordinary 3½" (80-track) drive, GreasED reads cylinders 0 to 39, skipping every other track (step=2), and detects the geometry (ibm.scan): a setting confirmed by a user. The resulting .imd image keeps its geometry.',
+    'Impossible de lire le fichier de profils « {0} » : {1}':
+        'Cannot read the profiles file “{0}”: {1}',
 }

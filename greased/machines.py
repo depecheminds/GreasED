@@ -8,6 +8,7 @@ en langage courant. Les profils non listés ici restent accessibles dans
 Format d'une entrée : (profil, libellé, machines, disquette, repère, extension conseillée)
 """
 
+import os
 from .langue import _, _f
 
 
@@ -253,6 +254,10 @@ FAMILLES = [
         ("pc98.2d", _("2D — 320 Ko"), "NEC PC-98", _("double densité, 40 cylindres"), "", ".img"),
         ("pc98.2hs", "2HS", "NEC PC-98", _("haute densité"), "", ".img"),
         ("pc98.n88basic.hd", _("N88-BASIC, haute densité"), "NEC PC-88 / PC-98 (N88-BASIC)", "", "", ".img"),
+        ("pc98.2hd", _("Sharp X68000 — 2HD, 1,2 Mo"), "Sharp X68000", _("haute densité, 77 cylindres"),
+         _("Même format physique que le PC-98 2HD. Image habituelle : .xdf. Un lecteur 5¼\" 1,2 Mo convient "
+           "(il tourne déjà à 360 tours/min). Une image .dim se convertit d'abord en .xdf (page Convertir)."),
+         ".xdf"),
         ("sega.sf7000", _("Sega SF-7000"), _("Sega SC-3000 avec SF-7000"), "3\"", "", ".sf7"),
     ]),
     ("musique", _("Instruments de musique (échantillonneurs, synthétiseurs)"), [
@@ -261,6 +266,9 @@ FAMILLES = [
         ("ensoniq.800", _("Ensoniq — double densité, 800 Ko"), _("Ensoniq à lecteur DD (EPS, EPS-16+…)"), f"{_3} DD", "", ".img"),
         ("ensoniq.1600", _("Ensoniq — haute densité, 1,6 Mo"), _("Ensoniq à lecteur HD (ASR-10…)"), f"{_3} HD", "", ".img"),
         ("ensoniq.mirage", _("Ensoniq Mirage"), _("Ensoniq Mirage"), _("simple face"), "", ".img"),
+        ("ibm.800", _("Akai MPC60 / MPC60 II — 800 Ko"), _("Akai MPC60, MPC60 II"), f"{_3} DD",
+         _("10 secteurs de 512 octets par piste, numérotés à partir de 1 : c'est le format ibm.800. "
+           "En cas d'échec, essayez « PC — détection automatique » (ibm.scan) et signalez-le."), ".img"),
         ("gem.1600", _("General Music S2 / S3"), _("General Music S2, S3"), f"{_3} HD", "", ".img"),
         ("ibm.1440", _("Akai MPC2000 / 2000XL — format PC 1,44 Mo"), _("Akai MPC2000, MPC2000XL"), f"{_3} HD",
          _("Ces MPC utilisent des disquettes au format PC ; l'image .img s'ouvre aussi sur un ordinateur."), ".img"),
@@ -280,6 +288,11 @@ FAMILLES = [
         ("epson.qx10.399", _("Epson QX-10 — 399 Ko"), _("Epson QX-10"), "", "", ".img"),
         ("epson.qx10.booter", _("Epson QX-10 — disquettes de jeux autoamorçables"), _("Epson QX-10"), "", "", ".img"),
         ("epson.qx10.logo", _("Epson QX-10 — Logo Professor"), _("Epson QX-10"), "", "", ".img"),
+        ("ibm.scan", _("Epson PF-10 (PX-8, PX-4) — 3½\" 40 pistes"), _("lecteur portable Epson PF-10"),
+         _f('{0} 40 pistes double face', _3),
+         _("Le PF-10 utilise des disquettes 3½\" en 40 pistes. Avec un lecteur 3½\" ordinaire (80 pistes), "
+           "GreasED lit les cylindres 0 à 39 en sautant une piste sur deux (step=2) et détecte la géométrie "
+           "(ibm.scan) : réglage confirmé par un utilisateur. L'image .imd obtenue garde sa géométrie."), ".imd"),
         ("occ1.dd", _("Osborne 1 — double densité"), _("Osborne 1"), _f('{0} simple face', _5), "", ".img"),
         ("occ1.sd", _("Osborne 1 — simple densité"), _("Osborne 1"), _f('{0} simple face', _5), "", ".img"),
         ("tsc.flex.dsdd", _("FLEX — double face"), _("ordinateurs 6809 sous TSC FLEX (SWTPC…)"), "", "", ".img"),
@@ -372,3 +385,37 @@ def entree(profil):
 def extension_conseillee(profil):
     e = entree(profil)
     return e[5] if e else (".scp" if not profil or profil.startswith("raw.") else ".img")
+
+
+# -- Profils personnels (fichier diskdefs de l'utilisateur) ------------------------------------
+PERSO = "perso"
+
+
+def definir_profils_perso(noms, fichier=""):
+    """Ajoute (ou retire, si noms est vide) la famille des profils personnels, avant la liste complète."""
+    from . import profils_perso
+    for i, f in enumerate(FAMILLES):
+        if f[0] == PERSO:
+            for e in f[2]:
+                PAR_PROFIL.pop(e[0], None)
+            del FAMILLES[i]
+            break
+    if not noms:
+        return
+    source = os.path.basename(fichier) if fichier else ""
+    entrees = [(profils_perso.PREFIXE + n, n, _("profil personnel"), "",
+                _f("Défini dans votre fichier de profils « {0} ».", source), ".img") for n in noms]
+    position = [f[0] for f in FAMILLES].index(TOUS)
+    FAMILLES.insert(position, (PERSO, _("Profils personnels (votre fichier de définitions)"), entrees))
+    for e in entrees:
+        PAR_PROFIL[e[0]] = (PERSO, e)
+
+
+# Réglages de pistes proposés d'office pour certaines entrées : (famille, profil) →
+# (cylindres, faces, pas de tête, message). Appliqués seulement si les champs sont vides.
+PRESETS = {
+    ("pro", "ibm.scan"): ("0-39", "0-1", "2",
+                          _("Epson PF-10 : lecture des cylindres 0 à 39 avec un pas de tête de 2 (disquette "
+                            "40 pistes dans un lecteur 80 pistes). Voir les options avancées pour modifier.")),
+}
+
