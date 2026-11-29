@@ -2621,4 +2621,22 @@ EN = {
         'twist',
     'Lecteur : utilisez un lecteur 5¼" de PC branché sur le Greaseweazle ; un lecteur Apple Disk II d\'origine ne s\'y branche pas directement. Disquette protégée : faites plutôt une copie flux .scp (« Je ne sais pas — copie universelle »).':
         'Drive: use a PC 5¼" drive connected to the Greaseweazle; an original Apple Disk II drive cannot be connected to it directly. Copy-protected disk: make a .scp flux copy instead (“I don\'t know — universal copy”).',
+    'échantillonneurs Akai à lecteur DD (S900, S950, S1000…)':
+        'Akai samplers with a DD drive (S900, S950, S1000…)',
+    'Ensoniq à lecteur DD (EPS, EPS-16+…)':
+        'Ensoniq with a DD drive (EPS, EPS-16+…)',
+    'Ensoniq à lecteur HD (ASR-10…)':
+        'Ensoniq with an HD drive (ASR-10…)',
+    'Akai MPC2000 / 2000XL — format PC 1,44 Mo':
+        'Akai MPC2000 / 2000XL — PC format 1.44 MB',
+    'Akai MPC2000, MPC2000XL':
+        'Akai MPC2000, MPC2000XL',
+    "Ces MPC utilisent des disquettes au format PC ; l'image .img s'ouvre aussi sur un ordinateur.":
+        'These MPCs use PC-format disks; the .img image can also be opened on a computer.',
+    'E-mu SP-1200 — image pour Gotek':
+        'E-mu SP-1200 — image for Gotek',
+    'boîte à rythmes E-mu SP-1200':
+        'E-mu SP-1200 drum machine',
+    'Format propre à E-mu, non décodé : le signal est capturé à 500 kbit/s et enregistré en .hfe, directement utilisable sur un émulateur Gotek. Non testé sur un vrai SP-1200 : vos retours sont bienvenus.':
+        "E-mu's own format, not decoded: the signal is captured at 500 kbit/s and saved as .hfe, ready to use on a Gotek emulator. Not tested on a real SP-1200: your feedback is welcome.",
 }

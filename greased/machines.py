@@ -256,12 +256,18 @@ FAMILLES = [
         ("sega.sf7000", _("Sega SF-7000"), _("Sega SC-3000 avec SF-7000"), "3\"", "", ".sf7"),
     ]),
     ("musique", _("Instruments de musique (échantillonneurs, synthétiseurs)"), [
-        ("akai.800", _("Akai — double densité, 800 Ko"), _("échantillonneurs Akai à lecteur DD"), f"{_3} DD", "", ".img"),
+        ("akai.800", _("Akai — double densité, 800 Ko"), _("échantillonneurs Akai à lecteur DD (S900, S950, S1000…)"), f"{_3} DD", "", ".img"),
         ("akai.1600", _("Akai — haute densité, 1,6 Mo"), _("échantillonneurs Akai à lecteur HD"), f"{_3} HD", "", ".img"),
-        ("ensoniq.800", _("Ensoniq — double densité, 800 Ko"), _("Ensoniq à lecteur DD"), f"{_3} DD", "", ".img"),
-        ("ensoniq.1600", _("Ensoniq — haute densité, 1,6 Mo"), _("Ensoniq à lecteur HD"), f"{_3} HD", "", ".img"),
+        ("ensoniq.800", _("Ensoniq — double densité, 800 Ko"), _("Ensoniq à lecteur DD (EPS, EPS-16+…)"), f"{_3} DD", "", ".img"),
+        ("ensoniq.1600", _("Ensoniq — haute densité, 1,6 Mo"), _("Ensoniq à lecteur HD (ASR-10…)"), f"{_3} HD", "", ".img"),
         ("ensoniq.mirage", _("Ensoniq Mirage"), _("Ensoniq Mirage"), _("simple face"), "", ".img"),
         ("gem.1600", _("General Music S2 / S3"), _("General Music S2, S3"), f"{_3} HD", "", ".img"),
+        ("ibm.1440", _("Akai MPC2000 / 2000XL — format PC 1,44 Mo"), _("Akai MPC2000, MPC2000XL"), f"{_3} HD",
+         _("Ces MPC utilisent des disquettes au format PC ; l'image .img s'ouvre aussi sur un ordinateur."), ".img"),
+        ("raw.500", _("E-mu SP-1200 — image pour Gotek"), _("boîte à rythmes E-mu SP-1200"), _3,
+         _("Format propre à E-mu, non décodé : le signal est capturé à 500 kbit/s et enregistré en .hfe, "
+           "directement utilisable sur un émulateur Gotek. Non testé sur un vrai SP-1200 : vos retours sont bienvenus."),
+         ".hfe"),
         ("sci.prophet", _("Sequential Prophet"), _("Sequential Circuits Prophet"), "", "", ".img"),
     ]),
     ("pro", _("Ordinateurs professionnels et CP/M"), [
@@ -338,6 +344,11 @@ PAR_PROFIL = {}
 for _fid, _fnom, _formats in FAMILLES:
     for _entree in _formats:
         PAR_PROFIL.setdefault(_entree[0], (_fid, _entree))  # 1re famille = famille principale
+# Les profils génériques gardent leur famille d'origine, même s'ils servent aussi à une machine précise.
+for _fid, _fnom, _formats in FAMILLES:
+    if _fid in ("brut",):
+        for _entree in _formats:
+            PAR_PROFIL[_entree[0]] = (_fid, _entree)
 
 
 def famille(fid):

@@ -1111,7 +1111,8 @@ class Application:
         (self.l_profil_aide.grid if texte else self.l_profil_aide.grid_remove)()
         self._conseil_trois_pouces()
         if changer_ext and nom is not None:
-            conseil = machines.extension_conseillee(nom)
+            e = self.l_profil_cb._entree_courante(nom)
+            conseil = e[5] if e else machines.extension_conseillee(nom)
             if conseil not in formats.extensions_creables():
                 conseil = ".img" if nom else ".scp"
             self.l_ext_cb.set(formats.libelle_extension(conseil))
