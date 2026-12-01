@@ -154,6 +154,26 @@ class TestCommandes(unittest.TestCase):
         self.assertEqual(g[(10, 0)], [True, False])
         self.assertEqual(sorted(g), [(0, 0), (2, 0), (10, 0), (12, 0)])
 
+    def test_serie_ecriture(self):
+        from greased import serie
+        s = serie.SerieEcriture(["/x/a.d88", "/x/b.d88", "/x/c.d88"])
+        self.assertEqual((s.numero(), os.path.basename(s.courant())), (1, "a.d88"))
+        s.noter(serie.OK)
+        self.assertTrue(s.avancer())
+        s.noter(serie.ECHEC)              # vérification ratée…
+        s.noter(serie.OK)                 # … réussie au second essai
+        self.assertEqual(s.essais[1], 2)
+        self.assertTrue(s.avancer())
+        s.noter(serie.PROTEGEE)
+        self.assertFalse(s.avancer())     # plus d'image : fin de série
+        self.assertTrue(s.terminee())
+        self.assertEqual([os.path.basename(f) for f in s.a_refaire()], ["c.d88"])
+        self.assertIn("2", s.bilan().splitlines()[0])
+        # une image passée sans essai est notée à refaire
+        s2 = serie.SerieEcriture(["a", "b"])
+        s2.avancer()
+        self.assertEqual(s2.a_refaire(), ["a"])
+
     def test_ecriture(self):
         f = os.path.join(self.dossier, "a.adf")
         open(f, "wb").close()
@@ -546,7 +566,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso")
+               "rapport", "identification", "profils_perso", "serie")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}

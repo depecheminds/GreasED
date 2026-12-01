@@ -8,7 +8,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, profils_perso, execution, formats, icone, machines,
+from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
 from .carte import CarteDisque
 
@@ -1750,6 +1750,7 @@ class Application:
         self.onglets.select(2)
 
     def _suite_ecrire(self):
+        self._annuler_serie()
         self.e_fichier.set(self._fichier_lu)
         self.onglets.select(1)
 
@@ -1782,6 +1783,15 @@ class Application:
                                           "plus la bibliothèque CAPS."))
         self.e_fichier_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
         self.e_fichier.trace_add("write", lambda *a: self._fichier_ecriture_change())
+        f = ttk.Frame(c)
+        f.grid(row=2, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        ttk.Button(f, text=_("Écrire une série d'images…"), command=self._choisir_serie).pack(side="left")
+        explication(f, _("Plusieurs images, une disquette chacune : GreasED vous demande d'insérer la "
+                    "suivante et attend votre clic avant chaque écriture.")).pack(
+            side="left", fill="x", expand=True, padx=(10, 0))
+        self.e_serie_cadre = ttk.Frame(c)
+        self.e_serie_cadre.grid(row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        self.serie = None
 
         self.e_drive = tk.StringVar()
         c = etape(p, 2, _("Choisir le lecteur"))
@@ -1846,6 +1856,7 @@ class Application:
                                        self.config.get("dossier_lecture", os.path.expanduser("~")),
                                        filetypes=self._types_fichiers_image())
         if f:
+            self._annuler_serie()
             self.e_fichier.set(f)
             self.config["dossier_ecriture"] = os.path.dirname(f)
 
@@ -1868,7 +1879,8 @@ class Application:
 
     def _fichier_ecriture_change(self):
         self._profil_devine = None
-        if os.path.isfile(self.e_fichier.get()):
+        serie_en_cours = getattr(self, "serie", None) is not None and self.serie.rang > 0
+        if os.path.isfile(self.e_fichier.get()) and not serie_en_cours:  # en série, le profil reste celui choisi
             p = self._deviner_profil(self.e_fichier.get())
             if p is not None:
                 self.e_profil_cb.set(p)
@@ -1881,6 +1893,9 @@ class Application:
             fmt = self.e_profil_cb.cb_format.get() if f else ""
             texte = (_f('{0}  →  lecteur {1}  ·  {2}', os.path.basename(f), self.e_drive.get(), fmt) if f
                      else _("Choisissez l'image à écrire (étape 1)."))
+            if f and getattr(self, "serie", None) is not None:
+                texte = _f('Série de {0} images (n° {1} : {2})  →  lecteur {3}  ·  {4}', len(self.serie),
+                           min(self.serie.numero(), len(self.serie)), os.path.basename(f), self.e_drive.get(), fmt)
             if f and not self.e_compris.get():
                 texte += _("\nCochez la confirmation de l'étape 4 avant d'écrire.")
             self.e_resume.configure(text=texte, foreground=GRIS)
@@ -1934,12 +1949,13 @@ class Application:
             return info(self.racine, _("Confirmation nécessaire"),
                         _("Cochez la case de l'étape 4 pour confirmer que vous acceptez l'effacement "
                         "du contenu de la disquette."))
+        if self.serie is not None:
+            if self.serie.terminee():
+                return info(self.racine, _("Série terminée"), _("Cette série est terminée. Choisissez une "
+                            "nouvelle série ou une image."))
+            self.e_fichier.set(self.serie.courant())
         try:
-            args = commandes.ecrire(self.prefixe, self.e_fichier.get(), self.e_drive.get(), nom,
-                                    self.e_cyl.get(), self.e_faces.get(), self.e_pas.get(),
-                                    self.e_noverify.get(), self.e_retries.get(), self.e_preerase.get(),
-                                    self.e_eraseempty.get(), self.var_device.get(), self.e_densel.get(),
-                                    self.e_reverse.get(), self.e_hard.get(), self.e_fake.get())
+            args = self._commande_ecriture(nom)
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         chemin = args[-1]
@@ -1950,7 +1966,10 @@ class Application:
         ] + ([_("⚠ À vérifier avant de lancer :")] + ["  • " + a for a in alertes] + [""] if alertes else []) + [
             _f('CONSÉQUENCE : tout le contenu actuel de la disquette du lecteur {0} sera définitivement effacé et remplacé. Cette opération ne peut pas être annulée.', self.e_drive.get()),
             "",
-            _f('Image écrite : {0}', chemin),
+            _f('Image écrite : {0}', chemin) if self.serie is None else
+            _f("Série de {0} images, à partir de la n° {1} : {2}. Le même lecteur, le même profil et les mêmes options servent pour toutes.", len(self.serie), self.serie.numero(), os.path.basename(chemin)),
+            "" if self.serie is None else
+            _("Avant de commencer : protégez vos originaux en écriture (3½\" : taquet ouvert ; 5¼\" : encoche couverte) et rangez-les à l'écart. Greaseweazle refuse d'écrire sur une disquette protégée : c'est votre meilleure sécurité."),
             _f('Lecteur : {0}', self.e_drive.get()),
             _f('Profil : {0}', nom or _('aucun (celui de l’image ou par défaut)')),
             _f('Vérification après écriture : {0}', _('NON') if self.e_noverify.get() else _('oui')),
@@ -1967,7 +1986,115 @@ class Application:
             return
         self.e_compris.set(False)
         self._taille_carte(self.e_profil_cb, nom)
+        if self.serie is not None:
+            return self._ecrire_serie(nom)
         self.executer(args, _("Écriture de la disquette"))
+
+    def _commande_ecriture(self, nom):
+        return commandes.ecrire(self.prefixe, self.e_fichier.get(), self.e_drive.get(), nom,
+                                self.e_cyl.get(), self.e_faces.get(), self.e_pas.get(),
+                                self.e_noverify.get(), self.e_retries.get(), self.e_preerase.get(),
+                                self.e_eraseempty.get(), self.var_device.get(), self.e_densel.get(),
+                                self.e_reverse.get(), self.e_hard.get(), self.e_fake.get())
+
+    # -- Écriture en série ---------------------------------------------------------------------
+    def _choisir_serie(self):
+        fichiers = filedialog.askopenfilenames(parent=self.racine, title=_("Choisir les images de la série"),
+                                               initialdir=self.config.get("dossier_ecriture") or
+                                               self.config.get("dossier_lecture", os.path.expanduser("~")),
+                                               filetypes=self._types_fichiers_image())
+        if not fichiers:
+            return
+        self.serie = serie_ecr.SerieEcriture(sorted(fichiers, key=lambda f: os.path.basename(f).lower()))
+        self.config["dossier_ecriture"] = os.path.dirname(fichiers[0])
+        self.e_fichier.set(self.serie.courant())
+        self._maj_cadre_serie()
+        self.journaliser(_f("Série de {0} images préparée : le profil choisi à l'étape 3 servira pour toutes.",
+                            len(self.serie)), "info")
+
+    def _annuler_serie(self):
+        self.serie = None
+        self._maj_cadre_serie()
+
+    def _maj_cadre_serie(self):
+        for w in self.e_serie_cadre.winfo_children():
+            w.destroy()
+        if self.serie is None:
+            return self._maj_fichier_ecriture()
+        lignes = self.serie.lignes()
+        if len(lignes) > 12:
+            debut = max(0, min(self.serie.rang - 3, len(lignes) - 12))
+            lignes = (["…"] if debut else []) + lignes[debut:debut + 12] + (
+                ["…"] if debut + 12 < len(lignes) else [])
+        ttk.Label(self.e_serie_cadre, text="\n".join(lignes), style="Aide.TLabel", justify="left").pack(anchor="w")
+        self._maj_fichier_ecriture()
+        ttk.Button(self.e_serie_cadre, text=_("Annuler la série"), command=self._annuler_serie).pack(anchor="w", pady=(4, 0))
+
+    def _ecrire_serie(self, nom):
+        self.e_fichier.set(self.serie.courant())
+        try:
+            args = self._commande_ecriture(nom)
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        self._maj_cadre_serie()
+        self._serie_active = True
+        self.executer(args, _f("Écriture de la disquette n° {0} sur {1}", self.serie.numero(), len(self.serie)),
+                      apres=lambda code, sortie: self._apres_ecriture_serie(nom, sortie))
+
+    def _apres_ecriture_serie(self, nom, sortie):
+        self._serie_active = False
+        s = self.serie
+        if self._dernier_arret:
+            self._maj_cadre_serie()
+            return self._fin_serie(_("Série arrêtée."))
+        if re.search(r"Write Protected", sortie):
+            s.noter(serie_ecr.PROTEGEE)
+            texte = _f("La disquette insérée pour la n° {0} est protégée en écriture : c'est peut-être un original. Rien n'a été écrit.\n\nRetirez-la et insérez une disquette vierge non protégée.", s.numero())
+        elif self._dernier_echec:
+            s.noter(serie_ecr.ECHEC)
+            fiches = analyse.diagnostiquer(sortie)
+            texte = _f("L'écriture de la n° {0} ({1}) a échoué.", s.numero(), os.path.basename(s.courant()))
+            if fiches:
+                texte += "\n\n" + _("Causes possibles :") + "\n" + "\n".join("  • " + f["titre"] for f in fiches)
+            texte += "\n\n" + _("Vous pouvez réessayer avec une autre disquette, passer à l'image suivante (celle-ci sera notée « à refaire »), ou arrêter.")
+        else:
+            s.noter(serie_ecr.OK)
+            if not s.avancer():
+                self._maj_cadre_serie()
+                return self._fin_serie(_("Série terminée."))
+            self._maj_cadre_serie()
+            return self._demander_suivante(nom, _f("Disquette n° {0} écrite et vérifiée.", s.numero() - 1))
+        self._maj_cadre_serie()
+        choix = Dialogue(self.racine, _("Série : problème"), texte, hauteur=12,
+                         boutons=((_("Arrêter la série"), None), (_("Passer à la suivante"), "passer"),
+                                  (_("Réessayer"), "reessayer"))).resultat
+        if choix == "reessayer":
+            return self._demander_suivante(nom, None)
+        if choix == "passer":
+            if not s.avancer():
+                self._maj_cadre_serie()
+                return self._fin_serie(_("Série terminée."))
+            self._maj_cadre_serie()
+            return self._demander_suivante(nom, None)
+        self._fin_serie(_("Série arrêtée."))
+
+    def _demander_suivante(self, nom, entete):
+        s = self.serie
+        texte = ((entete + "\n\n") if entete else "") + _f(
+            "Insérez une disquette vierge (ou à effacer) pour la n° {0} sur {1} :\n{2}\n\nSon contenu actuel sera effacé dès que vous cliquerez.",
+            s.numero(), len(s), os.path.basename(s.courant()))
+        choix = Dialogue(self.racine, _("Série : disquette suivante"), texte, hauteur=10,
+                         boutons=((_("Arrêter la série"), None),
+                                  (_f("Écrire la disquette n° {0}", s.numero()), "ecrire"))).resultat
+        if choix == "ecrire":
+            self._ecrire_serie(nom)
+        else:
+            self._fin_serie(_("Série arrêtée."))
+
+    def _fin_serie(self, titre):
+        bilan = self.serie.bilan()
+        self.journaliser(titre + " " + bilan.replace("\n", " "), "titre")
+        Dialogue(self.racine, titre, bilan, hauteur=12)
 
     # -- Onglet Convertir ------------------------------------------------------------------
     def _onglet_convertir(self):
@@ -3681,7 +3808,7 @@ class Application:
             else:
                 texte += (_("\n\nAucune cause connue n'a été reconnue. Consultez les détails techniques "
                           "dans l'onglet « Journal et aide »."))
-            if not getattr(self, "_silencieux", False):
+            if not getattr(self, "_silencieux", False) and not getattr(self, "_serie_active", False):
                 branchement = any(re.search(r"No Index|Track 0", " ".join(f["motifs"])) for f in fiches)
                 boutons = (((_("Voir le schéma de branchement"), "schema"),) if branchement else ()) + (("OK", True),)
                 choix = Dialogue(self.racine, _f('{0} — échec', self._titre), texte, hauteur=16, boutons=boutons).resultat

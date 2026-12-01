@@ -162,6 +162,12 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Report a result** (Log and help, and after each read): GreasED prepares a message with the
   version, profile, drive and Greaseweazle output, with paths anonymised. You review it, then open
   it as a GitHub *Issue* or copy it into an e-mail. Nothing is sent on its own.
+- **Sector-by-sector map**: at the end of a read, each track on the disk view is split into its
+  sectors; missing sectors show in red, and hovering over a track shows its details. The drawing
+  looks like the disk (5¼", 3½" or 3"). The read report lists the missing sectors.
+- **Series writing**: choose several images; GreasED asks you to insert each disk and waits for your
+  click before each write. On failure: retry, skip or stop; a write-protected disk (maybe an
+  original) is flagged; summary at the end.
 - **★ My settings**: save a combination (machine, format, folder, image type, options) under a name,
   and apply it again in one click.
 - **Name for a Gotek** (`DSKA0000`, `DSKA0001`…) and **archive mode ticked automatically** for

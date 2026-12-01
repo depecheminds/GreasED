@@ -2791,4 +2791,72 @@ EN = {
         '  Track {0}, side {1}: sector(s) {2} (of {3})',
     '  Aucun : tous les secteurs ont été trouvés.':
         '  None: all sectors were found.',
+    "Série de {0} images préparée : le profil choisi à l'étape 3 servira pour toutes.":
+        'Series of {0} images prepared: the profile chosen in step 3 will be used for all of them.',
+    'Écriture de la disquette n° {0} sur {1}':
+        'Writing disk {0} of {1}',
+    "La disquette insérée pour la n° {0} est protégée en écriture : c'est peut-être un original. Rien n'a été écrit.\n\nRetirez-la et insérez une disquette vierge non protégée.":
+        'The disk inserted for no. {0} is write-protected: it may be an original. Nothing was written.\n\nRemove it and insert a blank, unprotected disk.',
+    'Série arrêtée.':
+        'Series stopped.',
+    'Insérez une disquette vierge (ou à effacer) pour la n° {0} sur {1} :\n{2}\n\nSon contenu actuel sera effacé dès que vous cliquerez.':
+        'Insert a blank disk (or one to erase) for no. {0} of {1}:\n{2}\n\nIts current content will be erased as soon as you click.',
+    'Choisir les images de la série':
+        'Choose the images of the series',
+    "L'écriture de la n° {0} ({1}) a échoué.":
+        'Writing no. {0} ({1}) failed.',
+    'Série : problème':
+        'Series: problem',
+    'Série : disquette suivante':
+        'Series: next disk',
+    "Plusieurs images, une disquette chacune : GreasED vous demande d'insérer la suivante et attend votre clic avant chaque écriture.":
+        'Several images, one disk each: GreasED asks you to insert the next one and waits for your click before each write.',
+    'Série terminée':
+        'Series finished',
+    'Cette série est terminée. Choisissez une nouvelle série ou une image.':
+        'This series is finished. Choose a new series or an image.',
+    "Vous pouvez réessayer avec une autre disquette, passer à l'image suivante (celle-ci sera notée « à refaire »), ou arrêter.":
+        'You can try again with another disk, skip to the next image (this one will be marked “to redo”), or stop.',
+    'Disquette n° {0} écrite et vérifiée.':
+        'Disk no. {0} written and verified.',
+    'Série terminée.':
+        'Series finished.',
+    "Écrire une série d'images…":
+        'Write a series of images…',
+    'Série de {0} images, à partir de la n° {1} : {2}. Le même lecteur, le même profil et les mêmes options servent pour toutes.':
+        'Series of {0} images, starting from no. {1}: {2}. The same drive, profile and options are used for all of them.',
+    'Avant de commencer : protégez vos originaux en écriture (3½" : taquet ouvert ; 5¼" : encoche couverte) et rangez-les à l\'écart. Greaseweazle refuse d\'écrire sur une disquette protégée : c\'est votre meilleure sécurité.':
+        'Before you start: write-protect your originals (3½": tab open; 5¼": notch covered) and keep them aside. Greaseweazle refuses to write to a protected disk: it is your best safeguard.',
+    'Annuler la série':
+        'Cancel the series',
+    'Arrêter la série':
+        'Stop the series',
+    'Passer à la suivante':
+        'Skip to the next one',
+    'Réessayer':
+        'Try again',
+    'Écrire la disquette n° {0}':
+        'Write disk no. {0}',
+    'Causes possibles :':
+        'Possible causes:',
+    '{0} disquette(s) écrite(s) et vérifiée(s) sur {1}.':
+        '{0} disk(s) written and verified out of {1}.',
+    'écrite et vérifiée':
+        'written and verified',
+    'échec, à refaire':
+        'failed, to redo',
+    'disquette protégée, à refaire':
+        'protected disk, to redo',
+    'passée, à refaire':
+        'skipped, to redo',
+    'prochaine':
+        'next',
+    'en attente':
+        'waiting',
+    'À refaire :':
+        'To redo:',
+    'Pas encore écrites :':
+        'Not written yet:',
+    'Série de {0} images (n° {1} : {2})  →  lecteur {3}  ·  {4}':
+        'Series of {0} images (no. {1}: {2})  →  drive {3}  ·  {4}',
 }

@@ -120,6 +120,9 @@ def main():
         source = os.environ.get("FAUX_GW_IMAGE")
         open(sys.argv[-1], "wb").write(open(source, "rb").read() if source and fmt else b"\0" * 1024)
         return 0
+    if action == "write" and SCENARIO == "protegee":
+        P("Command Failed: Disk is Write Protected")
+        return 0
     if action == "write":
         P("Writing c=0-79:h=0-1")
         for c in range(80):

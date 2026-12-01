@@ -187,6 +187,13 @@ vérifier que le fichier téléchargé est intact :
 - **Signaler un résultat** (Journal et aide, et après chaque lecture) : GreasED prépare un message
   avec la version, le profil, le lecteur et la sortie de Greaseweazle, chemins anonymisés. Vous le
   relisez puis l'ouvrez comme *Issue* GitHub, ou le copiez dans un e-mail. Rien n'est envoyé seul.
+- **Carte secteur par secteur** : à la fin d'une lecture, chaque piste de la vue disquette est
+  découpée en ses secteurs ; les secteurs manquants apparaissent en rouge et le survol d'une piste
+  affiche son détail. Le dessin reprend l'aspect de la disquette (5¼", 3½" ou 3"). Le rapport de
+  lecture liste les secteurs manquants.
+- **Écriture en série** : choisissez plusieurs images, GreasED demande d'insérer chaque disquette et
+  attend votre clic avant chaque écriture. En cas d'échec : réessayer, passer ou arrêter ; une
+  disquette protégée en écriture (peut-être un original) est signalée ; bilan à la fin.
 - **★ Mes réglages** : enregistrez une combinaison (machine, format, dossier, type d'image, options)
   sous un nom, et réappliquez-la en un clic.
 - **Nommer pour un Gotek** (`DSKA0000`, `DSKA0001`…) et **mode archivage coché d'office** pour les
