@@ -2859,4 +2859,22 @@ EN = {
         'Not written yet:',
     'Série de {0} images (n° {1} : {2})  →  lecteur {3}  ·  {4}':
         'Series of {0} images (no. {1}: {2})  →  drive {3}  ·  {4}',
+    'Balayage de la tête':
+        'Head sweep',
+    'Mesure de la vitesse':
+        'Speed measurement',
+    'Exercice de la tête':
+        'Head exercise',
+    'Tête : piste {0} (position demandée)':
+        'Head: track {0} (requested position)',
+    'tr/min':
+        'rpm',
+    'protection : tester':
+        'protection: check',
+    'protégée en écriture':
+        'write-protected',
+    'écriture autorisée':
+        'writable',
+    'Lecteur {0} : disquette protégée ?':
+        'Drive {0}: write-protected disk?',
 }

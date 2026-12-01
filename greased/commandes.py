@@ -266,6 +266,11 @@ def seek(prefixe, drive, cylindre, device=""):
     return list(prefixe) + ["seek"] + _device(device) + ["--drive", _drive(drive), str(c)]
 
 
+def broche(prefixe, drive, numero, device=""):
+    """gw pin get : niveau d'une broche du lecteur (28 = protection en écriture)."""
+    return list(prefixe) + ["pin", "get"] + _device(device) + ["--drive", _drive(drive), str(int(numero))]
+
+
 def effacer(prefixe, drive, device="", hfreq=False, cylindres="", faces=""):
     """gw erase : efface la disquette (toutes les pistes par défaut)."""
     args = list(prefixe) + ["erase"] + _device(device) + ["--drive", _drive(drive)]

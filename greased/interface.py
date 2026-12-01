@@ -772,6 +772,8 @@ class Application:
             for k in ("densite", "taille", "faces", "pistes", "probable"):
                 if k in self.lecteurs[code]:
                     info_l[k] = self.lecteurs[code][k]
+        if etat == "disquette" and "protegee" in self.lecteurs.get(code, {}):
+            info_l["protegee"] = self.lecteurs[code]["protegee"]
         self.lecteurs[code] = info_l
         self.config["lecteurs"] = self.lecteurs
         execution.enregistrer_config(self.config)
@@ -833,8 +835,62 @@ class Application:
             d.pack(fill="x")
             for w in (ligne, badge, col, t, d):
                 w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self.utiliser_lecteur, c))
+            if l["etat"] == "disquette":
+                self._ligne_protection(col, code, l.get("protegee"), fond)
         tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg="#64748b",
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
+
+    def _ligne_protection(self, parent, code, protegee, fond):
+        """Cadenas sous la description : fermé = protégée, ouvert = écriture possible.
+        Un clic relit l'état (utile après avoir changé de disquette)."""
+        ligne = tk.Frame(parent, background=fond, cursor="hand2")
+        ligne.pack(fill="x", pady=(1, 0))
+        couleur = {True: "#f59e0b", False: "#4ade80"}.get(protegee, "#64748b")
+        icone = tk.Canvas(ligne, width=11, height=13, background=fond, highlightthickness=0)
+        icone.pack(side="left", padx=(0, 4))
+        # anse : fermée si protégée, ouverte (décalée) sinon, pointillée si inconnu
+        if protegee is False:
+            icone.create_arc(3, 0, 11, 9, start=0, extent=180, style="arc", outline=couleur, width=1.5)
+            icone.create_line(10, 4, 10, 7, fill=couleur, width=1.5)
+        else:
+            icone.create_arc(2, 0, 9, 9, start=0, extent=180, style="arc", outline=couleur, width=1.5,
+                             dash=(2, 1) if protegee is None else None)
+            icone.create_line(2, 4, 2, 7, fill=couleur, width=1.5)
+            icone.create_line(9, 4, 9, 7, fill=couleur, width=1.5)
+        icone.create_rectangle(0, 6, 11, 13, fill=couleur, outline="")
+        texte = {True: _("protégée en écriture"), False: _("écriture autorisée")}.get(
+            protegee, _("protection : tester"))
+        lib = tk.Label(ligne, text=texte, font=(self.police, 8), fg=couleur, bg=fond, anchor="w")
+        lib.pack(side="left")
+        for w in (ligne, icone, lib):
+            w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self._verifier_protection, c))
+
+    def _verifier_protection(self, code, suite=None):
+        """gw pin get 28 : la broche « Write Protect » est basse quand la disquette est protégée.
+        Discret (pas de fenêtre ni de journal) ; sans réponse exploitable, l'état reste inconnu."""
+        if self.execution is not None:
+            return suite() if suite else None
+        try:
+            args = commandes.broche(self.prefixe, code, 28, self.var_device.get())
+        except commandes.ErreurParametre:
+            return suite() if suite else None
+        avant = (getattr(self, "_sonde", False), getattr(self, "_silencieux", False))
+        self._sonde = self._silencieux = True
+
+        def fin(retour, sortie):
+            self._sonde, self._silencieux = avant
+            haut = analyse.niveau_broche(sortie) if retour == 0 else None
+            if code in self.lecteurs:
+                if haut is None:
+                    self.lecteurs[code].pop("protegee", None)
+                else:
+                    self.lecteurs[code]["protegee"] = not haut
+                self.config["lecteurs"] = self.lecteurs
+                execution.enregistrer_config(self.config)
+                self._afficher_lecteurs()
+            if suite:
+                suite()
+        self.executer(args, _f('Lecteur {0} : disquette protégée ?', code), apres=fin)
 
     def _selecteur_langue(self, lateral):
         """« FR | EN » en bas de la colonne : la langue choisie s'applique après redémarrage."""
@@ -2587,32 +2643,45 @@ class Application:
         lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
         etapes = [0] + [fin, 0] * 3
         self._balayage = {"etapes": etapes, "n": 0, "lecteur": lecteur}
+        self._afficher_details(True)
+        self.carte.mode_test(fin, (0,), _("Balayage de la tête"))
         self.journaliser(_f('Balayage de la tête du lecteur {0} : 0 → {1} → 0, trois fois.', lecteur, fin), "titre")
         self._balayage_suivant()
 
     def _balayage_suivant(self, code=0, sortie=""):
         b = self._balayage
-        if b["n"] and (self._dernier_arret or code != 0 or analyse.echec_detecte(sortie)):
+        echec = bool(b["n"]) and (self._dernier_arret or code != 0 or analyse.echec_detecte(sortie))
+        if b["n"] and b["etapes"][b["n"] - 1] == 0:
+            self.carte.resultat_tete(not echec)
+        if echec:
+            self.carte.fin_test()
             if not self._dernier_arret:
                 Dialogue(self.racine, _("Balayage interrompu"),
                          _("La tête n'a pas pu aller jusqu'au bout du trajet. Si l'erreur parle de piste 0, "
                          "utilisez d'abord « Exercer la tête » ; sinon, voyez le détail dans le journal."))
             return
         if b["n"] >= len(b["etapes"]):
+            self.carte.fin_test()
             self.journaliser(_("✔ Balayage terminé : la tête a parcouru toute sa course."), "ok")
             return info(self.racine, _("Balayage terminé"),
                         _("La tête a parcouru toute sa course sans erreur. Si le bruit était régulier, la "
                         "mécanique de la tête est en bon état."))
         cyl = b["etapes"][b["n"]]
         b["n"] += 1
+        self.carte.aller_a(cyl)
         self.executer(commandes.seek(self.prefixe, b["lecteur"], cyl, self.var_device.get()),
-                      _f('Balayage : piste {0} ({1}/{2})', cyl, b['n'], len(b['etapes'])), apres=self._balayage_suivant)
+                      _f('Balayage : piste {0} ({1}/{2})', cyl, b['n'], len(b['etapes'])),
+                      apres=lambda c, s_: self.racine.after(900, lambda: self._balayage_suivant(c, s_)))
 
     def mesure_longue(self):
         if not self._gw_pret():
             return
 
+        self._afficher_details(True)
+        self.carte.mode_test(int(self.d_cylmax.get()), (0,), _("Mesure de la vitesse"))
+
         def apres(code, sortie):
+            self.carte.fin_test()
             niveau, texte = analyse.verdict_stabilite(sortie)
             if niveau:
                 self.journaliser(texte, niveau)
@@ -2971,6 +3040,8 @@ class Application:
             return
         self._exo = {"lecteur": lecteur, "n": 0, "total": 10}
         self._silencieux = self._sonde = True
+        self._afficher_details(True)
+        self.carte.mode_test(79, (0,), _("Exercice de la tête"))
         self.journaliser(_f('Exercice de la tête du lecteur {0} : 10 essais lents.', lecteur), "titre")
         self.executer(commandes.delais(self.prefixe, 30000, self.var_device.get()),
                       _("Ralentissement du déplacement de la tête"), apres=lambda c, s: self._exo_suivant())
@@ -2980,16 +3051,23 @@ class Application:
         if self._dernier_arret or e["n"] >= e["total"]:
             return self._exo_fin(False)
         e["n"] += 1
+        if self.carte.test is not None:
+            # Position de départ inconnue : on la dessine à mi-course, puis la demande de retour en 0.
+            self.carte.test["piste"] = 40.0
+            self.carte.aller_a(0)
         self.executer(commandes.seek(self.prefixe, e["lecteur"], 0, self.var_device.get()),
                       _f('Exercice de la tête : essai {0}/{1}', e['n'], e['total']), apres=self._exo_resultat)
 
     def _exo_resultat(self, code, sortie):
-        if code == 0 and not analyse.echec_detecte(sortie):
+        ok = code == 0 and not analyse.echec_detecte(sortie)
+        self.carte.resultat_tete(ok)
+        if ok:
             return self._exo_fin(True)
         self.racine.after(400, self._exo_suivant)
 
     def _exo_fin(self, reussi):
         self._silencieux = self._sonde = False
+        self.carte.fin_test()
         e = self._exo
         if reussi:
             self.journaliser(_f("✔ La tête a retrouvé la piste 0 à l'essai {0}.", e['n']), "ok")
@@ -3255,6 +3333,8 @@ class Application:
         self._sondes = a_tester
         if a_tester:
             self.journaliser(_("Recherche d'autres lecteurs sur le même câble…"), "info")
+        if self.lecteurs.get(lecteur, {}).get("etat") == "disquette":
+            return self._verifier_protection(lecteur, self._sonde_suivante)
         self._sonde_suivante()
 
     def _sonde_suivante(self):
@@ -3301,7 +3381,7 @@ class Application:
         sup = analyse.support(sortie, rpm=rpm) if retour == 0 and not analyse.echec_detecte(sortie) else None
         self._noter_lecteur(code, "disquette", rpm=rpm, sup=sup)
         self.journaliser(_f('Lecteur {0} : branché — ', code) + self._description_lecteur(self.lecteurs[code]) + ".", "ok")
-        self._sonde_suivante()
+        self._verifier_protection(code, self._sonde_suivante)
 
     def _fin_verif_affichage(self):
         self._silencieux = False
@@ -3714,6 +3794,10 @@ class Application:
         self._ecrire(self.brut, ligne, "info")
         self._fichier_journal("    | " + ligne)
         self.progression.lire_ligne(ligne)
+        if self.carte.test is not None:
+            m = re.match(r"\s*Rate: ([\d.]+) rpm", ligne)
+            if m:
+                self.carte.mesure_vitesse(float(m.group(1)))
         plage = analyse.plage_pistes(ligne)
         if plage:
             self.carte.preparer(*plage)
@@ -3784,6 +3868,8 @@ class Application:
                 "commande": execution.texte_commande(a),
                 "profil": a[a.index("--format") + 1] if "--format" in a else "",
                 "lecteur": self._action_lecteur(a)}
+        if ex and self._action(ex.args) == "write":
+            self._noter_protection_ecriture(self._action_lecteur(ex.args), sortie, echec)
         self._dernier_echec = echec
         self._dernier_arret = bool(ex and ex.arret_demande)
         if self._dernier_arret and self._action(ex.args) in ("read", "write", "erase", "clean", "rpm", "seek"):
@@ -3844,6 +3930,20 @@ class Application:
             self.carte.afficher_secteurs(self._derniere_grille)
         if self._apres:
             self._apres(code, sortie)
+
+    def _noter_protection_ecriture(self, code, sortie, echec):
+        l = self.lecteurs.get(code)
+        if l is None or l.get("etat") != "disquette":
+            return
+        if re.search(r"Write Protected", sortie):
+            l["protegee"] = True
+        elif not echec:
+            l["protegee"] = False
+        else:
+            return
+        self.config["lecteurs"] = self.lecteurs
+        execution.enregistrer_config(self.config)
+        self._afficher_lecteurs()
 
     def _action_lecteur(self, args):
         return args[args.index("--drive") + 1] if "--drive" in args else None

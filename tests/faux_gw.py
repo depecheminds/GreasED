@@ -157,9 +157,12 @@ def main():
         if SCENARIO == "noindex" or (SCENARIO == "lecteur_b" and option("--drive") == "A"):
             P("Command Failed: No Index")
             return 0
-        for _ in range(int(option("--nr", "1"))):
+        import math
+        for i in range(int(option("--nr", "1"))):
             time.sleep(PAUSE * 20)
-            P("Rate: 299.980 rpm ; Period: 200.013 ms")
+            ecart = 5 * math.sin(i / 2) if SCENARIO == "fatigue" else 0.03 * math.sin(i)
+            v = 299.98 + ecart
+            P(f"Rate: {v:.3f} rpm ; Period: {60000 / v:.3f} ms")
         if int(option("--nr", "1")) > 1:
             P("***")
             P("FASTEST:  Rate: 300.020 rpm ; Period: 199.987 ms")
@@ -185,6 +188,13 @@ def main():
             P(f"Pass {p}: 9 0 19 10 29 20 39 30 ")
         return 0
     if action in ("seek", "reset"):
+        return 0
+    if action == "pin":
+        # broche 28 = protection : basse (0 V) quand la disquette est protégée
+        if SCENARIO == "vieuxfw":
+            P("Command Failed: Invalid pin")
+        else:
+            P(f"Pin {sys.argv[-1]} is " + ("Low (0v)" if SCENARIO in ("protegee", "wp") else "High (5v)"))
         return 0
     if action == "update":
         P("Updating Greaseweazle V4.1 to version 1.6...")

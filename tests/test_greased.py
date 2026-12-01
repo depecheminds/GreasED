@@ -61,6 +61,13 @@ class TestCommandes(unittest.TestCase):
             with self.assertRaises(commandes.ErreurParametre):
                 commandes.specification_pistes(c, "", None)
 
+    def test_broche_protection(self):
+        a = commandes.broche(["gw"], "B", 28)
+        self.assertEqual(a, ["gw", "pin", "get", "--drive", "B", "28"])
+        self.assertIs(analyse.niveau_broche("Pin 28 is Low (0v)"), False)
+        self.assertIs(analyse.niveau_broche("Pin 28 is High (5v)"), True)
+        self.assertIsNone(analyse.niveau_broche("Command Failed: Invalid pin"))
+
     def test_face_b_hswap(self):
         # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
         self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")

@@ -36,6 +36,7 @@ class CarteDisque(tk.Canvas):
         super().__init__(parent, width=self.LARGEUR, height=self.HAUTEUR, background=FOND,
                          highlightthickness=0)
         self.taille = "3½"      # « 3½ », « 5¼ » ou « 3 » : dessin du centre
+        self.test = None        # mode test (outils de dépannage) : {"rpm", "mesures", "piste", "cible"}
         self.grille = {}        # (c, h) -> [True/False par secteur], après une opération décodée
         self.secteurs = {}      # (c, h) -> ids des arcs de secteurs
         self.anneaux = {}       # (c, h) -> id de l'anneau
@@ -97,6 +98,7 @@ class CarteDisque(tk.Canvas):
 
     def preparer(self, cyl_max, faces):
         self.delete("all")
+        self.test = None
         self.grille, self.secteurs = {}, {}
         self.anneaux, self.renforts, self.details, self.etats = {}, {}, {}, {}
         self.cyl_max, self.faces = cyl_max, list(faces)
@@ -150,7 +152,14 @@ class CarteDisque(tk.Canvas):
             self._tourner()
 
     def _tourner(self):
-        self._angle = (self._angle + 30) % 360
+        if self.test is not None:
+            rpm = self.test["rpm"]
+            if rpm:
+                # 300 tr/min = 5 tours par seconde : ralenti 8 fois pour rester lisible.
+                self._angle = (self._angle + rpm / 60 * 360 * 0.06 / 8) % 360
+            self._animer_tete()
+        else:
+            self._angle = (self._angle + 30) % 360
         self._dessiner_repere()
         self._anime = self.after(60, self._tourner)
 
@@ -160,11 +169,92 @@ class CarteDisque(tk.Canvas):
             self._anime = None
 
     def terminer(self):
-        """Fin d'opération : le disque s'arrête et les bras reviennent au repos."""
+        """Fin d'opération : le disque s'arrête et les bras reviennent au repos (sauf en mode test,
+        où la tête reste là où on l'a envoyée entre deux commandes)."""
+        if self.test is not None:
+            return
         self.arreter_animation()
         self.courante = None
         for h in self.centres:
             self._placer_tete(h, None)
+
+    # -- mode test : vitesse et position de la tête en direct -------------------------------
+    def mode_test(self, cyl_max, faces=(0,), titre=""):
+        """Prépare la vue pour un outil de dépannage. La rotation suit les vitesses mesurées ;
+        la tête montre la piste DEMANDÉE par GreasED (gw ne renvoie pas sa position réelle)."""
+        self.preparer(cyl_max, list(faces))
+        self.test = {"rpm": None, "mesures": [], "piste": 0.0, "cible": 0, "titre": titre, "etat": None}
+        self.create_text(10, 8, anchor="nw", fill="#e2e8f0", font=("TkDefaultFont", 9, "bold"), text=titre,
+                         tags=("t_titre",))
+        self.create_text(10, 26, anchor="nw", fill="#f8fafc", font=("TkFixedFont", 16, "bold"), text="",
+                         tags=("t_rpm",))
+        self.create_line(0, 0, 0, 0, fill="#22c55e", width=1.5, tags=("t_courbe",))
+        # sous la courbe, à gauche du disque, sur deux lignes au besoin (évite l'étiquette « Face »)
+        self.create_text(10, 80, anchor="nw", fill="#94a3b8", font=("TkDefaultFont", 8), width=150,
+                         tags=("t_tete",), text="")
+        self.demarrer_animation()
+        self._maj_textes_test()
+
+    def mesure_vitesse(self, rpm):
+        """Une mesure de gw rpm : la rotation suit, le trou d'index s'allume, la courbe s'allonge."""
+        if self.test is None:
+            return
+        self.test["rpm"] = rpm
+        self.test["mesures"] = (self.test["mesures"] + [rpm])[-30:]
+        for h, (x, y) in self.centres.items():
+            r = self.R_INT - 2
+            i = self.create_oval(x - 6, y - r - 7, x + 6, y - r + 5, fill="#fde047", outline="")
+            self.after(250, lambda i=i: self.delete(i))
+        self._maj_textes_test()
+
+    def aller_a(self, cyl):
+        """La tête part vers la piste demandée (mouvement progressif)."""
+        if self.test is None:
+            return
+        self.test["cible"] = max(0, min(cyl, self.cyl_max))
+        self.test["etat"] = None
+        self.demarrer_animation()
+
+    def resultat_tete(self, ok):
+        """Couleur de la tête après une demande : verte si le capteur a confirmé, rouge sinon."""
+        if self.test is not None:
+            self.test["etat"] = ok
+            self._animer_tete()
+
+    def fin_test(self):
+        if self.test is not None:
+            self.test["rpm"] = None
+            self.arreter_animation()
+
+    def _animer_tete(self):
+        t = self.test
+        ecart = t["cible"] - t["piste"]
+        if abs(ecart) > 0.01:
+            t["piste"] += max(-3.0, min(3.0, ecart))
+        for h, (x, y) in self.centres.items():
+            r = self._rayon(min(max(t["piste"], 0), self.cyl_max))
+            self.coords(f"bras{h}", x + self.R_EXT + 14, y, x + r, y)
+            self.coords(f"tete{h}", x + r - 4, y - 4, x + r + 4, y + 4)
+            couleur = {True: "#22c55e", False: "#ef4444"}.get(t["etat"], TETE)
+            self.itemconfigure(f"tete{h}", fill=couleur)
+        self._maj_textes_test()
+
+    def _maj_textes_test(self):
+        t = self.test
+        if t is None:
+            return
+        if t["rpm"]:
+            from . import langue
+            self.itemconfigure("t_rpm", text=langue.nombre(t["rpm"], 1) + " " + _("tr/min"))
+            m = t["mesures"]
+            if len(m) > 1:
+                pts = []
+                for k, v in enumerate(m):
+                    pts += [10 + k * 5, 62 - max(-12, min(12, (v - 300 if v < 330 else v - 360) * 2))]
+                self.coords("t_courbe", *pts)
+                ecart = max(m) - min(m)
+                self.itemconfigure("t_courbe", fill="#22c55e" if ecart < 3 else "#f97316")
+        self.itemconfigure("t_tete", text=_f('Tête : piste {0} (position demandée)', round(t["piste"])))
 
     # -- données -----------------------------------------------------------------------
     def marquer(self, c, h, etat, detail=None):

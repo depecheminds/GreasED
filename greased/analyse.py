@@ -94,6 +94,13 @@ class Progression:
         return ""
 
 
+def niveau_broche(sortie):
+    """« Pin 28 is Low (0v) » → False, « … High (5v) » → True ; None si gw n'a pas répondu ainsi
+    (firmware trop ancien : « Command Failed: Invalid pin »)."""
+    m = re.search(r"Pin \d+ is (High|Low)", sortie or "")
+    return None if m is None else m.group(1) == "High"
+
+
 def etat_piste(ligne):
     """(cylindre, face, état) pour une ligne « Tc.h: … », sinon None.
 
