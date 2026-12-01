@@ -1135,6 +1135,7 @@ class Application:
         self.bouton_suite_ecr = ttk.Button(boutons, text=_("⤒  L'écrire sur une autre disquette…"),
                                            command=self._suite_ecrire)
         self.bouton_suite_ecr.pack(side="left")
+        ttk.Button(boutons, text=_("✉  Signaler le résultat…"), command=self.signaler_resultat).pack(side="right")
         self.bouton_suite_conseil = ttk.Button(boutons, text="", style="Primaire.TButton",
                                                command=self._suite_conseil)
         self.bouton_suite_deviner = ttk.Button(boutons, text=_("🔍  Deviner le format…"),
@@ -1363,6 +1364,9 @@ class Application:
         ]
         if scp:
             recap.append(_("puis : gw convert (archive → image), avec le même format"))
+        alertes = self._alertes_lecteur(self.l_drive.get(), nom, self.l_pas.get(), self.l_profil_cb._entree_courante(nom))
+        if alertes:
+            recap[6:6] = [_("⚠ À vérifier avant de lancer :")] + ["  • " + a for a in alertes] + [""]
         if numero is not None:
             recap.insert(2, _f('Série de disquettes : disquette n° {0}. Après chaque lecture réussie, GreasED proposera de lire la suivante.', numero))
         if numero_serie is None and not question(self.racine, _("Récapitulatif de la lecture"),
@@ -1816,7 +1820,7 @@ class Application:
         """Profil probable d'une image, d'après son extension et sa taille (ou None)."""
         ext = formats.extension(chemin)
         taille = self._taille(chemin)
-        if formats.categorie(ext) in (formats.FLUX, formats.PISTES) or ext.lower() in formats.AUTO_FORMAT:
+        if formats.categorie(ext) in (formats.FLUX, formats.PISTES) or ext.lower() in formats.ECRITURE_SANS_PROFIL:
             return ""
         if ext in formats.PROFIL_PAR_DEFAUT:
             return formats.PROFIL_PAR_DEFAUT[ext]
@@ -1865,6 +1869,10 @@ class Application:
         elif ext.lower() in formats.AUTO_FORMAT:
             lignes.append(_f("Profil : facultatif. Ce fichier indique lui-même son format ({0}) : Greaseweazle "
                              "le détecte seul. Vous pouvez laisser le profil vide.", formats.AUTO_FORMAT[ext.lower()]))
+        elif ext.lower() in formats.ECRITURE_SANS_PROFIL:
+            lignes.append(_("Profil : facultatif. Ce fichier décrit lui-même chaque piste (nombre et taille des "
+                            "secteurs) : Greaseweazle n'a pas besoin de profil pour l'écrire. Choisir le profil de la "
+                            "machine reste possible : il limite l'écriture aux pistes de ce format."))
         elif ext in formats.PROFIL_PAR_DEFAUT:
             lignes.append(_f('Profil : facultatif. Sans choix, Greaseweazle utilise « {0} ».', formats.PROFIL_PAR_DEFAUT[ext]))
         else:
@@ -1902,9 +1910,11 @@ class Application:
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         chemin = args[-1]
+        alertes = self._alertes_lecteur(self.e_drive.get(), nom, self.e_pas.get(), self.e_profil_cb._entree_courante(nom))
         recap = "\n".join([
             _("Vous allez ÉCRIRE sur une disquette."),
             "",
+        ] + ([_("⚠ À vérifier avant de lancer :")] + ["  • " + a for a in alertes] + [""] if alertes else []) + [
             _f('CONSÉQUENCE : tout le contenu actuel de la disquette du lecteur {0} sera définitivement effacé et remplacé. Cette opération ne peut pas être annulée.', self.e_drive.get()),
             "",
             _f('Image écrite : {0}', chemin),
@@ -3109,6 +3119,8 @@ class Application:
         ttk.Button(barre, text=_("Copier les détails de la dernière erreur"),
                    command=self.copier_erreur).pack(side="left", padx=6)
         ttk.Button(barre, text=_("Enregistrer…"), command=self.enregistrer_journal).pack(side="left")
+        ttk.Button(barre, text=_("✉  Signaler un résultat…"), style="Primaire.TButton",
+                   command=self.signaler_resultat).pack(side="left", padx=6)
         ttk.Button(barre, text=_("Vider"), command=self.effacer_journal).pack(side="right")
         ttk.Button(barre, text=_("Dossier des journaux"), command=self._ouvrir_dossier_journaux).pack(
             side="right", padx=(0, 6))
@@ -3210,6 +3222,100 @@ class Application:
 
     def copier_journal(self):
         self._copier(self._texte(self.journal) + _("\n\n--- Détails techniques ---\n") + self._texte(self.brut))
+
+    def _alertes_lecteur(self, code, profil, pas, entree=None):
+        """Points à vérifier d'après ce que GreasED sait du lecteur (mesuré lors de la vérification ou
+        d'une lecture). Ce sont des indices, jamais un blocage : la mesure date peut-être un peu."""
+        l = self.lecteurs.get(code) or {}
+        alertes = []
+        if l.get("etat") not in ("disquette", "vide"):
+            return alertes
+        rpm = l.get("rpm") or 0
+        cyls = geometrie.GEOMETRIE_V123.get(profil, (0,))[0] if profil else 0
+        if cyls and cyls <= 42 and pas != "2" and 350 <= rpm <= 370:
+            alertes.append(_f("Le lecteur {0} tourne à environ 360 tours/min : c'est sans doute un lecteur "
+                              "5¼\" 1,2 Mo (80 pistes). Ce format n'a que {1} pistes : réglez « Pas de tête » sur 2 "
+                              "dans les options avancées, sinon la plupart des secteurs seront illisibles.", code, cyls))
+        taille = l.get("taille")
+        badge = (entree[3] if entree and len(entree) > 3 else "") or ""
+        if taille in ("3½", "5¼") and not l.get("probable"):
+            autre = "5¼" if taille == "3½" else "3½"
+            if autre in badge and taille not in badge:
+                alertes.append(_f("Ce format concerne des disquettes {0}\", mais le lecteur {1} a été mesuré comme "
+                                  "un lecteur {2}\" ({3}). Vérifiez que vous avez choisi le bon lecteur.",
+                                  _(autre), code, _(taille), l.get("date", "")))
+        return alertes
+
+    # -- Signaler un résultat (Issue GitHub préremplie, relue par l'utilisateur) ---------------
+    URL_ISSUES = "https://github.com/depecheminds/GreasED/issues/new"
+
+    def _anonymiser(self, texte):
+        """Retire le nom d'utilisateur Windows des chemins (C:\\Users\\nom → ~)."""
+        import re as _re
+        maison = os.path.expanduser("~")
+        if maison and maison != "~":
+            texte = texte.replace(maison, "~").replace(maison.replace("\\", "/"), "~")
+        texte = _re.sub(r"(?i)([A-Z]:[\\/]+(?:Users|Utilisateurs|Documents and Settings)[\\/]+)[^\\/\s]+", r"\1…", texte)
+        return texte
+
+    def _texte_signalement(self):
+        import platform
+        op = getattr(self, "_derniere_operation", None)
+        lignes = [
+            _("**Machine ou instrument d'origine :** (à compléter)"),
+            _("**Résultat sur la vraie machine (si testé) :** (à compléter)"),
+            _("**Commentaire :** (à compléter)"),
+            "",
+            "---",
+            f"- GreasED {VERSION} · Greaseweazle {self.version_gw or '?'} · Windows {platform.release()} · {langue.LANGUE}",
+        ]
+        if op:
+            lignes += [
+                _f("- Opération : {0} — {1}", op["titre"], _("réussie") if op["ok"] else _f("échec (code {0})", op["code"])),
+                _f("- Profil : {0}", op.get("profil") or _("aucun")),
+            ]
+            l = self.lecteurs.get(op.get("lecteur") or "", {})
+            if l:
+                lignes.append(_f("- Lecteur {0} : {1}", op.get("lecteur"), self._description_lecteur(l)))
+            sortie = op["sortie"].strip().splitlines()
+            if len(sortie) > 60:
+                sortie = sortie[:20] + ["[…]"] + sortie[-40:]
+            lignes += ["", _("Commande :"), "```", op["commande"], "```", _("Sortie de Greaseweazle :"), "```"] \
+                + sortie + ["```"]
+        else:
+            lignes.append(_("- Aucune opération pendant cette session."))
+        return self._anonymiser("\n".join(lignes))
+
+    def signaler_resultat(self):
+        import urllib.parse
+        import webbrowser
+        op = getattr(self, "_derniere_operation", None)
+        texte = self._texte_signalement()
+        titre = (_f("[Retour] {0} — {1}", op.get("profil") or op["titre"], _("OK") if op["ok"] else _("échec"))
+                 if op else _("[Retour] "))
+        choix = Dialogue(self.racine, _("Signaler un résultat"),
+                         _("Votre retour aide à améliorer GreasED, surtout pour les formats encore peu testés "
+                           "(instruments de musique, machines rares).\n\n"
+                           "GreasED a préparé un message avec la dernière opération : version, profil, lecteur et "
+                           "sortie de Greaseweazle. Votre nom d'utilisateur est retiré des chemins. Rien n'est "
+                           "envoyé automatiquement :\n"
+                           "• « Ouvrir sur GitHub » ouvre une page préremplie que vous relisez, complétez et "
+                           "validez vous-même (un compte GitHub gratuit est nécessaire) ;\n"
+                           "• « Copier le texte » le place dans le presse-papiers pour un e-mail ou un message.\n\n"
+                           "Pensez à compléter la machine d'origine et le résultat sur la vraie machine."),
+                         boutons=((_("Annuler"), None), (_("Copier le texte"), "copier"),
+                                  (_("Ouvrir sur GitHub"), "github"))).resultat
+        if choix == "copier":
+            self._copier(texte)
+        elif choix == "github":
+            corps = texte
+            while len(urllib.parse.quote(corps)) > 6000 and "\n" in corps:
+                corps = corps[:int(len(corps) * 0.8)]
+            if corps != texte:
+                corps += "\n[…]\n```\n" + _("(sortie raccourcie : collez le reste avec « Copier le texte » si besoin)")
+            url = self.URL_ISSUES + "?" + urllib.parse.urlencode({"title": titre, "body": corps})
+            webbrowser.open(url)
+            self.journaliser(_("Page de signalement ouverte dans le navigateur : relisez-la avant de valider."), "info")
 
     def copier_erreur(self):
         if not self.derniere_erreur:
@@ -3428,6 +3534,13 @@ class Application:
             b.state(["!disabled"])
         sortie = "\n".join(self.sortie_courante)
         echec = code != 0 or analyse.echec_detecte(sortie) or bool(ex and ex.arret_demande)
+        if ex and not getattr(self, "_silencieux", False) and self._action(ex.args) in ("read", "write", "convert"):
+            a = ex.args
+            self._derniere_operation = {
+                "titre": self._titre, "ok": not echec, "code": code, "sortie": sortie,
+                "commande": execution.texte_commande(a),
+                "profil": a[a.index("--format") + 1] if "--format" in a else "",
+                "lecteur": self._action_lecteur(a)}
         self._dernier_echec = echec
         self._dernier_arret = bool(ex and ex.arret_demande)
         if self._dernier_arret and self._action(ex.args) in ("read", "write", "erase", "clean", "rpm", "seek"):

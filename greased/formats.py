@@ -189,6 +189,18 @@ def libelle_extension(ext: str) -> str:
 AUTO_FORMAT = {".dim": "pc98.2hd / pc98.2hs", ".dcp": "pc98"}
 
 
+# Images qui décrivent elles-mêmes chaque piste (secteurs, tailles, densité) : gw peut les ÉCRIRE
+# sans --format (il ne fait que les lire). Pour en CRÉER une, un profil reste nécessaire.
+ECRITURE_SANS_PROFIL = set(AUTO_FORMAT) | {".d88", ".imd", ".td0", ".nfd", ".dmk"}
+
+
+def profil_requis_ecriture(ext: str) -> bool:
+    """Vrai s'il faut un profil pour écrire ce type d'image sur une disquette."""
+    if ext.lower() in ECRITURE_SANS_PROFIL:
+        return False
+    return profil_requis(ext)
+
+
 def profil_requis(ext: str) -> bool:
     """Vrai si une image de ce type ne peut pas être produite sans profil."""
     cat = categorie(ext)

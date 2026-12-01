@@ -196,7 +196,7 @@ def ecrire(prefixe, fichier, drive, profil="", cylindres="", faces="", pas=None,
     chemin = _chemin(fichier, doit_exister=True, quoi=_("fichier image"))
     ext = formats.extension(chemin)
     args = list(prefixe) + ["write"] + _device(device) + ["--drive", _drive(drive)]
-    args += _profil(profil, obligatoire=formats.profil_requis(ext))
+    args += _profil(profil, obligatoire=formats.profil_requis_ecriture(ext))
     args += _pistes(cylindres, faces, pas)
     if no_verify:
         args.append("--no-verify")

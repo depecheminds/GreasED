@@ -2751,4 +2751,58 @@ EN = {
         'Do not read side B with the lower head: on many drives it is offset by a few tracks. Flip the disk over.',
     'double densité, 77 cylindres':
         'double density, 77 cylinders',
+    "**Machine ou instrument d'origine :** (à compléter)":
+        '**Original machine or instrument:** (please fill in)',
+    '**Résultat sur la vraie machine (si testé) :** (à compléter)':
+        '**Result on the real machine (if tested):** (please fill in)',
+    '**Commentaire :** (à compléter)':
+        '**Comment:** (please fill in)',
+    '[Retour] {0} — {1}':
+        '[Feedback] {0} — {1}',
+    '[Retour] ':
+        '[Feedback] ',
+    'Le lecteur {0} tourne à environ 360 tours/min : c\'est sans doute un lecteur 5¼" 1,2 Mo (80 pistes). Ce format n\'a que {1} pistes : réglez « Pas de tête » sur 2 dans les options avancées, sinon la plupart des secteurs seront illisibles.':
+        'Drive {0} spins at about 360 rpm: it is probably a 5¼" 1.2 MB (80-track) drive. This format has only {1} tracks: set “Head step” to 2 in the advanced options, otherwise most sectors will be unreadable.',
+    '- Opération : {0} — {1}':
+        '- Operation: {0} — {1}',
+    '- Profil : {0}':
+        '- Profile: {0}',
+    '- Aucune opération pendant cette session.':
+        '- No operation during this session.',
+    'Signaler un résultat':
+        'Report a result',
+    "Votre retour aide à améliorer GreasED, surtout pour les formats encore peu testés (instruments de musique, machines rares).\n\nGreasED a préparé un message avec la dernière opération : version, profil, lecteur et sortie de Greaseweazle. Votre nom d'utilisateur est retiré des chemins. Rien n'est envoyé automatiquement :\n• « Ouvrir sur GitHub » ouvre une page préremplie que vous relisez, complétez et validez vous-même (un compte GitHub gratuit est nécessaire) ;\n• « Copier le texte » le place dans le presse-papiers pour un e-mail ou un message.\n\nPensez à compléter la machine d'origine et le résultat sur la vraie machine.":
+        'Your feedback helps improve GreasED, especially for formats that have been little tested (music instruments, rare machines).\n\nGreasED has prepared a message with the last operation: version, profile, drive and Greaseweazle output. Your user name is removed from paths. Nothing is sent automatically:\n• “Open on GitHub” opens a pre-filled page that you review, complete and submit yourself (a free GitHub account is needed);\n• “Copy the text” puts it on the clipboard for an e-mail or a message.\n\nRemember to fill in the original machine and the result on the real machine.',
+    'Ce format concerne des disquettes {0}", mais le lecteur {1} a été mesuré comme un lecteur {2}" ({3}). Vérifiez que vous avez choisi le bon lecteur.':
+        'This format is for {0}" disks, but drive {1} was measured as a {2}" drive ({3}). Check that you chose the right drive.',
+    '- Lecteur {0} : {1}':
+        '- Drive {0}: {1}',
+    'OK':
+        'OK',
+    'échec':
+        'failed',
+    'Page de signalement ouverte dans le navigateur : relisez-la avant de valider.':
+        'Report page opened in the browser: review it before submitting.',
+    '✉  Signaler le résultat…':
+        '✉  Report the result…',
+    '⚠ À vérifier avant de lancer :':
+        '⚠ Check before starting:',
+    "Profil : facultatif. Ce fichier décrit lui-même chaque piste (nombre et taille des secteurs) : Greaseweazle n'a pas besoin de profil pour l'écrire. Choisir le profil de la machine reste possible : il limite l'écriture aux pistes de ce format.":
+        "Profile: optional. This file describes each track itself (number and size of sectors): Greaseweazle does not need a profile to write it. Choosing the machine's profile is still possible: it limits writing to the tracks of that format.",
+    '✉  Signaler un résultat…':
+        '✉  Report a result…',
+    'réussie':
+        'successful',
+    'échec (code {0})':
+        'failed (code {0})',
+    'Commande :':
+        'Command:',
+    'Sortie de Greaseweazle :':
+        'Greaseweazle output:',
+    '(sortie raccourcie : collez le reste avec « Copier le texte » si besoin)':
+        '(output shortened: paste the rest with “Copy the text” if needed)',
+    'Copier le texte':
+        'Copy the text',
+    'Ouvrir sur GitHub':
+        'Open on GitHub',
 }

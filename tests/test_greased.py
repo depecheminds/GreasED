@@ -120,6 +120,16 @@ class TestCommandes(unittest.TestCase):
         a = commandes.ecrire(["gw"], f, "A", "")
         self.assertNotIn("--format", a)
 
+    def test_ecriture_sans_profil(self):
+        # .d88 / .imd décrivent chaque piste : gw les écrit sans --format ; pour les créer, un profil reste requis
+        for ext in (".d88", ".imd", ".td0"):
+            self.assertFalse(formats.profil_requis_ecriture(ext))
+            f = os.path.join(self.dossier, "jeu" + ext)
+            open(f, "wb").close()
+            self.assertNotIn("--format", commandes.ecrire(["gw"], f, "A", ""))
+        self.assertTrue(formats.profil_requis(".imd"))
+        self.assertTrue(formats.profil_requis_ecriture(".img"))
+
     def test_ecriture(self):
         f = os.path.join(self.dossier, "a.adf")
         open(f, "wb").close()
