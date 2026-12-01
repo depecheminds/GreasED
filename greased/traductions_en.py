@@ -2805,4 +2805,36 @@ EN = {
         'Copy the text',
     'Ouvrir sur GitHub':
         'Open on GitHub',
+    'Enregistrer mes réglages':
+        'Save my settings',
+    "Nom de ces réglages (par exemple « Akai S950 vers Gotek » ou « Amiga, archive complète ») :\n\nSeront enregistrés : le lecteur, l'ordinateur et le format, le dossier, le type d'image, les cases cochées et les options avancées.":
+        'Name for these settings (for example “Akai S950 to Gotek” or “Amiga, full archive”):\n\nSaved: the drive, the computer and format, the folder, the image type, the ticked boxes and the advanced options.',
+    'Réglages « {0} » enregistrés.':
+        'Settings “{0}” saved.',
+    'Réglages « {0} » appliqués : vérifiez le récapitulatif avant de lire.':
+        'Settings “{0}” applied: check the summary before reading.',
+    'Supprimer ?':
+        'Delete?',
+    "Supprimer les réglages « {0} » ? Aucun fichier n'est touché.":
+        'Delete the settings “{0}”? No file is touched.',
+    "Format encore peu testé : le mode archivage est coché, pour garder aussi la copie flux .scp. Si l'image ne fonctionne pas, la disquette n'aura pas à être relue : le .scp pourra être retraité plus tard.":
+        'Format not much tested yet: archive mode is ticked, to also keep the .scp flux copy. If the image does not work, the disk will not need to be read again: the .scp can be reprocessed later.',
+    "(aucun pour l'instant)":
+        '(none yet)',
+    'Quand nommer les fichiers pour un Gotek ?':
+        'When should I name files for a Gotek?',
+    "Le Gotek remplace le lecteur de disquette par une clé USB. Avec son firmware d'origine, ou avec FlashFloppy réglé en mode « indexed », il ne reconnaît que des fichiers nommés DSKA0000, DSKA0001…, dont le numéro correspond à celui de son afficheur. Cochez cette case : GreasED prend le premier numéro libre du dossier choisi (choisissez directement la clé USB, ou copiez les fichiers ensuite). Le nom saisi plus haut est alors ignoré.\n\nAvec FlashFloppy en mode normal, n'importe quel nom convient : inutile de cocher. FlashFloppy lit le .hfe pour presque tous les formats ; le firmware d'origine n'accepte souvent que des images .img.":
+        'The Gotek replaces the floppy drive with a USB stick. With its original firmware, or with FlashFloppy set to “indexed” mode, it only recognises files named DSKA0000, DSKA0001…, whose number matches its display. Tick this box: GreasED takes the first free number in the chosen folder (choose the USB stick directly, or copy the files afterwards). The name entered above is then ignored.\n\nWith FlashFloppy in normal mode, any name works: no need to tick. FlashFloppy reads .hfe for almost every format; the original firmware often only accepts .img images.',
+    'Remplacer ?':
+        'Replace?',
+    "Des réglages s'appellent déjà « {0} ». Les remplacer ?":
+        'Settings named “{0}” already exist. Replace them?',
+    'Nommer pour un Gotek (DSKA0000, DSKA0001…)':
+        'Name for a Gotek (DSKA0000, DSKA0001…)',
+    '★  Mes réglages :':
+        '★  My settings:',
+    'Enregistrer les réglages actuels…':
+        'Save the current settings…',
+    'Supprimer':
+        'Delete',
 }

@@ -26,6 +26,27 @@ disquettes). Le logiciel est gratuit, pour Windows.
 
 <p align="center"><img src="docs/captures/affiche.jpg" width="460" alt="GreasED : disquettes d'ordinateurs rétro et d'instruments de musique"></p>
 
+## Guide rapide pour les musiciens
+
+**Ce qu'il faut :** un boîtier USB Greaseweazle, un lecteur de disquette **3½" de PC** (un lecteur
+1,44 Mo lit aussi les disquettes double densité des Akai S900/S950, Ensoniq EPS…), le câble plat
+fourni, et GreasED sur un PC Windows.
+
+1. **Sauvegarder une disquette** — page *Lire une disquette* → « Ordinateur d'origine » :
+   *Instruments de musique* → choisissez votre machine. GreasED propose le bon type de fichier
+   (`.img` pour la plupart, `.hfe` pour la SP-1200). Pour les formats encore peu testés, il garde
+   aussi une copie `.scp` complète, au cas où.
+2. **Préparer pour un Gotek** — cochez « Nommer pour un Gotek » si votre Gotek a son firmware
+   d'origine (fichiers `DSKA0000`, `DSKA0001`…), puis copiez les fichiers sur la clé USB. Avec
+   FlashFloppy, gardez vos propres noms.
+3. **Refaire une disquette** — page *Écrire une disquette* : choisissez l'image, insérez une
+   disquette de la bonne densité, confirmez. La disquette est relue pour vérification.
+4. **Gagner du temps** — « ★ Mes réglages » enregistre votre combinaison (par exemple
+   « Akai S950 vers Gotek ») pour la réappliquer en un clic.
+
+Un doute, un échec, une réussite ? Bouton **« ✉ Signaler un résultat »** : chaque retour fait
+avancer la prise en charge des instruments.
+
 ## L'histoire de GreasED
 
 Au départ, il y avait un excellent outil, Greaseweazle, et une ligne de commande.
@@ -166,6 +187,10 @@ vérifier que le fichier téléchargé est intact :
 - **Signaler un résultat** (Journal et aide, et après chaque lecture) : GreasED prépare un message
   avec la version, le profil, le lecteur et la sortie de Greaseweazle, chemins anonymisés. Vous le
   relisez puis l'ouvrez comme *Issue* GitHub, ou le copiez dans un e-mail. Rien n'est envoyé seul.
+- **★ Mes réglages** : enregistrez une combinaison (machine, format, dossier, type d'image, options)
+  sous un nom, et réappliquez-la en un clic.
+- **Nommer pour un Gotek** (`DSKA0000`, `DSKA0001`…) et **mode archivage coché d'office** pour les
+  formats encore peu testés.
 - **Deviner le format d'une archive `.scp`** : pour une archive d'origine inconnue, GreasED
   essaie les formats courants (PC, Amiga, Atari, Mac, Commodore, Apple II) sur les premières
   pistes, retient le meilleur, identifie le contenu et propose la conversion. Rien n'est modifié.

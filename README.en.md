@@ -26,6 +26,26 @@ disks). The software is free, for Windows.
 
 <p align="center"><img src="docs/captures/en/poster.jpg" width="460" alt="GreasED: floppy disks from vintage computers and music instruments"></p>
 
+## Quick guide for musicians
+
+**What you need:** a Greaseweazle USB device, a **PC 3½" floppy drive** (a 1.44 MB drive also reads
+the double-density disks of the Akai S900/S950, Ensoniq EPS…), the ribbon cable supplied, and
+GreasED on a Windows PC.
+
+1. **Back up a disk**: *Read a disk* page → “Original computer”: *Music instruments* → choose
+   your machine. GreasED suggests the right file type (`.img` for most, `.hfe` for the SP-1200).
+   For formats that have been little tested, it also keeps a full `.scp` copy, just in case.
+2. **Prepare for a Gotek**: tick “Name for a Gotek” if your Gotek has its original firmware
+   (files `DSKA0000`, `DSKA0001`…), then copy the files to the USB stick. With FlashFloppy, keep
+   your own names.
+3. **Make a new disk**: *Write a disk* page: choose the image, insert a disk of the right density,
+   confirm. The disk is read back to check it.
+4. **Save time**: “★ My settings” saves your combination (for example “Akai S950 to Gotek”) so you
+   can apply it again in one click.
+
+A doubt, a failure, a success? The **“✉ Report a result”** button: every report helps improve
+support for instruments.
+
 ## The story behind GreasED
 
 It all started with an excellent tool, Greaseweazle, and a command line.
@@ -142,6 +162,10 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Report a result** (Log and help, and after each read): GreasED prepares a message with the
   version, profile, drive and Greaseweazle output, with paths anonymised. You review it, then open
   it as a GitHub *Issue* or copy it into an e-mail. Nothing is sent on its own.
+- **★ My settings**: save a combination (machine, format, folder, image type, options) under a name,
+  and apply it again in one click.
+- **Name for a Gotek** (`DSKA0000`, `DSKA0001`…) and **archive mode ticked automatically** for
+  formats that have been little tested.
 - **Guess the format of a `.scp` archive** of unknown origin: common formats are tried on the first
   tracks, the best one is kept and the content identified.
 - **Grouped missing sectors**: the report explains the two possible causes (copy protection or a

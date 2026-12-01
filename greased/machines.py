@@ -419,3 +419,6 @@ PRESETS = {
                             "40 pistes dans un lecteur 80 pistes). Voir les options avancées pour modifier.")),
 }
 
+# Entrées encore peu testées ou au format incertain : le mode archivage (.scp en plus) est coché d'office.
+ARCHIVAGE_CONSEILLE = {("musique", "raw.500"), ("musique", "ibm.800"), ("pro", "ibm.scan")}
+

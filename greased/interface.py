@@ -260,6 +260,25 @@ class SelecteurProfil(ttk.Frame):
             self.cb_format.current(0)
         self._maj_fiche()
 
+    def etat(self):
+        """(famille, profil, libellé) : de quoi retrouver exactement l'entrée choisie."""
+        return self._fid(), self.get(), self.cb_format.get()
+
+    def restaurer(self, fid, profil, libelle=""):
+        fams = [f[0] for f in machines.FAMILLES]
+        if fid not in fams:
+            return self.set(profil)
+        self.cb_famille.current(fams.index(fid))
+        self._remplir_formats(fid)
+        k = next((i for i, (p_, l) in enumerate(self._formats) if p_ == profil and l == libelle), None)
+        if k is None:
+            k = next((i for i, (p_, _l) in enumerate(self._formats) if p_ == profil), None)
+        if k is None:
+            return self.set(profil)
+        self.cb_format.current(k)
+        self._maj_fiche()
+        self.event_generate("<<ComboboxSelected>>")
+
     def _famille_choisie(self):
         self._remplir_formats(self._fid())
         if self._formats:
@@ -510,6 +529,8 @@ class Application:
 
         st.configure("Carte.TLabelframe", background=CARTE, bordercolor=BORD, relief="solid", borderwidth=1)
         st.configure("Carte.TLabelframe.Label", background=CARTE, foreground=ACCENT, font=(P, 11, "bold"))
+        st.configure("Favoris.TFrame", background="#eef2ff", bordercolor=BORD, relief="solid", borderwidth=1)
+        st.configure("Favoris.TLabel", background="#eef2ff", foreground=ACCENT, font=(P, 11, "bold"))
 
         st.configure("TButton", background="#f1f5f9", foreground=ENCRE, bordercolor=BORD,
                      lightcolor="#f8fafc", darkcolor="#e2e8f0", padding=(12, 6), relief="flat")
@@ -983,6 +1004,7 @@ class Application:
         p = self._page(_("Lire une disquette"), _("Copie le contenu d'une disquette vers un fichier image sur "
                        "votre ordinateur. La disquette n'est pas modifiée."))
 
+        self._cadre_favoris(p)
         self.l_drive = tk.StringVar()
         c = etape(p, 1, _("Choisir le lecteur"))
         self._selecteur_lecteur(c, 0, self.l_drive)
@@ -1056,6 +1078,21 @@ class Application:
         self.l_archive_case.pack(side="left")
         ttk.Checkbutton(options2, text=_("Créer un rapport de lecture (.txt)"), variable=self.l_rapport,
                         command=self._maj_apercu_nom).pack(side="left", padx=(18, 0))
+        self.l_gotek = tk.BooleanVar(value=self.config.get("gotek_lecture", False))
+        options3 = ttk.Frame(c)
+        options3.grid(row=9, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        ttk.Checkbutton(options3, text=_("Nommer pour un Gotek (DSKA0000, DSKA0001…)"), variable=self.l_gotek,
+                        command=self._maj_apercu_nom).pack(side="left")
+        aide_repliable(c, _("Quand nommer les fichiers pour un Gotek ?"),
+                       _("Le Gotek remplace le lecteur de disquette par une clé USB. Avec son firmware "
+                         "d'origine, ou avec FlashFloppy réglé en mode « indexed », il ne reconnaît que des "
+                         "fichiers nommés DSKA0000, DSKA0001…, dont le numéro correspond à celui de son "
+                         "afficheur. Cochez cette case : GreasED prend le premier numéro libre du dossier "
+                         "choisi (choisissez directement la clé USB, ou copiez les fichiers ensuite). Le nom "
+                         "saisi plus haut est alors ignoré.\n\n"
+                         "Avec FlashFloppy en mode normal, n'importe quel nom convient : inutile de cocher. "
+                         "FlashFloppy lit le .hfe pour presque tous les formats ; le firmware d'origine "
+                         "n'accepte souvent que des images .img.")).grid(row=10, column=0, columnspan=2, sticky="we", pady=(4, 0))
         aide_repliable(c, _("À quoi servent le mode archivage et le rapport ?"),
                        _("Mode archivage : la disquette est lue une seule fois vers une archive flux .scp "
                        "(la copie la plus fidèle), puis l'image choisie (.adf, .st, .img…) est fabriquée à "
@@ -1153,6 +1190,7 @@ class Application:
         (self.l_profil_aide.grid if texte else self.l_profil_aide.grid_remove)()
         self._conseil_trois_pouces()
         self._reglages_proposes(nom)
+        self._archivage_conseille(nom)
         if changer_ext and nom is not None:
             e = self.l_profil_cb._entree_courante(nom)
             conseil = e[5] if e else machines.extension_conseillee(nom)
@@ -1160,6 +1198,24 @@ class Application:
                 conseil = ".img" if nom else ".scp"
             self.l_ext_cb.set(formats.libelle_extension(conseil))
             self._maj_ext_lecture()
+
+    def _archivage_conseille(self, nom):
+        """Formats encore peu sûrs (jamais testés, profil personnel, signal brut) : on coche d'office le
+        mode archivage, pour garder la copie flux .scp si l'image se révèle mauvaise. Décochée
+        automatiquement si l'on revient à un format courant, sauf si l'utilisateur l'a cochée lui-même."""
+        fid = self.l_profil_cb._fid()
+        conseille = bool(nom) and ((fid, nom) in machines.ARCHIVAGE_CONSEILLE or profils_perso.est_perso(nom))
+        auto = getattr(self, "_archive_auto", False)
+        if conseille and not self.l_archive.get():
+            self.l_archive.set(True)
+            self._archive_auto = True
+            self.journaliser(_("Format encore peu testé : le mode archivage est coché, pour garder aussi la "
+                               "copie flux .scp. Si l'image ne fonctionne pas, la disquette n'aura pas à être "
+                               "relue : le .scp pourra être retraité plus tard."), "info")
+        elif not conseille and auto:
+            self.l_archive.set(False)
+            self._archive_auto = False
+        self._maj_apercu_nom()
 
     def _reglages_proposes(self, nom):
         """Remplit Cylindres / Faces / Pas pour les entrées qui en ont besoin (ex. Epson PF-10),
@@ -1230,6 +1286,11 @@ class Application:
 
         def libre(chemin):
             return not any(f and os.path.exists(f) for f in self._fichiers_lecture(chemin))
+        if getattr(self, "l_gotek", None) is not None and self.l_gotek.get():
+            n = numero if numero is not None else 0
+            while numero is None and n < 9999 and not libre(os.path.join(dossier, f"DSKA{n:04d}{ext}")):
+                n += 1
+            return os.path.join(dossier, f"DSKA{n:04d}{ext}"), (n if self.l_serie.get() else None)
         if self.l_serie.get():
             n = numero or 1
             while numero is None and not libre(os.path.join(dossier, f"{base}-{n:03d}{ext}")):
@@ -1376,7 +1437,8 @@ class Application:
             "dossier_lecture": self.l_dossier.get().strip(), "drive": self.l_drive.get(),
             "nom_lecture": self.l_nom.get().strip(), "ext_lecture": ext, "profil_lecture": nom,
             "date_lecture": self.l_date.get(), "serie_lecture": self.l_serie.get(),
-            "rapport_lecture": self.l_rapport.get(), "archive_lecture": self.l_archive.get()})
+            "rapport_lecture": self.l_rapport.get(), "archive_lecture": self.l_archive.get(),
+            "gotek_lecture": self.l_gotek.get()})
         titre = _("Lecture de la disquette") + (f" n° {numero}" if numero else "")
         self.suite.pack_forget()
         contexte = {"image": image, "scp": scp, "rapport": chemin_rapport, "numero": numero,
@@ -2206,6 +2268,84 @@ class Application:
         self.boutons_action.append(b)
 
         self._etape_profils_perso(p, 9)
+
+    # -- Mes réglages (favoris de lecture) -----------------------------------------------
+    CHAMPS_FAVORI = ("l_drive", "l_dossier", "l_date", "l_serie", "l_rapport", "l_archive", "l_gotek",
+                     "l_revs", "l_retries", "l_cyl", "l_faces", "l_pas", "l_densel", "l_fake")
+
+    def _cadre_favoris(self, p):
+        c = ttk.Frame(p, style="Favoris.TFrame", padding=(14, 8))
+        c.pack(fill="x", pady=(0, 10))
+        ttk.Label(c, text=_("★  Mes réglages :"), style="Favoris.TLabel").pack(side="left")
+        self.cb_favoris = ttk.Combobox(c, state="readonly", width=30)
+        self.cb_favoris.pack(side="left", padx=(8, 6))
+        ttk.Button(c, text=_("Appliquer"), command=self.appliquer_favori).pack(side="left")
+        ttk.Button(c, text=_("Enregistrer…"), command=self.enregistrer_favori).pack(side="left", padx=6)
+        ttk.Button(c, text=_("Supprimer"), command=self.supprimer_favori).pack(side="left")
+        self.cb_favoris.bind("<<ComboboxSelected>>", lambda e: self.appliquer_favori())
+        self._maj_liste_favoris()
+
+    def _favoris(self):
+        return self.config.setdefault("favoris_lecture", {})
+
+    def _maj_liste_favoris(self):
+        noms = sorted(self._favoris(), key=str.lower)
+        self.cb_favoris.configure(values=noms)
+        if not noms:
+            self.cb_favoris.set(_("(aucun pour l'instant)"))
+
+    def enregistrer_favori(self):
+        from tkinter import simpledialog
+        fid, profil, libelle = self.l_profil_cb.etat()
+        proposition = self.cb_favoris.get() if self.cb_favoris.get() in self._favoris() else \
+            (self.l_profil_cb.cb_famille.get().split(",")[0] + " — " + libelle)[:60]
+        nom = simpledialog.askstring(
+            _("Enregistrer mes réglages"),
+            _("Nom de ces réglages (par exemple « Akai S950 vers Gotek » ou « Amiga, archive complète ») :\n\n"
+              "Seront enregistrés : le lecteur, l'ordinateur et le format, le dossier, le type d'image, les "
+              "cases cochées et les options avancées."),
+            initialvalue=proposition, parent=self.racine)
+        if not nom or not nom.strip():
+            return
+        nom = nom.strip()
+        if nom in self._favoris() and not question(self.racine, _("Remplacer ?"),
+                                                    _f("Des réglages s'appellent déjà « {0} ». Les remplacer ?", nom)):
+            return
+        valeurs = {k: getattr(self, k).get() for k in self.CHAMPS_FAVORI if hasattr(self, k)}
+        valeurs.update({"famille": fid, "profil": profil or "", "libelle": libelle, "ext": self._ext_lecture()})
+        self._favoris()[nom] = valeurs
+        execution.enregistrer_config(self.config)
+        self._maj_liste_favoris()
+        self.cb_favoris.set(nom)
+        self.journaliser(_f("Réglages « {0} » enregistrés.", nom), "ok")
+
+    def appliquer_favori(self):
+        nom = self.cb_favoris.get()
+        v = self._favoris().get(nom)
+        if not v:
+            return
+        self.l_profil_cb.restaurer(v.get("famille"), v.get("profil", ""), v.get("libelle", ""))
+        self._maj_profil_lecture(True)
+        for k in self.CHAMPS_FAVORI:
+            if k in v and hasattr(self, k):
+                getattr(self, k).set(v[k])
+        self._archive_auto = False
+        self._preset_auto = None
+        if v.get("ext") in formats.extensions_creables():
+            self.l_ext_cb.set(formats.libelle_extension(v["ext"]))
+            self._maj_ext_lecture()
+        self._maj_apercu_nom()
+        self.journaliser(_f("Réglages « {0} » appliqués : vérifiez le récapitulatif avant de lire.", nom), "info")
+
+    def supprimer_favori(self):
+        nom = self.cb_favoris.get()
+        if nom not in self._favoris():
+            return
+        if question(self.racine, _("Supprimer ?"), _f("Supprimer les réglages « {0} » ? Aucun fichier n'est touché.", nom)):
+            del self._favoris()[nom]
+            execution.enregistrer_config(self.config)
+            self._maj_liste_favoris()
+            self.cb_favoris.set("")
 
     # -- Profils personnels (fichier diskdefs) -------------------------------------------
     def _charger_profils_perso(self, chemin):
