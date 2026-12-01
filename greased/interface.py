@@ -2834,63 +2834,62 @@ class Application:
         self.racine.after(500, self._recherche_suivante)
 
     def _bilan_recherche(self):
+        """Résultat pour un débutant : d'abord la réponse (où est le lecteur, que faire), le détail
+        des essais ensuite."""
         res = self._recherche["resultats"]
-        lignes = []
-        for code in self.ADRESSES:
-            v = res.get(code)
-            if v is None:
-                lignes.append(_f("  {0} : aucune réponse", code))
-            elif v:
-                lignes.append(_f("  {0} : la tête répond, le disque tourne à {1} tr/min", code, langue.nombre(v, 0)))
-            else:
-                lignes.append(_f("  {0} : la tête répond, le disque ne tourne pas (ou pas de disquette)", code))
         repondent = [c for c in self.ADRESSES if res.get(c) is not None]
         tournent = [c for c in repondent if res.get(c)]
         immobiles = [c for c in repondent if not res.get(c)]
-        pc = [c for c in repondent if c in ("A", "B")]
-        shugart = [c for c in repondent if c not in ("A", "B")]
+        absents = [c for c in self.ADRESSES if res.get(c) is None]
+        liste = ", ".join
         if not repondent:
-            conseil = _("Aucune adresse ne répond. Vérifiez dans l'ordre : l'alimentation du lecteur (le "
-                        "voyant s'allume-t-il ?), le sens de la nappe (le fil rouge du côté de la broche 1, "
-                        "sur la carte comme sur le lecteur), puis la nappe elle-même.")
-        elif tournent and immobiles and len(tournent) == 1:
-            # cas courant avec une nappe de PC : A répond aussi en 2 (B en 1) par le même fil de
-            # sélection, mais sans son fil de moteur : c'est le même lecteur, pas un second
-            conseil = _f("Votre lecteur fonctionne en {0} : utilisez cette adresse. La tête répond aussi en "
-                         "{1}, mais sans que le disque tourne : c'est très probablement le même lecteur, joint "
-                         "par son fil de sélection mais pas par son fil de moteur. C'est normal, surtout avec "
-                         "une nappe de PC.", tournent[0], ", ".join(immobiles))
-        elif pc and not shugart:
-            conseil = _f("Le lecteur répond en {0} : utilisez cette lettre dans GreasED. Avec une nappe de PC, "
-                         "le lecteur branché après le croisement est A, celui d'avant est B.", ", ".join(pc))
-        elif shugart and not pc:
-            conseil = _f("Le lecteur répond seulement en {0} : il est réglé en adressage « Shugart » (cavalier "
-                         "DS0, DS1…), typique des lecteurs d'Amiga, d'Atari, de PC-98 ou d'anciens 5¼. "
-                         "Utilisez ce numéro. Pour qu'il réponde en A avec une nappe "
-                         "de PC, placez son cavalier sur la deuxième position (souvent marquée DS1) et branchez-le "
-                         "au bout de la nappe, après le croisement.", ", ".join(shugart))
+            verdict = _("Aucun lecteur trouvé.")
+            conseil = _("Vérifiez dans cet ordre :\n"
+                        "  1. le lecteur est-il alimenté ? (son voyant s'allume-t-il un instant ?)\n"
+                        "  2. la nappe est-elle dans le bon sens ? Le fil rouge va du côté de la broche 1, "
+                        "sur la carte comme sur le lecteur ;\n"
+                        "  3. la nappe elle-même : essayez-en une autre si vous pouvez.")
+        elif len(tournent) == 1:
+            c = tournent[0]
+            verdict = _f("Votre lecteur est en {0}.", c)
+            conseil = _f("Le disque y tourne normalement ({0} tours par minute).",
+                         langue.nombre(res[c], 0))
+            if c not in ("A", "B"):
+                conseil += " " + _("Ce lecteur est réglé « à l'ancienne » (on dit adressage Shugart), comme "
+                                  "sur Amiga, Atari ou PC-98 : cela fonctionne très bien, il suffit d'utiliser "
+                                  "ce numéro.")
+            if immobiles:
+                conseil += "\n\n" + _f("Il répond aussi en {0}, sans faire tourner le disque : c'est le même "
+                                        "lecteur, joint par un autre chemin du câble. Rien à faire.", liste(immobiles))
+        elif len(tournent) > 1:
+            verdict = _f("Plusieurs adresses font tourner un disque : {0}.", liste(tournent))
+            conseil = (_("C'est normal si vous avez branché deux lecteurs.") if set(tournent) == {"A", "B"} else
+                       _("Si vous n'avez branché qu'un lecteur, il accepte simplement plusieurs adresses : "
+                         "choisissez la lettre. Avec deux lecteurs, débranchez-en un et relancez le test pour "
+                         "savoir lequel est où."))
         else:
-            conseil = _("Le lecteur répond à plusieurs adresses : c'est fréquent, la plupart des lecteurs "
-                        "acceptent les deux façons d'être sélectionnés. Préférez la lettre (A ou B). S'il y a "
-                        "deux lecteurs sur la nappe, débranchez-en un et relancez pour savoir qui répond où.")
-        if repondent and not tournent:
-            # seulement si AUCUNE adresse n'a fait tourner le disque
-            conseil += "\n\n" + _("Une tête qui répond mais un disque qui ne tourne pas : vérifiez qu'une "
-                                    "disquette est insérée. Si c'est le cas, le moteur ne démarre pas : sur un "
-                                    "5¼, regardez l'alimentation 12 V et la courroie.")
+            verdict = _f("Un lecteur répond en {0}, mais le disque ne tourne pas.", liste(immobiles))
+            conseil = _("Insérez une disquette et relancez le test. Si une disquette était déjà insérée, le "
+                        "moteur ne démarre pas : sur un 5¼, vérifiez l'alimentation 12 V et la courroie.")
+        detail = [_("Détail des essais :")]
+        for c in tournent:
+            detail.append(_f("  {0} : le lecteur répond et le disque tourne", c))
+        for c in immobiles:
+            detail.append(_f("  {0} : le lecteur répond, le disque ne tourne pas", c))
+        if absents:
+            detail.append(_f("  {0} : pas de lecteur à cette adresse (normal)", liste(absents)))
         meilleur = tournent[0] if tournent else (repondent[0] if repondent else None)
-        texte = _("Résultat par adresse :") + "\n" + "\n".join(lignes) + "\n\n" + conseil
-        self.var_statut.set(_("Recherche du lecteur terminée.") if repondent
-                            else _("Recherche du lecteur : aucune adresse ne répond."))
-        self.journaliser(_("Recherche du lecteur — résultat par adresse :"), "ok" if repondent else "erreur")
-        for ligne in lignes:
+        texte = verdict + "\n\n" + conseil + "\n\n" + "\n".join(detail)
+        self.var_statut.set(verdict)
+        self.journaliser(_("Trouver mon lecteur : ") + verdict, "ok" if tournent else "alerte" if repondent else "erreur")
+        for ligne in detail[1:]:
             self.journaliser(ligne.strip(), "info")
-        self.journaliser(conseil.replace("\n\n", " "), "ok" if tournent else "alerte")
         titre = _("Trouver mon lecteur — résultat")
         if meilleur:
             choix = Dialogue(self.racine, titre,
-                             texte + "\n\n" + _f("Utiliser l'adresse {0} dans toutes les pages ?", meilleur),
-                             boutons=((_("Annuler"), False), (_("Utiliser"), True)), hauteur=20).resultat
+                             texte + "\n\n" + _f("Utiliser {0} dans toutes les pages de GreasED ?", meilleur),
+                             boutons=((_("Non merci"), False), (_f("Utiliser {0}", meilleur), True)),
+                             hauteur=18).resultat
             if choix is True:
                 self.utiliser_lecteur(meilleur)
         else:

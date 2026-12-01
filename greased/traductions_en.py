@@ -2885,8 +2885,6 @@ EN = {
         'Finding the drive: address {0}, does the head respond?',
     'Recherche du lecteur : adresse {0}, le disque tourne-t-il ?':
         'Finding the drive: address {0}, is the disk spinning?',
-    "Aucune adresse ne répond. Vérifiez dans l'ordre : l'alimentation du lecteur (le voyant s'allume-t-il ?), le sens de la nappe (le fil rouge du côté de la broche 1, sur la carte comme sur le lecteur), puis la nappe elle-même.":
-        "No address responds. Check in this order: the drive's power (does its LED light up?), the ribbon cable orientation (red wire on the pin 1 side, on the board as on the drive), then the cable itself.",
     '◉  Trouver mon lecteur':
         '◉  Find my drive',
     "Sans écriture, disquette conseillée. Essaie chaque adresse (A, B, puis 0 à 3) : la tête répond-elle, le disque tourne-t-il ? Utile quand aucun lecteur n'est trouvé, ou pas celui attendu : câble avec ou sans croisement, cavalier DS0/DS1, alimentation.":
@@ -2903,10 +2901,6 @@ EN = {
         'Disk or drive? (2/2: reference disk)',
     'Verdict : matériel en bon état':
         'Verdict: hardware in good shape',
-    "Le lecteur répond en {0} : utilisez cette lettre dans GreasED. Avec une nappe de PC, le lecteur branché après le croisement est A, celui d'avant est B.":
-        'The drive responds as {0}: use this letter in GreasED. With a PC ribbon cable, the drive after the twist is A, the one before it is B.',
-    "Une tête qui répond mais un disque qui ne tourne pas : vérifiez qu'une disquette est insérée. Si c'est le cas, le moteur ne démarre pas : sur un 5¼, regardez l'alimentation 12 V et la courroie.":
-        'A head that responds but a disk that does not spin: check that a disk is inserted. If it is, the motor does not start: on a 5¼, check the 12 V supply and the belt.',
     'Trouver mon lecteur — résultat':
         'Find my drive — result',
     'Commencer':
@@ -2915,26 +2909,10 @@ EN = {
         'First read finished.\n\nRemove the disk and insert the reference disk, the one that reads well.',
     "\n\nC'est une piste, pas un diagnostic certain : le test compare la force du signal, sans décoder les secteurs.":
         '\n\nThis is a lead, not a certain diagnosis: the test compares signal strength without decoding sectors.',
-    '  {0} : aucune réponse':
-        '  {0}: no response',
-    "Le lecteur répond seulement en {0} : il est réglé en adressage « Shugart » (cavalier DS0, DS1…), typique des lecteurs d'Amiga, d'Atari, de PC-98 ou d'anciens 5¼. Utilisez ce numéro. Pour qu'il réponde en A avec une nappe de PC, placez son cavalier sur la deuxième position (souvent marquée DS1) et branchez-le au bout de la nappe, après le croisement.":
-        'The drive only responds as {0}: it is set for “Shugart” addressing (DS0, DS1… jumper), typical of Amiga, Atari, PC-98 or older 5¼ drives. Use this number. To make it respond as A on a PC ribbon cable, put its jumper on the second position (often marked DS1) and connect it at the end of the cable, after the twist.',
-    "Le lecteur répond à plusieurs adresses : c'est fréquent, la plupart des lecteurs acceptent les deux façons d'être sélectionnés. Préférez la lettre (A ou B). S'il y a deux lecteurs sur la nappe, débranchez-en un et relancez pour savoir qui répond où.":
-        'The drive responds at several addresses: this is common, most drives accept both ways of being selected. Prefer the letter (A or B). If there are two drives on the cable, unplug one and run again to see which responds where.',
-    "Utiliser l'adresse {0} dans toutes les pages ?":
-        'Use address {0} on every page?',
-    'Utiliser':
-        'Use',
     'Verdict : plutôt la disquette':
         'Verdict: probably the disk',
     'Verdict : plutôt le lecteur':
         'Verdict: probably the drive',
-    '  {0} : la tête répond, le disque tourne à {1} tr/min':
-        '  {0}: the head responds, the disk spins at {1} rpm',
-    '  {0} : la tête répond, le disque ne tourne pas (ou pas de disquette)':
-        '  {0}: the head responds, the disk does not spin (or no disk)',
-    'Résultat par adresse :':
-        'Result per address:',
     'Les deux disquettes donnent un signal comparable : le lecteur et la surface semblent en bon état. Si la lecture échoue encore, le problème vient plutôt du contenu (quelques secteurs abîmés, protection contre la copie, mauvais profil) : essayez « Examiner la disquette », puis davantage de passages dans les options avancées.':
         'Both disks give a comparable signal: the drive and the surface seem in good shape. If reading still fails, the problem is more likely the content (a few damaged sectors, copy protection, wrong profile): try “Examine the disk”, then more passes in the advanced options.',
     "La disquette témoin n'a pas pu être lue non plus. Le lecteur (ou son branchement, son alimentation) est le premier suspect : lancez « Vérifier l'installation » et « Test de surface rapide ».":
@@ -2959,12 +2937,42 @@ EN = {
         'The disk in drive {0} is write-protected: nothing can be written to it.\n\nIf it is an original, keep it protected and use another disk. Otherwise, remove it and move the tab: 3½": tab closed (you can no longer see through it); 5¼": notch uncovered (remove the sticker). Then start writing again.',
     'écriture bloquée':
         'write-protected',
-    "Votre lecteur fonctionne en {0} : utilisez cette adresse. La tête répond aussi en {1}, mais sans que le disque tourne : c'est très probablement le même lecteur, joint par son fil de sélection mais pas par son fil de moteur. C'est normal, surtout avec une nappe de PC.":
-        'Your drive works as {0}: use this address. The head also responds as {1}, but the disk does not spin: it is most likely the same drive, reached through its select wire but not its motor wire. This is normal, especially with a PC ribbon cable.',
-    'Recherche du lecteur terminée.':
-        'Drive search finished.',
-    'Recherche du lecteur : aucune adresse ne répond.':
-        'Drive search: no address responds.',
-    'Recherche du lecteur — résultat par adresse :':
-        'Drive search — result per address:',
+    'Aucun lecteur trouvé.':
+        'No drive found.',
+    "Vérifiez dans cet ordre :\n  1. le lecteur est-il alimenté ? (son voyant s'allume-t-il un instant ?)\n  2. la nappe est-elle dans le bon sens ? Le fil rouge va du côté de la broche 1, sur la carte comme sur le lecteur ;\n  3. la nappe elle-même : essayez-en une autre si vous pouvez.":
+        'Check in this order:\n  1. is the drive powered? (does its LED light up briefly?)\n  2. is the ribbon cable the right way round? The red wire goes on the pin 1 side, on the board as on the drive;\n  3. the cable itself: try another one if you can.',
+    'Détail des essais :':
+        'Details of the attempts:',
+    'Votre lecteur est en {0}.':
+        'Your drive is at {0}.',
+    'Le disque y tourne normalement ({0} tours par minute).':
+        'The disk spins normally there ({0} revolutions per minute).',
+    '  {0} : le lecteur répond et le disque tourne':
+        '  {0}: the drive responds and the disk spins',
+    '  {0} : le lecteur répond, le disque ne tourne pas':
+        '  {0}: the drive responds, the disk does not spin',
+    '  {0} : pas de lecteur à cette adresse (normal)':
+        '  {0}: no drive at this address (normal)',
+    'Trouver mon lecteur : ':
+        'Find my drive: ',
+    'Plusieurs adresses font tourner un disque : {0}.':
+        'Several addresses spin a disk: {0}.',
+    'Un lecteur répond en {0}, mais le disque ne tourne pas.':
+        'A drive responds at {0}, but the disk does not spin.',
+    "Insérez une disquette et relancez le test. Si une disquette était déjà insérée, le moteur ne démarre pas : sur un 5¼, vérifiez l'alimentation 12 V et la courroie.":
+        'Insert a disk and run the test again. If a disk was already inserted, the motor does not start: on a 5¼, check the 12 V supply and the belt.',
+    "Ce lecteur est réglé « à l'ancienne » (on dit adressage Shugart), comme sur Amiga, Atari ou PC-98 : cela fonctionne très bien, il suffit d'utiliser ce numéro.":
+        'This drive is set up “the old way” (called Shugart addressing), as on Amiga, Atari or PC-98: it works perfectly well, just use this number.',
+    "Il répond aussi en {0}, sans faire tourner le disque : c'est le même lecteur, joint par un autre chemin du câble. Rien à faire.":
+        'It also responds at {0} without spinning the disk: it is the same drive, reached through another path of the cable. Nothing to do.',
+    "C'est normal si vous avez branché deux lecteurs.":
+        'This is normal if you connected two drives.',
+    "Si vous n'avez branché qu'un lecteur, il accepte simplement plusieurs adresses : choisissez la lettre. Avec deux lecteurs, débranchez-en un et relancez le test pour savoir lequel est où.":
+        'If you connected only one drive, it simply accepts several addresses: choose the letter. With two drives, unplug one and run the test again to see which is where.',
+    'Utiliser {0} dans toutes les pages de GreasED ?':
+        'Use {0} on every page of GreasED?',
+    'Non merci':
+        'No thanks',
+    'Utiliser {0}':
+        'Use {0}',
 }
