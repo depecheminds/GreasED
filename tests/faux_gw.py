@@ -155,6 +155,10 @@ def main():
             open(sys.argv[-1], "wb").write(b"\0" * 1024)
         return 0
     if action == "rpm":
+        # lecteurs qui répondent mais dont le moteur ne tourne pas (ex. : A vu aussi en 2 sur une nappe de PC)
+        if (option("--drive") or "A") in os.environ.get("FAUX_GW_IMMOBILES", "").split(","):
+            P("Command Failed: No Index")
+            return 0
         if SCENARIO == "noindex" or (SCENARIO == "lecteur_b" and option("--drive") == "A"):
             P("Command Failed: No Index")
             return 0

@@ -2845,12 +2845,21 @@ class Application:
             else:
                 lignes.append(_f("  {0} : la tête répond, le disque ne tourne pas (ou pas de disquette)", code))
         repondent = [c for c in self.ADRESSES if res.get(c) is not None]
+        tournent = [c for c in repondent if res.get(c)]
+        immobiles = [c for c in repondent if not res.get(c)]
         pc = [c for c in repondent if c in ("A", "B")]
         shugart = [c for c in repondent if c not in ("A", "B")]
         if not repondent:
             conseil = _("Aucune adresse ne répond. Vérifiez dans l'ordre : l'alimentation du lecteur (le "
                         "voyant s'allume-t-il ?), le sens de la nappe (le fil rouge du côté de la broche 1, "
                         "sur la carte comme sur le lecteur), puis la nappe elle-même.")
+        elif tournent and immobiles and len(tournent) == 1:
+            # cas courant avec une nappe de PC : A répond aussi en 2 (B en 1) par le même fil de
+            # sélection, mais sans son fil de moteur : c'est le même lecteur, pas un second
+            conseil = _f("Votre lecteur fonctionne en {0} : utilisez cette adresse. La tête répond aussi en "
+                         "{1}, mais sans que le disque tourne : c'est très probablement le même lecteur, joint "
+                         "par son fil de sélection mais pas par son fil de moteur. C'est normal, surtout avec "
+                         "une nappe de PC.", tournent[0], ", ".join(immobiles))
         elif pc and not shugart:
             conseil = _f("Le lecteur répond en {0} : utilisez cette lettre dans GreasED. Avec une nappe de PC, "
                          "le lecteur branché après le croisement est A, celui d'avant est B.", ", ".join(pc))
@@ -2864,19 +2873,28 @@ class Application:
             conseil = _("Le lecteur répond à plusieurs adresses : c'est fréquent, la plupart des lecteurs "
                         "acceptent les deux façons d'être sélectionnés. Préférez la lettre (A ou B). S'il y a "
                         "deux lecteurs sur la nappe, débranchez-en un et relancez pour savoir qui répond où.")
-        if any(res.get(c) == 0 for c in repondent):
+        if repondent and not tournent:
+            # seulement si AUCUNE adresse n'a fait tourner le disque
             conseil += "\n\n" + _("Une tête qui répond mais un disque qui ne tourne pas : vérifiez qu'une "
                                     "disquette est insérée. Si c'est le cas, le moteur ne démarre pas : sur un "
                                     "5¼, regardez l'alimentation 12 V et la courroie.")
-        meilleur = next((c for c in repondent if res.get(c)), repondent[0] if repondent else None)
+        meilleur = tournent[0] if tournent else (repondent[0] if repondent else None)
         texte = _("Résultat par adresse :") + "\n" + "\n".join(lignes) + "\n\n" + conseil
-        self.journaliser(texte.replace("\n", " "), "ok" if repondent else "erreur")
-        if meilleur and question(self.racine, _("Trouver mon lecteur — résultat"),
-                                 texte + "\n\n" + _f("Utiliser l'adresse {0} dans toutes les pages ?", meilleur),
-                                 oui=_("Utiliser")):
-            self.utiliser_lecteur(meilleur)
-        elif not meilleur:
-            Dialogue(self.racine, _("Trouver mon lecteur — résultat"), texte, hauteur=14)
+        self.var_statut.set(_("Recherche du lecteur terminée.") if repondent
+                            else _("Recherche du lecteur : aucune adresse ne répond."))
+        self.journaliser(_("Recherche du lecteur — résultat par adresse :"), "ok" if repondent else "erreur")
+        for ligne in lignes:
+            self.journaliser(ligne.strip(), "info")
+        self.journaliser(conseil.replace("\n\n", " "), "ok" if tournent else "alerte")
+        titre = _("Trouver mon lecteur — résultat")
+        if meilleur:
+            choix = Dialogue(self.racine, titre,
+                             texte + "\n\n" + _f("Utiliser l'adresse {0} dans toutes les pages ?", meilleur),
+                             boutons=((_("Annuler"), False), (_("Utiliser"), True)), hauteur=20).resultat
+            if choix is True:
+                self.utiliser_lecteur(meilleur)
+        else:
+            Dialogue(self.racine, titre, texte, hauteur=16)
 
     def effacer_disquette(self):
         if not self._gw_pret():

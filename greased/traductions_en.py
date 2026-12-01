@@ -2959,4 +2959,12 @@ EN = {
         'The disk in drive {0} is write-protected: nothing can be written to it.\n\nIf it is an original, keep it protected and use another disk. Otherwise, remove it and move the tab: 3½": tab closed (you can no longer see through it); 5¼": notch uncovered (remove the sticker). Then start writing again.',
     'écriture bloquée':
         'write-protected',
+    "Votre lecteur fonctionne en {0} : utilisez cette adresse. La tête répond aussi en {1}, mais sans que le disque tourne : c'est très probablement le même lecteur, joint par son fil de sélection mais pas par son fil de moteur. C'est normal, surtout avec une nappe de PC.":
+        'Your drive works as {0}: use this address. The head also responds as {1}, but the disk does not spin: it is most likely the same drive, reached through its select wire but not its motor wire. This is normal, especially with a PC ribbon cable.',
+    'Recherche du lecteur terminée.':
+        'Drive search finished.',
+    'Recherche du lecteur : aucune adresse ne répond.':
+        'Drive search: no address responds.',
+    'Recherche du lecteur — résultat par adresse :':
+        'Drive search — result per address:',
 }
