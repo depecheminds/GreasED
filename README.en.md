@@ -24,6 +24,8 @@ choice is explained in plain language, and nothing irreversible happens without 
 You need a **Greaseweazle** USB device and a **PC floppy drive** (3½" or 5¼" depending on your
 disks). The software is free, for Windows.
 
+<p align="center"><img src="docs/captures/en/poster.jpg" width="460" alt="GreasED: floppy disks from vintage computers and music instruments"></p>
+
 ## The story behind GreasED
 
 It all started with an excellent tool, Greaseweazle, and a command line.
@@ -47,7 +49,7 @@ Fraser, its author.
 
 ## A guided path, step by step
 
-![Guided format choice: original computer, format, explanation card](docs/captures/0-choix-guide.jpg)
+![Guided format choice: original computer, format, explanation card](docs/captures/en/0-choix-guide.jpg)
 
 - **Start from what you know: the computer.** No need to know what an `apple2.appledos.140`
   profile is: choose “Apple II”, then “DOS 3.3 — 140 KB”.
@@ -167,6 +169,17 @@ Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, the simulated inde
 Good to know: Greaseweazle measures the drive's actual speed and compensates when reading and
 writing. A Japanese 2HD disk (360 rpm) can therefore be read in a 300 rpm drive, as long as the
 drive is in high-density mode.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Read a disk](docs/captures/en/1-lire.jpg) | ![Write a disk](docs/captures/en/2-ecrire.jpg) |
+| **Read a disk**: track map and identified content | **Write a disk** |
+| ![Convert an image](docs/captures/en/3-convertir.jpg) | ![Device and tools](docs/captures/en/4-appareil.jpg) |
+| **Convert an image** | **Device and tools**: drive troubleshooting |
+| ![Log and help](docs/captures/en/5-journal.jpg) | ![Music instruments](docs/captures/en/7-musique.jpg) |
+| **Log and help** (with “Report a result”) | **Music instruments**: Akai samplers |
 
 ## Run from source
 

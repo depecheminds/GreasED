@@ -24,7 +24,7 @@ choix est expliqué en langage courant, et rien d'irréversible ne se fait sans 
 Il faut un boîtier USB **Greaseweazle** et un **lecteur de disquette de PC** (3½" ou 5¼" selon vos
 disquettes). Le logiciel est gratuit, pour Windows.
 
-<p align="center"><img src="docs/captures/musiciens.jpg" width="420" alt="GreasED pour les musiciens : échantillonneurs Akai, Ensoniq, E-mu"></p>
+<p align="center"><img src="docs/captures/affiche.jpg" width="460" alt="GreasED : disquettes d'ordinateurs rétro et d'instruments de musique"></p>
 
 ## L'histoire de GreasED
 
@@ -214,11 +214,13 @@ l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur u
 | | |
 |---|---|
 | ![Lire une disquette](docs/captures/1-lire.jpg) | ![Écrire une disquette](docs/captures/2-ecrire.jpg) |
-| **Lire une disquette** | **Écrire une disquette** |
+| **Lire une disquette** : carte des pistes et contenu identifié | **Écrire une disquette** |
 | ![Convertir une image](docs/captures/3-convertir.jpg) | ![Appareil et outils](docs/captures/4-appareil.jpg) |
 | **Convertir une image** | **Appareil et outils** |
 | ![Journal et aide](docs/captures/5-journal.jpg) | ![Choix guidé du format](docs/captures/0-choix-guide.jpg) |
-| **Journal et aide** | **Choix guidé du format** |
+| **Journal et aide** (avec « Signaler un résultat ») | **Choix guidé du format** et « Examiner la disquette » |
+| ![Instruments de musique](docs/captures/7-musique.jpg) | |
+| **Instruments de musique** : échantillonneurs Akai | |
 
 ## Lancer depuis les sources
 
