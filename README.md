@@ -214,6 +214,16 @@ vérifier que le fichier téléchargé est intact :
   *Balayer toute la course* (écoute de la mécanique), *Mesure longue de la vitesse* (régularité de
   rotation sur 20 tours), *Test de surface rapide* (signal des deux têtes au bord, au milieu et au
   centre), réglage de la *vitesse de déplacement de la tête* (`gw delays --step`).
+- **Dépannage en direct** : pendant ces tests, la vue disquette montre ce qui se passe — le disque
+  tourne à la vitesse mesurée (trou d'index qui s'allume à chaque tour, courbe de régularité), la
+  tête se déplace vers la piste demandée et passe au vert ou au rouge selon la réponse du lecteur.
+- ***Trouver mon lecteur*** : essaie chaque adresse (A, B, puis 0 à 3), indique où le lecteur
+  répond et si le disque tourne, puis explique le branchement (nappe avec ou sans croisement,
+  cavalier DS0/DS1, alimentation).
+- ***Disquette ou lecteur ?*** : compare le signal de la disquette qui pose problème à celui d'une
+  disquette témoin lue dans le même lecteur, pour savoir lequel des deux soupçonner.
+- **Cadenas de protection** dans « Lecteurs détectés » : disquette protégée en écriture ou non
+  (`gw pin get 28`), relu d'un clic après un changement de disquette et après chaque écriture.
 - En cas d'échec du retour en piste 0, la vérification **réessaie seule en ralentissant la tête**
   (12 puis 20 ms par pas) et indique la vitesse qui fonctionne ; les solutions proposées commencent
   par le plus simple : débrancher et rebrancher le Greaseweazle.
@@ -235,7 +245,8 @@ la vraie machine.
 
 **Formats qui attendent encore un premier essai réel** : Akai MPC60 et MPC2000, E-mu SP-1200,
 Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, l'index simulé pour la face B des
-disquettes « flippy » et le bouton « Examiner la disquette ».
+disquettes « flippy », le bouton « Examiner la disquette », le cadenas de protection et les outils
+« Trouver mon lecteur » et « Disquette ou lecteur ? ».
 
 Bon à savoir : Greaseweazle mesure la vitesse réelle du lecteur et compense à la lecture comme à
 l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur un lecteur à
@@ -251,8 +262,8 @@ l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur u
 | **Convertir une image** | **Appareil et outils** |
 | ![Journal et aide](docs/captures/5-journal.jpg) | ![Choix guidé du format](docs/captures/0-choix-guide.jpg) |
 | **Journal et aide** (avec « Signaler un résultat ») | **Choix guidé du format** et « Examiner la disquette » |
-| ![Instruments de musique](docs/captures/7-musique.jpg) | |
-| **Instruments de musique** : échantillonneurs Akai | |
+| ![Instruments de musique](docs/captures/7-musique.jpg) | ![Dépannage en direct](docs/captures/8-depannage.jpg) |
+| **Instruments de musique** : échantillonneurs Akai | **Dépannage en direct** : vitesse mesurée, cadenas de protection |
 
 ## Lancer depuis les sources
 

@@ -179,6 +179,16 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Write a disk**, **Convert an image** (e.g. `.scp` → `.img` / `.adf` / `.hfe`).
 - **Drive troubleshooting tools** (no writing): exercise the head, sweep the full range, long
   speed measurement, quick surface test of both heads, head step speed (`gw delays --step`).
+- **Live troubleshooting view**: during these tests, the disk view shows what is happening — the
+  disk spins at the measured speed (index hole flashing on each turn, steadiness curve), the head
+  moves to the requested track and turns green or red depending on the drive's answer.
+- ***Find my drive***: tries each address (A, B, then 0 to 3), shows where the drive responds and
+  whether the disk spins, then explains the wiring (cable with or without twist, DS0/DS1 jumper,
+  power).
+- ***Disk or drive?***: compares the signal of the problem disk with a reference disk read in the
+  same drive, to tell which one to suspect.
+- **Write-protect padlock** in “Detected drives”: disk write-protected or not (`gw pin get 28`),
+  re-read with one click after changing disks and after each write.
 - **Safe stop**: after a stop, the device is returned to idle automatically.
 - **Log saved automatically** in a `journaux` folder next to GreasED (one file per day, one section
   per session, including the raw Greaseweazle output) — handy when asking for help.
@@ -194,7 +204,8 @@ machine.
 
 **Formats still waiting for a first real-world test**: Akai MPC60 and MPC2000, E-mu SP-1200,
 Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, the simulated index for side B of
-“flippy” disks and the “Examine the disk” button.
+“flippy” disks, the “Examine the disk” button, the write-protect padlock and the “Find my drive”
+and “Disk or drive?” tools.
 
 Good to know: Greaseweazle measures the drive's actual speed and compensates when reading and
 writing. A Japanese 2HD disk (360 rpm) can therefore be read in a 300 rpm drive, as long as the
@@ -210,6 +221,8 @@ drive is in high-density mode.
 | **Convert an image** | **Device and tools**: drive troubleshooting |
 | ![Log and help](docs/captures/en/5-journal.jpg) | ![Music instruments](docs/captures/en/7-musique.jpg) |
 | **Log and help** (with “Report a result”) | **Music instruments**: Akai samplers |
+| ![Guided format choice](docs/captures/en/0-choix-guide.jpg) | ![Live troubleshooting](docs/captures/en/8-depannage.jpg) |
+| **Guided format choice** and “Examine the disk” | **Live troubleshooting**: measured speed, write-protect padlock |
 
 ## Run from source
 
