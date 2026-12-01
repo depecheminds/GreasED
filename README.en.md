@@ -188,7 +188,8 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - ***Disk or drive?***: compares the signal of the problem disk with a reference disk read in the
   same drive, to tell which one to suspect.
 - **Write-protect padlock** in “Detected drives”: disk write-protected or not (`gw pin get 28`),
-  re-read with one click after changing disks and after each write.
+  re-read automatically when opening “Write a disk”, when choosing a drive and before each write
+  (a protected disk is flagged before the confirmations), or with one click on the padlock.
 - **Safe stop**: after a stop, the device is returned to idle automatically.
 - **Log saved automatically** in a `journaux` folder next to GreasED (one file per day, one section
   per session, including the raw Greaseweazle output) — handy when asking for help.

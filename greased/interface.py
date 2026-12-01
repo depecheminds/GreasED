@@ -609,6 +609,9 @@ class Application:
 
     def _maj_navigation(self, _evt=None):
         actif = self.onglets.index("current")
+        if actif == 1 and hasattr(self, "e_drive") and self.execution is None:
+            # en arrivant sur « Écrire » : l'état affiché correspond à la disquette insérée maintenant
+            self.racine.after(200, lambda: self._verifier_protection(self.e_drive.get()))
         for i, (ligne, barre, lab) in self.navigation.items():
             sel = i == actif
             fond = LATERAL_ACTIF if sel else LATERAL
@@ -878,11 +881,14 @@ class Application:
         except commandes.ErreurParametre:
             return suite() if suite else None
         avant = (getattr(self, "_sonde", False), getattr(self, "_silencieux", False))
+        statut = self.var_statut.get()
         self._sonde = self._silencieux = True
 
         def fin(retour, sortie):
             self._sonde, self._silencieux = avant
+            self.var_statut.set(statut)       # vérification discrète : la barre d'état ne change pas
             haut = analyse.niveau_broche(sortie) if retour == 0 else None
+            self._protection_lue = (code, None if haut is None else not haut)
             if code in self.lecteurs:
                 if haut is None:
                     self.lecteurs[code].pop("protegee", None)
@@ -948,6 +954,8 @@ class Application:
         self.journaliser(_f('Lecteur {0} choisi dans toutes les pages.', code), "ok")
         if hasattr(self, "panneau_lecteurs"):
             self._afficher_lecteurs()
+        if self.lecteurs.get(code, {}).get("etat") == "disquette":
+            self._verifier_protection(code)
 
     def _choisir_dossier(self, variable):
         d = filedialog.askdirectory(parent=self.racine, title=_("Choisir un dossier"),
@@ -2006,9 +2014,21 @@ class Application:
         except OSError:
             return None
 
-    def lancer_ecriture(self):
+    def lancer_ecriture(self, protection_lue=False):
         if not self._gw_pret():
             return
+        if not protection_lue:
+            # relire l'onglet de protection d'abord : prévenir avant les confirmations plutôt qu'après
+            self._protection_lue = None
+            return self._verifier_protection(self.e_drive.get(),
+                                             suite=lambda: self.lancer_ecriture(protection_lue=True))
+        if self._protection_lue == (self.e_drive.get(), True) and self.serie is None:
+            return info(self.racine, _("Disquette protégée en écriture"),
+                        _f("La disquette du lecteur {0} est protégée en écriture : rien ne peut y être écrit.\n\n"
+                           "Si c'est un original, gardez-la protégée et prenez une autre disquette. Sinon, "
+                           "retirez-la et déplacez l'onglet : 3½\" : taquet fermé (on ne voit plus à travers) ; "
+                           "5¼\" : encoche découverte (retirez l'autocollant). Puis relancez l'écriture.",
+                           self.e_drive.get()))
         nom = self.e_profil_cb.get()
         if nom is None:
             return info(self.racine, _("Profil manquant"), _("Choisissez l'ordinateur d'origine, puis le format de la disquette."))

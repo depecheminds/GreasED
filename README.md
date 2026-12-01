@@ -223,7 +223,8 @@ vérifier que le fichier téléchargé est intact :
 - ***Disquette ou lecteur ?*** : compare le signal de la disquette qui pose problème à celui d'une
   disquette témoin lue dans le même lecteur, pour savoir lequel des deux soupçonner.
 - **Cadenas de protection** dans « Lecteurs détectés » : disquette protégée en écriture ou non
-  (`gw pin get 28`), relu d'un clic après un changement de disquette et après chaque écriture.
+  (`gw pin get 28`), relu automatiquement en ouvrant « Écrire une disquette », au choix d'un lecteur et avant chaque
+  écriture (une disquette protégée est signalée avant les confirmations), ou d'un clic sur le cadenas.
 - En cas d'échec du retour en piste 0, la vérification **réessaie seule en ralentissant la tête**
   (12 puis 20 ms par pas) et indique la vitesse qui fonctionne ; les solutions proposées commencent
   par le plus simple : débrancher et rebrancher le Greaseweazle.
