@@ -129,6 +129,31 @@ class TestCommandes(unittest.TestCase):
         self.assertTrue(formats.profil_requis(".imd"))
         self.assertTrue(formats.profil_requis_ecriture(".img"))
 
+    def test_grille_secteurs_reelle(self):
+        # Disquette Cubase (Atari ST) : 6 secteurs manquants, un par piste sur les premières pistes
+        from greased import rapport
+        dossier = os.path.join(os.path.dirname(os.path.abspath(__file__)), "donnees")
+        with open(os.path.join(dossier, "sortie_reelle_atarist720.txt"), encoding="utf-8") as f:
+            g = analyse.grille_secteurs(f.read())
+        self.assertEqual(len(g), 160)
+        self.assertTrue(all(len(v) == 9 for v in g.values()))
+        manques = {k: [i + 1 for i, ok in enumerate(v) if not ok] for k, v in g.items() if not all(v)}
+        self.assertEqual(manques[(0, 1)], [6])
+        self.assertEqual(sum(len(v) for v in manques.values()), 6)
+        lignes = rapport.secteurs_manquants(g)
+        self.assertEqual(len(lignes), 6)
+        self.assertIn("6", lignes[0])
+        self.assertEqual(analyse.grille_secteurs("T0.0: Raw Flux (1 flux in 200ms)"), {})
+
+    def test_grille_secteurs_variable(self):
+        # Nombre de secteurs variable (type Commodore) et cylindres non contigus (pas de 2)
+        texte = "\n".join(["Cyl-> 0 1", "H. S: 0202", "0. 0: ....", "0. 1: ..X.", "0. 2: .. ."])
+        g = analyse.grille_secteurs(texte)
+        self.assertEqual(g[(0, 0)], [True, True, True])
+        self.assertEqual(g[(12, 0)], [True, True, True])
+        self.assertEqual(g[(10, 0)], [True, False])
+        self.assertEqual(sorted(g), [(0, 0), (2, 0), (10, 0), (12, 0)])
+
     def test_ecriture(self):
         f = os.path.join(self.dossier, "a.adf")
         open(f, "wb").close()

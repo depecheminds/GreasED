@@ -28,6 +28,15 @@ def option(nom, defaut=None):
     return defaut
 
 
+def grille(cyls, heads, n, manquants):
+    """Grille secteur par secteur affichée par gw en fin de lecture (même mise en forme)."""
+    P("Cyl-> " + "".join(str(c // 10) if c % 10 == 0 else " " for c in range(cyls)))
+    P("H. S: " + "".join(str(c % 10) for c in range(cyls)))
+    for h in range(heads):
+        for sec in range(n):
+            P("%d.%2d: " % (h, sec) + "".join("X" if (c, h, sec) in manquants else "." for c in range(cyls)))
+
+
 def main():
     if len(sys.argv) < 2:
         P("Usage: gw [--time] [action] [-h] ...")
@@ -106,6 +115,7 @@ def main():
                     P(f"T{c}.{h}: IBM MFM ({n}/{n} sectors) from Raw Flux ({flux})")
         if fmt:
             manque = 4 if SCENARIO == "secteurs" else 0
+            grille(cyls, heads, n, {(41, 0, 3), (41, 0, 7), (41, 1, 3), (41, 1, 7)} if manque else set())
             P(f"Found {160 * n - manque} sectors of {160 * n} ({100 if not manque else 99}%)")
         source = os.environ.get("FAUX_GW_IMAGE")
         open(sys.argv[-1], "wb").write(open(source, "rb").read() if source and fmt else b"\0" * 1024)

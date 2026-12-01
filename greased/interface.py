@@ -1430,6 +1430,7 @@ class Application:
                               apres=lambda c, s: self._fin_lecture(contexte))
             else:
                 self._fin_lecture(contexte)
+        self._taille_carte(self.l_profil_cb, nom)
         self.executer(args, titre, apres=apres_lecture)
 
     def _fin_lecture(self, ctx):
@@ -1442,6 +1443,9 @@ class Application:
             for (c, h), etat in ctx.get("etats", {}).items():
                 self.carte.marquer(c, h, etat, ctx.get("details", {}).get((c, h)))
             self.carte.terminer()
+            if getattr(self, "_derniere_grille", None):
+                self.carte.afficher_secteurs(self._derniere_grille)
+        ctx["grille"] = getattr(self, "_derniere_grille", None) or {}
         if not ctx["echec"]:
             manque = analyse.secteurs_illisibles(ctx.get("sortie", ""))
             produits = " + ".join(os.path.basename(f) for f in (ctx["scp"], ctx["image"])
@@ -1502,7 +1506,7 @@ class Application:
         fichiers = [f for f in (ctx["scp"], ctx["image"]) if f]
         try:
             texte = rapport.rediger(infos, fichiers, ctx.get("etats", {}), ctx.get("plage"),
-                                    ctx["commandes"], sortie)
+                                    ctx["commandes"], sortie, ctx.get("grille"))
             rapport.ecrire(ctx["rapport"], texte)
             self.journaliser(_f('Rapport enregistré : {0}', os.path.basename(ctx['rapport'])), "ok")
         except OSError as err:
@@ -1962,6 +1966,7 @@ class Application:
                         case=_("Oui, je veux effacer cette disquette et y écrire l'image.")):
             return
         self.e_compris.set(False)
+        self._taille_carte(self.e_profil_cb, nom)
         self.executer(args, _("Écriture de la disquette"))
 
     # -- Onglet Convertir ------------------------------------------------------------------
@@ -2100,6 +2105,7 @@ class Application:
                 if ident:
                     self.journaliser(_("Contenu : ") + ident.resume() + (_f('. Fichiers : {0}', ident.liste_fichiers(10))
                                                                       if ident.fichiers else ""), "ok")
+            self._taille_carte(self.c_profil_cb, nom)
             self.executer(args, _("Conversion de l'image"), apres=apres)
 
     # -- Onglet Appareil et outils ------------------------------------------------------------
@@ -3330,6 +3336,9 @@ class Application:
     def copier_journal(self):
         self._copier(self._texte(self.journal) + _("\n\n--- Détails techniques ---\n") + self._texte(self.brut))
 
+    def _taille_carte(self, selecteur, profil):
+        self.carte.definir_taille(machines.taille_disquette(selecteur._fid(), selecteur._entree_courante(profil)))
+
     def _alertes_lecteur(self, code, profil, pas, entree=None):
         """Points à vérifier d'après ce que GreasED sait du lecteur (mesuré lors de la vérification ou
         d'une lecture). Ce sont des indices, jamais un blocage : la mesure date peut-être un peu."""
@@ -3703,6 +3712,9 @@ class Application:
                 self.journaliser(_("Des avertissements ont été rencontrés : voir l'onglet Dépannage."), "alerte")
                 self._afficher_depannage(fiches)
         self._muet = False
+        self._derniere_grille = analyse.grille_secteurs(sortie)
+        if self._derniere_grille:
+            self.carte.afficher_secteurs(self._derniere_grille)
         if self._apres:
             self._apres(code, sortie)
 

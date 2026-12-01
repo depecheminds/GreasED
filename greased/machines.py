@@ -422,3 +422,15 @@ PRESETS = {
 # Entrées encore peu testées ou au format incertain : le mode archivage (.scp en plus) est coché d'office.
 ARCHIVAGE_CONSEILLE = {("musique", "raw.500"), ("musique", "ibm.800"), ("pro", "ibm.scan")}
 
+
+def taille_disquette(fid, entree):
+    """« 3½ », « 5¼ » ou « 3 » d'après la fiche choisie (pour le dessin de la carte) ; 3½ par défaut."""
+    if fid == "cpc":
+        return "3"
+    badge = (entree[3] if entree and len(entree) > 3 else "") or ""
+    if "5¼" in badge:
+        return "5¼"
+    if badge.startswith('3"'):
+        return "3"
+    return "3½"
+

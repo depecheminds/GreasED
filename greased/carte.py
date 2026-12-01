@@ -4,8 +4,14 @@ Les anneaux se colorent au fil de l'opération ; un bras de lecture suit la pist
 cours et un repère tourne au centre tant que l'opération dure (la rotation est
 symbolique). Au survol, une info-bulle donne le détail de la piste.
 
-Greaseweazle indique combien de secteurs d'une piste ont été lus, pas lesquels :
-un anneau est donc coloré en entier, sans prétendre localiser le défaut sur la piste.
+Pendant l'opération, gw indique seulement combien de secteurs de chaque piste ont été lus :
+l'anneau est alors coloré en entier. À la fin d'une lecture ou d'une conversion décodée, gw
+affiche la grille secteur par secteur (analyse.grille_secteurs) : chaque anneau est alors
+découpé en ses secteurs. Ils sont dessinés dans l'ordre de leur numéro, ce qui approche leur
+place réelle sans la reproduire exactement (décalage et entrelacement varient selon le format).
+
+Le centre du disque imite la disquette choisie : 5¼" (grand trou renforcé et trou d'index),
+3½" (moyeu métallique) ou 3" (petit moyeu clair).
 """
 
 from .langue import _, _f
@@ -29,6 +35,9 @@ class CarteDisque(tk.Canvas):
     def __init__(self, parent):
         super().__init__(parent, width=self.LARGEUR, height=self.HAUTEUR, background=FOND,
                          highlightthickness=0)
+        self.taille = "3½"      # « 3½ », « 5¼ » ou « 3 » : dessin du centre
+        self.grille = {}        # (c, h) -> [True/False par secteur], après une opération décodée
+        self.secteurs = {}      # (c, h) -> ids des arcs de secteurs
         self.anneaux = {}       # (c, h) -> id de l'anneau
         self.renforts = {}      # (c, h) -> id du trait épais (pistes difficiles / en échec)
         self.details = {}       # (c, h) -> texte de l'info-bulle
@@ -59,8 +68,36 @@ class CarteDisque(tk.Canvas):
         self.create_text(self.LARGEUR // 2, self.HAUTEUR // 2, text=texte, fill="#64748b",
                          font=("TkDefaultFont", 9))
 
+    def definir_taille(self, taille):
+        self.taille = taille if taille in ("3½", "5¼", "3") else "3½"
+
+    def _dessiner_centre(self, x, y):
+        """Centre de la disquette selon sa taille (sous le repère tournant)."""
+        r = self.R_INT - 2
+        def rond(rr, **k):
+            return self.create_oval(x - rr, y - rr, x + rr, y + rr, **k)
+        if self.taille == "5¼":
+            rond(r, fill="#1c1917", outline="")
+            rond(r - 1, fill="", outline="#a8a29e", width=3)
+            rond(r - 5, fill=FOND, outline="#57534e")
+            ix, iy = x, y - r - 1
+            self.create_oval(ix - 2.5, iy - 2.5, ix + 2.5, iy + 2.5, fill=FOND, outline="#78716c")
+        elif self.taille == "3":
+            rond(r, fill=FOND, outline="#374151")
+            rond(r - 4, fill="#d6d3d1", outline="#a8a29e")
+            rond(r - 8, fill="#e7e5e4", outline="")
+            rond(3, fill=FOND, outline="")
+            self.create_oval(x + 7, y - 2, x + 11, y + 2, fill=FOND, outline="")
+        else:
+            rond(r, fill="#9ca3af", outline="#6b7280")
+            rond(r - 2, fill="#d1d5db", outline="")
+            rond(r - 7, fill="#e5e7eb", outline="#9ca3af")
+            self.create_rectangle(x - 4, y - 4, x + 4, y + 4, fill=FOND, outline="")
+            self.create_rectangle(x + 6, y - 2, x + 13, y + 7, fill=FOND, outline="")
+
     def preparer(self, cyl_max, faces):
         self.delete("all")
+        self.grille, self.secteurs = {}, {}
         self.anneaux, self.renforts, self.details, self.etats = {}, {}, {}, {}
         self.cyl_max, self.faces = cyl_max, list(faces)
         self.courante = None
@@ -76,10 +113,9 @@ class CarteDisque(tk.Canvas):
                 r = self._rayon(c)
                 self.anneaux[(c, h)] = self.create_oval(x - r, y - r, x + r, y + r, outline=ATTENTE,
                                                         width=max(pas * 0.9, 1))
-            self.create_oval(x - self.R_INT + 4, y - self.R_INT + 4, x + self.R_INT - 4, y + self.R_INT - 4,
-                             fill=FOND, outline="#334155")
+            self._dessiner_centre(x, y)
             self.create_text(x, y + self.R_EXT + 12, text=_f('Face {0}', h), fill=TEXTE, font=("TkDefaultFont", 8))
-            self.create_line(0, 0, 0, 0, fill="#475569", width=3, tags=(f"repere{h}",))
+            self.create_line(0, 0, 0, 0, fill="#334155", width=3, tags=(f"repere{h}",))
             self.create_line(x + self.R_EXT + 14, y, x + self.R_EXT + 14, y, fill="#cbd5e1", width=3,
                              capstyle="round", tags=(f"bras{h}",))
             self.create_oval(0, 0, 0, 0, fill=TETE, outline="", tags=(f"tete{h}",))
@@ -157,6 +193,42 @@ class CarteDisque(tk.Canvas):
         for hh in self.centres:
             self._placer_tete(hh, c)
 
+    def afficher_secteurs(self, grille):
+        """Découpe chaque anneau en ses secteurs (vert = trouvé, rouge = manquant)."""
+        self.grille = dict(grille)
+        for ids in self.secteurs.values():
+            for i in ids:
+                self.delete(i)
+        self.secteurs = {}
+        ecart = 2.0
+        for (c, h), secteurs in self.grille.items():
+            if (c, h) not in self.anneaux or not secteurs:
+                continue
+            x, y = self.centres[h]
+            r = self._rayon(c)
+            epaisseur = max(self._pas() * 0.9, 1)
+            self.itemconfigure(self.anneaux[(c, h)], outline=FOND)
+            if (c, h) in self.renforts:
+                self.delete(self.renforts.pop((c, h)))
+            n = len(secteurs)
+            part = 360.0 / n
+            bon = COULEURS["relue"] if self.etats.get((c, h)) == "relue" else COULEURS["ok"]
+            ids = []
+            for k, trouve in enumerate(secteurs):
+                debut = 90 - (k + 1) * part + ecart / 2
+                ids.append(self.create_arc(x - r, y - r, x + r, y + r, start=debut, extent=part - ecart,
+                                           style="arc", outline=bon, width=epaisseur))
+                if not trouve:
+                    # Trait épais au-dessus des pistes voisines : un secteur manquant doit sauter aux yeux.
+                    ids.append(self.create_arc(x - r, y - r, x + r, y + r, start=debut, extent=part - ecart,
+                                               style="arc", outline=COULEURS["echec"], width=4,
+                                               tags=("manquant",)))
+            self.secteurs[(c, h)] = ids
+        self.tag_raise("manquant")
+        for h in self.centres:
+            for tag in (f"repere{h}", f"bras{h}", f"tete{h}"):
+                self.tag_raise(tag)
+
     def tout_verifie(self):
         for cle, etat in list(self.etats.items()):
             if etat == "fait":
@@ -168,6 +240,41 @@ class CarteDisque(tk.Canvas):
             self.delete(i)
         self._bulle = []
 
+    def _bulle_secteurs(self, e, c, h):
+        """Fiche d'une piste découpée : un carré par secteur, celui sous la souris entouré."""
+        secteurs = self.grille[(c, h)]
+        n, ok = len(secteurs), sum(secteurs)
+        x0, y0 = self.centres[h]
+        angle = (90 - math.degrees(math.atan2(-(e.y - y0), e.x - x0))) % 360
+        vise = int(angle / (360.0 / n)) % n
+        cote = 11 if n <= 12 else 8
+        titre = self.create_text(0, 0, anchor="nw", fill="#f8fafc", font=("TkDefaultFont", 9, "bold"),
+                                 text=_f('Piste {0}, face {1}', c, h))
+        resume = _f('{0} secteurs sur {1}', ok, n) + (
+            _f(' · secteur {0} : {1}', vise + 1, _("trouvé") if secteurs[vise] else _("manquant")))
+        ligne = self.create_text(0, 0, anchor="nw", font=("TkDefaultFont", 8),
+                                 fill="#86efac" if ok == n else "#fdba74", text=resume)
+        larg = max(n * (cote + 2) + 12, self.bbox(titre)[2] + 12, self.bbox(ligne)[2] + 12)
+        haut = 54
+        bx = min(e.x + 12, self.LARGEUR - larg - 6)
+        if bx < 4:
+            bx = 4
+        by = max(min(e.y - haut - 10, self.HAUTEUR - haut - 6), 4)
+        self.coords(titre, bx + 6, by + 4)
+        self.coords(ligne, bx + 6, by + 19)
+        items = [self.create_rectangle(bx, by, bx + larg, by + haut, fill="#1e293b", outline="#6366f1"), titre, ligne]
+        for k, trouve in enumerate(secteurs):
+            sx = bx + 6 + k * (cote + 2)
+            items.append(self.create_rectangle(sx, by + 36, sx + cote, by + 36 + cote, width=2 if k == vise else 0,
+                                               outline="#f8fafc", fill=COULEURS["ok"] if trouve else COULEURS["echec"]))
+        r = self._rayon(c)
+        ep = self._pas() / 2 + 0.8
+        for rr in (r - ep, r + ep):
+            items.append(self.create_oval(x0 - rr, y0 - rr, x0 + rr, y0 + rr, outline="#f8fafc", width=1))
+        for i in items[:-2]:
+            self.tag_raise(i)
+        self._bulle = items
+
     def _survol(self, e):
         self._effacer_bulle()
         for h, (x, y) in self.centres.items():
@@ -175,6 +282,14 @@ class CarteDisque(tk.Canvas):
             if self.R_INT <= r <= self.R_EXT:
                 c = int((self.R_EXT - r) / self._pas())
                 c = min(max(c, 0), self.cyl_max)
+                if (c, h) in self.grille:
+                    # Les pistes font moins d'un pixel : on « aimante » la souris vers une piste
+                    # voisine à problème, sinon elle serait presque impossible à viser.
+                    for cc in (c, c - 1, c + 1):
+                        if not all(self.grille.get((cc, h), [True])):
+                            c = cc
+                            break
+                    return self._bulle_secteurs(e, c, h)
                 texte = self.details.get((c, h)) or {
                     "ok": _("lue"), "relue": _("lue après relecture"), "partiel": _("relecture en cours"),
                     "incomplet": _("incomplète"), "echec": _("illisible"), "fait": _("traitée")}.get(

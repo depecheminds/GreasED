@@ -63,7 +63,18 @@ def _taille_lisible(octets):
     return f"{octets:,}".replace(",", " ") + " octets"
 
 
-def rediger(infos, fichiers, etats, plage, commandes, sortie):
+def secteurs_manquants(grille):
+    """Lignes « Piste 2, face 0 : secteur 3 » à partir de la grille de gw (ordre des numéros)."""
+    lignes = []
+    for (c, h) in sorted(grille):
+        manque = [str(k + 1) for k, trouve in enumerate(grille[(c, h)]) if not trouve]
+        if manque:
+            lignes.append(_f('  Piste {0}, face {1} : secteur(s) {2} (sur {3})', c, h, ", ".join(manque),
+                             len(grille[(c, h)])))
+    return lignes
+
+
+def rediger(infos, fichiers, etats, plage, commandes, sortie, grille=None):
     """Texte complet du rapport.
 
     infos : liste de (libellé, valeur) ; fichiers : liste de chemins ;
@@ -85,6 +96,11 @@ def rediger(infos, fichiers, etats, plage, commandes, sortie):
             lignes.append(_("    (fichier absent ou illisible : empreintes non calculées)"))
     lignes += ["", _("Carte des pistes"), "-" * 16]
     lignes += carte_texte(etats, plage)
+    if grille:
+        manque = secteurs_manquants(grille)
+        lignes += ["", _("Secteurs manquants"), "-" * 18]
+        lignes += manque or [_("  Aucun : tous les secteurs ont été trouvés.")]
+        lignes.append(_("  (numéro = rang du secteur sur la piste, dans l'ordre de numérotation)"))
     lignes += ["", _("Commandes exécutées"), "-" * 19]
     lignes += [f"  {c}" for c in commandes]
     lignes += ["", _("Sortie de Greaseweazle pendant la lecture (non traduite)"), "-" * 56]

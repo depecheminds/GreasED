@@ -744,3 +744,46 @@ def secteurs_illisibles(texte):
         return int(m.group(2)) - int(m.group(1)), int(m.group(2))
     n = len(re.findall(r"Giving up", texte))
     return (n, None) if n else None
+
+
+def grille_secteurs(texte):
+    """Lit la grille que gw affiche à la fin d'une lecture ou d'une conversion décodée :
+
+        Cyl-> 0         1
+        H. S: 0123456789012…
+        0. 0: ..X.........
+        0. 1: ............
+
+    Renvoie {(cylindre, face): [True/False par secteur]} — True = secteur trouvé —, ou {} s'il
+    n'y a pas de grille (copie flux, écriture). Les secteurs sont dans l'ordre de leur numéro,
+    pas dans leur ordre physique sur la piste. Le nombre de secteurs peut varier d'une piste à
+    l'autre (Commodore, Macintosh) : gw laisse alors la case vide."""
+    lignes = texte.splitlines()
+    debut = None
+    for i, ligne in enumerate(lignes):
+        if ligne.startswith("Cyl-> ") and i + 1 < len(lignes) and lignes[i + 1].startswith("H. S: "):
+            debut = i
+    if debut is None:
+        return {}
+    dizaines, unites = lignes[debut][6:], lignes[debut + 1][6:]
+    cyls, diz = [], 0
+    for k, u in enumerate(unites):
+        if k < len(dizaines) and dizaines[k].isdigit():
+            diz = int(dizaines[k])
+        if not u.isdigit():
+            break
+        cyls.append(diz * 10 + int(u))
+    grille = {}
+    for ligne in lignes[debut + 2:]:
+        m = re.match(r"^(\d+)\.\s*(\d+): (.*)$", ligne)
+        if not m:
+            break
+        h, sec, cases = int(m.group(1)), int(m.group(2)), m.group(3)
+        for k, c in enumerate(cyls):
+            car = cases[k] if k < len(cases) else " "
+            if car in ".X":
+                pistes = grille.setdefault((c, h), [])
+                pistes.extend([True] * (sec - len(pistes)))  # au cas où une ligne manquerait
+                pistes.append(car == ".")
+    return grille
+

@@ -2773,4 +2773,22 @@ EN = {
         'Delete',
     "Choisissez l'ordinateur d'origine, puis le format de la disquette.":
         'Choose the original computer, then the disk format.',
+    '{0} secteurs sur {1}':
+        '{0} sectors of {1}',
+    ' · secteur {0} : {1}':
+        ' · sector {0}: {1}',
+    'Piste {0}, face {1}':
+        'Track {0}, side {1}',
+    'trouvé':
+        'found',
+    'manquant':
+        'missing',
+    'Secteurs manquants':
+        'Missing sectors',
+    "  (numéro = rang du secteur sur la piste, dans l'ordre de numérotation)":
+        '  (number = position of the sector on the track, in numbering order)',
+    '  Piste {0}, face {1} : secteur(s) {2} (sur {3})':
+        '  Track {0}, side {1}: sector(s) {2} (of {3})',
+    '  Aucun : tous les secteurs ont été trouvés.':
+        '  None: all sectors were found.',
 }
