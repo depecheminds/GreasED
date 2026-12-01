@@ -66,6 +66,9 @@ When the wiring is the problem, a picture is worth a thousand words:
 Python is not needed and the Greaseweazle 1.23 tools are included. Windows SmartScreen may warn
 on first launch (unsigned program): “More info” → “Run anyway”.
 
+Each release note gives the **SHA-256 checksum** of the zip and of `GreasED.exe`, so you can check
+the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SHA256` (PowerShell).
+
 ## Features
 
 - **English or French**: **FR | EN** switch at the bottom of the left column (GreasED restarts in
@@ -108,6 +111,14 @@ on first launch (unsigned program): “More info” → “Run anyway”.
   “Simulated index” (`--fake-index`) for side B of “flippy” disks.
 - **Personal profiles**: for a format Greaseweazle does not know, a definitions file (same syntax as
   `diskdefs.cfg`) adds its profiles to the lists; it is passed to `gw` only for those profiles.
+- **Checks before every operation**: the summary flags what is likely to fail, based on what
+  GreasED knows about the drive — a 40-track format in a 1.2 MB drive (set head step to 2), a 5¼"
+  disk chosen on a drive measured as 3½" (or the reverse). Hints only, never a block.
+- **Writing self-describing images without a profile** (`.d88`, `.imd`, `.td0`, `.nfd`, `.dmk`,
+  `.dim`, `.dcp`): the file describes each track itself. Handy for PC-88 / PC-98 games.
+- **Report a result** (Log and help, and after each read): GreasED prepares a message with the
+  version, profile, drive and Greaseweazle output, with paths anonymised. You review it, then open
+  it as a GitHub *Issue* or copy it into an e-mail. Nothing is sent on its own.
 - **Guess the format of a `.scp` archive** of unknown origin: common formats are tried on the first
   tracks, the best one is kept and the content identified.
 - **Grouped missing sectors**: the report explains the two possible causes (copy protection or a
@@ -120,6 +131,21 @@ on first launch (unsigned program): “More info” → “Run anyway”.
   per session, including the raw Greaseweazle output) — handy when asking for help.
 - **Log and help**: plain-language progress, raw `gw` output, copy of error details,
   troubleshooting cards, glossary.
+
+## Your feedback
+
+GreasED improves thanks to your tests on real hardware. The easiest way: the
+**“✉ Report a result”** button in GreasED, or open an [Issue](../../issues) directly. Please give
+the original machine or instrument, the drive, the profile you chose and the result on the real
+machine.
+
+**Formats still waiting for a first real-world test**: Akai MPC60 and MPC2000, E-mu SP-1200,
+Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, the simulated index for side B of
+“flippy” disks and the “Examine the disk” button.
+
+Good to know: Greaseweazle measures the drive's actual speed and compensates when reading and
+writing. A Japanese 2HD disk (360 rpm) can therefore be read in a 300 rpm drive, as long as the
+drive is in high-density mode.
 
 ## Run from source
 
@@ -145,7 +171,8 @@ English translation. Corrections from native speakers are welcome!
 python -m unittest discover -s tests
 ```
 
-`tests/faux_gw.py` simulates `gw` (scenarios selected with `FAUX_GW_SCENARIO`).
+`tests/faux_gw.py` simulates `gw`, including failures (`FAUX_GW_SCENARIO`: `ok`, `noindex`,
+`absent`, `secteurs`, `verify`, `track0`, `track0b`, `track0lent`, `lecteur_b`, `firmware`).
 
 ## Safety
 

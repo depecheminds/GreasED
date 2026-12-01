@@ -72,6 +72,10 @@ Python n'est pas nécessaire et les outils Greaseweazle 1.23 sont inclus. Window
 avertir au premier lancement (programme non signé) : « Informations complémentaires » →
 « Exécuter quand même ».
 
+Les notes de chaque version donnent l'**empreinte SHA-256** du zip et de `GreasED.exe`, pour
+vérifier que le fichier téléchargé est intact :
+`Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SHA256` (PowerShell).
+
 ## Fonctions
 
 - **Français ou anglais** : choix **FR | EN** en bas de la colonne de gauche (GreasED redémarre
@@ -131,6 +135,15 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 - **Profils personnels** : pour un format inconnu de Greaseweazle, un fichier de définitions
   (même syntaxe que `diskdefs.cfg`) ajoute ses profils aux listes ; il n'est transmis à `gw` que
   pour ces profils.
+- **Vérifications avant chaque opération** : le récapitulatif signale ce qui risque d'échouer
+  d'après ce que GreasED sait du lecteur — format 40 pistes dans un lecteur 1,2 Mo (régler le
+  pas de tête sur 2), disquette 5¼" choisie sur un lecteur mesuré comme 3½" (ou l'inverse). Ce
+  sont des indices, jamais un blocage.
+- **Écriture sans profil des images autodescriptives** (`.d88`, `.imd`, `.td0`, `.nfd`, `.dmk`,
+  `.dim`, `.dcp`) : le fichier décrit lui-même chaque piste. Pratique pour les jeux PC-88 / PC-98.
+- **Signaler un résultat** (Journal et aide, et après chaque lecture) : GreasED prépare un message
+  avec la version, le profil, le lecteur et la sortie de Greaseweazle, chemins anonymisés. Vous le
+  relisez puis l'ouvrez comme *Issue* GitHub, ou le copiez dans un e-mail. Rien n'est envoyé seul.
 - **Deviner le format d'une archive `.scp`** : pour une archive d'origine inconnue, GreasED
   essaie les formats courants (PC, Amiga, Atari, Mac, Commodore, Apple II) sur les premières
   pistes, retient le meilleur, identifie le contenu et propose la conversion. Rien n'est modifié.
@@ -158,6 +171,21 @@ avertir au premier lancement (programme non signé) : « Informations complémen
 - **Journal et aide** : déroulement traduit, sortie brute de `gw`, copie des détails d'erreur,
   fiches de dépannage (No Index, Track 0 not found, Flux Overflow…), glossaire.
 - Explications détaillées repliables (ⓘ), réglages mémorisés d'une session à l'autre.
+
+## Vos retours
+
+GreasED progresse grâce à vos essais sur du vrai matériel. Le plus simple : bouton
+**« ✉ Signaler un résultat »** dans GreasED, ou directement une [Issue](../../issues).
+Indiquez la machine ou l'instrument d'origine, le lecteur, le profil choisi et le résultat sur
+la vraie machine.
+
+**Formats qui attendent encore un premier essai réel** : Akai MPC60 et MPC2000, E-mu SP-1200,
+Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, l'index simulé pour la face B des
+disquettes « flippy » et le bouton « Examiner la disquette ».
+
+Bon à savoir : Greaseweazle mesure la vitesse réelle du lecteur et compense à la lecture comme à
+l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur un lecteur à
+300 tours/min, du moment qu'il est en mode haute densité.
 
 ## Captures d'écran
 
@@ -205,8 +233,9 @@ Réglages : `%APPDATA%\GreasED\reglages.json` (Windows) ou `~/.config/GreasED/re
 python -m unittest discover -s tests
 ```
 
-`tests/faux_gw.py` imite `gw` (scénarios `ok`, `noindex`, `absent`, `secteurs`, `verify` via
-`FAUX_GW_SCENARIO`).
+`tests/faux_gw.py` imite `gw`, y compris des pannes (variable `FAUX_GW_SCENARIO` : `ok`,
+`noindex`, `absent`, `secteurs`, `verify`, `track0`, `track0b`, `track0lent`, `lecteur_b`,
+`firmware`).
 
 ## Publier une nouvelle version
 
