@@ -850,9 +850,12 @@ class Application:
         ligne = tk.Frame(parent, background=fond, cursor="hand2")
         ligne.pack(fill="x", pady=(1, 0))
         couleur = {True: "#f59e0b", False: "#4ade80"}.get(protegee, "#64748b")
-        icone = tk.Canvas(ligne, width=18, height=18, background=fond, highlightthickness=0)
+        if not hasattr(self, "_images_cadenas"):
+            from .icones import CADENAS
+            self._images_cadenas = {k: tk.PhotoImage(data=v) for k, v in CADENAS.items()}
+        image = self._images_cadenas[{True: "bloquee", False: "autorisee"}.get(protegee, "inconnue")]
+        icone = tk.Label(ligne, image=image, background=fond, borderwidth=0)
         icone.pack(side="left", padx=(0, 5))
-        self._dessiner_cadenas(icone, protegee, couleur, fond)
         texte = {True: _("écriture bloquée"), False: _("écriture autorisée")}.get(
             protegee, _("protection : tester"))
         lib = tk.Label(ligne, text=texte, font=(self.police, 8, "bold" if protegee is not None else "normal"),
@@ -860,23 +863,6 @@ class Application:
         lib.pack(side="left")
         for w in (ligne, icone, lib):
             w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(lambda: self._verifier_protection(c, manuel=True)))
-
-    @staticmethod
-    def _dessiner_cadenas(c, protegee, couleur, fond):
-        """Cadenas 18×18 : anse fermée (protégée), anse levée et ouverte à gauche (écriture
-        possible), anse en pointillés (état inconnu)."""
-        if protegee is False:
-            # anse soulevée de 4 px, jambe gauche libre : bien visible même en petit
-            c.create_arc(8, 0, 17, 9, start=0, extent=180, style="arc", outline=couleur, width=2)
-            c.create_line(16, 4, 16, 9, fill=couleur, width=2)
-            c.create_line(9, 4, 9, 6, fill=couleur, width=2)
-        else:
-            c.create_arc(4, 2, 14, 12, start=0, extent=180, style="arc", outline=couleur, width=2,
-                         dash=(2, 2) if protegee is None else None)
-            c.create_line(5, 7, 5, 9, fill=couleur, width=2)
-            c.create_line(13, 7, 13, 9, fill=couleur, width=2)
-        c.create_rectangle(2, 9, 16, 18, fill=couleur, outline="")
-        c.create_rectangle(8, 12, 10, 15, fill=fond, outline="")   # trou de serrure
 
     def _verifier_protection(self, code, suite=None, manuel=False):
         """gw pin get 28 : la broche « Write Protect » est basse quand la disquette est protégée.
