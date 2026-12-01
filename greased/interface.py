@@ -855,7 +855,7 @@ class Application:
             self._images_cadenas = {k: tk.PhotoImage(data=v) for k, v in CADENAS.items()}
         image = self._images_cadenas[{True: "bloquee", False: "autorisee"}.get(protegee, "inconnue")]
         icone = tk.Label(ligne, image=image, background=fond, borderwidth=0)
-        icone.pack(side="left", padx=(0, 5))
+        icone.pack(side="left", padx=(0, 2))
         texte = {True: _("écriture bloquée"), False: _("écriture autorisée")}.get(
             protegee, _("protection : tester"))
         lib = tk.Label(ligne, text=texte, font=(self.police, 8, "bold" if protegee is not None else "normal"),
