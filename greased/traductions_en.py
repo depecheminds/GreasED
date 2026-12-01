@@ -2871,8 +2871,6 @@ EN = {
         'rpm',
     'protection : tester':
         'protection: check',
-    'protégée en écriture':
-        'write-protected',
     'écriture autorisée':
         'writable',
     'Lecteur {0} : disquette protégée ?':
@@ -2959,4 +2957,6 @@ EN = {
         'Greaseweazle did not report the write-protect state for drive {0}. Older firmware does not know this command: updating the firmware (Device and tools page) may add it.',
     'La disquette du lecteur {0} est protégée en écriture : rien ne peut y être écrit.\n\nSi c\'est un original, gardez-la protégée et prenez une autre disquette. Sinon, retirez-la et déplacez l\'onglet : 3½" : taquet fermé (on ne voit plus à travers) ; 5¼" : encoche découverte (retirez l\'autocollant). Puis relancez l\'écriture.':
         'The disk in drive {0} is write-protected: nothing can be written to it.\n\nIf it is an original, keep it protected and use another disk. Otherwise, remove it and move the tab: 3½": tab closed (you can no longer see through it); 5¼": notch uncovered (remove the sticker). Then start writing again.',
+    'écriture bloquée':
+        'write-protected',
 }
