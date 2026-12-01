@@ -821,7 +821,8 @@ class Application:
                              highlightbackground="#334155" if actif else LATERAL)
             ligne.pack(fill="x", padx=12, pady=2)
             if l["etat"] == "disquette" and l.get("densite"):
-                badge = schemas.BadgeDisquette(ligne, l.get("taille"), l["densite"], fond=fond, cote=36)
+                badge = schemas.BadgeDisquette(ligne, l.get("taille"), l["densite"], fond=fond, cote=40,
+                                               protegee=l.get("protegee"))
             else:
                 badge = tk.Label(ligne, text="▭", font=(P, 18), fg="#475569", bg=fond, width=2)
             badge.pack(side="left", padx=(6, 8), pady=5)
@@ -863,12 +864,14 @@ class Application:
         lib = tk.Label(ligne, text=texte, font=(self.police, 8), fg=couleur, bg=fond, anchor="w")
         lib.pack(side="left")
         for w in (ligne, icone, lib):
-            w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self._verifier_protection, c))
+            w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(lambda: self._verifier_protection(c, manuel=True)))
 
-    def _verifier_protection(self, code, suite=None):
+    def _verifier_protection(self, code, suite=None, manuel=False):
         """gw pin get 28 : la broche « Write Protect » est basse quand la disquette est protégée.
         Discret (pas de fenêtre ni de journal) ; sans réponse exploitable, l'état reste inconnu."""
-        if self.execution is not None:
+        if manuel and not self._gw_pret():
+            return
+        if self.execution is not None or self.prefixe is None:
             return suite() if suite else None
         try:
             args = commandes.broche(self.prefixe, code, 28, self.var_device.get())
@@ -888,6 +891,14 @@ class Application:
                 self.config["lecteurs"] = self.lecteurs
                 execution.enregistrer_config(self.config)
                 self._afficher_lecteurs()
+            if manuel and haut is None:
+                # pas de réponse exploitable : montrer ce que gw a répondu plutôt qu'un cadenas muet
+                Dialogue(self.racine, _("Protection en écriture"),
+                         _f("Greaseweazle n'a pas donné l'état de la protection pour le lecteur {0}. Un "
+                            "firmware ancien ne connaît pas cette commande : la mise à jour du firmware "
+                            "(page Appareil et outils) peut l'ajouter.", code)
+                         + "\n\n" + _("Commande :") + " " + execution.texte_commande(args)
+                         + "\n" + _("Réponse :") + " " + ((sortie or "").strip() or _("(aucune)")), hauteur=12)
             if suite:
                 suite()
         self.executer(args, _f('Lecteur {0} : disquette protégée ?', code), apres=fin)

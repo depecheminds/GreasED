@@ -106,43 +106,60 @@ COULEURS_DENSITE = {"SD": "#64748b", "DD": "#2563eb", "HD": "#4f46e5", "ED": "#9
 
 
 class BadgeDisquette(tk.Canvas):
-    """Petit dessin de disquette (3½", 5¼" ou indéterminée) portant sa densité."""
+    """Petit dessin de disquette (3½", 5¼", 3" ou indéterminée) portant sa densité.
+    protegee : True / False dessine l'onglet ou l'encoche de protection dans l'état lu."""
 
-    def __init__(self, parent, taille=None, densite="DD", fond="#ffffff", cote=64):
+    def __init__(self, parent, taille=None, densite="DD", fond="#ffffff", cote=64, protegee=None):
         super().__init__(parent, width=cote, height=cote, background=fond, highlightthickness=0)
         self.cote = cote
-        self.dessiner(taille, densite)
+        self.dessiner(taille, densite, protegee)
 
-    def dessiner(self, taille, densite):
+    def dessiner(self, taille, densite, protegee=None):
         self.delete("all")
         k = self.cote / 64
         coul = COULEURS_DENSITE.get(densite, "#2563eb")
+        R = lambda x0, y0, x1, y1, **o: self.create_rectangle(x0*k, y0*k, x1*k, y1*k, **o)
+        O = lambda x0, y0, x1, y1, **o: self.create_oval(x0*k, y0*k, x1*k, y1*k, **o)
         if taille == "3½":
-            self.create_polygon(6*k, 4*k, 52*k, 4*k, 60*k, 12*k, 60*k, 60*k, 6*k, 60*k, fill="#1e293b", outline="")
-            self.create_rectangle(18*k, 4*k, 46*k, 22*k, fill="#cbd5e1", outline="")      # volet métallique
-            self.create_rectangle(36*k, 7*k, 41*k, 19*k, fill="#1e293b", outline="")
-            self.create_rectangle(12*k, 30*k, 54*k, 60*k, fill="#ffffff", outline="")      # étiquette
+            # coque avec le coin biseauté, volet métallique, étiquette, trous HD et de protection
+            self.create_polygon(5*k, 3*k, 55*k, 3*k, 61*k, 9*k, 61*k, 61*k, 5*k, 61*k, fill="#2b3647",
+                                outline="#3d4a5e")
+            R(6, 58, 60, 60, fill="#1f2937", outline="")                    # ombre du bas
+            R(17, 3, 47, 25, fill="#cbd5e1", outline="#94a3b8")              # volet
+            R(17, 3, 47, 6, fill="#e2e8f0", outline="")                      # reflet
+            R(35, 7, 41, 21, fill="#1f2937", outline="")                     # fenêtre de tête
+            R(11, 31, 55, 61, fill="#f8fafc", outline="")                    # étiquette
+            R(11, 31, 55, 35, fill=coul, outline="")
+            for y in (52, 56):
+                R(15, y, 51, y + 0.6, fill="#cbd5e1", outline="")
+            self.create_text(33*k, 44*k, text=densite, fill=coul, font=("TkDefaultFont", max(int(13*k), 7), "bold"))
+            if protegee is not None:   # onglet coulissant : trou ouvert = protégée
+                R(6, 52, 10, 58, fill="#0f172a" if protegee else "#64748b", outline="")
             if densite in ("HD", "ED"):
-                self.create_rectangle(52*k, 52*k, 57*k, 57*k, fill="#0f172a", outline="")  # trou HD
-            self.create_text(33*k, 45*k, text=densite, fill=coul, font=("TkDefaultFont", int(14*k), "bold"))
+                R(56, 52, 60, 58, fill="#0f172a", outline="")
         elif taille == "5¼":
-            self.create_rectangle(4*k, 4*k, 60*k, 60*k, fill="#111827", outline="")
-            self.create_rectangle(4*k, 4*k, 60*k, 18*k, fill="#e2e8f0", outline="")       # étiquette
-            self.create_text(32*k, 11*k, text=densite, fill=coul, font=("TkDefaultFont", int(10*k), "bold"))
-            self.create_oval(23*k, 25*k, 41*k, 43*k, fill="#374151", outline="#4b5563")   # moyeu
-            self.create_oval(28*k, 30*k, 36*k, 38*k, fill="#ffffff", outline="")
-            self.create_oval(28*k, 46*k, 36*k, 58*k, fill="#4b5563", outline="")          # fenêtre de tête
-            self.create_oval(16*k, 31*k, 19*k, 34*k, fill="#ffffff", outline="")          # trou d'index
-            self.create_rectangle(60*k - 4*k, 10*k, 60*k, 16*k, fill="#ffffff", outline="")  # encoche
+            # pochette souple : étiquette en haut, moyeu renforcé, trou d'index, fenêtre de tête, encoche
+            R(3, 3, 61, 61, fill="#141414", outline="#2d2d2d")
+            R(6, 5, 58, 18, fill="#f8fafc", outline="")
+            R(6, 5, 58, 8, fill=coul, outline="")
+            self.create_text(32*k, 13*k, text=densite, fill=coul, font=("TkDefaultFont", max(int(9*k), 6), "bold"))
+            O(21, 24, 43, 46, fill="#1c1917", outline="#a8a29e", width=max(2*k, 1))   # anneau de renfort
+            O(26, 29, 38, 41, fill=self["background"], outline="#57534e")             # trou central
+            O(15, 32, 18, 35, fill=self["background"], outline="")                     # trou d'index
+            O(29, 48, 35, 60, fill="#3f3f46", outline="")                              # fenêtre de tête
+            # encoche de protection sur le bord droit : couverte (argent) = protégée
+            R(57, 9, 61, 15, fill="#cbd5e1" if protegee else self["background"], outline="")
         elif taille == "3":
             # disquette 3" (Amstrad CF2) : coque rigide plus haute que large, volet en haut
-            self.create_rectangle(12*k, 2*k, 52*k, 62*k, fill="#1f2937", outline="")
-            self.create_rectangle(12*k, 2*k, 52*k, 6*k, fill="#374151", outline="")
-            self.create_rectangle(24*k, 6*k, 40*k, 24*k, fill="#cbd5e1", outline="")      # volet
-            self.create_rectangle(30*k, 9*k, 34*k, 21*k, fill="#1f2937", outline="")
-            self.create_rectangle(16*k, 30*k, 48*k, 58*k, fill="#fde68a", outline="")      # étiquette
-            self.create_text(32*k, 39*k, text='3"', fill="#92400e", font=("TkDefaultFont", int(8*k), "bold"))
-            self.create_text(32*k, 51*k, text=densite, fill=coul, font=("TkDefaultFont", int(11*k), "bold"))
+            R(12, 2, 52, 62, fill="#1f2937", outline="#374151")
+            R(12, 2, 52, 6, fill="#374151", outline="")
+            R(24, 6, 40, 24, fill="#cbd5e1", outline="#94a3b8")
+            R(30, 9, 34, 21, fill="#1f2937", outline="")
+            R(16, 30, 48, 58, fill="#fde68a", outline="")
+            self.create_text(32*k, 39*k, text='3"', fill="#92400e", font=("TkDefaultFont", max(int(8*k), 6), "bold"))
+            self.create_text(32*k, 51*k, text=densite, fill=coul, font=("TkDefaultFont", max(int(11*k), 6), "bold"))
+            if protegee is not None:
+                O(14, 26, 18, 30, fill="#0f172a" if protegee else "#64748b", outline="")
         else:
             self.create_rectangle(6*k, 6*k, 58*k, 58*k, fill="#f1f5f9", outline="#94a3b8", dash=(3, 2))
             self.create_text(32*k, 26*k, text=densite, fill=coul, font=("TkDefaultFont", int(13*k), "bold"))

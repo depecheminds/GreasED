@@ -2951,4 +2951,10 @@ EN = {
         'bottom',
     'du haut':
         'top',
+    'Protection en écriture':
+        'Write protection',
+    'Réponse :':
+        'Answer:',
+    "Greaseweazle n'a pas donné l'état de la protection pour le lecteur {0}. Un firmware ancien ne connaît pas cette commande : la mise à jour du firmware (page Appareil et outils) peut l'ajouter.":
+        'Greaseweazle did not report the write-protect state for drive {0}. Older firmware does not know this command: updating the firmware (Device and tools page) may add it.',
 }
