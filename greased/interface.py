@@ -2588,6 +2588,14 @@ class Application:
              _("Avec une disquette. Vingt mesures de la vitesse de rotation pour juger de sa régularité. "
              "Utile quand les lectures échouent au hasard : un moteur fatigué ou une disquette qui frotte "
              "font varier la vitesse.")),
+            (_("◉  Trouver mon lecteur"), self.trouver_lecteur,
+             _("Sans écriture, disquette conseillée. Essaie chaque adresse (A, B, puis 0 à 3) : la tête "
+             "répond-elle, le disque tourne-t-il ? Utile quand aucun lecteur n'est trouvé, ou pas celui "
+             "attendu : câble avec ou sans croisement, cavalier DS0/DS1, alimentation.")),
+            (_("⇄  Disquette ou lecteur ?"), self.disquette_ou_lecteur,
+             _("Deux lectures du signal brut dans le même lecteur : la disquette qui pose problème, puis une "
+             "disquette témoin qui se lit bien. La comparaison indique si c'est la disquette ou le lecteur "
+             "qu'il faut soupçonner.")),
             (_("◎  Test de surface rapide"), self.test_surface,
              _("Avec une disquette remplie, idéalement double face. Lit le signal brut au bord, au milieu et "
              "au centre, sur les deux faces, sans rien décoder. Montre si chaque tête lit bien : une face "
@@ -2689,11 +2697,10 @@ class Application:
         self.executer(commandes.rpm(self.prefixe, self.t_drive.get(), 20, self.var_device.get()),
                       _("Mesure longue de la vitesse (20 tours)"), apres=apres)
 
-    def test_surface(self):
+    def _lire_surface(self, titre, suite):
+        """Signal brut au bord, au milieu et au centre, sur les deux faces ; suite(sortie) si non arrêté."""
         import tempfile
         import shutil
-        if not self._gw_pret():
-            return
         fin = int(self.d_cylmax.get())
         dossier = tempfile.mkdtemp(prefix="greased-surface-")
         try:
@@ -2701,18 +2708,149 @@ class Application:
                                   revs="1", cylindres=f"0,{(fin + 1) // 2},{fin}", faces="0-1",
                                   device=self.var_device.get())
         except commandes.ErreurParametre as err:
+            shutil.rmtree(dossier, ignore_errors=True)
             return info(self.racine, _("Réglage à corriger"), str(err))
 
         def apres(code, sortie):
             shutil.rmtree(dossier, ignore_errors=True)
-            if self._dernier_arret:
-                return
+            if not self._dernier_arret:
+                suite(sortie)
+        self.executer(args, titre, apres=apres)
+
+    def test_surface(self):
+        if not self._gw_pret():
+            return
+
+        def suite(sortie):
             niveau, texte = analyse.verdict_surface(sortie)
             self.journaliser(_("Test de surface : ") + texte.replace("\n", " "), niveau)
             Dialogue(self.racine, _("Test de surface — résultat"),
                      texte + _("\n\nCe test lit le signal brut, sans décoder les secteurs : il vérifie les têtes, "
                      "pas le contenu de la disquette."), hauteur=14)
-        self.executer(args, _("Test de surface rapide"), apres=apres)
+        self._lire_surface(_("Test de surface rapide"), suite)
+
+    # -- Disquette ou lecteur ? ------------------------------------------------------------
+    def disquette_ou_lecteur(self):
+        if not self._gw_pret():
+            return
+        lecteur = self.t_drive.get()
+        if not question(self.racine, _("Disquette ou lecteur ?"),
+                        _f("Le test se fait en deux temps, dans le lecteur {0}, sans rien écrire :\n\n"
+                           "  1. la disquette qui pose problème ;\n"
+                           "  2. une disquette témoin qui se lit bien (de préférence du même type, double "
+                           "face et remplie).\n\n"
+                           "Insérez maintenant la disquette qui pose problème.", lecteur),
+                        oui=_("Commencer")):
+            return
+
+        def temoin(sortie_suspecte):
+            if not question(self.racine, _("Disquette ou lecteur ?"),
+                            _("Première lecture terminée.\n\nRetirez la disquette et insérez la disquette "
+                              "témoin, celle qui se lit bien."), oui=_("Continuer")):
+                return
+            self._lire_surface(_("Disquette ou lecteur ? (2/2 : disquette témoin)"),
+                               lambda sortie: bilan(sortie_suspecte, sortie))
+
+        def bilan(sortie_suspecte, sortie_temoin):
+            niveau, texte, coupable = analyse.comparer_surfaces(sortie_suspecte, sortie_temoin)
+            titre = {"disquette": _("Verdict : plutôt la disquette"), "lecteur": _("Verdict : plutôt le lecteur")
+                     }.get(coupable, _("Verdict : matériel en bon état"))
+            self.journaliser(titre + " — " + texte.replace("\n", " "), niveau)
+            Dialogue(self.racine, titre, texte + _("\n\nC'est une piste, pas un diagnostic certain : le test "
+                     "compare la force du signal, sans décoder les secteurs."), hauteur=14)
+        self._lire_surface(_("Disquette ou lecteur ? (1/2 : disquette à tester)"), temoin)
+
+    # -- Trouver mon lecteur ---------------------------------------------------------------
+    ADRESSES = ["A", "B", "0", "1", "2", "3"]
+
+    def trouver_lecteur(self):
+        """Pour chaque adresse : retour en piste 0 (la tête répond ?) puis vitesse (le disque tourne ?)."""
+        if not self._gw_pret():
+            return
+        self._recherche = {"reste": list(self.ADRESSES), "resultats": {}}
+        # les adresses vides échouent normalement : ni fenêtre d'échec ni fiche de dépannage
+        self._silencieux = self._recherche_active = True
+        self._afficher_details(True)
+        self.journaliser(_("Recherche du lecteur : essai de chaque adresse."), "titre")
+        self._recherche_suivante()
+
+    def _recherche_suivante(self):
+        r = self._recherche
+        if (self._dernier_arret and r["resultats"]) or not r["reste"]:
+            self.carte.fin_test()
+            self._silencieux = self._recherche_active = False
+            return None if self._dernier_arret else self._bilan_recherche()
+        code = r["reste"].pop(0)
+        r["code"] = code
+        self.carte.mode_test(int(self.d_cylmax.get()), (0,), _f("Recherche du lecteur : adresse {0}", code))
+        self.carte.test["piste"] = 10.0     # la tête part de plus loin : le retour en 0 se voit
+        self.carte.aller_a(0)
+        self.executer(commandes.seek(self.prefixe, code, 0, self.var_device.get()),
+                      _f("Recherche du lecteur : adresse {0}, la tête répond-elle ?", code),
+                      apres=lambda c, s: self._recherche_seek(code, c, s))
+
+    def _recherche_seek(self, code, retour, sortie):
+        r = self._recherche
+        if self._dernier_arret:
+            return self._recherche_suivante()
+        if retour != 0 or analyse.echec_detecte(sortie):
+            self.carte.resultat_tete(False)
+            r["resultats"][code] = None
+            return self.racine.after(500, self._recherche_suivante)
+        self.carte.resultat_tete(True)
+        self.executer(commandes.rpm(self.prefixe, code, 3, self.var_device.get()),
+                      _f("Recherche du lecteur : adresse {0}, le disque tourne-t-il ?", code),
+                      apres=lambda c, s: self._recherche_rpm(code, s))
+
+    def _recherche_rpm(self, code, sortie):
+        rpm = None if self._dernier_arret else analyse.vitesse_mediane(sortie)
+        self._recherche["resultats"][code] = rpm or 0
+        self.racine.after(500, self._recherche_suivante)
+
+    def _bilan_recherche(self):
+        res = self._recherche["resultats"]
+        lignes = []
+        for code in self.ADRESSES:
+            v = res.get(code)
+            if v is None:
+                lignes.append(_f("  {0} : aucune réponse", code))
+            elif v:
+                lignes.append(_f("  {0} : la tête répond, le disque tourne à {1} tr/min", code, langue.nombre(v, 0)))
+            else:
+                lignes.append(_f("  {0} : la tête répond, le disque ne tourne pas (ou pas de disquette)", code))
+        repondent = [c for c in self.ADRESSES if res.get(c) is not None]
+        pc = [c for c in repondent if c in ("A", "B")]
+        shugart = [c for c in repondent if c not in ("A", "B")]
+        if not repondent:
+            conseil = _("Aucune adresse ne répond. Vérifiez dans l'ordre : l'alimentation du lecteur (le "
+                        "voyant s'allume-t-il ?), le sens de la nappe (le fil rouge du côté de la broche 1, "
+                        "sur la carte comme sur le lecteur), puis la nappe elle-même.")
+        elif pc and not shugart:
+            conseil = _f("Le lecteur répond en {0} : utilisez cette lettre dans GreasED. Avec une nappe de PC, "
+                         "le lecteur branché après le croisement est A, celui d'avant est B.", ", ".join(pc))
+        elif shugart and not pc:
+            conseil = _f("Le lecteur répond seulement en {0} : il est réglé en adressage « Shugart » (cavalier "
+                         "DS0, DS1…), typique des lecteurs d'Amiga, d'Atari, de PC-98 ou d'anciens 5¼. "
+                         "Utilisez ce numéro. Pour qu'il réponde en A avec une nappe "
+                         "de PC, placez son cavalier sur la deuxième position (souvent marquée DS1) et branchez-le "
+                         "au bout de la nappe, après le croisement.", ", ".join(shugart))
+        else:
+            conseil = _("Le lecteur répond à plusieurs adresses : c'est fréquent, la plupart des lecteurs "
+                        "acceptent les deux façons d'être sélectionnés. Préférez la lettre (A ou B). S'il y a "
+                        "deux lecteurs sur la nappe, débranchez-en un et relancez pour savoir qui répond où.")
+        if any(res.get(c) == 0 for c in repondent):
+            conseil += "\n\n" + _("Une tête qui répond mais un disque qui ne tourne pas : vérifiez qu'une "
+                                    "disquette est insérée. Si c'est le cas, le moteur ne démarre pas : sur un "
+                                    "5¼, regardez l'alimentation 12 V et la courroie.")
+        meilleur = next((c for c in repondent if res.get(c)), repondent[0] if repondent else None)
+        texte = _("Résultat par adresse :") + "\n" + "\n".join(lignes) + "\n\n" + conseil
+        self.journaliser(texte.replace("\n", " "), "ok" if repondent else "erreur")
+        if meilleur and question(self.racine, _("Trouver mon lecteur — résultat"),
+                                 texte + "\n\n" + _f("Utiliser l'adresse {0} dans toutes les pages ?", meilleur),
+                                 oui=_("Utiliser")):
+            self.utiliser_lecteur(meilleur)
+        elif not meilleur:
+            Dialogue(self.racine, _("Trouver mon lecteur — résultat"), texte, hauteur=14)
 
     def effacer_disquette(self):
         if not self._gw_pret():
@@ -3517,7 +3655,7 @@ class Application:
             self._chemin_journal = None
 
     def _afficher_depannage(self, fiches):
-        if getattr(self, "_sonde", False):
+        if getattr(self, "_sonde", False) or getattr(self, "_recherche_active", False):
             return
         z = self.depannage
         z.configure(state="normal")

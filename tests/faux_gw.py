@@ -107,7 +107,8 @@ def main():
             for h in range(heads):
                 time.sleep(PAUSE)
                 if not fmt:
-                    P(f"T{c}.{h}: Raw Flux ({flux})")
+                    # « faible1 » : face 1 presque muette (surface usée ou tête sale)
+                    P(f"T{c}.{h}: Raw Flux (" + ("9512 flux in 400.12ms" if SCENARIO == "faible1" and h == 1 else flux) + ")")
                 elif SCENARIO == "secteurs" and c == 41:
                     P(f"T{c}.{h}: IBM MFM ({n-2}/{n} sectors) from Raw Flux ({flux})")
                     P(f"T{c}.{h}: Giving up: 2 sectors missing")

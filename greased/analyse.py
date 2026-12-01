@@ -313,7 +313,7 @@ def verdict_surface(sortie):
         else:
             etat, niv = _("presque aucun signal"), "erreur"
         niveaux.append(niv)
-        lignes.append(_f('Face {0} (tête {1}) : {2} — {3} transitions par milliseconde.', h, 'du bas' if h == 0 else 'du haut', etat, detail))
+        lignes.append(_f('Face {0} (tête {1}) : {2} — {3} transitions par milliseconde.', h, _('du bas') if h == 0 else _('du haut'), etat, detail))
     if len(moyennes) == 2 and min(moyennes.values()) < 0.5 * max(moyennes.values()):
         faible = min(moyennes, key=moyennes.get)
         lignes.append(_f("La face {0} donne nettement moins de signal que l'autre : sa tête est peut-être encrassée ou usée (nettoyage conseillé), ou cette face de la disquette est vierge ou abîmée. Refaites le test avec une disquette double face bien remplie.", faible))
@@ -323,6 +323,41 @@ def verdict_surface(sortie):
                       "extérieures, milieu et intérieures)."))
     niveau = "erreur" if "erreur" in niveaux else "alerte" if "alerte" in niveaux else "ok"
     return niveau, "\n".join(lignes)
+
+
+def comparer_surfaces(suspecte, temoin):
+    """« Disquette ou lecteur ? » : compare le signal de la disquette qui pose problème à celui
+    d'une disquette témoin lue dans le même lecteur. Renvoie (niveau, texte, coupable) où coupable
+    vaut "disquette", "lecteur" ou None (rien d'anormal côté matériel)."""
+    def moyennes(sortie):
+        return {h: sum(v.values()) / len(v) for h, v in bilan_surface(sortie).items() if v}
+    s, t = moyennes(suspecte), moyennes(temoin)
+    if not t:
+        return "erreur", _("La disquette témoin n'a pas pu être lue non plus. Le lecteur (ou son "
+                           "branchement, son alimentation) est le premier suspect : lancez « Vérifier "
+                           "l'installation » et « Test de surface rapide »."), "lecteur"
+    faibles = sorted(h for h, v in t.items() if v < 150)
+    if faibles:
+        return "erreur", _f("Même la disquette témoin donne un signal faible sur la face {0} : la tête de "
+                            "cette face est le premier suspect. Nettoyez-la (coton-tige et alcool "
+                            "isopropylique), puis refaites le test.", ", ".join(map(str, faibles))), "lecteur"
+    lignes, en_cause = [], []
+    for h in sorted(t):
+        part = round(100 * s.get(h, 0) / t[h])
+        lignes.append(_f("Face {0} : la disquette à tester donne {1} % du signal de la témoin.", h, part))
+        if part < 50:
+            en_cause.append(h)
+    if en_cause:
+        lignes.append(_f("Le lecteur lit bien la témoin : c'est la disquette à tester qui est en cause "
+                         "(face {0}). Surface usée, moisissure ou démagnétisation sont les causes "
+                         "habituelles ; une face jamais écrite donne aussi peu de signal.",
+                         ", ".join(map(str, en_cause))))
+        return "alerte", "\n".join(lignes), "disquette"
+    lignes.append(_("Les deux disquettes donnent un signal comparable : le lecteur et la surface semblent "
+                    "en bon état. Si la lecture échoue encore, le problème vient plutôt du contenu "
+                    "(quelques secteurs abîmés, protection contre la copie, mauvais profil) : essayez "
+                    "« Examiner la disquette », puis davantage de passages dans les options avancées."))
+    return "ok", "\n".join(lignes), None
 
 
 def motif_regulier(sortie):

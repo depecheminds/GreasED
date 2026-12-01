@@ -2877,4 +2877,78 @@ EN = {
         'writable',
     'Lecteur {0} : disquette protégée ?':
         'Drive {0}: write-protected disk?',
+    'Disquette ou lecteur ? (1/2 : disquette à tester)':
+        'Disk or drive? (1/2: disk to test)',
+    'Recherche du lecteur : essai de chaque adresse.':
+        'Finding the drive: trying each address.',
+    'Recherche du lecteur : adresse {0}':
+        'Finding the drive: address {0}',
+    'Recherche du lecteur : adresse {0}, la tête répond-elle ?':
+        'Finding the drive: address {0}, does the head respond?',
+    'Recherche du lecteur : adresse {0}, le disque tourne-t-il ?':
+        'Finding the drive: address {0}, is the disk spinning?',
+    "Aucune adresse ne répond. Vérifiez dans l'ordre : l'alimentation du lecteur (le voyant s'allume-t-il ?), le sens de la nappe (le fil rouge du côté de la broche 1, sur la carte comme sur le lecteur), puis la nappe elle-même.":
+        "No address responds. Check in this order: the drive's power (does its LED light up?), the ribbon cable orientation (red wire on the pin 1 side, on the board as on the drive), then the cable itself.",
+    '◉  Trouver mon lecteur':
+        '◉  Find my drive',
+    "Sans écriture, disquette conseillée. Essaie chaque adresse (A, B, puis 0 à 3) : la tête répond-elle, le disque tourne-t-il ? Utile quand aucun lecteur n'est trouvé, ou pas celui attendu : câble avec ou sans croisement, cavalier DS0/DS1, alimentation.":
+        'No writing, a disk is recommended. Tries each address (A, B, then 0 to 3): does the head respond, does the disk spin? Useful when no drive is found, or not the expected one: cable with or without twist, DS0/DS1 jumper, power.',
+    '⇄  Disquette ou lecteur ?':
+        '⇄  Disk or drive?',
+    "Deux lectures du signal brut dans le même lecteur : la disquette qui pose problème, puis une disquette témoin qui se lit bien. La comparaison indique si c'est la disquette ou le lecteur qu'il faut soupçonner.":
+        'Two raw-signal reads in the same drive: the problem disk, then a reference disk that reads well. The comparison tells whether the disk or the drive should be suspected.',
+    'Disquette ou lecteur ?':
+        'Disk or drive?',
+    'Le test se fait en deux temps, dans le lecteur {0}, sans rien écrire :\n\n  1. la disquette qui pose problème ;\n  2. une disquette témoin qui se lit bien (de préférence du même type, double face et remplie).\n\nInsérez maintenant la disquette qui pose problème.':
+        'The test has two steps, in drive {0}, without writing anything:\n\n  1. the problem disk;\n  2. a reference disk that reads well (ideally the same type, double-sided and full).\n\nInsert the problem disk now.',
+    'Disquette ou lecteur ? (2/2 : disquette témoin)':
+        'Disk or drive? (2/2: reference disk)',
+    'Verdict : matériel en bon état':
+        'Verdict: hardware in good shape',
+    "Le lecteur répond en {0} : utilisez cette lettre dans GreasED. Avec une nappe de PC, le lecteur branché après le croisement est A, celui d'avant est B.":
+        'The drive responds as {0}: use this letter in GreasED. With a PC ribbon cable, the drive after the twist is A, the one before it is B.',
+    "Une tête qui répond mais un disque qui ne tourne pas : vérifiez qu'une disquette est insérée. Si c'est le cas, le moteur ne démarre pas : sur un 5¼, regardez l'alimentation 12 V et la courroie.":
+        'A head that responds but a disk that does not spin: check that a disk is inserted. If it is, the motor does not start: on a 5¼, check the 12 V supply and the belt.',
+    'Trouver mon lecteur — résultat':
+        'Find my drive — result',
+    'Commencer':
+        'Start',
+    'Première lecture terminée.\n\nRetirez la disquette et insérez la disquette témoin, celle qui se lit bien.':
+        'First read finished.\n\nRemove the disk and insert the reference disk, the one that reads well.',
+    "\n\nC'est une piste, pas un diagnostic certain : le test compare la force du signal, sans décoder les secteurs.":
+        '\n\nThis is a lead, not a certain diagnosis: the test compares signal strength without decoding sectors.',
+    '  {0} : aucune réponse':
+        '  {0}: no response',
+    "Le lecteur répond seulement en {0} : il est réglé en adressage « Shugart » (cavalier DS0, DS1…), typique des lecteurs d'Amiga, d'Atari, de PC-98 ou d'anciens 5¼. Utilisez ce numéro. Pour qu'il réponde en A avec une nappe de PC, placez son cavalier sur la deuxième position (souvent marquée DS1) et branchez-le au bout de la nappe, après le croisement.":
+        'The drive only responds as {0}: it is set for “Shugart” addressing (DS0, DS1… jumper), typical of Amiga, Atari, PC-98 or older 5¼ drives. Use this number. To make it respond as A on a PC ribbon cable, put its jumper on the second position (often marked DS1) and connect it at the end of the cable, after the twist.',
+    "Le lecteur répond à plusieurs adresses : c'est fréquent, la plupart des lecteurs acceptent les deux façons d'être sélectionnés. Préférez la lettre (A ou B). S'il y a deux lecteurs sur la nappe, débranchez-en un et relancez pour savoir qui répond où.":
+        'The drive responds at several addresses: this is common, most drives accept both ways of being selected. Prefer the letter (A or B). If there are two drives on the cable, unplug one and run again to see which responds where.',
+    "Utiliser l'adresse {0} dans toutes les pages ?":
+        'Use address {0} on every page?',
+    'Utiliser':
+        'Use',
+    'Verdict : plutôt la disquette':
+        'Verdict: probably the disk',
+    'Verdict : plutôt le lecteur':
+        'Verdict: probably the drive',
+    '  {0} : la tête répond, le disque tourne à {1} tr/min':
+        '  {0}: the head responds, the disk spins at {1} rpm',
+    '  {0} : la tête répond, le disque ne tourne pas (ou pas de disquette)':
+        '  {0}: the head responds, the disk does not spin (or no disk)',
+    'Résultat par adresse :':
+        'Result per address:',
+    'Les deux disquettes donnent un signal comparable : le lecteur et la surface semblent en bon état. Si la lecture échoue encore, le problème vient plutôt du contenu (quelques secteurs abîmés, protection contre la copie, mauvais profil) : essayez « Examiner la disquette », puis davantage de passages dans les options avancées.':
+        'Both disks give a comparable signal: the drive and the surface seem in good shape. If reading still fails, the problem is more likely the content (a few damaged sectors, copy protection, wrong profile): try “Examine the disk”, then more passes in the advanced options.',
+    "La disquette témoin n'a pas pu être lue non plus. Le lecteur (ou son branchement, son alimentation) est le premier suspect : lancez « Vérifier l'installation » et « Test de surface rapide ».":
+        'The reference disk could not be read either. The drive (or its connection, its power) is the first suspect: run “Check the setup” and “Quick surface test”.',
+    'Même la disquette témoin donne un signal faible sur la face {0} : la tête de cette face est le premier suspect. Nettoyez-la (coton-tige et alcool isopropylique), puis refaites le test.':
+        'Even the reference disk gives a weak signal on side {0}: the head for that side is the first suspect. Clean it (cotton swab and isopropyl alcohol), then run the test again.',
+    'Face {0} : la disquette à tester donne {1} % du signal de la témoin.':
+        'Side {0}: the disk under test gives {1} % of the reference signal.',
+    "Le lecteur lit bien la témoin : c'est la disquette à tester qui est en cause (face {0}). Surface usée, moisissure ou démagnétisation sont les causes habituelles ; une face jamais écrite donne aussi peu de signal.":
+        'The drive reads the reference disk well: the disk under test is at fault (side {0}). Worn surface, mould or demagnetisation are the usual causes; a side that was never written also gives little signal.',
+    'du bas':
+        'bottom',
+    'du haut':
+        'top',
 }

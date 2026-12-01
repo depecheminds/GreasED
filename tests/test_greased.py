@@ -68,6 +68,14 @@ class TestCommandes(unittest.TestCase):
         self.assertIs(analyse.niveau_broche("Pin 28 is High (5v)"), True)
         self.assertIsNone(analyse.niveau_broche("Command Failed: Invalid pin"))
 
+    def test_disquette_ou_lecteur(self):
+        bon = "T0.0: Raw Flux (60000 flux in 200.00ms)\nT0.1: Raw Flux (60000 flux in 200.00ms)"
+        use = "T0.0: Raw Flux (60000 flux in 200.00ms)\nT0.1: Raw Flux (6000 flux in 200.00ms)"
+        self.assertEqual(analyse.comparer_surfaces(use, bon)[2], "disquette")
+        self.assertEqual(analyse.comparer_surfaces(bon, use)[2], "lecteur")
+        self.assertEqual(analyse.comparer_surfaces(bon, "")[2], "lecteur")
+        self.assertIsNone(analyse.comparer_surfaces(bon, bon)[2])
+
     def test_face_b_hswap(self):
         # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
         self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")
