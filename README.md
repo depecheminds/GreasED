@@ -26,6 +26,28 @@ disquettes). Le logiciel est gratuit, pour Windows.
 
 <p align="center"><img src="docs/captures/musiciens.jpg" width="420" alt="GreasED pour les musiciens : échantillonneurs Akai, Ensoniq, E-mu"></p>
 
+## L'histoire de GreasED
+
+Au départ, il y avait un excellent outil, Greaseweazle, et une ligne de commande.
+
+Pour moi, ça allait. Mais chaque fois qu'un ami me demandait comment sauver ses disquettes, ça
+tournait au cours magistral : quel profil choisir, quelle option, pourquoi cette erreur… Les
+interfaces que je trouvais ne correspondaient pas à leurs besoins, et elles étaient presque
+toujours en anglais. Or certains de mes amis sont franchement fâchés avec l'anglais, surtout
+quand il devient technique.
+
+J'ai donc voulu rendre ce formidable outil **accessible à tous** : une interface qui guide pas à
+pas, qui explique chaque choix avec des mots simples, qui traduit les messages d'erreur et propose
+des pistes. Et qui ne laisse rien effacer sans prévenir.
+
+D'abord en français, bien sûr. Puis en anglais, quand des amis passionnés de l'autre côté de
+l'Atlantique s'y sont intéressés. Ensuite sont venus les musiciens et leurs échantillonneurs.
+
+GreasED ne remplace pas Greaseweazle : il lui sert de **porte d'entrée**. Tout le mérite technique
+revient à Keir Fraser, son auteur.
+
+— Emmanuel
+
 ## Un parcours guidé, pas à pas
 
 ![Choix guidé du format : ordinateur d'origine, format, fiche explicative](docs/captures/0-choix-guide.jpg)

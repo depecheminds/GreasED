@@ -24,6 +24,27 @@ choice is explained in plain language, and nothing irreversible happens without 
 You need a **Greaseweazle** USB device and a **PC floppy drive** (3½" or 5¼" depending on your
 disks). The software is free, for Windows.
 
+## The story behind GreasED
+
+It all started with an excellent tool, Greaseweazle, and a command line.
+
+That was fine for me. But every time a friend asked how to save their floppy disks, it turned
+into a lecture: which profile, which option, why this error… The front ends I found didn't fit
+their needs, and they were almost always in English only. Some of my French friends really don't
+get along with English, especially technical English.
+
+So I wanted to make this wonderful tool **accessible to everyone**: an interface that guides you
+step by step, explains every choice in plain words, translates error messages and suggests fixes.
+And never erases anything without warning.
+
+French first, of course. Then English, when enthusiasts across the Atlantic became interested.
+Then came the musicians and their samplers.
+
+GreasED doesn't replace Greaseweazle: it's a **way in**. All the technical credit goes to Keir
+Fraser, its author.
+
+— Emmanuel
+
 ## A guided path, step by step
 
 ![Guided format choice: original computer, format, explanation card](docs/captures/0-choix-guide.jpg)
