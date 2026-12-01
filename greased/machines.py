@@ -250,7 +250,7 @@ FAMILLES = [
     ("pc98", _("NEC PC-98 et machines japonaises"), [
         ("pc98.2hd", _("2HD — 1,2 Mo"), "NEC PC-9801 / PC-9821", _("haute densité, 77 cylindres"),
          _("Le format PC-98 le plus courant."), ".hdm"),
-        ("pc98.2dd", _("2DD — 640 Ko"), "NEC PC-98", _("double densité, 80 cylindres"), "", ".img"),
+        ("pc98.2dd", _("2DD — 640 Ko"), "NEC PC-98", _("double densité, 77 cylindres"), "", ".img"),
         ("pc98.2d", _("2D — 320 Ko"), "NEC PC-98", _("double densité, 40 cylindres"), "", ".img"),
         ("pc98.2hs", "2HS", "NEC PC-98", _("haute densité"), "", ".img"),
         ("pc98.n88basic.hd", _("N88-BASIC, haute densité"), "NEC PC-88 / PC-98 (N88-BASIC)", "", "", ".img"),

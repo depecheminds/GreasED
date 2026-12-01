@@ -2749,4 +2749,6 @@ EN = {
         'Or use a drive that can ignore the index sensor (some Teac FD-55 models, for example the FD-55BV, have a jumper for this).',
     'Ne lisez pas la face B avec la tête du dessous : sur beaucoup de lecteurs elle est décalée de quelques pistes. Retournez la disquette.':
         'Do not read side B with the lower head: on many drives it is offset by a few tracks. Flip the disk over.',
+    'double densité, 77 cylindres':
+        'double density, 77 cylinders',
 }
