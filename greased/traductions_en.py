@@ -69,8 +69,6 @@ EN = {
         ' on your computer. The track map shows the state of each track.',
     ' sur {0}':
         ' of {0}',
-    " ⚠ Ce profil n'existe pas dans la version de gw installée.":
-        ' ⚠ This profile does not exist in the installed version of gw.',
     '!  Tout fonctionne, avec un point à surveiller (en orange).':
         '!  Everything works, with one point to watch (in orange).',
     '!  Tout fonctionne, mais votre lecteur répond en « {0} ». Cliquez ici pour voir les solutions.':
@@ -85,8 +83,6 @@ EN = {
         ', or simply choose drive “{0}” in GreasED.',
     '. Fichiers : {0}':
         '. Files: {0}',
-    '. Géométrie : {0} cylindres, {1} face(s).':
-        '. Geometry: {0} cylinders, {1} side(s).',
     '. Voir Journal et aide.':
         '. See Log and help.',
     '. Voir « 3 · Solutions à vérifier » : commencez par débrancher et rebrancher le Greaseweazle.':
@@ -95,8 +91,6 @@ EN = {
         '0 — Shugart bus, unit 0 (Amiga and Mac drives, straight cable…)',
     '1 face':
         '1 side',
-    '1 normalement. Choisissez 2 pour une disquette 5¼" 40 pistes (360 Ko, Commodore 1541…) dans un lecteur 80 pistes (1,2 Mo) : la tête saute alors une piste sur deux (step=2).':
-        '1 normally. Choose 2 for a 40-track 5¼" disk (360 KB, Commodore 1541…) in an 80-track drive (1.2 MB): the head then skips every other track (step=2).',
     '1 — bus Shugart, unité 1':
         '1 — Shugart bus, unit 1',
     '12 ms par pas':
@@ -137,10 +131,6 @@ EN = {
         'Add the date to the name',
     'Amiga (profil par défaut : amiga.amigados)':
         'Amiga (default profile: amiga.amigados)',
-    'Amiga double densité 880 Ko':
-        'Amiga double density 880 KB',
-    'Amiga haute densité 1,76 Mo':
-        'Amiga high density 1.76 MB',
     'Amstrad : lecture limitée aux pistes 0 à 41, face 0 (lecteur 3" à 40 pistes, une seule tête). Voir les options avancées pour modifier.':
         'Amstrad: reading limited to tracks 0 to 41, side 0 (40-track 3" drive, single head). See the advanced options to change this.',
     'Appareil Greaseweazle':
@@ -173,10 +163,6 @@ EN = {
         'Stop the operation?',
     'Atari ST compressée (MSA)':
         'Atari ST compressed (MSA)',
-    'Atari ST double face 720 Ko':
-        'Atari ST double-sided 720 KB',
-    'Atari ST simple face 360 Ko':
-        'Atari ST single-sided 360 KB',
     'Atari ST, image brute':
         'Atari ST, raw image',
     "Attendez la fin de l'opération en cours.":
@@ -187,12 +173,8 @@ EN = {
         'None of the common formats decodes this archive. It may come from a rarer machine, a copy-protected disk or a blank disk. It remains usable as it is (emulators that accept .scp, writing back to a disk).',
     'Aucun dossier accessible en écriture pour les journaux.':
         'No writable folder is available for the logs.',
-    "Aucun décodage : Greaseweazle enregistre le signal magnétique brut, quelle que soit la machine d'origine. Choix recommandé si vous ne connaissez pas le format ou si la disquette est protégée. Exige une archive flux (.scp) ou une image de pistes (.hfe).":
-        'No decoding: Greaseweazle records the raw magnetic signal, whatever the original machine. Recommended if you do not know the format or if the disk is copy-protected. Requires a flux archive (.scp) or a track image (.hfe).',
     "Aucun pour l'instant.\n→ Lancez « Vérifier l'installation ».":
         'None yet.\n→ Run “Check the setup”.',
-    'Aucun profil — copie flux brute (le plus sûr si vous hésitez)':
-        'No profile — raw flux copy (the safest choice if unsure)',
     'Aucun {0} indiqué.':
         'No {0} given.',
     'Aucune erreur':
@@ -271,8 +253,6 @@ EN = {
         'Choose the input file (step 1).',
     "Choisissez le fichier d'entrée.":
         'Choose the input file.',
-    "Choisissez un profil dans la liste (la ligne de séparation n'en est pas un).":
-        'Choose a profile from the list (the separator line is not one).',
     "Cliquez sur un lecteur pour l'utiliser partout.":
         'Click a drive to use it everywhere.',
     "Cochez la case de l'étape 4 pour confirmer que vous acceptez l'effacement du contenu de la disquette.":
@@ -293,14 +273,10 @@ EN = {
         'Which drive should I choose?',
     'Commodore 1541':
         'Commodore 1541',
-    'Commodore 1541 (5¼")':
-        'Commodore 1541 (5¼")',
     'Commodore 1571':
         'Commodore 1571',
     'Commodore 1581':
         'Commodore 1581',
-    'Commodore 1581 (3½")':
-        'Commodore 1581 (3½")',
     'Comprendre les termes':
         'Understanding the terms',
     'Confirmation nécessaire':
@@ -453,8 +429,6 @@ EN = {
         'Side {0}',
     'Faces :':
         'Sides:',
-    'Faces : choisissez 0, 1 ou 0-1.':
-        'Sides: choose 0, 1 or 0-1.',
     "Facultatif : l'appareil fonctionne avec son firmware actuel. La mise à jour apporte des corrections et améliorations. Elle prend moins d'une minute ; ne débranchez pas l'appareil pendant l'opération. Une connexion Internet est nécessaire (téléchargement depuis GitHub).":
         'Optional: the device works with its current firmware. The update brings fixes and improvements. It takes less than a minute; do not unplug the device during the operation. An Internet connection is required (download from GitHub).',
     'Facultatif : laissez vide pour utiliser la dernière version publiée (connexion Internet nécessaire).':
@@ -495,10 +469,6 @@ EN = {
         'Firmware updated: checking again.',
     'Firmware {0} : aucune mise à jour signalée (la vérification en ligne peut être bloquée par un pare-feu).':
         'Firmware {0}: no update reported (the online check may be blocked by a firewall).',
-    'Flux brut 250 kbit/s (DD)':
-        'Raw flux 250 kbit/s (DD)',
-    'Flux brut 500 kbit/s (HD)':
-        'Raw flux 500 kbit/s (HD)',
     'Flux brut non décodé (--raw)':
         'Raw undecoded flux (--raw)',
     'Forcer même si la version est identique (--force)':
@@ -733,10 +703,6 @@ EN = {
         'Read a disk',
     'MFM Amiga':
         'Amiga MFM',
-    'MSX double face 720 Ko':
-        'MSX double-sided 720 KB',
-    'Macintosh 800 Ko (GCR)':
-        'Macintosh 800 KB (GCR)',
     'Mesure de la vitesse (3 tours)…':
         'Measuring the speed (3 revolutions)…',
     'Mesure de la vitesse de rotation':
@@ -847,18 +813,6 @@ EN = {
         'Greaseweazle tools (gw)',
     'Outils de dépannage du lecteur':
         'Drive troubleshooting tools',
-    'PC 3½" DMF 1,68 Mo (disquettes d\'installation Microsoft)':
-        'PC 3½" DMF 1.68 MB (Microsoft installation disks)',
-    'PC 3½" double densité (DD) 720 Ko':
-        'PC 3½" double density (DD) 720 KB',
-    'PC 3½" haute densité (HD) 1,44 Mo':
-        'PC 3½" high density (HD) 1.44 MB',
-    'PC 5¼" double densité 360 Ko':
-        'PC 5¼" double density 360 KB',
-    'PC 5¼" haute densité 1,2 Mo':
-        'PC 5¼" high density 1.2 MB',
-    'PC — détection automatique de la géométrie (lecture seulement)':
-        'PC — automatic geometry detection (reading only)',
     "Par défaut, Greaseweazle efface en coupant le signal d'écriture. L'option --hfreq écrit à la place un signal à très haute fréquence, que certains lecteurs effacent mieux. Laissez-la décochée sauf si une disquette effacée garde des traces de son ancien contenu.":
         'By default, Greaseweazle erases by turning off the write signal. The --hfreq option instead writes a very high-frequency signal, which some drives erase better. Leave it unticked unless an erased disk still shows traces of its old content.',
     'Pas de retour en piste 0 : nouvel essai en ralentissant la tête ({0} ms par pas)…':
@@ -905,8 +859,6 @@ EN = {
         'Format profile',
     'Profil manquant':
         'Missing profile',
-    'Profil « {0} »':
-        'Profile “{0}”',
     'Préparer le test':
         'Prepare the test',
     'Prêt.':
@@ -1049,8 +1001,6 @@ EN = {
         'Tests that write nothing, to understand why a drive is not working. They use the drive chosen in step 3. Open “Log and map” at the bottom to follow the attempts.',
     'Thomson MO/TO':
         'Thomson MO/TO',
-    'Thomson simple face 320 Ko':
-        'Thomson single-sided 320 KB',
     'Tous les fichiers':
         'All files',
     'Transforme un fichier image en un autre format, sans lecteur ni disquette. Exemple typique : une archive flux .scp vers une image de secteurs .img ou .adf pour un émulateur, ou vers .hfe pour un Gotek.':
@@ -1103,8 +1053,6 @@ EN = {
         'Empty = 3. Number of times a track with unreadable sectors is read again.',
     "Vide = 3. Nombre de réécritures d'une piste dont la vérification échoue.":
         'Empty = 3. Number of times a track that fails verification is rewritten.',
-    'Vide = celles du profil. 0-1 : les deux faces ; 0 : face inférieure seulement (disquettes simple face).':
-        'Empty = those of the profile. 0-1: both sides; 0: lower side only (single-sided disks).',
     "Vide = valeur du profil (souvent 2 ou 3). Plus de rotations donnent une archive flux plus fiable pour une disquette fatiguée (ex. 5), au prix d'un fichier plus gros.":
         "Empty = the profile's value (often 2 or 3). More revolutions give a more reliable flux archive for a tired disk (e.g. 5), at the cost of a larger file.",
     'Vitesse de déplacement de la tête :':
@@ -1387,8 +1335,6 @@ EN = {
         '⇄  Convert this file…',
     '⏱  Mesure longue de la vitesse':
         '⏱  Long speed measurement',
-    '─── Tous les profils disponibles ───':
-        '─── All available profiles ───',
     '■  Arrêter':
         '■  Stop',
     '■ Opération interrompue.':
@@ -2303,8 +2249,6 @@ EN = {
         'The most common PC-98 format.',
     '2DD — 640 Ko':
         '2DD — 640 KB',
-    'double densité, 80 cylindres':
-        'double density, 80 cylinders',
     '2D — 320 Ko':
         '2D — 320 KB',
     'double densité, 40 cylindres':
@@ -2315,20 +2259,14 @@ EN = {
         'Sega SC-3000 with SF-7000',
     'Akai — double densité, 800 Ko':
         'Akai — double density, 800 KB',
-    'échantillonneurs Akai à lecteur DD':
-        'Akai samplers with a DD drive',
     'Akai — haute densité, 1,6 Mo':
         'Akai — high density, 1.6 MB',
     'échantillonneurs Akai à lecteur HD':
         'Akai samplers with an HD drive',
     'Ensoniq — double densité, 800 Ko':
         'Ensoniq — double density, 800 KB',
-    'Ensoniq à lecteur DD':
-        'Ensoniq with a DD drive',
     'Ensoniq — haute densité, 1,6 Mo':
         'Ensoniq — high density, 1.6 MB',
-    'Ensoniq à lecteur HD':
-        'Ensoniq with an HD drive',
     'Ensoniq Mirage':
         'Ensoniq Mirage',
     'General Music S2 / S3':
@@ -2683,8 +2621,6 @@ EN = {
         'Personal profiles (your definitions file)',
     'Sharp X68000 — 2HD, 1,2 Mo':
         'Sharp X68000 — 2HD, 1.2 MB',
-    'Même format physique que le PC-98 2HD. Image habituelle : .xdf. Un lecteur 5¼" 1,2 Mo convient (il tourne déjà à 360 tours/min). Une image .dim se convertit d\'abord en .xdf (page Convertir).':
-        'Same physical format as the PC-98 2HD. Usual image: .xdf. A 5¼" 1.2 MB drive is suitable (it already spins at 360 rpm). A .dim image must first be converted to .xdf (Convert page).',
     'Akai MPC60 / MPC60 II — 800 Ko':
         'Akai MPC60 / MPC60 II — 800 KB',
     'Akai MPC60, MPC60 II':
@@ -2833,8 +2769,8 @@ EN = {
         'Name for a Gotek (DSKA0000, DSKA0001…)',
     '★  Mes réglages :':
         '★  My settings:',
-    'Enregistrer les réglages actuels…':
-        'Save the current settings…',
     'Supprimer':
         'Delete',
+    "Choisissez l'ordinateur d'origine, puis le format de la disquette.":
+        'Choose the original computer, then the disk format.',
 }

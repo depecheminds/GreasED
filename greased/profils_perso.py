@@ -8,7 +8,7 @@ profil officiel du même nom.
 import os
 import re
 
-from .langue import _, _f
+from .langue import _f
 
 PREFIXE = "perso:"
 _RE_DISK = re.compile(r"\s*disk\s+([\w,.-]+)")

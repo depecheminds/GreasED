@@ -13,7 +13,6 @@ from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geomet
 from .carte import CarteDisque
 
 TITRE = _("GreasED — interface pour Greaseweazle")
-SEPARATEUR = _("─── Tous les profils disponibles ───")
 
 # Palette
 FOND = "#eef1f6"
@@ -883,38 +882,6 @@ class Application:
         if hasattr(self, "panneau_lecteurs"):
             self._afficher_lecteurs()
 
-    def _valeurs_profils(self):
-        valeurs = [lib for _ign, lib, _ign in formats.PROFILS_COURANTS]
-        tous = self.profils_disponibles or formats.tous_les_profils_connus()
-        return valeurs + [SEPARATEUR] + tous
-
-    def _profil_depuis_affichage(self, texte):
-        if texte is None:
-            return None
-        for nom, lib, _ign in formats.PROFILS_COURANTS:
-            if texte == lib:
-                return nom
-        if texte == SEPARATEUR:
-            return None
-        return texte.strip()
-
-    def _description_profil(self, nom):
-        if nom is None:
-            return _("Choisissez un profil dans la liste (la ligne de séparation n'en est pas un).")
-        if nom == formats.AUCUN_PROFIL:
-            return (_("Aucun décodage : Greaseweazle enregistre le signal magnétique brut, quelle que "
-                    "soit la machine d'origine. Choix recommandé si vous ne connaissez pas le format "
-                    "ou si la disquette est protégée. Exige une archive flux (.scp) ou une image de "
-                    "pistes (.hfe)."))
-        geo = formats.geometrie(nom)
-        lib = formats.LIBELLES_PROFILS.get(nom, "")
-        texte = _f('Profil « {0} »', nom) + (f" — {lib}" if lib else "")
-        if geo:
-            texte += _f('. Géométrie : {0} cylindres, {1} face(s).', geo[0], geo[1])
-        if self.profils_disponibles and nom not in self.profils_disponibles:
-            texte += _(" ⚠ Ce profil n'existe pas dans la version de gw installée.")
-        return texte
-
     def _choisir_dossier(self, variable):
         d = filedialog.askdirectory(parent=self.racine, title=_("Choisir un dossier"),
                                     initialdir=variable.get() or os.path.expanduser("~"))
@@ -1181,11 +1148,11 @@ class Application:
         self._suite_ident = None
 
     def _maj_profil_lecture(self, changer_ext):
-        nom = self._profil_depuis_affichage(self.l_profil_cb.get())
+        nom = self.l_profil_cb.get()
         self._maj_apercu_nom()
         if hasattr(self, "l_hard") and nom is not None:
             self.l_hard.set(commandes.secteurs_materiels(nom))
-        texte = "" if nom is not None else self._description_profil(None)
+        texte = "" if nom is not None else _("Choisissez l'ordinateur d'origine, puis le format de la disquette.")
         self.l_profil_aide.configure(text=texte)
         (self.l_profil_aide.grid if texte else self.l_profil_aide.grid_remove)()
         self._conseil_trois_pouces()
@@ -1333,7 +1300,7 @@ class Application:
         ext = self._ext_lecture()
         cat = formats.categorie(ext)
         texte = f"{formats.CATEGORIES[cat][0]} — {formats.RESUMES[cat]}" if cat else ""
-        nom = self._profil_depuis_affichage(self.l_profil_cb.get())
+        nom = self.l_profil_cb.get()
         if cat in (formats.SECTEURS, formats.SECTEURS_PLUS) and nom == formats.AUCUN_PROFIL:
             if formats.profil_requis(ext):
                 texte += _("\n⚠ Ce type d'image exige un profil : choisissez le type de disquette à l'étape 2.")
@@ -1366,9 +1333,9 @@ class Application:
     def lancer_lecture(self, numero_serie=None):
         if not self._gw_pret():
             return
-        nom = self._profil_depuis_affichage(self.l_profil_cb.get())
+        nom = self.l_profil_cb.get()
         if nom is None:
-            return info(self.racine, _("Profil manquant"), self._description_profil(None))
+            return info(self.racine, _("Profil manquant"), _("Choisissez l'ordinateur d'origine, puis le format de la disquette."))
         base = self.l_nom.get().strip()
         if not base or re.search(r'[\\/:*?"<>|]', base):
             return info(self.racine, _("Nom de fichier invalide"),
@@ -1914,7 +1881,7 @@ class Application:
                 texte += _("\nCochez la confirmation de l'étape 4 avant d'écrire.")
             self.e_resume.configure(text=texte, foreground=GRIS)
         ext = formats.extension(self.e_fichier.get())
-        nom = self._profil_depuis_affichage(self.e_profil_cb.get())
+        nom = self.e_profil_cb.get()
         if hasattr(self, "e_hard") and nom is not None:
             self.e_hard.set(commandes.secteurs_materiels(nom))
         if not ext:
@@ -1956,9 +1923,9 @@ class Application:
     def lancer_ecriture(self):
         if not self._gw_pret():
             return
-        nom = self._profil_depuis_affichage(self.e_profil_cb.get())
+        nom = self.e_profil_cb.get()
         if nom is None:
-            return info(self.racine, _("Profil manquant"), self._description_profil(None))
+            return info(self.racine, _("Profil manquant"), _("Choisissez l'ordinateur d'origine, puis le format de la disquette."))
         if not self.e_compris.get():
             return info(self.racine, _("Confirmation nécessaire"),
                         _("Cochez la case de l'étape 4 pour confirmer que vous acceptez l'effacement "
@@ -2095,9 +2062,9 @@ class Application:
     def lancer_conversion(self):
         if not self._gw_pret():
             return
-        nom = self._profil_depuis_affichage(self.c_profil_cb.get())
+        nom = self.c_profil_cb.get()
         if nom is None:
-            return info(self.racine, _("Profil manquant"), self._description_profil(None))
+            return info(self.racine, _("Profil manquant"), _("Choisissez l'ordinateur d'origine, puis le format de la disquette."))
         base = self.c_nom.get().strip()
         if not base or re.search(r'[\\/:*?"<>|]', base):
             return info(self.racine, _("Nom de fichier invalide"),

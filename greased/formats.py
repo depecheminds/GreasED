@@ -124,30 +124,6 @@ PROFIL_PAR_DEFAUT = {
 
 AUCUN_PROFIL = ""
 
-# Profils courants, présentés en premier : (nom gw, libellé, extension conseillée)
-PROFILS_COURANTS = [
-    (AUCUN_PROFIL, _("Aucun profil — copie flux brute (le plus sûr si vous hésitez)"), ".scp"),
-    ("ibm.1440", _("PC 3½\" haute densité (HD) 1,44 Mo"), ".img"),
-    ("ibm.720", _("PC 3½\" double densité (DD) 720 Ko"), ".img"),
-    ("ibm.1200", _("PC 5¼\" haute densité 1,2 Mo"), ".img"),
-    ("ibm.360", _("PC 5¼\" double densité 360 Ko"), ".img"),
-    ("ibm.dmf", _("PC 3½\" DMF 1,68 Mo (disquettes d'installation Microsoft)"), ".img"),
-    ("ibm.scan", _("PC — détection automatique de la géométrie (lecture seulement)"), ".imd"),
-    ("amiga.amigados", _("Amiga double densité 880 Ko"), ".adf"),
-    ("amiga.amigados_hd", _("Amiga haute densité 1,76 Mo"), ".adf"),
-    ("atarist.720", _("Atari ST double face 720 Ko"), ".st"),
-    ("atarist.360", _("Atari ST simple face 360 Ko"), ".st"),
-    ("commodore.1581", _("Commodore 1581 (3½\")"), ".d81"),
-    ("commodore.1541", _("Commodore 1541 (5¼\")"), ".d64"),
-    ("mac.800", _("Macintosh 800 Ko (GCR)"), ".img"),
-    ("msx.2dd", _("MSX double face 720 Ko"), ".img"),
-    ("thomson.1s320", _("Thomson simple face 320 Ko"), ".fd"),
-    ("raw.250", _("Flux brut 250 kbit/s (DD)"), ".scp"),
-    ("raw.500", _("Flux brut 500 kbit/s (HD)"), ".scp"),
-]
-
-LIBELLES_PROFILS = {nom: lib for nom, lib, _ign in PROFILS_COURANTS}
-
 DRIVES = [
     ("A", _("A — lecteur PC branché après la torsade du câble (cas le plus courant)")),
     ("B", _("B — lecteur PC branché avant la torsade du câble")),

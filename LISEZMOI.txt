@@ -25,8 +25,10 @@ PREMIERS PAS
 2. Insérez une disquette quelconque (elle ne sera pas modifiée).
 3. Page « Vérifier l'installation » : cliquez sur « Lancer la vérification ».
    Tous les voyants doivent être verts ; sinon, l'explication s'affiche.
-4. Page « Lire une disquette » : si vous ne savez pas quel format choisir,
-   gardez « Aucun profil » et le type .scp. Vous pourrez convertir plus tard.
+4. Page « Lire une disquette » : choisissez la machine d'origine (ordinateur
+   ou instrument de musique). En cas de doute, cliquez sur « Examiner la
+   disquette », ou gardez « Je ne sais pas » et le type .scp : vous pourrez
+   convertir plus tard.
 
 ATTENTION
 ---------
@@ -34,7 +36,14 @@ L'écriture et l'effacement remplacent définitivement le contenu de la
 disquette. Faites d'abord une copie .scp de toute disquette importante.
 
 En cas de problème : page « Journal et aide », bouton
-« Copier les détails de la dernière erreur ».
+« Copier les détails de la dernière erreur ». Le journal est aussi
+enregistré dans le dossier « journaux », à côté de GreasED.exe.
+
+VOS RETOURS
+-----------
+Une réussite, un échec, une machine rare ? Bouton « Signaler un
+résultat » (page « Journal et aide ») : il prépare un message à relire
+puis à envoyer sur GitHub ou par e-mail.
 
 LICENCES
 --------

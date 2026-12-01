@@ -29,8 +29,9 @@ FIRST STEPS
 2. Insert any disk (it will not be modified).
 3. "Check the setup" page: click "Start the check".
    All lights should be green; otherwise, the explanation is shown.
-4. "Read a disk" page: if you do not know which format to choose,
-   keep "I don't know" and the .scp type. You can convert it later.
+4. "Read a disk" page: choose the original machine (computer or music
+   instrument). If in doubt, click "Examine the disk", or keep
+   "I don't know" and the .scp type: you can convert it later.
 
 WARNING
 -------
@@ -40,6 +41,12 @@ Make a .scp copy of any important disk first.
 If something goes wrong: "Log and help" page, button
 "Copy the details of the last error". The log is also saved in the
 "journaux" folder next to GreasED.exe.
+
+YOUR FEEDBACK
+-------------
+A success, a failure, a rare machine? The "Report a result" button
+("Log and help" page) prepares a message to review, then send on
+GitHub or by e-mail.
 
 LICENCES
 --------

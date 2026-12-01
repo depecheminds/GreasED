@@ -1,6 +1,5 @@
 """Tests sans matériel : python3 -m unittest discover -s tests"""
 import os
-import stat
 import sys
 import tempfile
 import time
@@ -526,6 +525,20 @@ class TestTraduction(unittest.TestCase):
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
+
+    def test_pas_de_traduction_orpheline(self):
+        # chaque clé du dictionnaire anglais doit encore exister dans le code (pas de texte mort)
+        import ast
+        from greased.traductions_en import EN
+        dossier = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "greased")
+        litteraux = set()
+        for nom in os.listdir(dossier):
+            if nom.endswith(".py") and nom != "traductions_en.py":
+                with open(os.path.join(dossier, nom), encoding="utf-8") as f:
+                    for n in ast.walk(ast.parse(f.read())):
+                        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                            litteraux.add(n.value)
+        self.assertEqual([k[:60] for k in EN if k not in litteraux], [])
 
     def test_couverture(self):
         import ast

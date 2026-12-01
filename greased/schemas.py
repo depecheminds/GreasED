@@ -1,6 +1,6 @@
 """Schémas dessinés (originaux) pour aider au branchement du matériel."""
 
-from .langue import _, _f
+from .langue import _
 import tkinter as tk
 
 ENCRE = "#0f172a"
