@@ -3098,9 +3098,9 @@ EN = {
     'Non testé : le lecteur ne répond pas.':
         'Not tested: the drive does not respond.',
     'bon état':
-        'good condition',
+        'good',
     'à surveiller':
-        'to keep an eye on',
+        'watch',
     'Santé : {0} ({1})':
         'Health: {0} ({1})',
     'Le lecteur répond':

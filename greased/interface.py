@@ -903,7 +903,7 @@ class Application:
                 b = l["bilan"]
                 coul = FenetreBilan.COULEURS.get(b["niveau"], "#94a3b8")
                 etat_b = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b["niveau"], _("problème"))
-                tk.Label(col, text="● " + _f("Santé : {0} ({1})", etat_b, b["date"][:5]), fg=coul, bg=fond,
+                tk.Label(col, text="● " + _f("Santé : {0} ({1})", etat_b, langue.date_lisible(b["date"], courte=True)), fg=coul, bg=fond,
                          font=(self.police, 8), anchor="w").pack(fill="x")
         tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg="#64748b",
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
@@ -2982,13 +2982,13 @@ class Application:
             self.journaliser(_("Bilan de santé interrompu."), "alerte")
             return
         b = self._bilan
-        date = datetime.date.today().strftime("%d/%m/%Y")
+        date = langue.date_lisible(datetime.date.today().isoformat())
         niveau, phrase = bilan_lecteur.synthese(b["points"])
         self.var_statut.set(_("Bilan de santé : ") + phrase)
         self.journaliser(_("Bilan de santé : ") + phrase, {"ok": "ok", "alerte": "alerte"}.get(niveau, "erreur"))
         l = self.lecteurs.get(b["lecteur"])
         if l is not None:
-            l["bilan"] = {"niveau": niveau, "date": date}
+            l["bilan"] = {"niveau": niveau, "date": datetime.date.today().isoformat()}
             self.config["lecteurs"] = self.lecteurs
             execution.enregistrer_config(self.config)
             self._afficher_lecteurs()

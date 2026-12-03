@@ -73,3 +73,18 @@ def nombre(x, decimales=1):
     """Nombre décimal à la française (virgule) ou à l'anglaise (point)."""
     s = f"{x:.{decimales}f}"
     return s if LANGUE == "en" else s.replace(".", ",")
+
+
+MOIS_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def date_lisible(iso, courte=False):
+    """« 2026-12-03 » → « 03/12/2026 » (ou « 03/12 ») en français, « Dec 3, 2026 » (ou « Dec 3 ») en
+    anglais : jamais de 03/12 ambigu pour un lecteur américain. Une date déjà formatée passe telle quelle."""
+    try:
+        a, m, j = (int(x) for x in iso.split("-"))
+    except (ValueError, AttributeError):
+        return iso
+    if LANGUE == "en":
+        return f"{MOIS_EN[m - 1]} {j}" + ("" if courte else f", {a}")
+    return f"{j:02d}/{m:02d}" + ("" if courte else f"/{a}")
