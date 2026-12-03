@@ -1637,8 +1637,6 @@ EN = {
         'On Linux: the user is not allowed to open the port (udev rule not installed).',
     'Sous Windows : le port est déjà ouvert par un autre programme.':
         'On Windows: the port is already open in another program.',
-    "Installez la règle udev indiquée dans le wiki Greaseweazle, ou fermez l'autre programme.":
-        'Install the udev rule given in the Greaseweazle wiki, or close the other program.',
     'Disquette abîmée, moisie ou démagnétisée.':
         'Damaged, mouldy or demagnetised disk.',
     'Profil de format inadapté au contenu réel de la disquette.':
@@ -3187,4 +3185,36 @@ EN = {
         'Straight cable (no twist): a PC drive responds as B. Amiga or Atari drive,',
     'ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Trouver mon lecteur ».':
         'or one set to DS0: choose “0”. If unsure: “Find my drive”.',
+    'Port occupé (Linux)':
+        'Port busy (Linux)',
+    'Image DSK : une piste ne peut pas être écrite':
+        'DSK image: a track cannot be written',
+    'Piste trop remplie pour le format choisi':
+        'Track too full for the chosen format',
+    "Sous Windows : fermez les autres programmes qui utilisent l'appareil (autre interface Greaseweazle, terminal série, émulateur), puis débranchez et rebranchez-le.":
+        'On Windows: close other programs using the device (another Greaseweazle interface, serial terminal, emulator), then unplug and replug it.',
+    'Sous Linux : ajoutez votre utilisateur au groupe « dialout » (sudo usermod -aG dialout $USER), puis fermez et rouvrez votre session ; ou installez la règle udev indiquée dans le wiki Greaseweazle.':
+        'On Linux: add your user to the “dialout” group (sudo usermod -aG dialout $USER), then log out and back in; or install the udev rule given in the Greaseweazle wiki.',
+    "Un autre programme tient le port. Sous Linux, c'est souvent ModemManager, qui prend l'appareil pour un modem et le teste à chaque branchement, au point parfois de le faire décrocher.":
+        'Another program is holding the port. On Linux it is often ModemManager, which mistakes the device for a modem and probes it at each connection, sometimes to the point of making it drop out.',
+    'Plus rarement, un ancien logiciel KryoFlux installé avec ses propres règles de périphérique.':
+        'More rarely, old KryoFlux software installed with its own device rules.',
+    "Demandez à ModemManager d'ignorer l'appareil : ajoutez dans un fichier de règles udev (par exemple /etc/udev/rules.d/49-greaseweazle.rules) la ligne suivante, puis rebranchez l'appareil :":
+        'Tell ModemManager to ignore the device: add the following line to a udev rules file (for example /etc/udev/rules.d/49-greaseweazle.rules), then replug the device:',
+    "Ou, si vous n'utilisez pas de modem : sudo systemctl disable --now ModemManager":
+        'Or, if you do not use a modem: sudo systemctl disable --now ModemManager',
+    "Cette piste contient plus de données qu'une vraie piste de disquette ne peut en contenir, même en supprimant tous les intervalles entre secteurs (« GAP3=0 » dans le message). Souvent, c'est une protection contre la copie que le format DSK ne décrit qu'approximativement, ou une image mal construite. Ce n'est pas un défaut de votre matériel.":
+        'This track holds more data than a real floppy track can hold, even with all gaps between sectors removed (“GAP3=0” in the message). Often this is copy protection that the DSK format only describes approximately, or a badly built image. It is not a fault in your hardware.',
+    "Cherchez une autre version de l'image : de préférence une copie de flux (.scp, .hfe, .ipf) faite à partir de l'original, ou une version du logiciel sans protection.":
+        'Look for another version of the image: ideally a flux copy (.scp, .hfe, .ipf) made from the original, or a version of the software without protection.',
+    "Le numéro de piste du message indique laquelle pose problème : si c'est la seule, le reste de l'image est probablement sain.":
+        'The track number in the message tells which one is the problem: if it is the only one, the rest of the image is probably sound.',
+    "Les secteurs demandés dépassent la longueur d'une piste : profil personnel trop ambitieux (trop de secteurs, débit trop bas), ou image qui ne correspond pas au profil.":
+        'The requested sectors exceed the length of a track: an over-ambitious personal profile (too many sectors, data rate too low), or an image that does not match the profile.',
+    'Vérifiez le profil : nombre de secteurs (secs), taille (bps) et débit (rate : 250 en double densité, 500 en haute densité).':
+        'Check the profile: number of sectors (secs), size (bps) and data rate (rate: 250 for double density, 500 for high density).',
+    'Écrite telle quelle, la piste risque de déborder sur son propre début : la vérification échouera probablement.':
+        'Written as it is, the track may overrun its own start: verification will probably fail.',
+    "Piste {0}, face {1} : trop remplie ({2} % de la longueur d'une piste).":
+        'Track {0}, side {1}: too full ({2} % of a track length).',
 }

@@ -126,6 +126,12 @@ class TestCommandes(unittest.TestCase):
         self.assertTrue(any("Mac" in t for t in fiches))
         self.assertTrue(analyse.diagnostiquer("serial.serialutil.SerialException: ClearCommError failed"))
 
+    def test_fiches_dsk_linux(self):
+        t = lambda x: [f["titre"] for f in analyse.diagnostiquer(x)]
+        self.assertTrue(t("EDSK: Track 39.0 is too long (102640 bits @ GAP3=82; 102640 bits @ GAP3=0)"))
+        self.assertTrue(t("could not open port /dev/ttyACM0: [Errno 16] Device or resource busy"))
+        self.assertTrue(t("T2.0: IBM: WARNING: Track is 103.20% too long"))
+
     def test_face_b_hswap(self):
         # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
         self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")

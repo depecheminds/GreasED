@@ -470,6 +470,10 @@ def traduire(ligne):
     if not s:
         return None
 
+    m = re.match(r"^T(\d+)\.(\d+): IBM: WARNING: Track is ([\d.]+)% too long", s)
+    if m:
+        return (_f("Piste {0}, face {1} : trop remplie ({2} % de la longueur d'une piste).",
+                   m.group(1), m.group(2), langue.nombre(float(m.group(3)), 0)), "alerte")
     m = re.match(r"^Reading (c=\S+) revs=(\d+)", s)
     if m:
         return (_f('Lecture de {0}, {1} rotation(s) par piste.', _spec_fr(m.group(1)), m.group(2)), "info")
@@ -849,7 +853,58 @@ DEPANNAGE = [
             _("Sous Linux : l'utilisateur n'a pas le droit d'ouvrir le port (règle udev non installée)."),
             _("Sous Windows : le port est déjà ouvert par un autre programme."),
         ],
-        "actions": [_("Installez la règle udev indiquée dans le wiki Greaseweazle, ou fermez l'autre programme.")],
+        "actions": [
+            _("Sous Windows : fermez les autres programmes qui utilisent l'appareil (autre interface "
+              "Greaseweazle, terminal série, émulateur), puis débranchez et rebranchez-le."),
+            _("Sous Linux : ajoutez votre utilisateur au groupe « dialout » (sudo usermod -aG dialout $USER), "
+              "puis fermez et rouvrez votre session ; ou installez la règle udev indiquée dans le wiki "
+              "Greaseweazle."),
+        ],
+    },
+    {
+        "motifs": [r"Device or resource busy", r"Errno 16\b"],
+        "titre": _("Port occupé (Linux)"),
+        "causes": [
+            _("Un autre programme tient le port. Sous Linux, c'est souvent ModemManager, qui prend l'appareil "
+              "pour un modem et le teste à chaque branchement, au point parfois de le faire décrocher."),
+            _("Plus rarement, un ancien logiciel KryoFlux installé avec ses propres règles de périphérique."),
+        ],
+        "actions": [
+            _("Demandez à ModemManager d'ignorer l'appareil : ajoutez dans un fichier de règles udev (par "
+              "exemple /etc/udev/rules.d/49-greaseweazle.rules) la ligne suivante, puis rebranchez l'appareil :"),
+            'ATTRS{manufacturer}=="Keir Fraser", ATTRS{product}=="Greaseweazle", ENV{ID_MM_PORT_IGNORE}="1"',
+            _("Ou, si vous n'utilisez pas de modem : sudo systemctl disable --now ModemManager"),
+        ],
+    },
+    {
+        "motifs": [r"EDSK: Track \d+\.\d+ is too long"],
+        "titre": _("Image DSK : une piste ne peut pas être écrite"),
+        "causes": [
+            _("Cette piste contient plus de données qu'une vraie piste de disquette ne peut en contenir, même "
+              "en supprimant tous les intervalles entre secteurs (« GAP3=0 » dans le message). Souvent, c'est "
+              "une protection contre la copie que le format DSK ne décrit qu'approximativement, ou une image "
+              "mal construite. Ce n'est pas un défaut de votre matériel."),
+        ],
+        "actions": [
+            _("Cherchez une autre version de l'image : de préférence une copie de flux (.scp, .hfe, .ipf) "
+              "faite à partir de l'original, ou une version du logiciel sans protection."),
+            _("Le numéro de piste du message indique laquelle pose problème : si c'est la seule, le reste de "
+              "l'image est probablement sain."),
+        ],
+    },
+    {
+        "motifs": [r"IBM: WARNING: Track is [\d.]+% too long"],
+        "titre": _("Piste trop remplie pour le format choisi"),
+        "causes": [
+            _("Les secteurs demandés dépassent la longueur d'une piste : profil personnel trop ambitieux "
+              "(trop de secteurs, débit trop bas), ou image qui ne correspond pas au profil."),
+        ],
+        "actions": [
+            _("Vérifiez le profil : nombre de secteurs (secs), taille (bps) et débit (rate : 250 en double "
+              "densité, 500 en haute densité)."),
+            _("Écrite telle quelle, la piste risque de déborder sur son propre début : la vérification "
+              "échouera probablement."),
+        ],
     },
     {
         "motifs": [r"Macintosh GCR \(0/\d+ sectors\)", r"Macintosh GCR.*Giving up"],
