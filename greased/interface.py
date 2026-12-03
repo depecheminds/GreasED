@@ -8,6 +8,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
+from . import bilan_lecteur
 from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
 from .carte import CarteDisque
@@ -338,6 +339,61 @@ def ouvrir_dossier(dossier):
             subprocess.Popen(["xdg-open", dossier])
     except OSError:
         pass
+
+
+class FenetreBilan(tk.Toplevel):
+    """Compte rendu du bilan : un feu par point, une phrase, et quoi faire si besoin."""
+    COULEURS = {"ok": "#16a34a", "alerte": "#f59e0b", "erreur": "#dc2626", "non_teste": "#94a3b8",
+                "info": "#2563eb"}
+
+    def __init__(self, parent, lecteur, date, points):
+        super().__init__(parent, background=CARTE)
+        self.title(_("Contrôle technique du lecteur"))
+        self.transient(parent)
+        cadre = ttk.Frame(self, padding=16)
+        cadre.pack(fill="both", expand=True)
+        niveau, phrase = bilan_lecteur.synthese(points)
+        tete = tk.Frame(cadre, background=CARTE)
+        tete.pack(fill="x", pady=(0, 10))
+        tk.Label(tete, text="●", fg=self.COULEURS[niveau], bg=CARTE, font=("TkDefaultFont", 30)).pack(side="left")
+        bloc = tk.Frame(tete, background=CARTE)
+        bloc.pack(side="left", fill="x", expand=True, padx=(10, 0))
+        tk.Label(bloc, text=_f("Lecteur {0} — contrôle technique du {1}", lecteur, date), bg=CARTE, fg="#64748b",
+                 anchor="w").pack(fill="x")
+        tk.Label(bloc, text=phrase, bg=CARTE, font=("TkDefaultFont", 12, "bold"), anchor="w", justify="left",
+                 wraplength=460).pack(fill="x")
+        for p in points:
+            ligne = tk.Frame(cadre, background=CARTE)
+            ligne.pack(fill="x", pady=4)
+            tk.Label(ligne, text="●", fg=self.COULEURS[p["niveau"]], bg=CARTE,
+                     font=("TkDefaultFont", 14)).pack(side="left", anchor="n")
+            texte = tk.Frame(ligne, background=CARTE)
+            texte.pack(side="left", fill="x", expand=True, padx=(8, 0))
+            tk.Label(texte, text=p["titre"], bg=CARTE, font=("TkDefaultFont", 10, "bold"), anchor="w").pack(fill="x")
+            tk.Label(texte, text=p["resume"], bg=CARTE, anchor="w", justify="left", wraplength=460).pack(fill="x")
+            if p["conseil"]:
+                tk.Label(texte, text="→ " + p["conseil"], bg=CARTE, fg="#475569", anchor="w", justify="left",
+                         wraplength=460).pack(fill="x")
+        tk.Label(cadre, text=_("Vert : bon. Orange : à surveiller. Rouge : problème. Gris : non testé. "
+                               "Bleu : information. Ce sont des indices, pas un diagnostic certain."),
+                 bg=CARTE, fg="#64748b", anchor="w", justify="left", wraplength=500).pack(fill="x", pady=(10, 0))
+        barre = ttk.Frame(cadre)
+        barre.pack(fill="x", pady=(12, 0))
+        rapport = bilan_lecteur.texte_rapport(points, lecteur, date)
+
+        def copier():
+            self.clipboard_clear()
+            self.clipboard_append(rapport)
+            b_copier.configure(text=_("Copié ✔"))
+        ttk.Button(barre, text=_("Fermer"), command=self.destroy).pack(side="right", padx=(6, 0))
+        b_copier = ttk.Button(barre, text=_("Copier le compte rendu"), command=copier)
+        b_copier.pack(side="right")
+        self.bind("<Escape>", lambda e: self.destroy())
+        self.update_idletasks()
+        x = parent.winfo_rootx() + max((parent.winfo_width() - self.winfo_width()) // 2, 0)
+        y = parent.winfo_rooty() + max((parent.winfo_height() - self.winfo_height()) // 4, 0)
+        self.geometry(f"+{x}+{y}")
+        self.grab_set()
 
 
 class Dialogue(tk.Toplevel):
@@ -777,6 +833,8 @@ class Application:
                     info_l[k] = self.lecteurs[code][k]
         if etat == "disquette" and "protegee" in self.lecteurs.get(code, {}):
             info_l["protegee"] = self.lecteurs[code]["protegee"]
+        if "bilan" in self.lecteurs.get(code, {}):
+            info_l["bilan"] = self.lecteurs[code]["bilan"]
         self.lecteurs[code] = info_l
         self.config["lecteurs"] = self.lecteurs
         execution.enregistrer_config(self.config)
@@ -841,6 +899,12 @@ class Application:
                 w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self.utiliser_lecteur, c))
             if l["etat"] == "disquette":
                 self._ligne_protection(col, code, l.get("protegee"), fond)
+            if l.get("bilan"):
+                b = l["bilan"]
+                coul = FenetreBilan.COULEURS.get(b["niveau"], "#94a3b8")
+                etat_b = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b["niveau"], _("problème"))
+                tk.Label(col, text="● " + _f("Contrôle technique : {0} ({1})", etat_b, b["date"]), fg=coul, bg=fond,
+                         font=(self.police, 8), anchor="w").pack(fill="x")
         tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg="#64748b",
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
 
@@ -2605,6 +2669,10 @@ class Application:
                     "utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre "
                     "les essais.")).grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 6))
         outils = [
+            (_("✚  Contrôle technique du lecteur"), self.bilan_lecteur,
+             _("Avec une disquette, sans rien écrire, environ une minute. Vérifie tout à la suite : le lecteur "
+               "répond, la vitesse et sa régularité, le déplacement de la tête, les deux têtes de lecture et "
+               "la protection. Résultat en vert, orange ou rouge, avec quoi faire en clair.")),
             (_("⟳  Exercer la tête"), lambda: self.exercer_tete(self.t_drive.get()),
              _("Sans disquette. Dix demandes lentes de retour en piste 0. À utiliser quand la vérification "
              "signale « tête de lecture » en échec : aide à dégripper, et permet de voir ou d'entendre si "
@@ -2631,7 +2699,8 @@ class Application:
              "muette signale une tête encrassée ou défectueuse.")),
         ]
         for n, (texte, cmd, aide) in enumerate(outils, 1):
-            b = ttk.Button(c, text=texte, command=cmd, width=30)
+            b = ttk.Button(c, text=texte, command=cmd, width=30,
+                           style="Primaire.TButton" if cmd == self.bilan_lecteur else "TButton")
             b.grid(row=n, column=0, sticky="nw", pady=4, padx=(0, 12))
             self.boutons_action.append(b)
             e = explication(c, aide)
@@ -2788,6 +2857,117 @@ class Application:
             Dialogue(self.racine, titre, texte + _("\n\nC'est une piste, pas un diagnostic certain : le test "
                      "compare la force du signal, sans décoder les secteurs."), hauteur=14)
         self._lire_surface(_("Disquette ou lecteur ? (1/2 : disquette à tester)"), temoin)
+
+    # -- Bilan complet du lecteur ------------------------------------------------------------
+    def bilan_lecteur(self):
+        """Toutes les vérifications sans écriture, à la suite, puis un compte rendu en couleurs."""
+        if not self._gw_pret():
+            return
+        lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
+        if not question(self.racine, _("Contrôle technique du lecteur"),
+                        _f("GreasED va vérifier le lecteur {0} en cinq étapes, sans rien écrire sur la disquette "
+                           "(environ une minute) :\n\n"
+                           "  1. le lecteur répond-il ?\n"
+                           "  2. la vitesse de rotation et sa régularité ;\n"
+                           "  3. le déplacement de la tête, du bord au centre ;\n"
+                           "  4. les deux têtes de lecture ;\n"
+                           "  5. la protection de la disquette.\n\n"
+                           "Insérez une disquette qui contient des données, de préférence double face (n'importe "
+                           "laquelle : rien n'est écrit). Le résultat s'affiche en vert, orange ou rouge.",
+                           lecteur), oui=_("Commencer")):
+            return
+        self._bilan = {"lecteur": lecteur, "fin": fin, "points": []}
+        self._silencieux = self._recherche_active = True
+        self._afficher_details(True)
+        self.carte.mode_test(fin, (0,), _("Contrôle technique"))
+        self.journaliser(_f("Contrôle technique du lecteur {0}.", lecteur), "titre")
+        self.carte.test["piste"] = 10.0
+        self._aller_tete(0)
+        self.executer(commandes.seek(self.prefixe, lecteur, 0, self.var_device.get()),
+                      _("Contrôle 1/5 : le lecteur répond-il ?"), apres=self._bilan_reponse)
+
+    def _bilan_ajouter(self, p):
+        self._bilan["points"].append(p)
+        self.journaliser(f"{p['titre']} : {p['resume']}",
+                         {"ok": "ok", "alerte": "alerte", "erreur": "erreur"}.get(p["niveau"], "info"))
+
+    def _bilan_reponse(self, code, sortie):
+        if self._dernier_arret:
+            return self._bilan_fin(arrete=True)
+        ok = code == 0 and not analyse.echec_detecte(sortie)
+        self.carte.resultat_tete(ok)
+        self._bilan_ajouter(bilan_lecteur.point_reponse(ok, sortie))
+        if not ok:
+            for cle, titre in (("vitesse", _("Vitesse de rotation")), ("course", _("Déplacement de la tête")),
+                               ("tetes", _("Têtes de lecture")), ("protection", _("Protection de la disquette"))):
+                self._bilan["points"].append(bilan_lecteur.non_teste(cle, titre, _("Non testé : le lecteur ne répond pas.")))
+            return self._bilan_fin()
+        b = self._bilan
+        self.executer(commandes.rpm(self.prefixe, b["lecteur"], 10, self.var_device.get()),
+                      _("Contrôle 2/5 : vitesse de rotation"), apres=self._bilan_vitesse)
+
+    def _bilan_vitesse(self, code, sortie):
+        if self._dernier_arret:
+            return self._bilan_fin(arrete=True)
+        p = bilan_lecteur.point_vitesse(sortie)
+        self._bilan_ajouter(p)
+        self._bilan["tourne"] = p["niveau"] != "erreur"
+        b = self._bilan
+        self._aller_tete(b["fin"])
+        self.executer(commandes.seek(self.prefixe, b["lecteur"], b["fin"], self.var_device.get()),
+                      _("Contrôle 3/5 : déplacement de la tête (aller)"), apres=self._bilan_aller)
+
+    def _bilan_aller(self, code, sortie):
+        if self._dernier_arret:
+            return self._bilan_fin(arrete=True)
+        b = self._bilan
+        b["aller"] = code == 0 and not analyse.echec_detecte(sortie)
+        self._aller_tete(0)
+        self.executer(commandes.seek(self.prefixe, b["lecteur"], 0, self.var_device.get()),
+                      _("Contrôle 3/5 : déplacement de la tête (retour)"), apres=self._bilan_retour)
+
+    def _bilan_retour(self, code, sortie):
+        if self._dernier_arret:
+            return self._bilan_fin(arrete=True)
+        b = self._bilan
+        ok = b["aller"] and code == 0 and not analyse.echec_detecte(sortie)
+        self.carte.resultat_tete(ok)
+        self._bilan_ajouter(bilan_lecteur.point_course(ok))
+        if not b.get("tourne"):
+            self._bilan["points"].append(bilan_lecteur.non_teste(
+                "tetes", _("Têtes de lecture"), _("Non testé : le disque ne tourne pas (disquette insérée ?).")))
+            return self._bilan_protection()
+        self._lire_surface(_("Contrôle 4/5 : têtes de lecture"), self._bilan_tetes)
+
+    def _bilan_tetes(self, sortie):
+        self._bilan_ajouter(bilan_lecteur.point_tetes(sortie))
+        self._bilan_protection()
+
+    def _bilan_protection(self):
+        b = self._bilan
+        self.executer(commandes.broche(self.prefixe, b["lecteur"], 28, self.var_device.get()),
+                      _("Contrôle 5/5 : protection de la disquette"),
+                      apres=lambda c, s_: (self._bilan_ajouter(bilan_lecteur.point_protection(s_)), self._bilan_fin()))
+
+    def _bilan_fin(self, arrete=False):
+        import datetime
+        self.carte.fin_test()
+        self._silencieux = self._recherche_active = False
+        if arrete:
+            self.journaliser(_("Contrôle technique interrompu."), "alerte")
+            return
+        b = self._bilan
+        date = datetime.date.today().strftime("%d/%m/%Y")
+        niveau, phrase = bilan_lecteur.synthese(b["points"])
+        self.var_statut.set(_("Contrôle technique : ") + phrase)
+        self.journaliser(_("Contrôle technique : ") + phrase, {"ok": "ok", "alerte": "alerte"}.get(niveau, "erreur"))
+        l = self.lecteurs.get(b["lecteur"])
+        if l is not None:
+            l["bilan"] = {"niveau": niveau, "date": date}
+            self.config["lecteurs"] = self.lecteurs
+            execution.enregistrer_config(self.config)
+            self._afficher_lecteurs()
+        FenetreBilan(self.racine, b["lecteur"], date, b["points"])
 
     # -- Trouver mon lecteur ---------------------------------------------------------------
     ADRESSES = ["A", "B", "0", "1", "2", "3"]

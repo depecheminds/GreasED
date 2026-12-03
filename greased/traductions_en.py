@@ -3053,4 +3053,110 @@ EN = {
         'Possible causes: dirty or worn head, single-sided disk, or damaged side.',
     "Point jaune : le trou d'index passe devant le capteur, une fois par tour mesuré.":
         'Yellow dot: the index hole passes the sensor, once per measured revolution.',
+    'Contrôle technique du lecteur':
+        'Drive check-up',
+    'Contrôle technique':
+        'Check-up',
+    'Contrôle technique du lecteur {0}.':
+        'Check-up of drive {0}.',
+    'Contrôle 1/5 : le lecteur répond-il ?':
+        'Check-up 1/5: does the drive respond?',
+    'Contrôle 2/5 : vitesse de rotation':
+        'Check-up 2/5: rotation speed',
+    'Contrôle 3/5 : déplacement de la tête (aller)':
+        'Check-up 3/5: head movement (out)',
+    'Contrôle 3/5 : déplacement de la tête (retour)':
+        'Check-up 3/5: head movement (back)',
+    'Contrôle 4/5 : têtes de lecture':
+        'Check-up 4/5: read heads',
+    'Contrôle 5/5 : protection de la disquette':
+        'Check-up 5/5: disk write protection',
+    'Copier le compte rendu':
+        'Copy the report',
+    '✚  Contrôle technique du lecteur':
+        '✚  Drive check-up',
+    'Avec une disquette, sans rien écrire, environ une minute. Vérifie tout à la suite : le lecteur répond, la vitesse et sa régularité, le déplacement de la tête, les deux têtes de lecture et la protection. Résultat en vert, orange ou rouge, avec quoi faire en clair.':
+        'With a disk, without writing anything, about one minute. Checks everything in a row: the drive responds, the speed and its steadiness, the head movement, both read heads and the write protection. Result in green, orange or red, with plain advice on what to do.',
+    "GreasED va vérifier le lecteur {0} en cinq étapes, sans rien écrire sur la disquette (environ une minute) :\n\n  1. le lecteur répond-il ?\n  2. la vitesse de rotation et sa régularité ;\n  3. le déplacement de la tête, du bord au centre ;\n  4. les deux têtes de lecture ;\n  5. la protection de la disquette.\n\nInsérez une disquette qui contient des données, de préférence double face (n'importe laquelle : rien n'est écrit). Le résultat s'affiche en vert, orange ou rouge.":
+        "GreasED will check drive {0} in five steps, without writing anything to the disk (about one minute):\n\n  1. does the drive respond?\n  2. the rotation speed and its steadiness;\n  3. the head movement, from the edge to the centre;\n  4. both read heads;\n  5. the disk's write protection.\n\nInsert a disk that holds data, ideally double-sided (any disk: nothing is written). The result is shown in green, orange or red.",
+    'Contrôle technique interrompu.':
+        'Check-up interrupted.',
+    'Contrôle technique : ':
+        'Check-up: ',
+    'Copié ✔':
+        'Copied ✔',
+    'problème':
+        'problem',
+    'Vitesse de rotation':
+        'Rotation speed',
+    'Déplacement de la tête':
+        'Head movement',
+    'Têtes de lecture':
+        'Read heads',
+    'Protection de la disquette':
+        'Disk write protection',
+    'Non testé : le disque ne tourne pas (disquette insérée ?).':
+        'Not tested: the disk does not spin (disk inserted?).',
+    'Lecteur {0} — contrôle technique du {1}':
+        'Drive {0} — check-up of {1}',
+    'Vert : bon. Orange : à surveiller. Rouge : problème. Gris : non testé. Bleu : information. Ce sont des indices, pas un diagnostic certain.':
+        'Green: good. Orange: to keep an eye on. Red: problem. Grey: not tested. Blue: information. These are clues, not a certain diagnosis.',
+    'Non testé : le lecteur ne répond pas.':
+        'Not tested: the drive does not respond.',
+    'bon état':
+        'good condition',
+    'à surveiller':
+        'to keep an eye on',
+    'Contrôle technique : {0} ({1})':
+        'Check-up: {0} ({1})',
+    'Le lecteur répond':
+        'The drive responds',
+    '{0} tours par minute (attendu : {1}), régularité {2}.':
+        '{0} rpm (expected: {1}), steadiness {2}.',
+    'Le lecteur ne répond pas, ou sa tête ne retrouve pas la piste 0.':
+        'The drive does not respond, or its head cannot find track 0.',
+    "Vérifiez l'alimentation et le sens de la nappe, puis lancez « Trouver mon lecteur ». Si la tête est grippée, « Exercer la tête » peut aider.":
+        'Check the power supply and the ribbon cable orientation, then run “Find my drive”. If the head is stuck, “Exercise the head” may help.',
+    'Essayez une autre disquette : une disquette qui frotte freine le disque. Si le défaut persiste, le moteur ou la courroie du lecteur est à réviser.':
+        "Try another disk: a disk that rubs slows the spindle down. If the fault persists, the drive's motor or belt needs servicing.",
+    "La tête n'a pas pu faire l'aller-retour complet.":
+        'The head could not complete the round trip.',
+    'Lancez « Balayer toute la course » en écoutant le lecteur : un à-coup signale un point dur. Nettoyez et graissez légèrement les rails de la tête.':
+        'Run “Sweep the full travel” while listening to the drive: a jolt reveals a stiff spot. Clean and lightly grease the head rails.',
+    "Nettoyez les têtes (coton-tige et alcool isopropylique) et refaites le contrôle avec une disquette double face bien remplie. « Disquette ou lecteur ? » aide à savoir si c'est la disquette qui est en cause.":
+        'Clean the heads (cotton swab and isopropyl alcohol) and run the check-up again with a full double-sided disk. “Disk or drive?” helps tell whether the disk is at fault.',
+    'La disquette insérée est protégée en écriture (normal pour un original).':
+        'The inserted disk is write-protected (normal for an original).',
+    'Votre lecteur est en bon état. Il est prêt pour lire et écrire des disquettes.':
+        'Your drive is in good condition. It is ready to read and write disks.',
+    'Contrôle technique du lecteur {0} — {1}':
+        'Drive check-up {0} — {1}',
+    'Ces résultats sont des indices, pas un diagnostic certain.':
+        'These results are clues, not a certain diagnosis.',
+    'Le lecteur obéit aux ordres et sa tête retrouve la piste 0.':
+        'The drive follows commands and its head finds track 0.',
+    "Le disque ne tourne pas, ou sa rotation n'est pas détectée.":
+        'The disk does not spin, or its rotation is not detected.',
+    'Vérifiez qu\'une disquette est bien insérée. Sur un 5¼", vérifiez aussi l\'alimentation 12 V et la courroie.':
+        'Check that a disk is properly inserted. On a 5¼", also check the 12 V supply and the belt.',
+    'excellente':
+        'excellent',
+    'La tête parcourt toute la disquette, du bord au centre, et revient.':
+        'The head travels across the whole disk, from the edge to the centre, and back.',
+    "Votre appareil n'a pas indiqué l'état de la protection (firmware ancien ?).":
+        'Your device did not report the protection state (old firmware?).',
+    'Écriture autorisée sur la disquette insérée.':
+        'Writing allowed on the inserted disk.',
+    'Le lecteur a un problème : voir les points en rouge ci-dessous.':
+        'The drive has a problem: see the red items below.',
+    'Le lecteur fonctionne, mais un point est à surveiller.':
+        'The drive works, but one item needs watching.',
+    "Le contrôle n'a pas pu être fait en entier : voir les points en gris.":
+        'The check-up could not be completed: see the grey items.',
+    'moyenne':
+        'average',
+    'mauvaise':
+        'poor',
+    'Elles captent bien le signal, du bord au centre.':
+        'They pick up the signal well, from the edge to the centre.',
 }

@@ -1,0 +1,111 @@
+"""« Contrôle technique » d'un lecteur : bilan complet, rédigé pour un débutant.
+
+Chaque étape donne un « point » : un feu (vert, orange, rouge), une phrase qui dit ce qui a été
+vérifié et, si besoin, quoi faire. Ce module ne lance rien : il interprète les sorties de gw que
+l'interface lui transmet, ce qui le rend testable sans matériel.
+"""
+from . import analyse
+from .langue import _, _f, nombre
+
+OK, ALERTE, ERREUR, NON_TESTE, INFO = "ok", "alerte", "erreur", "non_teste", "info"
+GRAVITE = {OK: 0, INFO: 0, NON_TESTE: 1, ALERTE: 2, ERREUR: 3}
+
+
+def point(cle, titre, niveau, resume, conseil=""):
+    return {"cle": cle, "titre": titre, "niveau": niveau, "resume": resume, "conseil": conseil}
+
+
+def point_reponse(reussi, sortie):
+    titre = _("Le lecteur répond")
+    if reussi:
+        return point("reponse", titre, OK, _("Le lecteur obéit aux ordres et sa tête retrouve la piste 0."))
+    return point("reponse", titre, ERREUR,
+                 _("Le lecteur ne répond pas, ou sa tête ne retrouve pas la piste 0."),
+                 _("Vérifiez l'alimentation et le sens de la nappe, puis lancez « Trouver mon lecteur ». "
+                   "Si la tête est grippée, « Exercer la tête » peut aider."))
+
+
+def point_vitesse(sortie):
+    titre = _("Vitesse de rotation")
+    if "No Index" in sortie or not analyse.stabilite_vitesse(sortie):
+        return point("vitesse", titre, ERREUR, _("Le disque ne tourne pas, ou sa rotation n'est pas détectée."),
+                     _("Vérifiez qu'une disquette est bien insérée. Sur un 5¼\", vérifiez aussi l'alimentation "
+                       "12 V et la courroie."))
+    mediane = analyse.vitesse_mediane(sortie)
+    lent, rapide, ecart = analyse.stabilite_vitesse(sortie)
+    attendue = 360 if mediane >= 330 else 300
+    derive = abs(mediane - attendue) / attendue * 100
+    niveau = OK
+    if derive > 3 or ecart > 1.5:
+        niveau = ERREUR
+    elif derive > 1.5 or ecart > 0.5:
+        niveau = ALERTE
+    resume = _f("{0} tours par minute (attendu : {1}), régularité {2}.", nombre(mediane, 1), attendue,
+                _("excellente") if ecart <= 0.5 else _("moyenne") if ecart <= 1.5 else _("mauvaise"))
+    conseil = ""
+    if niveau != OK:
+        conseil = _("Essayez une autre disquette : une disquette qui frotte freine le disque. Si le défaut "
+                    "persiste, le moteur ou la courroie du lecteur est à réviser.")
+    return point("vitesse", titre, niveau, resume, conseil)
+
+
+def point_course(reussi):
+    titre = _("Déplacement de la tête")
+    if reussi:
+        return point("course", titre, OK, _("La tête parcourt toute la disquette, du bord au centre, et revient."))
+    return point("course", titre, ERREUR, _("La tête n'a pas pu faire l'aller-retour complet."),
+                 _("Lancez « Balayer toute la course » en écoutant le lecteur : un à-coup signale un point dur. "
+                   "Nettoyez et graissez légèrement les rails de la tête."))
+
+
+def point_tetes(sortie):
+    titre = _("Têtes de lecture")
+    niveau, texte = analyse.verdict_surface(sortie)
+    premiere = texte.split("\n", 1)[0].lstrip("✔⚠✖ ").strip()
+    if niveau == "ok":
+        return point("tetes", titre, OK, premiere + " " + _("Elles captent bien le signal, du bord au centre."))
+    return point("tetes", titre, ALERTE if niveau == "alerte" else ERREUR, premiere,
+                 _("Nettoyez les têtes (coton-tige et alcool isopropylique) et refaites le contrôle avec une "
+                   "disquette double face bien remplie. « Disquette ou lecteur ? » aide à savoir si c'est la "
+                   "disquette qui est en cause."))
+
+
+def point_protection(sortie):
+    titre = _("Protection de la disquette")
+    haut = analyse.niveau_broche(sortie)
+    if haut is None:
+        return point("protection", titre, NON_TESTE,
+                     _("Votre appareil n'a pas indiqué l'état de la protection (firmware ancien ?)."))
+    if haut:
+        return point("protection", titre, INFO, _("Écriture autorisée sur la disquette insérée."))
+    return point("protection", titre, INFO,
+                 _("La disquette insérée est protégée en écriture (normal pour un original)."))
+
+
+def non_teste(cle, titre, raison):
+    return point(cle, titre, NON_TESTE, raison)
+
+
+def synthese(points):
+    """(niveau global, phrase de conclusion)."""
+    pire = max((p["niveau"] for p in points), key=lambda n: GRAVITE[n], default=OK)
+    if pire == ERREUR:
+        return ERREUR, _("Le lecteur a un problème : voir les points en rouge ci-dessous.")
+    if pire == ALERTE:
+        return ALERTE, _("Le lecteur fonctionne, mais un point est à surveiller.")
+    if pire == NON_TESTE:
+        return ALERTE, _("Le contrôle n'a pas pu être fait en entier : voir les points en gris.")
+    return OK, _("Votre lecteur est en bon état. Il est prêt pour lire et écrire des disquettes.")
+
+
+def texte_rapport(points, lecteur, date):
+    """Compte rendu en texte, à copier ou à joindre à un signalement."""
+    marque = {OK: "[OK]", ALERTE: "[À SURVEILLER]", ERREUR: "[PROBLÈME]", NON_TESTE: "[NON TESTÉ]", INFO: "[INFO]"}
+    niveau, phrase = synthese(points)
+    lignes = [_f("Contrôle technique du lecteur {0} — {1}", lecteur, date), marque[niveau] + " " + phrase, ""]
+    for p in points:
+        lignes.append(f"{marque[p['niveau']]} {p['titre']} : {p['resume']}")
+        if p["conseil"]:
+            lignes.append("    → " + p["conseil"])
+    lignes += ["", _("Ces résultats sont des indices, pas un diagnostic certain.")]
+    return "\n".join(lignes)

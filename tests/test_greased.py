@@ -98,6 +98,24 @@ class TestCommandes(unittest.TestCase):
         titres = [f["titre"] for f in analyse.diagnostiquer("No tracks verified (Reason: Verify unavailable)")]
         self.assertEqual(len(titres), 1)
 
+    def test_controle_technique(self):
+        from greased import bilan_lecteur as bl
+        rpm = "\n".join(f"Rate: {v} rpm ; Period: 200.0 ms" for v in (300.1, 300.2, 300.1)) + \
+              "\nMedian:   Rate: 300.100 rpm ; Period: 199.9 ms"
+        self.assertEqual(bl.point_vitesse(rpm)["niveau"], "ok")
+        lent = rpm.replace("300.", "289.")
+        self.assertEqual(bl.point_vitesse(lent)["niveau"], "erreur")          # près de 4 % trop lent
+        self.assertEqual(bl.point_vitesse("Command Failed: GetFluxStatus: No Index")["niveau"], "erreur")
+        bon = "\n".join(f"T{c}.{h}: Raw Flux (50000 flux in 200.00ms)" for c in (0, 40, 79) for h in (0, 1))
+        pts = [bl.point_reponse(True, ""), bl.point_vitesse(rpm), bl.point_course(True), bl.point_tetes(bon),
+               bl.point_protection("Pin 28 is High (5v)")]
+        self.assertEqual(bl.synthese(pts)[0], "ok")
+        pts[3] = bl.point_tetes(bon.replace("T0.1: Raw Flux (50000", "T0.1: Raw Flux (3000")
+                                   .replace("T40.1: Raw Flux (50000", "T40.1: Raw Flux (3000")
+                                   .replace("T79.1: Raw Flux (50000", "T79.1: Raw Flux (3000"))
+        self.assertEqual(bl.synthese(pts)[0], "erreur")
+        self.assertIn("[PROBLÈME]", bl.texte_rapport(pts, "A", "03/12/2026"))
+
     def test_face_b_hswap(self):
         # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
         self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")
@@ -604,7 +622,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
