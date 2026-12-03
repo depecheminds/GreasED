@@ -84,9 +84,20 @@ class SchemaNappe(tk.Canvas):
                     GRIS, "w")
         self._texte(52, 282, _("et sur le lecteur (souvent repérée par « 1 » ou par un petit triangle)."), 8, False,
                     GRIS, "w")
-        self._texte(14, 306, _("Câble droit (sans torsade) ou lecteur Amiga / Mac : choisissez « 0 » ou « 1 »"),
+        self._texte(14, 306, _("Câble droit (sans torsade) : un lecteur de PC répond en B. Lecteur d'Amiga, d'Atari"),
                     8, False, GRIS, "w")
-        self._texte(14, 322, _("au lieu de A / B."), 8, False, GRIS, "w")
+        self._texte(14, 322, _("ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Trouver mon lecteur »."),
+                    8, False, GRIS, "w")
+
+
+def ORDRE_BRANCHEMENT():
+    """Ordre conseillé par la documentation officielle (V4) pour ne rien abîmer."""
+    return _("Ordre de branchement, pour ne rien abîmer :\n"
+             "  1. nappe entre l'appareil et le lecteur ;\n"
+             "  2. câble USB vers l'ordinateur ;\n"
+             "  3. alimentation du lecteur, s'il en a une à part.\n"
+             "Pour débrancher, faites l'inverse. Si l'appareil décroche quand le disque démarre, "
+             "alimentez le lecteur à part (5 V, et 12 V pour un 5¼\").")
 
 
 def fenetre_schema(parent, lecteur_actif=None):
@@ -97,6 +108,8 @@ def fenetre_schema(parent, lecteur_actif=None):
     tk.Label(f, text=_("Comment brancher un lecteur sur une nappe PC à torsade"), bg="#ffffff",
              fg=ENCRE, font=("TkDefaultFont", 12, "bold")).pack(anchor="w", padx=16, pady=(14, 4))
     SchemaNappe(f, lecteur_actif=lecteur_actif).pack(padx=16, pady=(0, 8))
+    tk.Label(f, text=ORDRE_BRANCHEMENT(), bg="#ffffff", fg=ENCRE, justify="left", anchor="w",
+             wraplength=560).pack(fill="x", padx=16, pady=(0, 8))
     tk.Button(f, text=_("Fermer"), command=f.destroy).pack(anchor="e", padx=16, pady=(0, 14))
     f.bind("<Escape>", lambda e: f.destroy())
     return f

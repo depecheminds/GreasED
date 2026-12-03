@@ -116,6 +116,16 @@ class TestCommandes(unittest.TestCase):
         self.assertEqual(bl.synthese(pts)[0], "erreur")
         self.assertIn("[PROBLÈME]", bl.texte_rapport(pts, "A", "03/12/2026"))
 
+    def test_surveillance_signal(self):
+        sv = analyse.SurveillanceSignal()
+        alertes = [sv.ligne(f"T{c}.0: Raw Flux ({50000 if c < 10 else 5000} flux in 200.00ms)") for c in range(30)]
+        self.assertEqual(sum(1 for a in alertes if a), 1)               # une seule alerte
+        sv = analyse.SurveillanceSignal()
+        self.assertFalse(any(sv.ligne(f"T{c}.0: Raw Flux (50000 flux in 200.00ms)") for c in range(30)))
+        fiches = [f["titre"] for f in analyse.diagnostiquer("T0.0: Macintosh GCR (0/12 sectors) from Raw Flux")]
+        self.assertTrue(any("Mac" in t for t in fiches))
+        self.assertTrue(analyse.diagnostiquer("serial.serialutil.SerialException: ClearCommError failed"))
+
     def test_face_b_hswap(self):
         # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
         self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")

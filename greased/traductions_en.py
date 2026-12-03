@@ -325,8 +325,6 @@ EN = {
         'Create a read report (.txt)',
     'Cylindres :':
         'Cylinders:',
-    'Câble droit (sans torsade) ou lecteur Amiga / Mac : choisissez « 0 » ou « 1 »':
-        'Straight cable (no twist) or Amiga / Mac drive: choose “0” or “1”',
     "D'abord, le plus simple : débranchez le câble USB du Greaseweazle et l'alimentation du lecteur, attendez cinq secondes, rebranchez (alimentation puis USB) et relancez la vérification. Après des manipulations ou un changement de lecteur, cela suffit souvent.":
         "First, the simplest thing: unplug the Greaseweazle's USB cable and the drive's power, wait five seconds, plug them back in (power, then USB) and run the check again. After handling the hardware or changing drives, this is often enough.",
     "D'origine (rétablie par « Réinitialiser »)":
@@ -1123,8 +1121,6 @@ EN = {
         'Check that the drive matches the disk type (3½" or 5¼").',
     "Windows : ouvrez le Gestionnaire de périphériques ; l'appareil doit apparaître dans « Ports (COM et LPT) ».":
         'Windows: open Device Manager; the device should appear under “Ports (COM & LPT)”.',
-    'au lieu de A / B.':
-        'instead of A / B.',
     'au milieu de la nappe,\navant la torsade':
         'in the middle of the ribbon,\nbefore the twist',
     'aucun (celui de l’image ou par défaut)':
@@ -3159,4 +3155,36 @@ EN = {
         'poor',
     'Elles captent bien le signal, du bord au centre.':
         'They pick up the signal well, from the edge to the centre.',
+    'Conseil : ouvrez le volet (ou regardez par la fenêtre de la pochette) avant de lire. Des taches ou un voile blanchâtre signalent de la moisissure : ne lisez pas cette disquette telle quelle, elle encrasserait la tête et pourrait contaminer les suivantes.':
+        'Tip: open the shutter (or look through the jacket window) before reading. Spots or a whitish haze indicate mould: do not read this disk as it is, it would clog the head and could contaminate the next disks.',
+    "Écrire un format 40 pistes avec un lecteur 1,2 Mo : sa tête trace une piste plus étroite que celle d'un lecteur 360 Ko. Pour qu'un vrai lecteur 360 Ko relise bien la disquette, prenez une disquette neuve ou effacée en profondeur (effaceur ou aimant puissant) : sur une disquette déjà écrite par un lecteur 360 Ko, les bords de l'ancienne piste restent et gênent la lecture.":
+        'Writing a 40-track format with a 1.2 MB drive: its head writes a narrower track than a 360 KB drive. For a real 360 KB drive to read the disk well, use a new or bulk-erased disk (degausser or strong magnet): on a disk already written by a 360 KB drive, the edges of the old track remain and disturb reading.',
+    "Appareil perdu pendant l'opération":
+        'Device lost during the operation',
+    'Disquette Mac 400/800 Ko illisible':
+        'Unreadable Mac 400/800 KB disk',
+    "Le signal capté s'effondre depuis quelques pistes. Si la disquette est moisie ou perd sa couche magnétique, la tête s'encrasse : arrêtez la lecture, nettoyez la tête, et vérifiez la surface de la disquette avant de continuer. (Si ces pistes sont simplement vierges, par exemple un format 40 pistes lu sur 80, ignorez ce message.)":
+        'The signal has been collapsing for a few tracks. If the disk is mouldy or shedding its magnetic coating, the head gets clogged: stop reading, clean the head, and check the disk surface before continuing. (If these tracks are simply blank, for example a 40-track format read as 80, ignore this message.)',
+    "Le lecteur a tiré trop de courant en démarrant : le port USB a décroché et l'appareil a redémarré. Cause fréquente quand le lecteur est alimenté par l'USB.":
+        'The drive drew too much current when starting: the USB port dropped out and the device restarted. A common cause when the drive is powered from USB.',
+    'Câble USB fatigué, concentrateur (hub), ou port USB peu puissant (façade du PC, portable).':
+        'Worn USB cable, a hub, or a weak USB port (PC front panel, laptop).',
+    'Alimentez le lecteur par une alimentation externe (5 V, et 12 V pour un 5¼").':
+        'Power the drive from an external supply (5 V, and 12 V for a 5¼").',
+    "Branchez l'appareil directement sur un port USB à l'arrière du PC, sans concentrateur ; essayez un autre câble ou un autre port.":
+        'Plug the device directly into a USB port at the back of the PC, without a hub; try another cable or port.',
+    "Puis cliquez sur « Détecter l'appareil » et relancez l'opération.":
+        'Then click “Detect the device” and run the operation again.',
+    "Les disquettes Mac 400/800 Ko utilisent un codage particulier (GCR) que certains lecteurs de PC lisent mal : rien n'est forcément abîmé. C'est un problème connu, qui dépend du modèle de lecteur.":
+        'Mac 400/800 KB disks use a particular encoding (GCR) that some PC drives read poorly: nothing is necessarily damaged. This is a known issue that depends on the drive model.',
+    'Essayez un autre lecteur 3½". Le Sony MPF920 est souvent cité comme lisant bien les disquettes Mac.':
+        'Try another 3½" drive. The Sony MPF920 is often mentioned as reading Mac disks well.',
+    "Gardez l'image de flux (.scp) : elle pourra être décodée plus tard avec un meilleur lecteur ou un autre logiciel.":
+        'Keep the flux image (.scp): it can be decoded later with a better drive or other software.',
+    'Ordre de branchement, pour ne rien abîmer :\n  1. nappe entre l\'appareil et le lecteur ;\n  2. câble USB vers l\'ordinateur ;\n  3. alimentation du lecteur, s\'il en a une à part.\nPour débrancher, faites l\'inverse. Si l\'appareil décroche quand le disque démarre, alimentez le lecteur à part (5 V, et 12 V pour un 5¼").':
+        'Connection order, so nothing gets damaged:\n  1. ribbon cable between the device and the drive;\n  2. USB cable to the computer;\n  3. the drive\'s power supply, if it has a separate one.\nTo disconnect, do the reverse. If the device drops out when the disk spins up, power the drive separately (5 V, and 12 V for a 5¼").',
+    "Câble droit (sans torsade) : un lecteur de PC répond en B. Lecteur d'Amiga, d'Atari":
+        'Straight cable (no twist): a PC drive responds as B. Amiga or Atari drive,',
+    'ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Trouver mon lecteur ».':
+        'or one set to DS0: choose “0”. If unsure: “Find my drive”.',
 }

@@ -349,6 +349,32 @@ def verdict_surface(sortie):
     return niveau, "\n".join(lignes)
 
 
+class SurveillanceSignal:
+    """Pendant une lecture : le signal capté s'effondre-t-il au fil des pistes ? (tête qui
+    s'encrasse sur une disquette moisie ou qui perd son oxyde). Une seule alerte par lecture."""
+
+    def __init__(self):
+        self.valeurs, self.alerte = [], False
+
+    def ligne(self, ligne):
+        m = re.search(r"^T\d+\.\d+:.*?\((\d+) flux in ([\d.]+)ms\)", ligne.strip())
+        if not m or self.alerte or float(m.group(2)) <= 0:
+            return None
+        self.valeurs.append(int(m.group(1)) / float(m.group(2)))
+        v = self.valeurs
+        if len(v) < 16:
+            return None
+        debut = sum(sorted(v[:8])[2:]) / 6          # sans les deux plus faibles (pistes vierges)
+        recent = sum(v[-10:]) / 10
+        if debut >= 150 and recent < 0.25 * debut:
+            self.alerte = True
+            return _("Le signal capté s'effondre depuis quelques pistes. Si la disquette est moisie ou perd "
+                     "sa couche magnétique, la tête s'encrasse : arrêtez la lecture, nettoyez la tête, et "
+                     "vérifiez la surface de la disquette avant de continuer. (Si ces pistes sont simplement "
+                     "vierges, par exemple un format 40 pistes lu sur 80, ignorez ce message.)")
+        return None
+
+
 def face_faible(sortie):
     """Lecture brute : la face du haut donne-t-elle beaucoup moins de signal que celle du bas ?
     Renvoie un message (indice, pas diagnostic) ou None."""
@@ -801,6 +827,22 @@ DEPANNAGE = [
         ],
     },
     {
+        "motifs": [r"ClearCommError", r"WriteFile failed", r"ReadFile failed", r"unpack requires a buffer",
+                   r"returned no data", r"Input/output error", r"device disconnected"],
+        "titre": _("Appareil perdu pendant l'opération"),
+        "causes": [
+            _("Le lecteur a tiré trop de courant en démarrant : le port USB a décroché et l'appareil a "
+              "redémarré. Cause fréquente quand le lecteur est alimenté par l'USB."),
+            _("Câble USB fatigué, concentrateur (hub), ou port USB peu puissant (façade du PC, portable)."),
+        ],
+        "actions": [
+            _("Alimentez le lecteur par une alimentation externe (5 V, et 12 V pour un 5¼\")."),
+            _("Branchez l'appareil directement sur un port USB à l'arrière du PC, sans concentrateur ; essayez "
+              "un autre câble ou un autre port."),
+            _("Puis cliquez sur « Détecter l'appareil » et relancez l'opération."),
+        ],
+    },
+    {
         "motifs": [r"Permission denied", r"Access is denied", r"PermissionError"],
         "titre": _("Accès au port refusé"),
         "causes": [
@@ -808,6 +850,21 @@ DEPANNAGE = [
             _("Sous Windows : le port est déjà ouvert par un autre programme."),
         ],
         "actions": [_("Installez la règle udev indiquée dans le wiki Greaseweazle, ou fermez l'autre programme.")],
+    },
+    {
+        "motifs": [r"Macintosh GCR \(0/\d+ sectors\)", r"Macintosh GCR.*Giving up"],
+        "titre": _("Disquette Mac 400/800 Ko illisible"),
+        "causes": [
+            _("Les disquettes Mac 400/800 Ko utilisent un codage particulier (GCR) que certains lecteurs de "
+              "PC lisent mal : rien n'est forcément abîmé. C'est un problème connu, qui dépend du modèle de "
+              "lecteur."),
+        ],
+        "actions": [
+            _("Essayez un autre lecteur 3½\". Le Sony MPF920 est souvent cité comme lisant bien les "
+              "disquettes Mac."),
+            _("Gardez l'image de flux (.scp) : elle pourra être décodée plus tard avec un meilleur lecteur ou "
+              "un autre logiciel."),
+        ],
     },
     {
         "motifs": [r"sectors missing", r"Giving up"],

@@ -1529,6 +1529,9 @@ class Application:
         alertes = self._alertes_lecteur(self.l_drive.get(), nom, self.l_pas.get(), self.l_profil_cb._entree_courante(nom))
         if alertes:
             recap[6:6] = [_("⚠ À vérifier avant de lancer :")] + ["  • " + a for a in alertes] + [""]
+        recap += ["", _("Conseil : ouvrez le volet (ou regardez par la fenêtre de la pochette) avant de lire. Des "
+                        "taches ou un voile blanchâtre signalent de la moisissure : ne lisez pas cette disquette "
+                        "telle quelle, elle encrasserait la tête et pourrait contaminer les suivantes.")]
         if numero is not None:
             recap.insert(2, _f('Série de disquettes : disquette n° {0}. Après chaque lecture réussie, GreasED proposera de lire la suivante.', numero))
         if numero_serie is None and not question(self.racine, _("Récapitulatif de la lecture"),
@@ -2105,7 +2108,8 @@ class Application:
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         chemin = args[-1]
-        alertes = self._alertes_lecteur(self.e_drive.get(), nom, self.e_pas.get(), self.e_profil_cb._entree_courante(nom))
+        alertes = self._alertes_lecteur(self.e_drive.get(), nom, self.e_pas.get(), self.e_profil_cb._entree_courante(nom),
+                                        ecriture=True)
         recap = "\n".join([
             _("Vous allez ÉCRIRE sur une disquette."),
             "",
@@ -3947,7 +3951,7 @@ class Application:
     def _taille_carte(self, selecteur, profil):
         self.carte.definir_taille(machines.taille_disquette(selecteur._fid(), selecteur._entree_courante(profil)))
 
-    def _alertes_lecteur(self, code, profil, pas, entree=None):
+    def _alertes_lecteur(self, code, profil, pas, entree=None, ecriture=False):
         """Points à vérifier d'après ce que GreasED sait du lecteur (mesuré lors de la vérification ou
         d'une lecture). Ce sont des indices, jamais un blocage : la mesure date peut-être un peu."""
         l = self.lecteurs.get(code) or {}
@@ -3960,6 +3964,12 @@ class Application:
             alertes.append(_f("Le lecteur {0} tourne à environ 360 tours/min : c'est sans doute un lecteur "
                               "5¼\" 1,2 Mo (80 pistes). Ce format n'a que {1} pistes : réglez « Pas de tête » sur 2 "
                               "dans les options avancées, sinon la plupart des secteurs seront illisibles.", code, cyls))
+        if cyls and cyls <= 42 and ecriture and 350 <= rpm <= 370:
+            alertes.append(_("Écrire un format 40 pistes avec un lecteur 1,2 Mo : sa tête trace une piste plus "
+                             "étroite que celle d'un lecteur 360 Ko. Pour qu'un vrai lecteur 360 Ko relise bien "
+                             "la disquette, prenez une disquette neuve ou effacée en profondeur (effaceur ou "
+                             "aimant puissant) : sur une disquette déjà écrite par un lecteur 360 Ko, les bords "
+                             "de l'ancienne piste restent et gênent la lecture."))
         taille = l.get("taille")
         badge = (entree[3] if entree and len(entree) > 3 else "") or ""
         if taille in ("3½", "5¼") and not l.get("probable"):
@@ -4164,6 +4174,7 @@ class Application:
         self.sortie_courante = []
         self.etats_pistes = {}
         self.suivi = analyse.SuiviPistes()
+        self.surveillance = analyse.SurveillanceSignal()
         self._plage_courante = None
         self.progression = analyse.Progression()
         self._titre = titre
@@ -4258,6 +4269,9 @@ class Application:
         self._ecrire(self.brut, ligne, "info")
         self._fichier_journal("    | " + ligne)
         self.progression.lire_ligne(ligne)
+        alerte = self.surveillance.ligne(ligne) if getattr(self, "surveillance", None) else None
+        if alerte:
+            self.journaliser("⚠ " + alerte, "alerte")
         if self.carte.test is not None:
             m = re.match(r"\s*Rate: ([\d.]+) rpm", ligne)
             if m:
