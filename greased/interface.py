@@ -2705,7 +2705,7 @@ class Application:
                         "mécanique de la tête est en bon état."))
         cyl = b["etapes"][b["n"]]
         b["n"] += 1
-        self.carte.aller_a(cyl)
+        self._aller_tete(cyl)
         self.executer(commandes.seek(self.prefixe, b["lecteur"], cyl, self.var_device.get()),
                       _f('Balayage : piste {0} ({1}/{2})', cyl, b['n'], len(b['etapes'])),
                       apres=lambda c, s_: self.racine.after(900, lambda: self._balayage_suivant(c, s_)))
@@ -2813,7 +2813,7 @@ class Application:
         r["code"] = code
         self.carte.mode_test(int(self.d_cylmax.get()), (0,), _f("Recherche du lecteur : adresse {0}", code))
         self.carte.test["piste"] = 10.0     # la tête part de plus loin : le retour en 0 se voit
-        self.carte.aller_a(0)
+        self._aller_tete(0)
         self.executer(commandes.seek(self.prefixe, code, 0, self.var_device.get()),
                       _f("Recherche du lecteur : adresse {0}, la tête répond-elle ?", code),
                       apres=lambda c, s: self._recherche_seek(code, c, s))
@@ -3238,7 +3238,7 @@ class Application:
         if self.carte.test is not None:
             # Position de départ inconnue : on la dessine à mi-course, puis la demande de retour en 0.
             self.carte.test["piste"] = 40.0
-            self.carte.aller_a(0)
+            self._aller_tete(0)
         self.executer(commandes.seek(self.prefixe, e["lecteur"], 0, self.var_device.get()),
                       _f('Exercice de la tête : essai {0}/{1}', e['n'], e['total']), apres=self._exo_resultat)
 
@@ -3965,8 +3965,49 @@ class Application:
             b.state(["disabled"])
         if not self.details_visibles and not getattr(self, "_silencieux", False):
             self._afficher_details(True)
+        self._noter_seek(args)
         self.execution = execution.Execution(args)
         self.execution.demarrer()
+
+    # -- Synchroniser la tête dessinée avec le vrai lecteur ---------------------------------------
+    # gw met un moment à démarrer (surtout la version Windows empaquetée) : si le dessin part au clic,
+    # il devance le bruit du lecteur. On mesure ce délai sur chaque « seek » et on le réutilise.
+    def _noter_seek(self, args):
+        import time
+        self._seek_en_cours = None
+        a = list(args)
+        if "delays" in a and "--step" in a:
+            try:
+                self._pas_us = int(a[a.index("--step") + 1])
+            except (ValueError, IndexError):
+                pass
+        if "seek" in a and a[-1].lstrip("-").isdigit():
+            cyl = int(a[-1])
+            avant = getattr(self, "_tete_gw", None)
+            # position de départ inconnue : on compte 0 piste (la latence est alors un peu surestimée :
+            # le dessin part un peu tard, ce qui gêne moins qu'un dessin en avance sur le bruit)
+            self._seek_en_cours = (time.monotonic(), cyl, 0 if avant is None else abs(cyl - avant))
+
+    def _mesurer_seek(self, reussi):
+        import time
+        info_s = getattr(self, "_seek_en_cours", None)
+        self._seek_en_cours = None
+        if not info_s:
+            return
+        debut, cyl, distance = info_s
+        if not reussi:
+            self._tete_gw = None
+            return
+        self._tete_gw = cyl
+        pas_ms = getattr(self, "_pas_us", 3000) / 1000
+        latence = (time.monotonic() - debut) * 1000 - distance * pas_ms - 15   # 15 ms : stabilisation
+        ancienne = getattr(self, "_latence_gw_ms", None)
+        latence = max(0.0, latence)
+        self._latence_gw_ms = latence if ancienne is None else (ancienne + latence) / 2
+
+    def _aller_tete(self, cyl):
+        self.carte.aller_a(cyl, delai_ms=getattr(self, "_latence_gw_ms", 0) or 0,
+                           ms_par_piste=getattr(self, "_pas_us", 3000) / 1000)
 
     def arreter(self):
         if self.execution and question(self.racine, _("Arrêter l'opération ?"),
@@ -4145,6 +4186,7 @@ class Application:
                 self.journaliser(_("Des avertissements ont été rencontrés : voir l'onglet Dépannage."), "alerte")
                 self._afficher_depannage(fiches)
         self._muet = False
+        self._mesurer_seek(not echec and not (ex and ex.arret_demande))
         self._derniere_grille = analyse.grille_secteurs(sortie)
         if self._derniere_grille:
             self.carte.afficher_secteurs(self._derniere_grille)

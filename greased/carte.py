@@ -207,12 +207,26 @@ class CarteDisque(tk.Canvas):
             self.after(250, lambda i=i: self.delete(i))
         self._maj_textes_test()
 
-    def aller_a(self, cyl):
-        """La tête part vers la piste demandée (mouvement progressif)."""
+    def aller_a(self, cyl, delai_ms=0, ms_par_piste=3.0):
+        """La tête part vers la piste demandée. delai_ms : temps avant que le lecteur ne bouge vraiment
+        (démarrage de gw) ; ms_par_piste : délai de pas réglé dans l'appareil (3 ms par défaut). Le
+        dessin suit ainsi le bruit du lecteur au lieu de le devancer."""
         if self.test is None:
             return
-        self.test["cible"] = max(0, min(cyl, self.cyl_max))
+        if self.test.get("depart"):
+            self.after_cancel(self.test["depart"])
+        self.test["depart"] = None
         self.test["etat"] = None
+        self.test["vitesse"] = max(0.5, 60.0 / max(ms_par_piste, 0.1))   # pistes par image (60 ms)
+
+        def partir():
+            if self.test is not None:
+                self.test["depart"] = None
+                self.test["cible"] = max(0, min(cyl, self.cyl_max))
+        if delai_ms > 0:
+            self.test["depart"] = self.after(int(delai_ms), partir)
+        else:
+            partir()
         self.demarrer_animation()
 
     def resultat_tete(self, ok):
@@ -230,7 +244,8 @@ class CarteDisque(tk.Canvas):
         t = self.test
         ecart = t["cible"] - t["piste"]
         if abs(ecart) > 0.01:
-            t["piste"] += max(-3.0, min(3.0, ecart))
+            v = t.get("vitesse", 3.0)
+            t["piste"] += max(-v, min(v, ecart))
         for h, (x, y) in self.centres.items():
             r = self._rayon(min(max(t["piste"], 0), self.cyl_max))
             self.coords(f"bras{h}", x + self.R_EXT + 14, y, x + r, y)
