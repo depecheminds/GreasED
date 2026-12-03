@@ -2145,7 +2145,10 @@ class Application:
                 self._maj_cadre_serie()
                 return self._fin_serie(_("Série terminée."))
             self._maj_cadre_serie()
-            return self._demander_suivante(nom, _f("Disquette n° {0} écrite et vérifiée.", s.numero() - 1))
+            fait = (_f("Disquette n° {0} écrite, sans vérification possible (image de flux).", s.numero() - 1)
+                    if re.search(r"Reason: Verify unavailable", sortie)
+                    else _f("Disquette n° {0} écrite et vérifiée.", s.numero() - 1))
+            return self._demander_suivante(nom, fait)
         self._maj_cadre_serie()
         choix = Dialogue(self.racine, _("Série : problème"), texte, hauteur=12,
                          boutons=((_("Arrêter la série"), None), (_("Passer à la suivante"), "passer"),
@@ -4103,6 +4106,18 @@ class Application:
                 choix = Dialogue(self.racine, _f('{0} — échec', self._titre), texte, hauteur=16, boutons=boutons).resultat
                 if choix == "schema":
                     schemas.fenetre_schema(self.racine, lecteur_actif=self._action_lecteur(ex.args) if ex else None)
+        elif ex and self._action(ex.args) == "write" and re.search(r"Reason: Verify unavailable", sortie):
+            # écriture d'une image de flux : terminée, mais rien ne garantit que la disquette a changé
+            self.barre["value"] = 1000
+            self.var_statut.set(_f('{0} : terminé, mais non vérifié.', self._titre))
+            self.journaliser(_("⚠ Écriture terminée sans vérification possible (image de flux)."), "alerte")
+            fiches = analyse.diagnostiquer(sortie)
+            self._afficher_depannage(fiches)
+            if not getattr(self, "_silencieux", False) and not getattr(self, "_serie_active", False):
+                Dialogue(self.racine, _f('{0} — non vérifié', self._titre),
+                         _("L'écriture s'est terminée sans erreur, mais elle n'a pas pu être vérifiée : avec "
+                           "une image de flux, Greaseweazle ne relit pas ce qu'il écrit.") + "\n\n"
+                         + "\n\n".join(analyse.texte_fiche(f) for f in fiches), hauteur=16)
         elif analyse.secteurs_illisibles(sortie):
             manquants, total = analyse.secteurs_illisibles(sortie)
             detail = _f('{0} secteur(s) illisible(s)', manquants) + (_f(' sur {0}', total) if total else "")
@@ -4123,6 +4138,8 @@ class Application:
             self.barre["value"] = 1000
             self.var_statut.set(_f('{0} : terminé avec succès.', self._titre))
             self.journaliser(_("✔ Terminé avec succès."), "ok")
+            if ex and self._action(ex.args) == "read" and analyse.face_faible(sortie):
+                self.journaliser("⚠ " + analyse.face_faible(sortie), "alerte")
             fiches = analyse.diagnostiquer(sortie)
             if fiches:
                 self.journaliser(_("Des avertissements ont été rencontrés : voir l'onglet Dépannage."), "alerte")

@@ -325,6 +325,21 @@ def verdict_surface(sortie):
     return niveau, "\n".join(lignes)
 
 
+def face_faible(sortie):
+    """Lecture brute : la face du haut donne-t-elle beaucoup moins de signal que celle du bas ?
+    Renvoie un message (indice, pas diagnostic) ou None."""
+    b = bilan_surface(sortie)
+    if not b.get(0) or not b.get(1):
+        return None
+    m0 = sum(b[0].values()) / len(b[0])
+    m1 = sum(b[1].values()) / len(b[1])
+    if m0 < 150 or m1 >= 0.3 * m0:
+        return None
+    return _f("La face du haut donne beaucoup moins de signal que celle du bas ({0} % en moyenne). "
+              "Disquette simple face, ou tête du haut sale ou abîmée : comparez avec une disquette connue "
+              "(outil « Disquette ou lecteur ? »).", round(100 * m1 / m0))
+
+
 def comparer_surfaces(suspecte, temoin):
     """« Disquette ou lecteur ? » : compare le signal de la disquette qui pose problème à celui
     d'une disquette témoin lue dans le même lecteur. Renvoie (niveau, texte, coupable) où coupable
@@ -457,6 +472,16 @@ def traduire(ligne):
         return (_f('Bilan : {0} secteurs trouvés sur {1} ({2} %).', m.group(1), m.group(2), m.group(3)), niveau)
     if s == "All tracks verified":
         return (_("Toutes les pistes écrites ont été vérifiées."), "ok")
+    m = re.match(r"^(?:No tracks verified|(\d+) tracks verified; (\d+) tracks \*not\* verified) "
+                 r"\(Reason: Verify (unavailable|disabled)\)", s)
+    if m:
+        if m.group(3) == "disabled":
+            return (_("Vérification désactivée : l'écriture n'a pas été relue."), "alerte")
+        if m.group(1):
+            return (_f("{0} pistes vérifiées, {1} pistes impossibles à vérifier avec ce type d'image.",
+                       m.group(1), m.group(2)), "alerte")
+        return (_("Aucune piste n'a pu être vérifiée : avec une image de flux (.scp, .hfe…), Greaseweazle "
+                  "écrit sans pouvoir relire pour contrôler."), "alerte")
     m = re.match(r"^Command Failed: (.*)$", s)
     if m:
         return (_f('Échec de la commande : {0}.', _traduire_ack(m.group(1))), "erreur")
@@ -708,6 +733,24 @@ DEPANNAGE = [
               "le profil."),
             _("Essayez une autre disquette et nettoyez les têtes ; l'outil « Disquette ou lecteur ? » aide à trancher."),
             _("Activez « Effacer chaque piste avant de l'écrire » dans les options avancées."),
+        ],
+    },
+    {
+        "motifs": [r"Reason: Verify unavailable"],
+        "titre": _("Écriture non vérifiée (image de flux)"),
+        "causes": [
+            _("Une image de flux (.scp, .hfe, .raw…) contient le signal brut, pas des secteurs : Greaseweazle "
+              "l'écrit mais ne peut pas la relire pour comparer. Une écriture ratée passe alors sans message."),
+            _("Si la disquette n'a pas changé du tout : mauvais lecteur sélectionné (le signal part vers une "
+              "autre adresse), onglet de protection, ou, selon la carte, cavalier d'autorisation d'écriture."),
+        ],
+        "actions": [
+            _("Quand elle existe, préférez une image de secteurs (.adf, .img, .st…) : chaque piste est alors "
+              "vérifiée."),
+            _("Contrôlez le résultat : « Examiner la disquette » doit reconnaître le format attendu, ou relisez "
+              "la disquette et essayez l'image dans un émulateur."),
+            _("Si rien n'a changé, lancez « Trouver mon lecteur » : un lecteur d'Amiga ou d'Atari se trouve "
+              "souvent en 0, pas en A."),
         ],
     },
     {

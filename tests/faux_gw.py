@@ -134,7 +134,11 @@ def main():
                     for r in (1, 2, 3):
                         P(f"T{c}.{h}: Writing Track (Verify Failure: Retry #{r})")
                     fatal(f"Failed to verify Track {c}.{h}")
-        P("All tracks verified")
+        # image de flux (.scp, .hfe…) : gw ne peut pas vérifier
+        if sys.argv[-1].lower().endswith((".scp", ".hfe", ".raw")):
+            P("No tracks verified (Reason: Verify unavailable)")
+        else:
+            P("All tracks verified")
         return 0
     if action == "convert":
         fmt = option("--format") or ""

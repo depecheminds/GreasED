@@ -90,6 +90,14 @@ class TestCommandes(unittest.TestCase):
         self.assertEqual(pp.remplissage({"codage": "ibm.mfm", "secs": 9, "bps": 512, "rate": 250}), 85)
         os.unlink(f.name)
 
+    def test_ecriture_non_verifiee(self):
+        t, n = analyse.traduire("No tracks verified (Reason: Verify unavailable)")
+        self.assertEqual(n, "alerte")
+        t, n = analyse.traduire("150 tracks verified; 10 tracks *not* verified (Reason: Verify unavailable)")
+        self.assertIn("150", t)
+        titres = [f["titre"] for f in analyse.diagnostiquer("No tracks verified (Reason: Verify unavailable)")]
+        self.assertEqual(len(titres), 1)
+
     def test_face_b_hswap(self):
         # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
         self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")

@@ -3001,4 +3001,34 @@ EN = {
         "The board's LED blinks repeatedly: the power-on self-test failed. 1 blink: suspect soldering (pins PC13 to PC15); 2: board not recognised, load the latest firmware; 3: the oscillator does not start; 4: microcontroller not recognised (possibly a counterfeit chip).",
     "Essayez le câble USB avec un autre appareil : beaucoup de câbles ne servent qu'à charger.":
         'Try the USB cable with another device: many cables are charge-only.',
+    'Disquette n° {0} écrite, sans vérification possible (image de flux).':
+        'Disk no. {0} written, without verification (flux image).',
+    '{0} : terminé, mais non vérifié.':
+        '{0}: finished, but not verified.',
+    '⚠ Écriture terminée sans vérification possible (image de flux).':
+        '⚠ Writing finished without verification (flux image).',
+    '{0} — non vérifié':
+        '{0} — not verified',
+    "L'écriture s'est terminée sans erreur, mais elle n'a pas pu être vérifiée : avec une image de flux, Greaseweazle ne relit pas ce qu'il écrit.":
+        'Writing finished without error, but it could not be verified: with a flux image, Greaseweazle does not read back what it writes.',
+    'La face du haut donne beaucoup moins de signal que celle du bas ({0} % en moyenne). Disquette simple face, ou tête du haut sale ou abîmée : comparez avec une disquette connue (outil « Disquette ou lecteur ? »).':
+        'The top side gives much less signal than the bottom side ({0} % on average). Single-sided disk, or a dirty or damaged top head: compare with a known disk (“Disk or drive?” tool).',
+    'Écriture non vérifiée (image de flux)':
+        'Write not verified (flux image)',
+    "Aucune piste n'a pu être vérifiée : avec une image de flux (.scp, .hfe…), Greaseweazle écrit sans pouvoir relire pour contrôler.":
+        'No track could be verified: with a flux image (.scp, .hfe…), Greaseweazle writes without being able to read back to check.',
+    "Une image de flux (.scp, .hfe, .raw…) contient le signal brut, pas des secteurs : Greaseweazle l'écrit mais ne peut pas la relire pour comparer. Une écriture ratée passe alors sans message.":
+        'A flux image (.scp, .hfe, .raw…) holds the raw signal, not sectors: Greaseweazle writes it but cannot read it back to compare. A failed write then goes through without any message.',
+    "Si la disquette n'a pas changé du tout : mauvais lecteur sélectionné (le signal part vers une autre adresse), onglet de protection, ou, selon la carte, cavalier d'autorisation d'écriture.":
+        'If the disk did not change at all: wrong drive selected (the signal goes to another address), write-protect tab, or, depending on the board, the write-enable jumper.',
+    'Quand elle existe, préférez une image de secteurs (.adf, .img, .st…) : chaque piste est alors vérifiée.':
+        'When available, prefer a sector image (.adf, .img, .st…): every track is then verified.',
+    "Contrôlez le résultat : « Examiner la disquette » doit reconnaître le format attendu, ou relisez la disquette et essayez l'image dans un émulateur.":
+        'Check the result: “Examine the disk” should recognise the expected format, or read the disk back and try the image in an emulator.',
+    "Si rien n'a changé, lancez « Trouver mon lecteur » : un lecteur d'Amiga ou d'Atari se trouve souvent en 0, pas en A.":
+        'If nothing changed, run “Find my drive”: an Amiga or Atari drive is often at 0, not A.',
+    "Vérification désactivée : l'écriture n'a pas été relue.":
+        'Verification disabled: the write was not read back.',
+    "{0} pistes vérifiées, {1} pistes impossibles à vérifier avec ce type d'image.":
+        '{0} tracks verified, {1} tracks cannot be verified with this type of image.',
 }
