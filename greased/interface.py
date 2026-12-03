@@ -3731,7 +3731,7 @@ class Application:
         """Points à vérifier d'après ce que GreasED sait du lecteur (mesuré lors de la vérification ou
         d'une lecture). Ce sont des indices, jamais un blocage : la mesure date peut-être un peu."""
         l = self.lecteurs.get(code) or {}
-        alertes = []
+        alertes = self._alertes_profil_perso(profil, l.get("taille"))
         if l.get("etat") not in ("disquette", "vide"):
             return alertes
         rpm = l.get("rpm") or 0
@@ -3748,6 +3748,28 @@ class Application:
                 alertes.append(_f("Ce format concerne des disquettes {0}\", mais le lecteur {1} a été mesuré comme "
                                   "un lecteur {2}\" ({3}). Vérifiez que vous avez choisi le bon lecteur.",
                                   _(autre), code, _(taille), l.get("date", "")))
+        return alertes
+
+    def _alertes_profil_perso(self, profil, taille):
+        """Un profil écrit à la main peut demander plus que ce qu'une piste contient, ou un format
+        double densité qui échoue sur une disquette HD : on le dit avant d'écrire."""
+        if not profils_perso.est_perso(profil) or not commandes.FICHIER_PROFILS_PERSO:
+            return []
+        p = profils_perso.parametres(commandes.FICHIER_PROFILS_PERSO, profils_perso.nom_gw(profil))
+        alertes = []
+        part = profils_perso.remplissage(p)
+        if part is not None and part > 100:
+            alertes.append(_f("Le profil personnel « {0} » demande {1} % de la longueur d'une piste : les "
+                              "secteurs ne peuvent pas tous tenir. Vérifiez secs, bps et rate (250 pour la "
+                              "double densité, 500 pour la haute densité).", profils_perso.nom_gw(profil), part))
+        elif part is not None and part >= 97:
+            alertes.append(_f("Le profil personnel « {0} » remplit {1} % de la piste : il reste très peu de "
+                              "place entre les secteurs, et la vérification peut échouer sur un lecteur qui "
+                              "tourne un peu vite.", profils_perso.nom_gw(profil), part))
+        if p and p.get("rate") and p["rate"] <= 300 and taille in ("3½", None):
+            alertes.append(_("Ce profil est en double densité. Dans un lecteur 3½\" 1,44 Mo, utilisez une "
+                             "disquette DD (720 Ko) ou masquez le trou HD avec un adhésif : écrit sur une "
+                             "disquette HD, ce format échoue souvent à la vérification."))
         return alertes
 
     # -- Signaler un résultat (Issue GitHub préremplie, relue par l'utilisateur) ---------------

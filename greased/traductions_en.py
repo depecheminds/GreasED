@@ -1627,10 +1627,6 @@ EN = {
         'Wrong density: HD disk formatted as DD, or the other way round (density hole).',
     'Têtes de lecture sales.':
         'Dirty read heads.',
-    "Profil ne correspondant pas au contenu de l'image.":
-        'Profile not matching the content of the image.',
-    'Essayez une autre disquette et nettoyez les têtes.':
-        'Try another disk and clean the heads.',
     "Activez « Effacer chaque piste avant de l'écrire » dans les options avancées.":
         'Enable “Erase each track before writing it” in the advanced options.',
     'La languette de protection est en position « protégée ».':
@@ -2975,4 +2971,34 @@ EN = {
         'No thanks',
     'Utiliser {0}':
         'Use {0}',
+    "Le profil personnel « {0} » demande {1} % de la longueur d'une piste : les secteurs ne peuvent pas tous tenir. Vérifiez secs, bps et rate (250 pour la double densité, 500 pour la haute densité).":
+        "The personal profile “{0}” requires {1} % of a track's length: the sectors cannot all fit. Check secs, bps and rate (250 for double density, 500 for high density).",
+    'Ce profil est en double densité. Dans un lecteur 3½" 1,44 Mo, utilisez une disquette DD (720 Ko) ou masquez le trou HD avec un adhésif : écrit sur une disquette HD, ce format échoue souvent à la vérification.':
+        'This profile is double density. In a 3½" 1.44 MB drive, use a DD (720 KB) disk or cover the HD hole with tape: written to an HD disk, this format often fails verification.',
+    'Le profil personnel « {0} » remplit {1} % de la piste : il reste très peu de place entre les secteurs, et la vérification peut échouer sur un lecteur qui tourne un peu vite.':
+        'The personal profile “{0}” fills {1} % of the track: there is very little room between sectors, and verification may fail on a drive that spins slightly fast.',
+    "Repère : lecteur de PC sur nappe droite (sans torsade) → B ; lecteur d'Amiga, d'Atari ou ancien réglé sur DS0 → 0. L'outil « Trouver mon lecteur » essaie toutes les adresses.":
+        'Rule of thumb: PC drive on a straight cable (no twist) → B; Amiga, Atari or older drive set to DS0 → 0. The “Find my drive” tool tries every address.',
+    "Si aucune lettre ne fonctionne, la nappe est souvent à l'envers : la broche 1 de l'appareil doit aller à la broche 1 du lecteur. « Trouver mon lecteur » essaie toutes les adresses.":
+        'If no letter works, the ribbon cable is often reversed: pin 1 of the device must go to pin 1 of the drive. “Find my drive” tries every address.',
+    'Format double densité écrit sur une disquette HD dans un lecteur 1,44 Mo : le lecteur voit le trou HD et passe en haute densité. Cause très fréquente avec les formats de micros 8 bits.':
+        'Double-density format written to an HD disk in a 1.44 MB drive: the drive sees the HD hole and switches to high density. A very common cause with 8-bit computer formats.',
+    "Profil ne correspondant pas au contenu de l'image, ou profil personnel trop rempli (trop de secteurs pour la piste).":
+        'Profile not matching the image content, or an over-full personal profile (too many sectors for the track).',
+    "Échec dès la première piste : la lecture ne fonctionne peut-être pas sur ce montage (la vérification relit ce qui vient d'être écrit), ou, selon le modèle de carte, le cavalier d'autorisation d'écriture n'est pas en place.":
+        'Failure from the very first track: reading may not work on this setup (verification re-reads what was just written), or, depending on the board model, the write-enable jumper is not fitted.',
+    "Vérifiez d'abord qu'une disquette connue se lit bien avec ce lecteur : si la lecture échoue, l'écriture ne pourra jamais être vérifiée.":
+        'First check that a known disk reads well in this drive: if reading fails, writing can never be verified.',
+    "Selon le modèle de carte Greaseweazle, contrôlez le cavalier d'autorisation d'écriture (voir la documentation de votre carte).":
+        "Depending on your Greaseweazle board model, check the write-enable jumper (see your board's documentation).",
+    'Pour un format double densité : prenez une disquette DD (720 Ko) ou masquez le trou HD avec un adhésif.':
+        'For a double-density format: use a DD (720 KB) disk or cover the HD hole with tape.',
+    "Pour séparer matériel et réglages : écrivez une image PC standard (profil ibm.720 ou ibm.1440) sur la même disquette. Si elle échoue aussi, c'est la disquette ou le lecteur ; sinon, c'est le profil.":
+        'To separate hardware from settings: write a standard PC image (profile ibm.720 or ibm.1440) to the same disk. If it fails too, it is the disk or the drive; otherwise it is the profile.',
+    "Essayez une autre disquette et nettoyez les têtes ; l'outil « Disquette ou lecteur ? » aide à trancher.":
+        'Try another disk and clean the heads; the “Disk or drive?” tool helps decide.',
+    "Le voyant de la carte clignote en boucle : l'autotest au démarrage a échoué. 1 clignotement : soudures douteuses (broches PC13 à PC15) ; 2 : carte non reconnue, chargez le dernier firmware ; 3 : l'oscillateur ne démarre pas ; 4 : microcontrôleur non reconnu (puce contrefaite possible).":
+        "The board's LED blinks repeatedly: the power-on self-test failed. 1 blink: suspect soldering (pins PC13 to PC15); 2: board not recognised, load the latest firmware; 3: the oscillator does not start; 4: microcontroller not recognised (possibly a counterfeit chip).",
+    "Essayez le câble USB avec un autre appareil : beaucoup de câbles ne servent qu'à charger.":
+        'Try the USB cable with another device: many cables are charge-only.',
 }

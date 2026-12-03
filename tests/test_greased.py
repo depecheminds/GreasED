@@ -76,6 +76,20 @@ class TestCommandes(unittest.TestCase):
         self.assertEqual(analyse.comparer_surfaces(bon, "")[2], "lecteur")
         self.assertIsNone(analyse.comparer_surfaces(bon, bon)[2])
 
+    def test_remplissage_profil_perso(self):
+        import tempfile
+        from greased import profils_perso as pp
+        with tempfile.NamedTemporaryFile("w", suffix=".cfg", delete=False) as f:
+            f.write("disk bw14\ncyls = 40\nheads = 2\ntracks * ibm.mfm\nsecs = 18\nbps = 256\n"
+                    "rate = 250\nend\nend\ndisk trop\ncyls = 80\nheads = 2\ntracks * ibm.mfm\n"
+                    "secs = 11\nbps = 512\nrate = 250\nend\nend\n")
+        p = pp.parametres(f.name, "bw14")
+        self.assertEqual((p["secs"], p["bps"], p["rate"]), (18, 256, 250))
+        self.assertLess(pp.remplissage(p), 97)                       # serré mais faisable
+        self.assertGreater(pp.remplissage(pp.parametres(f.name, "trop")), 100)
+        self.assertEqual(pp.remplissage({"codage": "ibm.mfm", "secs": 9, "bps": 512, "rate": 250}), 85)
+        os.unlink(f.name)
+
     def test_face_b_hswap(self):
         # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
         self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")

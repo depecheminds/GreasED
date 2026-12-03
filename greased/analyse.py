@@ -619,6 +619,8 @@ DEPANNAGE = [
             _("Pour la face B d'une disquette « flippy », utilisez « Index simulé » (options avancées)."),
             _("Lancez « Vérifier l'installation » : elle essaie aussi l'autre lecteur et montre le schéma "
             "de branchement (A en bout de nappe après la torsade, B au milieu)."),
+            _("Repère : lecteur de PC sur nappe droite (sans torsade) → B ; lecteur d'Amiga, d'Atari ou "
+              "ancien réglé sur DS0 → 0. L'outil « Trouver mon lecteur » essaie toutes les adresses."),
         ],
     },
     {
@@ -635,6 +637,8 @@ DEPANNAGE = [
             "l'installation »)."),
             _("Écoutez si la tête se déplace au lancement ; nettoyez et lubrifiez légèrement les rails si besoin."),
             _("Essayez de ralentir le déplacement de la tête (bouton dans « Vérifier l'installation »)."),
+            _("Si aucune lettre ne fonctionne, la nappe est souvent à l'envers : la broche 1 de l'appareil "
+              "doit aller à la broche 1 du lecteur. « Trouver mon lecteur » essaie toutes les adresses."),
         ],
     },
     {
@@ -685,10 +689,24 @@ DEPANNAGE = [
             _("Disquette usée, rayée ou de mauvaise qualité."),
             _("Densité inadaptée : disquette HD formatée en DD, ou l'inverse (trou de densité)."),
             _("Têtes de lecture sales."),
-            _("Profil ne correspondant pas au contenu de l'image."),
+            _("Format double densité écrit sur une disquette HD dans un lecteur 1,44 Mo : le lecteur voit le "
+              "trou HD et passe en haute densité. Cause très fréquente avec les formats de micros 8 bits."),
+            _("Profil ne correspondant pas au contenu de l'image, ou profil personnel trop rempli (trop de "
+              "secteurs pour la piste)."),
+            _("Échec dès la première piste : la lecture ne fonctionne peut-être pas sur ce montage (la "
+              "vérification relit ce qui vient d'être écrit), ou, selon le modèle de carte, le cavalier "
+              "d'autorisation d'écriture n'est pas en place."),
         ],
         "actions": [
-            _("Essayez une autre disquette et nettoyez les têtes."),
+            _("Vérifiez d'abord qu'une disquette connue se lit bien avec ce lecteur : si la lecture échoue, "
+              "l'écriture ne pourra jamais être vérifiée."),
+            _("Selon le modèle de carte Greaseweazle, contrôlez le cavalier d'autorisation d'écriture "
+              "(voir la documentation de votre carte)."),
+            _("Pour un format double densité : prenez une disquette DD (720 Ko) ou masquez le trou HD avec un adhésif."),
+            _("Pour séparer matériel et réglages : écrivez une image PC standard (profil ibm.720 ou ibm.1440) "
+              "sur la même disquette. Si elle échoue aussi, c'est la disquette ou le lecteur ; sinon, c'est "
+              "le profil."),
+            _("Essayez une autre disquette et nettoyez les têtes ; l'outil « Disquette ou lecteur ? » aide à trancher."),
             _("Activez « Effacer chaque piste avant de l'écrire » dans les options avancées."),
         ],
     },
@@ -705,8 +723,12 @@ DEPANNAGE = [
             _("Greaseweazle non branché, ou câble USB uniquement destiné à la charge."),
             _("Pilote/port non reconnu ; sous Linux, droits d'accès au port manquants (règle udev)."),
             _("Le port est utilisé par un autre programme."),
+            _("Le voyant de la carte clignote en boucle : l'autotest au démarrage a échoué. 1 clignotement : "
+              "soudures douteuses (broches PC13 à PC15) ; 2 : carte non reconnue, chargez le dernier firmware ; "
+              "3 : l'oscillateur ne démarre pas ; 4 : microcontrôleur non reconnu (puce contrefaite possible)."),
         ],
         "actions": [
+            _("Essayez le câble USB avec un autre appareil : beaucoup de câbles ne servent qu'à charger."),
             _("Rebranchez l'appareil puis cliquez sur « Détecter l'appareil »."),
             _("Si plusieurs appareils sont branchés, indiquez le port (ex. COM3) dans le champ prévu."),
         ],
