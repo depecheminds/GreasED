@@ -1,4 +1,4 @@
-"""« Contrôle technique » d'un lecteur : bilan complet, rédigé pour un débutant.
+"""Bilan de santé d'un lecteur : vérification complète, rédigé pour un débutant.
 
 Chaque étape donne un « point » : un feu (vert, orange, rouge), une phrase qui dit ce qui a été
 vérifié et, si besoin, quoi faire. Ce module ne lance rien : il interprète les sorties de gw que
@@ -65,7 +65,7 @@ def point_tetes(sortie):
     if niveau == "ok":
         return point("tetes", titre, OK, premiere + " " + _("Elles captent bien le signal, du bord au centre."))
     return point("tetes", titre, ALERTE if niveau == "alerte" else ERREUR, premiere,
-                 _("Nettoyez les têtes (coton-tige et alcool isopropylique) et refaites le contrôle avec une "
+                 _("Nettoyez les têtes (coton-tige et alcool isopropylique) et refaites le bilan avec une "
                    "disquette double face bien remplie. « Disquette ou lecteur ? » aide à savoir si c'est la "
                    "disquette qui est en cause."))
 
@@ -94,7 +94,7 @@ def synthese(points):
     if pire == ALERTE:
         return ALERTE, _("Le lecteur fonctionne, mais un point est à surveiller.")
     if pire == NON_TESTE:
-        return ALERTE, _("Le contrôle n'a pas pu être fait en entier : voir les points en gris.")
+        return ALERTE, _("Le bilan n'a pas pu être fait en entier : voir les points en gris.")
     return OK, _("Votre lecteur est en bon état. Il est prêt pour lire et écrire des disquettes.")
 
 
@@ -102,7 +102,7 @@ def texte_rapport(points, lecteur, date):
     """Compte rendu en texte, à copier ou à joindre à un signalement."""
     marque = {OK: "[OK]", ALERTE: "[À SURVEILLER]", ERREUR: "[PROBLÈME]", NON_TESTE: "[NON TESTÉ]", INFO: "[INFO]"}
     niveau, phrase = synthese(points)
-    lignes = [_f("Contrôle technique du lecteur {0} — {1}", lecteur, date), marque[niveau] + " " + phrase, ""]
+    lignes = [_f("Bilan de santé du lecteur {0} — {1}", lecteur, date), marque[niveau] + " " + phrase, ""]
     for p in points:
         lignes.append(f"{marque[p['niveau']]} {p['titre']} : {p['resume']}")
         if p["conseil"]:

@@ -348,7 +348,7 @@ class FenetreBilan(tk.Toplevel):
 
     def __init__(self, parent, lecteur, date, points):
         super().__init__(parent, background=CARTE)
-        self.title(_("Contrôle technique du lecteur"))
+        self.title(_("Bilan de santé du lecteur"))
         self.transient(parent)
         cadre = ttk.Frame(self, padding=16)
         cadre.pack(fill="both", expand=True)
@@ -358,7 +358,7 @@ class FenetreBilan(tk.Toplevel):
         tk.Label(tete, text="●", fg=self.COULEURS[niveau], bg=CARTE, font=("TkDefaultFont", 30)).pack(side="left")
         bloc = tk.Frame(tete, background=CARTE)
         bloc.pack(side="left", fill="x", expand=True, padx=(10, 0))
-        tk.Label(bloc, text=_f("Lecteur {0} — contrôle technique du {1}", lecteur, date), bg=CARTE, fg="#64748b",
+        tk.Label(bloc, text=_f("Lecteur {0} — bilan de santé du {1}", lecteur, date), bg=CARTE, fg="#64748b",
                  anchor="w").pack(fill="x")
         tk.Label(bloc, text=phrase, bg=CARTE, font=("TkDefaultFont", 12, "bold"), anchor="w", justify="left",
                  wraplength=460).pack(fill="x")
@@ -903,7 +903,7 @@ class Application:
                 b = l["bilan"]
                 coul = FenetreBilan.COULEURS.get(b["niveau"], "#94a3b8")
                 etat_b = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b["niveau"], _("problème"))
-                tk.Label(col, text="● " + _f("Contrôle technique : {0} ({1})", etat_b, b["date"]), fg=coul, bg=fond,
+                tk.Label(col, text="● " + _f("Santé : {0} ({1})", etat_b, b["date"]), fg=coul, bg=fond,
                          font=(self.police, 8), anchor="w").pack(fill="x")
         tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg="#64748b",
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
@@ -2669,7 +2669,7 @@ class Application:
                     "utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre "
                     "les essais.")).grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 6))
         outils = [
-            (_("✚  Contrôle technique du lecteur"), self.bilan_lecteur,
+            (_("✚  Bilan de santé du lecteur"), self.bilan_lecteur,
              _("Avec une disquette, sans rien écrire, environ une minute. Vérifie tout à la suite : le lecteur "
                "répond, la vitesse et sa régularité, le déplacement de la tête, les deux têtes de lecture et "
                "la protection. Résultat en vert, orange ou rouge, avec quoi faire en clair.")),
@@ -2864,7 +2864,7 @@ class Application:
         if not self._gw_pret():
             return
         lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
-        if not question(self.racine, _("Contrôle technique du lecteur"),
+        if not question(self.racine, _("Bilan de santé du lecteur"),
                         _f("GreasED va vérifier le lecteur {0} en cinq étapes, sans rien écrire sur la disquette "
                            "(environ une minute) :\n\n"
                            "  1. le lecteur répond-il ?\n"
@@ -2879,12 +2879,12 @@ class Application:
         self._bilan = {"lecteur": lecteur, "fin": fin, "points": []}
         self._silencieux = self._recherche_active = True
         self._afficher_details(True)
-        self.carte.mode_test(fin, (0,), _("Contrôle technique"))
-        self.journaliser(_f("Contrôle technique du lecteur {0}.", lecteur), "titre")
+        self.carte.mode_test(fin, (0,), _("Bilan de santé"))
+        self.journaliser(_f("Bilan de santé du lecteur {0}.", lecteur), "titre")
         self.carte.test["piste"] = 10.0
         self._aller_tete(0)
         self.executer(commandes.seek(self.prefixe, lecteur, 0, self.var_device.get()),
-                      _("Contrôle 1/5 : le lecteur répond-il ?"), apres=self._bilan_reponse)
+                      _("Bilan 1/5 : le lecteur répond-il ?"), apres=self._bilan_reponse)
 
     def _bilan_ajouter(self, p):
         self._bilan["points"].append(p)
@@ -2904,7 +2904,7 @@ class Application:
             return self._bilan_fin()
         b = self._bilan
         self.executer(commandes.rpm(self.prefixe, b["lecteur"], 10, self.var_device.get()),
-                      _("Contrôle 2/5 : vitesse de rotation"), apres=self._bilan_vitesse)
+                      _("Bilan 2/5 : vitesse de rotation"), apres=self._bilan_vitesse)
 
     def _bilan_vitesse(self, code, sortie):
         if self._dernier_arret:
@@ -2915,7 +2915,7 @@ class Application:
         b = self._bilan
         self._aller_tete(b["fin"])
         self.executer(commandes.seek(self.prefixe, b["lecteur"], b["fin"], self.var_device.get()),
-                      _("Contrôle 3/5 : déplacement de la tête (aller)"), apres=self._bilan_aller)
+                      _("Bilan 3/5 : déplacement de la tête (aller)"), apres=self._bilan_aller)
 
     def _bilan_aller(self, code, sortie):
         if self._dernier_arret:
@@ -2924,7 +2924,7 @@ class Application:
         b["aller"] = code == 0 and not analyse.echec_detecte(sortie)
         self._aller_tete(0)
         self.executer(commandes.seek(self.prefixe, b["lecteur"], 0, self.var_device.get()),
-                      _("Contrôle 3/5 : déplacement de la tête (retour)"), apres=self._bilan_retour)
+                      _("Bilan 3/5 : déplacement de la tête (retour)"), apres=self._bilan_retour)
 
     def _bilan_retour(self, code, sortie):
         if self._dernier_arret:
@@ -2937,7 +2937,7 @@ class Application:
             self._bilan["points"].append(bilan_lecteur.non_teste(
                 "tetes", _("Têtes de lecture"), _("Non testé : le disque ne tourne pas (disquette insérée ?).")))
             return self._bilan_protection()
-        self._lire_surface(_("Contrôle 4/5 : têtes de lecture"), self._bilan_tetes)
+        self._lire_surface(_("Bilan 4/5 : têtes de lecture"), self._bilan_tetes)
 
     def _bilan_tetes(self, sortie):
         self._bilan_ajouter(bilan_lecteur.point_tetes(sortie))
@@ -2946,7 +2946,7 @@ class Application:
     def _bilan_protection(self):
         b = self._bilan
         self.executer(commandes.broche(self.prefixe, b["lecteur"], 28, self.var_device.get()),
-                      _("Contrôle 5/5 : protection de la disquette"),
+                      _("Bilan 5/5 : protection de la disquette"),
                       apres=lambda c, s_: (self._bilan_ajouter(bilan_lecteur.point_protection(s_)), self._bilan_fin()))
 
     def _bilan_fin(self, arrete=False):
@@ -2954,13 +2954,13 @@ class Application:
         self.carte.fin_test()
         self._silencieux = self._recherche_active = False
         if arrete:
-            self.journaliser(_("Contrôle technique interrompu."), "alerte")
+            self.journaliser(_("Bilan de santé interrompu."), "alerte")
             return
         b = self._bilan
         date = datetime.date.today().strftime("%d/%m/%Y")
         niveau, phrase = bilan_lecteur.synthese(b["points"])
-        self.var_statut.set(_("Contrôle technique : ") + phrase)
-        self.journaliser(_("Contrôle technique : ") + phrase, {"ok": "ok", "alerte": "alerte"}.get(niveau, "erreur"))
+        self.var_statut.set(_("Bilan de santé : ") + phrase)
+        self.journaliser(_("Bilan de santé : ") + phrase, {"ok": "ok", "alerte": "alerte"}.get(niveau, "erreur"))
         l = self.lecteurs.get(b["lecteur"])
         if l is not None:
             l["bilan"] = {"niveau": niveau, "date": date}
