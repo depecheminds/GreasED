@@ -9,6 +9,20 @@ de commande, avec des dizaines de profils aux noms techniques (`atarist.360`, `z
 **GreasED le rend accessible à tous** : chaque opération est découpée en étapes numérotées, chaque
 choix est expliqué en langage courant, et rien d'irréversible ne se fait sans confirmation.
 
+### En un coup d'œil
+
+- 🧭 **Guidé de bout en bout** : vous choisissez votre machine ou votre instrument, GreasED choisit le
+  bon format et explique chaque option avec des mots simples.
+- 🩺 **Bilan de santé du lecteur** en une minute : vert, orange ou rouge, et quoi faire en clair.
+- 🎹 **Pensé aussi pour les musiciens** : Akai, Ensoniq, E-mu, General Music… et les Gotek.
+- 🗺️ **On voit ce qui se passe** : carte des pistes et des secteurs en direct, tête et disque animés.
+- 🛟 **Un vrai coup de main en cas de pépin** : fiches de dépannage tirées de la FAQ officielle et des
+  problèmes rencontrés par les utilisateurs.
+- 🔒 **Rien d'irréversible sans votre accord**, et un cadenas qui montre si la disquette est protégée.
+- 🇫🇷 🇬🇧 En français et en anglais, gratuit, pour Windows.
+
+<p align="center"><img src="docs/captures/9-bilan-sante.jpg" width="640" alt="Bilan de santé du lecteur : compte rendu en vert, orange ou rouge"></p>
+
 ## Pour qui ?
 
 - **Les amateurs d'informatique ancienne** : sauvegarder les disquettes d'Amiga, Atari ST,
@@ -121,10 +135,12 @@ vérifier que le fichier téléchargé est intact :
 
 ## Fonctions
 
-- **Français ou anglais** : choix **FR | EN** en bas de la colonne de gauche (GreasED redémarre
-  dans la langue choisie). Au premier lancement, la langue suit celle de Windows. Tout est traduit :
-  pages, fiches de dépannage, formats, journal et rapports.
+### 🩺 Comprendre et soigner son lecteur
 
+- **Bilan de santé du lecteur** *(nouveau)* : en une minute, sans rien écrire, GreasED vérifie le
+  lecteur de A à Z — réponse, vitesse et régularité, déplacement de la tête, les deux têtes de lecture,
+  protection — et rend un compte rendu en **vert / orange / rouge** avec, pour chaque point, quoi faire
+  en clair. Le compte rendu se copie en un clic, et le dernier résultat reste affiché sous le lecteur.
 - **Vérifier l'installation** : en un clic, six contrôles avec voyant vert / orange / rouge —
   outils `gw`, appareil branché, firmware, rotation du lecteur (vitesse comparée à 300 et
   360 tours/min), déplacement de la tête, lecture d'une piste (rien n'est écrit). Page affichée
@@ -133,82 +149,19 @@ vérifier que le fichier téléchargé est intact :
   solutions à vérifier, avec un **schéma de branchement** (nappe à torsade, connecteurs A et B,
   broche 1, alimentation). Si le lecteur ne répond pas en A, GreasED essaie B (et inversement)
   et propose d'utiliser le bon lecteur d'un clic.
+- En cas d'échec du retour en piste 0, la vérification **réessaie seule en ralentissant la tête**
+  (12 puis 20 ms par pas) et indique la vitesse qui fonctionne ; les solutions proposées commencent
+  par le plus simple : débrancher et rebrancher le Greaseweazle.
 - **Mise à jour du firmware en un clic** depuis la vérification, quand une nouvelle version est
   signalée (avec confirmation des risques), suivie d'une nouvelle vérification.
-- **Choix du format par machine** : on choisit l'ordinateur d'origine (PC, Amiga, Atari ST,
-  C64, Mac, Apple II, MSX, Thomson, BBC, Spectrum…) puis le format ; une fiche indique les
-  machines concernées, le type de disquette, la géométrie et le fichier conseillé.
-- **Lire une disquette** : choix guidé du lecteur, du profil de format et du type d'image,
-  aperçu du nom de fichier, ajout de la date, **série de disquettes** numérotées (-001, -002…)
-  avec enchaînement « disquette suivante », jamais d'écrasement d'un fichier existant.
-- **Mode archivage** : une seule lecture produit à la fois l'archive flux `.scp` (conservation)
-  et l'image pour émulateur (`.adf`, `.st`, `.img`…), fabriquée à partir de l'archive.
-- **Rapport de lecture** (`_rapport.txt`) à côté de l'image : date, lecteur, format, résultat,
-  carte des pistes, commandes, et empreintes CRC32 / MD5 / SHA-1 de chaque fichier produit.
-- **Carte des pistes animée** : chaque piste prend sa couleur pendant la lecture — lue (vert),
-  relue après nouvel essai (jaune), incomplète (orange), illisible (rouge), écrite (bleu) ;
-  le survol d'une piste indique le nombre de secteurs lus.
-- **Type de disquette mesuré** : densité (SD, DD, HD) calculée à partir du signal magnétique,
-  nombre de faces et de pistes, taille 3½" ou 5¼" déduite quand c'est possible ; un **badge**
-  dessine la disquette correspondante (3½" ou 5¼", couleur selon la densité), après une lecture
-  et sur la page de vérification. Le modèle exact du lecteur, lui, ne peut pas être connu.
 - **Lecteurs détectés, toujours visibles** : la vérification cherche aussi les autres lecteurs
   du même câble (A et B, ou unités 0 à 2 du bus Shugart). Chaque lecteur trouvé s'affiche en
   permanence dans la colonne de gauche avec son badge (3½" / 5¼" / 3", SD / DD / HD) et sa vitesse ;
   un clic le choisit dans toutes les pages. Les informations sont conservées d'une session à
   l'autre et mises à jour après chaque lecture.
-- **Disquettes 3" (Amstrad CPC / PCW, Spectrum +3)** : badge spécifique ; en choisissant
-  « Amstrad CPC, PCW », la lecture est limitée aux pistes 0 à 41, face 0 (lecteur 3" à 40 pistes
-  et une seule tête), avec l'explication pour lire la face B en retournant la disquette.
-- **Apple II** : les disquettes se lisent avec un **lecteur 5¼" de PC** branché sur le
-  Greaseweazle ; un lecteur Apple Disk II d'origine ne s'y branche pas directement. Greaseweazle
-  1.23 ne crée pas de fichiers `.woz` : pour une disquette protégée, faites une copie flux `.scp`.
-- **Identification du contenu** : après lecture ou conversion, GreasED regarde dans l'image
-  (secteur de démarrage, système de fichiers FAT12 ou AmigaDOS) et indique la machine probable
-  et les premiers fichiers (par exemple « Atari ST probable — fichiers .PRG, dossier AUTO »).
-  Si le format choisi ne correspond pas, il propose de créer l'image dans le bon format.
-- **Examiner la disquette** (page Lire) : en quelques secondes, GreasED lit seulement quelques
-  pistes, devine le format, affiche si possible le contenu et propose de l'utiliser pour la
-  lecture. Rien n'est enregistré.
-- **Instruments de musique** : échantillonneurs Akai (S900, S950, S1000, MPC60, MPC2000),
-  Ensoniq (EPS, ASR-10, Mirage), E-mu SP-1200 (image `.hfe` pour Gotek), General Music,
-  Sequential. Aussi Sharp X68000 et Epson PF-10 (lecture 40 pistes réglée d'office).
-- **Face B des disquettes** : option `hswap` pour lire chaque face dans une image séparée
-  (Acorn DFS / BBC), et « Index simulé » (`--fake-index`) pour la face B des disquettes « flippy ».
-- **Profils personnels** : pour un format inconnu de Greaseweazle, un fichier de définitions
-  (même syntaxe que `diskdefs.cfg`) ajoute ses profils aux listes ; il n'est transmis à `gw` que
-  pour ces profils.
-- **Vérifications avant chaque opération** : le récapitulatif signale ce qui risque d'échouer
-  d'après ce que GreasED sait du lecteur — format 40 pistes dans un lecteur 1,2 Mo (régler le
-  pas de tête sur 2), disquette 5¼" choisie sur un lecteur mesuré comme 3½" (ou l'inverse). Ce
-  sont des indices, jamais un blocage.
-- **Écriture sans profil des images autodescriptives** (`.d88`, `.imd`, `.td0`, `.nfd`, `.dmk`,
-  `.dim`, `.dcp`) : le fichier décrit lui-même chaque piste. Pratique pour les jeux PC-88 / PC-98.
-- **Signaler un résultat** (Journal et aide, et après chaque lecture) : GreasED prépare un message
-  avec la version, le profil, le lecteur et la sortie de Greaseweazle, chemins anonymisés. Vous le
-  relisez puis l'ouvrez comme *Issue* GitHub, ou le copiez dans un e-mail. Rien n'est envoyé seul.
-- **Carte secteur par secteur** : à la fin d'une lecture, chaque piste de la vue disquette est
-  découpée en ses secteurs ; les secteurs manquants apparaissent en rouge et le survol d'une piste
-  affiche son détail. Le dessin reprend l'aspect de la disquette (5¼", 3½" ou 3"). Le rapport de
-  lecture liste les secteurs manquants.
-- **Écriture en série** : choisissez plusieurs images, GreasED demande d'insérer chaque disquette et
-  attend votre clic avant chaque écriture. En cas d'échec : réessayer, passer ou arrêter ; une
-  disquette protégée en écriture (peut-être un original) est signalée ; bilan à la fin.
-- **★ Mes réglages** : enregistrez une combinaison (machine, format, dossier, type d'image, options)
-  sous un nom, et réappliquez-la en un clic.
-- **Nommer pour un Gotek** (`DSKA0000`, `DSKA0001`…) et **mode archivage coché d'office** pour les
-  formats encore peu testés.
-- **Deviner le format d'une archive `.scp`** : pour une archive d'origine inconnue, GreasED
-  essaie les formats courants (PC, Amiga, Atari, Mac, Commodore, Apple II) sur les premières
-  pistes, retient le meilleur, identifie le contenu et propose la conversion. Rien n'est modifié.
-- **Secteurs manquants regroupés** : quand le même nombre de secteurs manque sur plusieurs
-  pistes voisines, le rapport présente les deux explications possibles (protection anti-copie
-  ou zone abîmée), indique comment les départager et conseille de garder l'archive `.scp`.
-- **Écrire une disquette** : format présélectionné d'après l'extension et la taille de l'image,
-  double confirmation.
-- **Convertir une image** : par exemple `.scp` → `.img` / `.adf` / `.hfe`.
-- **Arrêt sûr** : après un arrêt en cours d'opération, l'appareil est remis au repos
-  automatiquement (moteur éteint, lecteur désélectionné).
+- **Cadenas de protection** dans « Lecteurs détectés » : disquette protégée en écriture ou non
+  (`gw pin get 28`), relu automatiquement en ouvrant « Écrire une disquette », au choix d'un lecteur et avant chaque
+  écriture (une disquette protégée est signalée avant les confirmations), ou d'un clic sur le cadenas.
 - **Outils de dépannage du lecteur** (page Appareil et outils), sans écriture : *Exercer la
   tête* (dix retours lents en piste 0, pour dégripper et voir si le moteur reçoit les ordres),
   *Balayer toute la course* (écoute de la mécanique), *Mesure longue de la vitesse* (régularité de
@@ -222,12 +175,101 @@ vérifier que le fichier téléchargé est intact :
   cavalier DS0/DS1, alimentation).
 - ***Disquette ou lecteur ?*** : compare le signal de la disquette qui pose problème à celui d'une
   disquette témoin lue dans le même lecteur, pour savoir lequel des deux soupçonner.
-- **Cadenas de protection** dans « Lecteurs détectés » : disquette protégée en écriture ou non
-  (`gw pin get 28`), relu automatiquement en ouvrant « Écrire une disquette », au choix d'un lecteur et avant chaque
-  écriture (une disquette protégée est signalée avant les confirmations), ou d'un clic sur le cadenas.
-- En cas d'échec du retour en piste 0, la vérification **réessaie seule en ralentissant la tête**
-  (12 puis 20 ms par pas) et indique la vitesse qui fonctionne ; les solutions proposées commencent
-  par le plus simple : débrancher et rebrancher le Greaseweazle.
+- **Fiches de dépannage nourries par l'expérience** : en plus de la FAQ officielle, GreasED reconnaît
+  les problèmes que rencontrent réellement les utilisateurs sur les forums — cavalier d'écriture,
+  disquette HD écrite en double densité, appareil qui décroche quand le lecteur démarre, disquettes
+  Mac mal lues par certains lecteurs de PC, image DSK impossible à écrire, port occupé sous Linux…
+  Toujours présentés comme des pistes, jamais comme un diagnostic certain.
+- **Vérifications avant chaque opération** : le récapitulatif signale ce qui risque d'échouer
+  d'après ce que GreasED sait du lecteur — format 40 pistes dans un lecteur 1,2 Mo (régler le
+  pas de tête sur 2), disquette 5¼" choisie sur un lecteur mesuré comme 3½" (ou l'inverse). Ce
+  sont des indices, jamais un blocage.
+- **Arrêt sûr** : après un arrêt en cours d'opération, l'appareil est remis au repos
+  automatiquement (moteur éteint, lecteur désélectionné).
+
+### 💾 Sauvegarder ses disquettes
+
+- **Choix du format par machine** : on choisit l'ordinateur d'origine (PC, Amiga, Atari ST,
+  C64, Mac, Apple II, MSX, Thomson, BBC, Spectrum…) puis le format ; une fiche indique les
+  machines concernées, le type de disquette, la géométrie et le fichier conseillé.
+- **Lire une disquette** : choix guidé du lecteur, du profil de format et du type d'image,
+  aperçu du nom de fichier, ajout de la date, **série de disquettes** numérotées (-001, -002…)
+  avec enchaînement « disquette suivante », jamais d'écrasement d'un fichier existant.
+- **Examiner la disquette** (page Lire) : en quelques secondes, GreasED lit seulement quelques
+  pistes, devine le format, affiche si possible le contenu et propose de l'utiliser pour la
+  lecture. Rien n'est enregistré.
+- **Mode archivage** : une seule lecture produit à la fois l'archive flux `.scp` (conservation)
+  et l'image pour émulateur (`.adf`, `.st`, `.img`…), fabriquée à partir de l'archive.
+- **Rapport de lecture** (`_rapport.txt`) à côté de l'image : date, lecteur, format, résultat,
+  carte des pistes, commandes, et empreintes CRC32 / MD5 / SHA-1 de chaque fichier produit.
+- **Carte des pistes animée** : chaque piste prend sa couleur pendant la lecture — lue (vert),
+  relue après nouvel essai (jaune), incomplète (orange), illisible (rouge), écrite (bleu) ;
+  le survol d'une piste indique le nombre de secteurs lus.
+- **Carte secteur par secteur** : à la fin d'une lecture, chaque piste de la vue disquette est
+  découpée en ses secteurs ; les secteurs manquants apparaissent en rouge et le survol d'une piste
+  affiche son détail. Le dessin reprend l'aspect de la disquette (5¼", 3½" ou 3"). Le rapport de
+  lecture liste les secteurs manquants.
+- **Alerte pendant la lecture** si le signal capté s'effondre (tête qui s'encrasse sur une
+  disquette moisie) : mieux vaut s'arrêter tôt que d'abîmer la tête et les disquettes suivantes.
+- **Type de disquette mesuré** : densité (SD, DD, HD) calculée à partir du signal magnétique,
+  nombre de faces et de pistes, taille 3½" ou 5¼" déduite quand c'est possible ; un **badge**
+  dessine la disquette correspondante (3½" ou 5¼", couleur selon la densité), après une lecture
+  et sur la page de vérification. Le modèle exact du lecteur, lui, ne peut pas être connu.
+- **Identification du contenu** : après lecture ou conversion, GreasED regarde dans l'image
+  (secteur de démarrage, système de fichiers FAT12 ou AmigaDOS) et indique la machine probable
+  et les premiers fichiers (par exemple « Atari ST probable — fichiers .PRG, dossier AUTO »).
+  Si le format choisi ne correspond pas, il propose de créer l'image dans le bon format.
+- **Deviner le format d'une archive `.scp`** : pour une archive d'origine inconnue, GreasED
+  essaie les formats courants (PC, Amiga, Atari, Mac, Commodore, Apple II) sur les premières
+  pistes, retient le meilleur, identifie le contenu et propose la conversion. Rien n'est modifié.
+- **Secteurs manquants regroupés** : quand le même nombre de secteurs manque sur plusieurs
+  pistes voisines, le rapport présente les deux explications possibles (protection anti-copie
+  ou zone abîmée), indique comment les départager et conseille de garder l'archive `.scp`.
+- **Nommer pour un Gotek** (`DSKA0000`, `DSKA0001`…) et **mode archivage coché d'office** pour les
+  formats encore peu testés.
+- **★ Mes réglages** : enregistrez une combinaison (machine, format, dossier, type d'image, options)
+  sous un nom, et réappliquez-la en un clic.
+
+### ✍️ Écrire et convertir
+
+- **Écrire une disquette** : format présélectionné d'après l'extension et la taille de l'image,
+  double confirmation.
+- **Écriture en série** : choisissez plusieurs images, GreasED demande d'insérer chaque disquette et
+  attend votre clic avant chaque écriture. En cas d'échec : réessayer, passer ou arrêter ; une
+  disquette protégée en écriture (peut-être un original) est signalée ; bilan à la fin.
+- **Écriture sans profil des images autodescriptives** (`.d88`, `.imd`, `.td0`, `.nfd`, `.dmk`,
+  `.dim`, `.dcp`) : le fichier décrit lui-même chaque piste. Pratique pour les jeux PC-88 / PC-98.
+- **Écritures de flux signalées « non vérifiées »** : une image `.scp` ou `.hfe` ne peut pas être
+  relue pour contrôle ; GreasED le dit clairement au lieu d'afficher « succès », et explique comment
+  vérifier le résultat.
+- **Convertir une image** : par exemple `.scp` → `.img` / `.adf` / `.hfe`.
+
+### 🖥️ Machines, instruments et formats
+
+- **Instruments de musique** : échantillonneurs Akai (S900, S950, S1000, MPC60, MPC2000),
+  Ensoniq (EPS, ASR-10, Mirage), E-mu SP-1200 (image `.hfe` pour Gotek), General Music,
+  Sequential. Aussi Sharp X68000 et Epson PF-10 (lecture 40 pistes réglée d'office).
+- **Disquettes 3" (Amstrad CPC / PCW, Spectrum +3)** : badge spécifique ; en choisissant
+  « Amstrad CPC, PCW », la lecture est limitée aux pistes 0 à 41, face 0 (lecteur 3" à 40 pistes
+  et une seule tête), avec l'explication pour lire la face B en retournant la disquette.
+- **Apple II** : les disquettes se lisent avec un **lecteur 5¼" de PC** branché sur le
+  Greaseweazle ; un lecteur Apple Disk II d'origine ne s'y branche pas directement. Greaseweazle
+  1.23 ne crée pas de fichiers `.woz` : pour une disquette protégée, faites une copie flux `.scp`.
+- **Face B des disquettes** : option `hswap` pour lire chaque face dans une image séparée
+  (Acorn DFS / BBC), et « Index simulé » (`--fake-index`) pour la face B des disquettes « flippy ».
+- **Profils personnels** : pour un format inconnu de Greaseweazle, un fichier de définitions
+  (même syntaxe que `diskdefs.cfg`) ajoute ses profils aux listes ; il n'est transmis à `gw` que
+  pour ces profils.
+
+### 🤝 Confort et aide
+
+- **Français ou anglais** : choix **FR | EN** en bas de la colonne de gauche (GreasED redémarre
+  dans la langue choisie). Au premier lancement, la langue suit celle de Windows. Tout est traduit :
+  pages, fiches de dépannage, formats, journal et rapports.
+
+- **Signaler un résultat** (Journal et aide, et après chaque lecture) : GreasED prépare un message
+  avec la version, le profil, le lecteur et la sortie de Greaseweazle, chemins anonymisés. Vous le
+  relisez puis l'ouvrez comme *Issue* GitHub, ou le copiez dans un e-mail. Rien n'est envoyé seul.
 - **Journal enregistré automatiquement** dans le dossier `journaux` à côté de GreasED (un fichier
   par jour, une section par séance, avec la sortie brute de Greaseweazle) : pratique pour demander
   de l'aide sans copier-coller.
@@ -246,8 +288,9 @@ la vraie machine.
 
 **Formats qui attendent encore un premier essai réel** : Akai MPC60 et MPC2000, E-mu SP-1200,
 Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, l'index simulé pour la face B des
-disquettes « flippy », le bouton « Examiner la disquette », le cadenas de protection et les outils
-« Trouver mon lecteur » et « Disquette ou lecteur ? ».
+disquettes « flippy », le bouton « Examiner la disquette » et l'outil « Disquette ou lecteur ? ».
+Le **bilan de santé** a besoin de vos résultats pour affiner ses seuils de vert, d'orange et de rouge :
+le bouton « Copier le compte rendu » est fait pour ça.
 
 Bon à savoir : Greaseweazle mesure la vitesse réelle du lecteur et compense à la lecture comme à
 l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur un lecteur à
@@ -265,6 +308,8 @@ l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur u
 | **Journal et aide** (avec « Signaler un résultat ») | **Choix guidé du format** et « Examiner la disquette » |
 | ![Instruments de musique](docs/captures/7-musique.jpg) | ![Dépannage en direct](docs/captures/8-depannage.jpg) |
 | **Instruments de musique** : échantillonneurs Akai | **Dépannage en direct** : vitesse mesurée, cadenas de protection |
+| ![Bilan de santé du lecteur](docs/captures/9-bilan-sante.jpg) | ![Schéma de branchement](docs/captures/6-schema-branchement.png) |
+| **Bilan de santé du lecteur** : vert, orange, rouge | **Schéma de branchement** et ordre de branchement |
 
 ## Lancer depuis les sources
 

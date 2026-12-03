@@ -3217,4 +3217,8 @@ EN = {
         'Written as it is, the track may overrun its own start: verification will probably fail.',
     "Piste {0}, face {1} : trop remplie ({2} % de la longueur d'une piste).":
         'Track {0}, side {1}: too full ({2} % of a track length).',
+    'Commencez par là':
+        'Start here',
+    'Outils détaillés, pour aller plus loin :':
+        'Detailed tools, to go further:',
 }

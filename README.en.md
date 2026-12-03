@@ -9,6 +9,20 @@ with dozens of profiles with technical names (`atarist.360`, `zx.trdos.ds80`…)
 **GreasED makes it accessible to everyone**: each operation is split into numbered steps, each
 choice is explained in plain language, and nothing irreversible happens without confirmation.
 
+### At a glance
+
+- 🧭 **Guided from start to finish**: pick your computer or instrument, GreasED picks the right format
+  and explains every option in plain words.
+- 🩺 **Drive health check** in one minute: green, orange or red, with plain advice.
+- 🎹 **Made for musicians too**: Akai, Ensoniq, E-mu, General Music… and Gotek drives.
+- 🗺️ **See what is happening**: live track and sector map, animated head and spinning disk.
+- 🛟 **Real help when things go wrong**: troubleshooting sheets drawn from the official FAQ and from
+  problems users actually ran into.
+- 🔒 **Nothing irreversible without your consent**, and a padlock showing whether the disk is protected.
+- 🇬🇧 🇫🇷 In English and French, free, for Windows.
+
+<p align="center"><img src="docs/captures/en/9-bilan-sante.jpg" width="640" alt="Drive health check: green, orange or red report"></p>
+
 ## Who is it for?
 
 - **Vintage computer enthusiasts**: back up Amiga, Atari ST, Commodore 64, Apple II, Amstrad,
@@ -114,8 +128,12 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 
 ## Features
 
-- **English or French**: **FR | EN** switch at the bottom of the left column (GreasED restarts in
-  the chosen language). On first launch, the language follows Windows.
+### 🩺 Understand and care for your drive
+
+- **Drive health check** *(new)*: in one minute, without writing anything, GreasED checks the drive
+  from A to Z — response, speed and steadiness, head movement, both read heads, write protection —
+  and gives a **green / orange / red** report with plain advice for each item. The report copies in
+  one click, and the latest result stays visible under the drive.
 - **Check the setup**: six checks with green / orange / red lights — `gw` tools, device connected,
   firmware, drive rotation (speed compared with 300 and 360 rpm), head movement, reading one track
   (nothing is written). If the head does not find track 0, the check tries again with a slower head.
@@ -126,57 +144,9 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
   each drive found is shown in the left column with a badge (3½" / 5¼" / 3", SD / DD / HD) and its
   speed. One click selects it on every page.
 - **One-click firmware update** from the check page when a new version is reported.
-- **Format choice by machine**: choose the original computer (PC, Amiga, Atari ST, C64, Mac,
-  Apple II, MSX, Thomson, BBC, Spectrum…), then the format.
-- **Read a disk**: guided choice of drive, format profile and image type, date in the file name,
-  **disk series** numbered -001, -002… with “next disk”, never overwrites an existing file.
-- **Archive mode**: a single read produces both the `.scp` flux archive (preservation) and the
-  emulator image (`.adf`, `.st`, `.img`…), made from the archive.
-- **Read report** (`_rapport.txt`): date, drive, format, result, track map, commands and CRC32 /
-  MD5 / SHA-1 checksums of each file.
-- **Measured disk type**: density (SD, DD, HD) from the magnetic signal, sides and tracks, 3½" /
-  5¼" / 3" size when it can be deduced. The exact drive model cannot be known.
-- **3" disks (Amstrad CPC / PCW, Spectrum +3)**: reading limited to tracks 0-41, side 0, with
-  explanations for side B.
-- **Apple II**: disks are read with a **PC 5¼" drive** connected to the Greaseweazle; an original
-  Apple Disk II drive cannot be connected to it directly. Greaseweazle 1.23 does not create `.woz`
-  files: for a copy-protected disk, make a `.scp` flux copy.
-- **Content identification**: after a read or conversion, GreasED looks inside the image (boot
-  sector, FAT12 or AmigaDOS file system) and reports the probable machine and the first files
-  (e.g. “probably Atari ST — .PRG files, AUTO folder”). If the chosen format does not match, it
-  offers to create the image in the right format.
-- **Examine the disk** (Read page): in a few seconds, GreasED reads only a few tracks, guesses the
-  format, shows the content when possible and offers to use it for reading. Nothing is saved.
-- **Music instruments**: Akai samplers (S900, S950, S1000, MPC60, MPC2000), Ensoniq (EPS, ASR-10,
-  Mirage), E-mu SP-1200 (`.hfe` image for Gotek), General Music, Sequential. Also Sharp X68000 and
-  Epson PF-10 (40-track reading set automatically).
-- **Side B of disks**: `hswap` option to read each side into a separate image (Acorn DFS / BBC), and
-  “Simulated index” (`--fake-index`) for side B of “flippy” disks.
-- **Personal profiles**: for a format Greaseweazle does not know, a definitions file (same syntax as
-  `diskdefs.cfg`) adds its profiles to the lists; it is passed to `gw` only for those profiles.
-- **Checks before every operation**: the summary flags what is likely to fail, based on what
-  GreasED knows about the drive — a 40-track format in a 1.2 MB drive (set head step to 2), a 5¼"
-  disk chosen on a drive measured as 3½" (or the reverse). Hints only, never a block.
-- **Writing self-describing images without a profile** (`.d88`, `.imd`, `.td0`, `.nfd`, `.dmk`,
-  `.dim`, `.dcp`): the file describes each track itself. Handy for PC-88 / PC-98 games.
-- **Report a result** (Log and help, and after each read): GreasED prepares a message with the
-  version, profile, drive and Greaseweazle output, with paths anonymised. You review it, then open
-  it as a GitHub *Issue* or copy it into an e-mail. Nothing is sent on its own.
-- **Sector-by-sector map**: at the end of a read, each track on the disk view is split into its
-  sectors; missing sectors show in red, and hovering over a track shows its details. The drawing
-  looks like the disk (5¼", 3½" or 3"). The read report lists the missing sectors.
-- **Series writing**: choose several images; GreasED asks you to insert each disk and waits for your
-  click before each write. On failure: retry, skip or stop; a write-protected disk (maybe an
-  original) is flagged; summary at the end.
-- **★ My settings**: save a combination (machine, format, folder, image type, options) under a name,
-  and apply it again in one click.
-- **Name for a Gotek** (`DSKA0000`, `DSKA0001`…) and **archive mode ticked automatically** for
-  formats that have been little tested.
-- **Guess the format of a `.scp` archive** of unknown origin: common formats are tried on the first
-  tracks, the best one is kept and the content identified.
-- **Grouped missing sectors**: the report explains the two possible causes (copy protection or a
-  damaged area) and how to tell them apart.
-- **Write a disk**, **Convert an image** (e.g. `.scp` → `.img` / `.adf` / `.hfe`).
+- **Write-protect padlock** in “Detected drives”: disk write-protected or not (`gw pin get 28`),
+  re-read automatically when opening “Write a disk”, when choosing a drive and before each write
+  (a protected disk is flagged before the confirmations), or with one click on the padlock.
 - **Drive troubleshooting tools** (no writing): exercise the head, sweep the full range, long
   speed measurement, quick surface test of both heads, head step speed (`gw delays --step`).
 - **Live troubleshooting view**: during these tests, the disk view shows what is happening — the
@@ -187,10 +157,80 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
   power).
 - ***Disk or drive?***: compares the signal of the problem disk with a reference disk read in the
   same drive, to tell which one to suspect.
-- **Write-protect padlock** in “Detected drives”: disk write-protected or not (`gw pin get 28`),
-  re-read automatically when opening “Write a disk”, when choosing a drive and before each write
-  (a protected disk is flagged before the confirmations), or with one click on the padlock.
+- **Troubleshooting sheets built from experience**: besides the official FAQ, GreasED recognises the
+  problems users actually hit on forums — write-enable jumper, HD disk written in double density,
+  device dropping out when the drive spins up, Mac disks poorly read by some PC drives, DSK images
+  that cannot be written, busy port on Linux… Always presented as leads, never as a certain diagnosis.
+- **Checks before every operation**: the summary flags what is likely to fail, based on what
+  GreasED knows about the drive — a 40-track format in a 1.2 MB drive (set head step to 2), a 5¼"
+  disk chosen on a drive measured as 3½" (or the reverse). Hints only, never a block.
 - **Safe stop**: after a stop, the device is returned to idle automatically.
+
+### 💾 Back up your disks
+
+- **Format choice by machine**: choose the original computer (PC, Amiga, Atari ST, C64, Mac,
+  Apple II, MSX, Thomson, BBC, Spectrum…), then the format.
+- **Read a disk**: guided choice of drive, format profile and image type, date in the file name,
+  **disk series** numbered -001, -002… with “next disk”, never overwrites an existing file.
+- **Examine the disk** (Read page): in a few seconds, GreasED reads only a few tracks, guesses the
+  format, shows the content when possible and offers to use it for reading. Nothing is saved.
+- **Archive mode**: a single read produces both the `.scp` flux archive (preservation) and the
+  emulator image (`.adf`, `.st`, `.img`…), made from the archive.
+- **Read report** (`_rapport.txt`): date, drive, format, result, track map, commands and CRC32 /
+  MD5 / SHA-1 checksums of each file.
+- **Sector-by-sector map**: at the end of a read, each track on the disk view is split into its
+  sectors; missing sectors show in red, and hovering over a track shows its details. The drawing
+  looks like the disk (5¼", 3½" or 3"). The read report lists the missing sectors.
+- **Alert during a read** if the signal collapses (head clogging on a mouldy disk): better to stop
+  early than damage the head and the next disks.
+- **Measured disk type**: density (SD, DD, HD) from the magnetic signal, sides and tracks, 3½" /
+  5¼" / 3" size when it can be deduced. The exact drive model cannot be known.
+- **Content identification**: after a read or conversion, GreasED looks inside the image (boot
+  sector, FAT12 or AmigaDOS file system) and reports the probable machine and the first files
+  (e.g. “probably Atari ST — .PRG files, AUTO folder”). If the chosen format does not match, it
+  offers to create the image in the right format.
+- **Guess the format of a `.scp` archive** of unknown origin: common formats are tried on the first
+  tracks, the best one is kept and the content identified.
+- **Grouped missing sectors**: the report explains the two possible causes (copy protection or a
+  damaged area) and how to tell them apart.
+- **Name for a Gotek** (`DSKA0000`, `DSKA0001`…) and **archive mode ticked automatically** for
+  formats that have been little tested.
+- **★ My settings**: save a combination (machine, format, folder, image type, options) under a name,
+  and apply it again in one click.
+
+### ✍️ Write and convert
+
+- **Write a disk**, **Convert an image** (e.g. `.scp` → `.img` / `.adf` / `.hfe`).
+- **Series writing**: choose several images; GreasED asks you to insert each disk and waits for your
+  click before each write. On failure: retry, skip or stop; a write-protected disk (maybe an
+  original) is flagged; summary at the end.
+- **Writing self-describing images without a profile** (`.d88`, `.imd`, `.td0`, `.nfd`, `.dmk`,
+  `.dim`, `.dcp`): the file describes each track itself. Handy for PC-88 / PC-98 games.
+- **Flux writes flagged “not verified”**: a `.scp` or `.hfe` image cannot be read back to check it;
+  GreasED says so clearly instead of showing “success”, and explains how to check the result.
+
+### 🖥️ Machines, instruments and formats
+
+- **Music instruments**: Akai samplers (S900, S950, S1000, MPC60, MPC2000), Ensoniq (EPS, ASR-10,
+  Mirage), E-mu SP-1200 (`.hfe` image for Gotek), General Music, Sequential. Also Sharp X68000 and
+  Epson PF-10 (40-track reading set automatically).
+- **3" disks (Amstrad CPC / PCW, Spectrum +3)**: reading limited to tracks 0-41, side 0, with
+  explanations for side B.
+- **Apple II**: disks are read with a **PC 5¼" drive** connected to the Greaseweazle; an original
+  Apple Disk II drive cannot be connected to it directly. Greaseweazle 1.23 does not create `.woz`
+  files: for a copy-protected disk, make a `.scp` flux copy.
+- **Side B of disks**: `hswap` option to read each side into a separate image (Acorn DFS / BBC), and
+  “Simulated index” (`--fake-index`) for side B of “flippy” disks.
+- **Personal profiles**: for a format Greaseweazle does not know, a definitions file (same syntax as
+  `diskdefs.cfg`) adds its profiles to the lists; it is passed to `gw` only for those profiles.
+
+### 🤝 Comfort and help
+
+- **English or French**: **FR | EN** switch at the bottom of the left column (GreasED restarts in
+  the chosen language). On first launch, the language follows Windows.
+- **Report a result** (Log and help, and after each read): GreasED prepares a message with the
+  version, profile, drive and Greaseweazle output, with paths anonymised. You review it, then open
+  it as a GitHub *Issue* or copy it into an e-mail. Nothing is sent on its own.
 - **Log saved automatically** in a `journaux` folder next to GreasED (one file per day, one section
   per session, including the raw Greaseweazle output) — handy when asking for help.
 - **Log and help**: plain-language progress, raw `gw` output, copy of error details,
@@ -205,8 +245,9 @@ machine.
 
 **Formats still waiting for a first real-world test**: Akai MPC60 and MPC2000, E-mu SP-1200,
 Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, the simulated index for side B of
-“flippy” disks, the “Examine the disk” button, the write-protect padlock and the “Find my drive”
-and “Disk or drive?” tools.
+“flippy” disks, the “Examine the disk” button and the “Disk or drive?” tool. The **health check**
+needs your results to fine-tune its green, orange and red thresholds: the “Copy the report” button
+is made for that.
 
 Good to know: Greaseweazle measures the drive's actual speed and compensates when reading and
 writing. A Japanese 2HD disk (360 rpm) can therefore be read in a 300 rpm drive, as long as the
@@ -224,6 +265,8 @@ drive is in high-density mode.
 | **Log and help** (with “Report a result”) | **Music instruments**: Akai samplers |
 | ![Guided format choice](docs/captures/en/0-choix-guide.jpg) | ![Live troubleshooting](docs/captures/en/8-depannage.jpg) |
 | **Guided format choice** and “Examine the disk” | **Live troubleshooting**: measured speed, write-protect padlock |
+| ![Drive health check](docs/captures/en/9-bilan-sante.jpg) | |
+| **Drive health check**: green, orange, red | |
 
 ## Run from source
 

@@ -33,6 +33,10 @@ FIRST STEPS
    instrument). If in doubt, click "Examine the disk", or keep
    "I don't know" and the .scp type: you can convert it later.
 
+Unsure about your drive? "Device and tools" page: the "Drive health
+check" tests everything in one minute, without writing anything, and
+answers in green, orange or red.
+
 WARNING
 -------
 Writing and erasing permanently replace the content of the disk.

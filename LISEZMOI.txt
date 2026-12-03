@@ -35,6 +35,10 @@ ATTENTION
 L'écriture et l'effacement remplacent définitivement le contenu de la
 disquette. Faites d'abord une copie .scp de toute disquette importante.
 
+Un doute sur le lecteur ? Page « Appareil et outils » : « Bilan de santé
+du lecteur » vérifie tout en une minute, sans rien écrire, et répond en
+vert, orange ou rouge.
+
 En cas de problème : page « Journal et aide », bouton
 « Copier les détails de la dernière erreur ». Le journal est aussi
 enregistré dans le dossier « journaux », à côté de GreasED.exe.

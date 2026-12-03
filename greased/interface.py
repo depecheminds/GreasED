@@ -903,7 +903,7 @@ class Application:
                 b = l["bilan"]
                 coul = FenetreBilan.COULEURS.get(b["niveau"], "#94a3b8")
                 etat_b = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b["niveau"], _("problème"))
-                tk.Label(col, text="● " + _f("Santé : {0} ({1})", etat_b, b["date"]), fg=coul, bg=fond,
+                tk.Label(col, text="● " + _f("Santé : {0} ({1})", etat_b, b["date"][:5]), fg=coul, bg=fond,
                          font=(self.police, 8), anchor="w").pack(fill="x")
         tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg="#64748b",
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
@@ -2672,11 +2672,25 @@ class Application:
         explication(c, _("Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils "
                     "utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre "
                     "les essais.")).grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 6))
+        # Le plus simple d'abord : un encadré « Commencez par là » pour le bilan de santé
+        carte_b = tk.Frame(c, background="#eef2ff", highlightbackground="#c7d2fe", highlightthickness=1)
+        carte_b.grid(row=1, column=0, columnspan=3, sticky="we", pady=(2, 10))
+        carte_b.columnconfigure(1, weight=1)
+        tk.Label(carte_b, text=_("Commencez par là"), bg="#eef2ff", fg=ACCENT,
+                 font=("TkDefaultFont", 9, "bold"), anchor="w").grid(row=0, column=0, columnspan=2, sticky="w",
+                                                                     padx=12, pady=(8, 2))
+        b = ttk.Button(carte_b, text=_("✚  Bilan de santé du lecteur"), style="Primaire.TButton",
+                       command=self.bilan_lecteur, width=30)
+        b.grid(row=1, column=0, sticky="nw", padx=12, pady=(2, 10))
+        self.boutons_action.append(b)
+        tk.Label(carte_b, text=_("Avec une disquette, sans rien écrire, environ une minute. Vérifie tout à la suite : "
+                                 "le lecteur répond, la vitesse et sa régularité, le déplacement de la tête, les deux "
+                                 "têtes de lecture et la protection. Résultat en vert, orange ou rouge, avec quoi "
+                                 "faire en clair."), bg="#eef2ff", fg="#334155", justify="left", anchor="w",
+                 wraplength=520).grid(row=1, column=1, sticky="we", padx=(0, 12), pady=(2, 10))
+        ttk.Label(c, text=_("Outils détaillés, pour aller plus loin :"), style="Aide.TLabel").grid(
+            row=2, column=0, columnspan=3, sticky="w", pady=(0, 2))
         outils = [
-            (_("✚  Bilan de santé du lecteur"), self.bilan_lecteur,
-             _("Avec une disquette, sans rien écrire, environ une minute. Vérifie tout à la suite : le lecteur "
-               "répond, la vitesse et sa régularité, le déplacement de la tête, les deux têtes de lecture et "
-               "la protection. Résultat en vert, orange ou rouge, avec quoi faire en clair.")),
             (_("⟳  Exercer la tête"), lambda: self.exercer_tete(self.t_drive.get()),
              _("Sans disquette. Dix demandes lentes de retour en piste 0. À utiliser quand la vérification "
              "signale « tête de lecture » en échec : aide à dégripper, et permet de voir ou d'entendre si "
@@ -2702,14 +2716,13 @@ class Application:
              "au centre, sur les deux faces, sans rien décoder. Montre si chaque tête lit bien : une face "
              "muette signale une tête encrassée ou défectueuse.")),
         ]
-        for n, (texte, cmd, aide) in enumerate(outils, 1):
-            b = ttk.Button(c, text=texte, command=cmd, width=30,
-                           style="Primaire.TButton" if cmd == self.bilan_lecteur else "TButton")
+        for n, (texte, cmd, aide) in enumerate(outils, 3):
+            b = ttk.Button(c, text=texte, command=cmd, width=30)
             b.grid(row=n, column=0, sticky="nw", pady=4, padx=(0, 12))
             self.boutons_action.append(b)
             e = explication(c, aide)
             e.grid(row=n, column=1, columnspan=2, sticky="we", pady=4)
-        n = len(outils) + 1
+        n = len(outils) + 3
         self.d_cylmax = tk.StringVar(value="79")
         f = ttk.Frame(c)
         f.grid(row=n, column=0, columnspan=3, sticky="w", pady=(6, 0))
@@ -2951,7 +2964,15 @@ class Application:
         b = self._bilan
         self.executer(commandes.broche(self.prefixe, b["lecteur"], 28, self.var_device.get()),
                       _("Bilan 5/5 : protection de la disquette"),
-                      apres=lambda c, s_: (self._bilan_ajouter(bilan_lecteur.point_protection(s_)), self._bilan_fin()))
+                      apres=self._bilan_protection_lue)
+
+    def _bilan_protection_lue(self, code, sortie):
+        self._bilan_ajouter(bilan_lecteur.point_protection(sortie))
+        haut = analyse.niveau_broche(sortie)
+        l = self.lecteurs.get(self._bilan["lecteur"])
+        if l is not None and haut is not None:
+            l["protegee"] = not haut          # le cadenas de la colonne de gauche suit le bilan
+        self._bilan_fin()
 
     def _bilan_fin(self, arrete=False):
         import datetime
