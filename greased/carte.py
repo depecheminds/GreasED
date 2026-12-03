@@ -201,10 +201,12 @@ class CarteDisque(tk.Canvas):
             return
         self.test["rpm"] = rpm
         self.test["mesures"] = (self.test["mesures"] + [rpm])[-30:]
+        # éclair du trou d'index (le capteur du lecteur est fixe : l'éclair aussi) ; un seul à la fois
+        self.delete("eclair")
         for h, (x, y) in self.centres.items():
             r = self.R_INT - 2
-            i = self.create_oval(x - 6, y - r - 7, x + 6, y - r + 5, fill="#fde047", outline="")
-            self.after(250, lambda i=i: self.delete(i))
+            self.create_oval(x - 5, y - r - 6, x + 5, y - r + 4, fill="#fde047", outline="", tags=("eclair",))
+        self.after(250, lambda: self.delete("eclair"))
         self._maj_textes_test()
 
     def aller_a(self, cyl, delai_ms=0, ms_par_piste=3.0):
@@ -236,6 +238,7 @@ class CarteDisque(tk.Canvas):
             self._animer_tete()
 
     def fin_test(self):
+        self.delete("eclair")
         if self.test is not None:
             self.test["rpm"] = None
             self.arreter_animation()
@@ -269,7 +272,12 @@ class CarteDisque(tk.Canvas):
                 self.coords("t_courbe", *pts)
                 ecart = max(m) - min(m)
                 self.itemconfigure("t_courbe", fill="#22c55e" if ecart < 3 else "#f97316")
-        self.itemconfigure("t_tete", text=_f('Tête : piste {0} (position demandée)', round(t["piste"])))
+        if t["rpm"]:
+            # mesure de vitesse : la tête ne bouge pas, on explique plutôt l'éclair jaune
+            self.itemconfigure("t_tete", text=_("Point jaune : le trou d'index passe devant le capteur, "
+                                                "une fois par tour mesuré."))
+        else:
+            self.itemconfigure("t_tete", text=_f('Tête : piste {0} (position demandée)', round(t["piste"])))
 
     # -- données -----------------------------------------------------------------------
     def marquer(self, c, h, etat, detail=None):

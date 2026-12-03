@@ -2754,8 +2754,8 @@ class Application:
             niveau, texte = analyse.verdict_surface(sortie)
             self.journaliser(_("Test de surface : ") + texte.replace("\n", " "), niveau)
             Dialogue(self.racine, _("Test de surface — résultat"),
-                     texte + _("\n\nCe test lit le signal brut, sans décoder les secteurs : il vérifie les têtes, "
-                     "pas le contenu de la disquette."), hauteur=14)
+                     texte + "\n\n" + _("Ce test vérifie le matériel (les têtes de lecture), pas le contenu "
+                                          "de la disquette."), hauteur=16)
         self._lire_surface(_("Test de surface rapide"), suite)
 
     # -- Disquette ou lecteur ? ------------------------------------------------------------
@@ -2822,6 +2822,11 @@ class Application:
         r = self._recherche
         if self._dernier_arret:
             return self._recherche_suivante()
+        if re.search(r"Invalid unit number", sortie):
+            # l'appareil ne gère pas cette adresse (ex. : 3 sur certaines cartes) : rien à tester
+            r["resultats"][code] = "indisponible"
+            self.carte.resultat_tete(None)
+            return self.racine.after(200, self._recherche_suivante)
         if retour != 0 or analyse.echec_detecte(sortie):
             self.carte.resultat_tete(False)
             r["resultats"][code] = None
@@ -2840,11 +2845,34 @@ class Application:
         """Résultat pour un débutant : d'abord la réponse (où est le lecteur, que faire), le détail
         des essais ensuite."""
         res = self._recherche["resultats"]
-        repondent = [c for c in self.ADRESSES if res.get(c) is not None]
+        indispo = [c for c in self.ADRESSES if res.get(c) == "indisponible"]
+        repondent = [c for c in self.ADRESSES if res.get(c) is not None and c not in indispo]
         tournent = [c for c in repondent if res.get(c)]
         immobiles = [c for c in repondent if not res.get(c)]
         absents = [c for c in self.ADRESSES if res.get(c) is None]
         liste = ", ".join
+
+        def meme_vitesse(a, b):
+            return abs(res[a] - res[b]) <= 0.02 * res[b]
+        # Lecteurs « réels » : les lettres qui font tourner un disque ; un numéro qui tourne à la même
+        # vitesse qu'une lettre est le même lecteur vu par un autre fil (ex. : 1 = B sur une nappe de PC).
+        lettres = [c for c in tournent if c in ("A", "B")]
+        lecteurs = list(lettres) or [c for c in tournent]
+        alias = {}
+        for c in tournent:
+            if c in lecteurs:
+                continue
+            pareil = [l for l in lecteurs if meme_vitesse(c, l)]
+            if pareil:
+                alias[c] = pareil[0]
+            else:
+                lecteurs.append(c)
+
+        def decrire(c):
+            v = langue.nombre(res[c], 0)
+            if 350 <= res[c] <= 370:
+                return _f("{0} : disque à {1} tours/min, sans doute un lecteur 5¼\" haute densité (1,2 Mo)", c, v)
+            return _f("{0} : disque à {1} tours/min", c, v)
         if not repondent:
             verdict = _("Aucun lecteur trouvé.")
             conseil = _("Vérifiez dans cet ordre :\n"
@@ -2852,28 +2880,26 @@ class Application:
                         "  2. la nappe est-elle dans le bon sens ? Le fil rouge va du côté de la broche 1, "
                         "sur la carte comme sur le lecteur ;\n"
                         "  3. la nappe elle-même : essayez-en une autre si vous pouvez.")
-        elif len(tournent) == 1:
-            c = tournent[0]
+        elif len(lecteurs) == 1:
+            c = lecteurs[0]
             verdict = _f("Votre lecteur est en {0}.", c)
-            conseil = _f("Le disque y tourne normalement ({0} tours par minute).",
-                         langue.nombre(res[c], 0))
+            conseil = _f("Le disque y tourne normalement ({0} tours par minute).", langue.nombre(res[c], 0))
             if c not in ("A", "B"):
                 conseil += " " + _("Ce lecteur est réglé « à l'ancienne » (on dit adressage Shugart), comme "
                                   "sur Amiga, Atari ou PC-98 : cela fonctionne très bien, il suffit d'utiliser "
                                   "ce numéro.")
-            if immobiles:
-                conseil += "\n\n" + _f("Il répond aussi en {0}, sans faire tourner le disque : c'est le même "
-                                        "lecteur, joint par un autre chemin du câble. Rien à faire.", liste(immobiles))
-        elif len(tournent) > 1:
-            verdict = _f("Plusieurs adresses font tourner un disque : {0}.", liste(tournent))
-            conseil = (_("C'est normal si vous avez branché deux lecteurs.") if set(tournent) == {"A", "B"} else
-                       _("Si vous n'avez branché qu'un lecteur, il accepte simplement plusieurs adresses : "
-                         "choisissez la lettre. Avec deux lecteurs, débranchez-en un et relancez le test pour "
-                         "savoir lequel est où."))
+        elif lecteurs:
+            verdict = _f("{0} lecteurs trouvés : {1}.", len(lecteurs), liste(lecteurs))
+            conseil = "\n".join("  • " + decrire(c) for c in lecteurs)
         else:
             verdict = _f("Un lecteur répond en {0}, mais le disque ne tourne pas.", liste(immobiles))
             conseil = _("Insérez une disquette et relancez le test. Si une disquette était déjà insérée, le "
                         "moteur ne démarre pas : sur un 5¼, vérifiez l'alimentation 12 V et la courroie.")
+        autres = list(alias) + ([c for c in immobiles] if tournent else [])
+        if autres:
+            conseil += "\n\n" + _f("Les adresses {0} répondent aussi : ce sont les mêmes lecteurs, joints par "
+                                    "d'autres chemins du câble. Rien à faire, utilisez les lettres ci-dessus.",
+                                    liste(autres))
         detail = [_("Détail des essais :")]
         for c in tournent:
             detail.append(_f("  {0} : le lecteur répond et le disque tourne", c))
@@ -2881,7 +2907,9 @@ class Application:
             detail.append(_f("  {0} : le lecteur répond, le disque ne tourne pas", c))
         if absents:
             detail.append(_f("  {0} : pas de lecteur à cette adresse (normal)", liste(absents)))
-        meilleur = tournent[0] if tournent else (repondent[0] if repondent else None)
+        if indispo:
+            detail.append(_f("  {0} : adresse non gérée par votre appareil (normal)", liste(indispo)))
+        meilleur = lecteurs[0] if lecteurs else (repondent[0] if repondent else None)
         texte = verdict + "\n\n" + conseil + "\n\n" + "\n".join(detail)
         self.var_statut.set(verdict)
         self.journaliser(_("Trouver mon lecteur : ") + verdict, "ok" if tournent else "alerte" if repondent else "erreur")
@@ -2889,12 +2917,14 @@ class Application:
             self.journaliser(ligne.strip(), "info")
         titre = _("Trouver mon lecteur — résultat")
         if meilleur:
-            choix = Dialogue(self.racine, titre,
-                             texte + "\n\n" + _f("Utiliser {0} dans toutes les pages de GreasED ?", meilleur),
-                             boutons=((_("Non merci"), False), (_f("Utiliser {0}", meilleur), True)),
-                             hauteur=18).resultat
-            if choix is True:
-                self.utiliser_lecteur(meilleur)
+            choix_possibles = lecteurs[:3] if lecteurs else [meilleur]
+            question_txt = (_f("Utiliser {0} dans toutes les pages de GreasED ?", meilleur) if len(choix_possibles) == 1
+                            else _("Quel lecteur utiliser dans toutes les pages de GreasED ? (vous pourrez changer "
+                                   "à tout moment en cliquant sur un lecteur, colonne de gauche)"))
+            boutons = ((_("Non merci"), False),) + tuple((_f("Utiliser {0}", c), c) for c in choix_possibles)
+            choix = Dialogue(self.racine, titre, texte + "\n\n" + question_txt, boutons=boutons, hauteur=20).resultat
+            if choix:
+                self.utiliser_lecteur(choix)
         else:
             Dialogue(self.racine, titre, texte, hauteur=16)
 
@@ -3222,7 +3252,7 @@ class Application:
         if not question(self.racine, _("Exercer la tête"),
                         _f("GreasED va demander dix fois au lecteur {0} de ramener sa tête en piste 0, lentement (30 ms par pas). Chaque demande envoie jusqu'à plusieurs dizaines d'impulsions au moteur de la tête.\n\nSans danger pour le lecteur et sans disquette. Si le capot est ouvert, regardez le chariot de la tête et écoutez : un « tic-tic » ou un léger mouvement montre que le moteur reçoit bien les ordres.\n\nLancer les dix essais ?", lecteur)):
             return
-        self._exo = {"lecteur": lecteur, "n": 0, "total": 10}
+        self._exo = {"lecteur": lecteur, "n": 0, "total": 10, "pas_avant": getattr(self, "_pas_us", 3000)}
         self._silencieux = self._sonde = True
         self._afficher_details(True)
         self.carte.mode_test(79, (0,), _("Exercice de la tête"))
@@ -3267,6 +3297,13 @@ class Application:
                      "S'il est bien en place, l'électronique du lecteur est probablement en cause.\n\n"
                      "Le ralentissement reste actif jusqu'à « Réinitialiser » ou au débranchement de "
                      "l'appareil."))
+        if reussi and e["pas_avant"] != 30000:
+            # la tête répond : on rend à l'appareil sa vitesse de pas d'avant, sinon toutes les
+            # opérations suivantes resteraient dix fois plus lentes jusqu'au débranchement
+            return self.executer(commandes.delais(self.prefixe, e["pas_avant"], self.var_device.get()),
+                                 _("Retour à la vitesse normale de la tête"),
+                                 apres=lambda c, s_: Dialogue(self.racine, _("Exercice de la tête — résultat"),
+                                                              texte, hauteur=14))
         Dialogue(self.racine, _("Exercice de la tête — résultat"), texte, hauteur=14)
 
     def _verif_reset(self):

@@ -5,8 +5,6 @@ EN = {
         '\n\n--- Technical details ---\n',
     "\n\nAucune cause connue n'a été reconnue. Consultez les détails techniques dans l'onglet « Journal et aide ».":
         '\n\nNo known cause was recognised. See the technical details in the “Log and help” tab.',
-    '\n\nCe test lit le signal brut, sans décoder les secteurs : il vérifie les têtes, pas le contenu de la disquette.':
-        '\n\nThis test reads the raw signal without decoding sectors: it checks the heads, not the content of the disk.',
     '\n\nFichier en cause : {0}':
         '\n\nFile concerned: {0}',
     '\n\nFichier(s) ignoré(s) : ':
@@ -1503,10 +1501,6 @@ EN = {
         'Irregular rotation: tired motor, belt (old drives) or a disk that rubs. Try another disk; if the spread persists, the drive motor needs servicing.',
     "Aucune piste n'a pu être lue : voir le journal.":
         'No track could be read: see the log.',
-    'Face {0} (tête {1}) : {2} — {3} transitions par milliseconde.':
-        'Side {0} ({1} head): {2} — {3} transitions per millisecond.',
-    "La face {0} donne nettement moins de signal que l'autre : sa tête est peut-être encrassée ou usée (nettoyage conseillé), ou cette face de la disquette est vierge ou abîmée. Refaites le test avec une disquette double face bien remplie.":
-        'Side {0} gives clearly less signal than the other: its head may be dirty or worn (cleaning recommended), or this side of the disk is blank or damaged. Repeat the test with a well-filled double-sided disk.',
     'Lecture de {0}, {1} rotation(s) par piste.':
         'Reading {0}, {1} revolution(s) per track.',
     'Écriture de {0}.':
@@ -1679,12 +1673,6 @@ EN = {
         'Very steady rotation: motor and disk in good condition.',
     'Rotation un peu irrégulière mais encore acceptable. Si des lectures échouent, essayez une autre disquette (une disquette qui frotte freine le disque).':
         'Slightly irregular rotation, but still acceptable. If reads fail, try another disk (a disk that rubs slows the spin).',
-    'piste {0} : {1}':
-        'track {0}: {1}',
-    'signal normal':
-        'normal signal',
-    'Les deux têtes lisent un signal sur toute la largeur de la disquette (pistes extérieures, milieu et intérieures).':
-        'Both heads read a signal across the whole width of the disk (outer, middle and inner tracks).',
     '{0}/{1} secteurs lus':
         '{0}/{1} sectors read',
     ' (nouvelle tentative {0}.{1})':
@@ -1703,10 +1691,6 @@ EN = {
         '{0} rpm — normal for a {1} ({2} % off).',
     'format choisi pour Amstrad CPC / PCW ou Spectrum +3, machines à disquettes 3" ; sauf si vous utilisez un lecteur 3½" ou 5¼" externe':
         'format chosen for Amstrad CPC / PCW or Spectrum +3, machines with 3" disks; unless you are using an external 3½" or 5¼" drive',
-    'signal faible':
-        'weak signal',
-    'presque aucun signal':
-        'almost no signal',
     'piste incomplète, {0} secteur(s) illisible(s) après les relectures.':
         'incomplete track, {0} unreadable sector(s) after the retries.',
     'hors du profil choisi — piste copiée sans décodage ou ignorée.':
@@ -2919,10 +2903,6 @@ EN = {
         'Side {0}: the disk under test gives {1} % of the reference signal.',
     "Le lecteur lit bien la témoin : c'est la disquette à tester qui est en cause (face {0}). Surface usée, moisissure ou démagnétisation sont les causes habituelles ; une face jamais écrite donne aussi peu de signal.":
         'The drive reads the reference disk well: the disk under test is at fault (side {0}). Worn surface, mould or demagnetisation are the usual causes; a side that was never written also gives little signal.',
-    'du bas':
-        'bottom',
-    'du haut':
-        'top',
     'Protection en écriture':
         'Write protection',
     'Réponse :':
@@ -2951,20 +2931,12 @@ EN = {
         '  {0}: no drive at this address (normal)',
     'Trouver mon lecteur : ':
         'Find my drive: ',
-    'Plusieurs adresses font tourner un disque : {0}.':
-        'Several addresses spin a disk: {0}.',
     'Un lecteur répond en {0}, mais le disque ne tourne pas.':
         'A drive responds at {0}, but the disk does not spin.',
     "Insérez une disquette et relancez le test. Si une disquette était déjà insérée, le moteur ne démarre pas : sur un 5¼, vérifiez l'alimentation 12 V et la courroie.":
         'Insert a disk and run the test again. If a disk was already inserted, the motor does not start: on a 5¼, check the 12 V supply and the belt.',
     "Ce lecteur est réglé « à l'ancienne » (on dit adressage Shugart), comme sur Amiga, Atari ou PC-98 : cela fonctionne très bien, il suffit d'utiliser ce numéro.":
         'This drive is set up “the old way” (called Shugart addressing), as on Amiga, Atari or PC-98: it works perfectly well, just use this number.',
-    "Il répond aussi en {0}, sans faire tourner le disque : c'est le même lecteur, joint par un autre chemin du câble. Rien à faire.":
-        'It also responds at {0} without spinning the disk: it is the same drive, reached through another path of the cable. Nothing to do.',
-    "C'est normal si vous avez branché deux lecteurs.":
-        'This is normal if you connected two drives.',
-    "Si vous n'avez branché qu'un lecteur, il accepte simplement plusieurs adresses : choisissez la lettre. Avec deux lecteurs, débranchez-en un et relancez le test pour savoir lequel est où.":
-        'If you connected only one drive, it simply accepts several addresses: choose the letter. With two drives, unplug one and run the test again to see which is where.',
     'Utiliser {0} dans toutes les pages de GreasED ?':
         'Use {0} on every page of GreasED?',
     'Non merci':
@@ -3031,4 +3003,54 @@ EN = {
         'Verification disabled: the write was not read back.',
     "{0} pistes vérifiées, {1} pistes impossibles à vérifier avec ce type d'image.":
         '{0} tracks verified, {1} tracks cannot be verified with this type of image.',
+    '{0} : disque à {1} tours/min':
+        '{0}: disk at {1} rpm',
+    '{0} : disque à {1} tours/min, sans doute un lecteur 5¼" haute densité (1,2 Mo)':
+        '{0}: disk at {1} rpm, probably a 5¼" high-density (1.2 MB) drive',
+    "Les adresses {0} répondent aussi : ce sont les mêmes lecteurs, joints par d'autres chemins du câble. Rien à faire, utilisez les lettres ci-dessus.":
+        'Addresses {0} also respond: these are the same drives, reached through other paths of the cable. Nothing to do, use the letters above.',
+    '  {0} : adresse non gérée par votre appareil (normal)':
+        '  {0}: address not supported by your device (normal)',
+    'Quel lecteur utiliser dans toutes les pages de GreasED ? (vous pourrez changer à tout moment en cliquant sur un lecteur, colonne de gauche)':
+        'Which drive should GreasED use on every page? (you can change it at any time by clicking a drive in the left column)',
+    'Retour à la vitesse normale de la tête':
+        'Restoring normal head speed',
+    'Ce test vérifie le matériel (les têtes de lecture), pas le contenu de la disquette.':
+        'This test checks the hardware (the read heads), not the content of the disk.',
+    '{0} lecteurs trouvés : {1}.':
+        '{0} drives found: {1}.',
+    "Nettoyez la tête (coton-tige et alcool isopropylique), puis refaites le test avec une disquette double face bien remplie. L'outil « Disquette ou lecteur ? » aide à savoir si c'est la disquette ou le lecteur.":
+        'Clean the head (cotton swab and isopropyl alcohol), then run the test again with a full double-sided disk. The “Disk or drive?” tool helps tell whether the disk or the drive is at fault.',
+    'la tête du bas':
+        'the bottom head',
+    'la tête du haut':
+        'the top head',
+    "Détail (nombre de transitions magnétiques par milliseconde ; au-dessus de 150, c'est bon) :":
+        'Details (magnetic transitions per millisecond; above 150 is good):',
+    '✖ {0} ne capte presque rien.':
+        '✖ {0} picks up almost nothing.',
+    "Le signal magnétique de la disquette est bien capté, du bord jusqu'au centre. Le lecteur est prêt pour lire des disquettes.":
+        "The disk's magnetic signal is picked up well, from the edge to the centre. The drive is ready to read disks.",
+    'bord':
+        'edge',
+    'milieu':
+        'middle',
+    'centre':
+        'centre',
+    'piste {0}':
+        'track {0}',
+    'Causes possibles : tête très encrassée ou abîmée, ou cette face de la disquette est vierge.':
+        'Possible causes: a very dirty or damaged head, or this side of the disk is blank.',
+    "⚠ {0} capte nettement moins bien que l'autre.":
+        '⚠ {0} picks up clearly less than the other.',
+    '✔ Les deux têtes de lecture fonctionnent.':
+        '✔ Both read heads work.',
+    '✔ {0} fonctionne.':
+        '✔ {0} works.',
+    '⚠ {0} capte un signal faible.':
+        '⚠ {0} picks up a weak signal.',
+    'Causes possibles : tête encrassée ou usée, disquette simple face, ou face abîmée.':
+        'Possible causes: dirty or worn head, single-sided disk, or damaged side.',
+    "Point jaune : le trou d'index passe devant le capteur, une fois par tour mesuré.":
+        'Yellow dot: the index hole passes the sensor, once per measured revolution.',
 }

@@ -89,6 +89,10 @@ def main():
         P('     eg. "gw delays --step 20000" for 20ms per step')
         return 1
     lecteurs = os.environ.get("FAUX_GW_LECTEURS", "A,B,0,1,2,3").split(",")
+    # adresses que la carte ne gère pas (ex. : 3 sur une V4.1)
+    if (option("--drive") or "A") in os.environ.get("FAUX_GW_INVALIDES", "").split(","):
+        P("Command Failed: Motor: Invalid unit number")
+        return 0
     if action in ("seek", "rpm", "read") and (option("--drive") or "A") not in lecteurs:
         P("Command Failed: Track 0 not found" if action == "seek" else "Command Failed: No Index")
         return 0
@@ -170,14 +174,15 @@ def main():
         for i in range(int(option("--nr", "1"))):
             time.sleep(PAUSE * 20)
             ecart = 5 * math.sin(i / 2) if SCENARIO == "fatigue" else 0.03 * math.sin(i)
-            v = 299.98 + ecart
+            # vitesse propre à chaque adresse : FAUX_GW_RPM="A:300.2,B:359.5"
+            vitesses = dict(x.split(":") for x in os.environ.get("FAUX_GW_RPM", "").split(",") if ":" in x)
+            v = float(vitesses.get(option("--drive") or "A", 299.98)) + ecart
             P(f"Rate: {v:.3f} rpm ; Period: {60000 / v:.3f} ms")
         if int(option("--nr", "1")) > 1:
             P("***")
-            P("FASTEST:  Rate: 300.020 rpm ; Period: 199.987 ms")
-            P("Ar.Mean:  Rate: 299.990 rpm ; Period: 200.007 ms")
-            P("Median:   Rate: 299.980 rpm ; Period: 200.013 ms")
-            P("SLOWEST:  Rate: 299.950 rpm ; Period: 200.033 ms")
+            b = v - ecart
+            for nom, x in (("FASTEST: ", b + .04), ("Ar.Mean: ", b + .01), ("Median:  ", b), ("SLOWEST: ", b - .03)):
+                P(f"{nom} Rate: {x:.3f} rpm ; Period: {60000 / x:.3f} ms")
         return 0
     if action == "delays":
         return 0

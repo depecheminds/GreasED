@@ -296,32 +296,56 @@ def bilan_surface(sortie):
 
 
 def verdict_surface(sortie):
-    """Texte en français : chaque face lit-elle un signal ? Une tête faible ou muette ?"""
+    """Résultat du test de surface pour un débutant : la conclusion d'abord, les chiffres ensuite.
+    Renvoie (niveau, texte)."""
     faces = bilan_surface(sortie)
     if not faces:
         return "erreur", _("Aucune piste n'a pu être lue : voir le journal.")
-    lignes, niveaux, moyennes = [], [], {}
-    for h in sorted(faces):
-        valeurs = faces[h]
-        moy = sum(valeurs.values()) / len(valeurs)
-        moyennes[h] = moy
-        detail = ", ".join(_f('piste {0} : {1}', c, round(v)) for c, v in sorted(valeurs.items()))
-        if moy >= 150:
-            etat, niv = _("signal normal"), "ok"
-        elif moy >= 30:
-            etat, niv = _("signal faible"), "alerte"
+    nom = {0: _("la tête du bas"), 1: _("la tête du haut")}
+    moyennes, etats = {}, {}
+    for h, valeurs in faces.items():
+        moyennes[h] = sum(valeurs.values()) / len(valeurs)
+        etats[h] = "ok" if moyennes[h] >= 150 else "alerte" if moyennes[h] >= 30 else "erreur"
+    conseil_nettoyage = _("Nettoyez la tête (coton-tige et alcool isopropylique), puis refaites le test avec une "
+                          "disquette double face bien remplie. L'outil « Disquette ou lecteur ? » aide à savoir "
+                          "si c'est la disquette ou le lecteur.")
+    lignes = []
+    muettes = [h for h in sorted(faces) if etats[h] == "erreur"]
+    faibles = [h for h in sorted(faces) if etats[h] == "alerte"]
+    desequilibre = (len(moyennes) == 2 and not muettes and not faibles
+                    and min(moyennes.values()) < 0.5 * max(moyennes.values()))
+    if muettes:
+        niveau = "erreur"
+        for h in muettes:
+            lignes.append(_f("✖ {0} ne capte presque rien.", nom[h].capitalize()))
+        lignes.append(_("Causes possibles : tête très encrassée ou abîmée, ou cette face de la disquette est "
+                        "vierge.") + " " + conseil_nettoyage)
+    elif faibles or desequilibre:
+        niveau = "alerte"
+        if faibles:
+            for h in faibles:
+                lignes.append(_f("⚠ {0} capte un signal faible.", nom[h].capitalize()))
         else:
-            etat, niv = _("presque aucun signal"), "erreur"
-        niveaux.append(niv)
-        lignes.append(_f('Face {0} (tête {1}) : {2} — {3} transitions par milliseconde.', h, _('du bas') if h == 0 else _('du haut'), etat, detail))
-    if len(moyennes) == 2 and min(moyennes.values()) < 0.5 * max(moyennes.values()):
-        faible = min(moyennes, key=moyennes.get)
-        lignes.append(_f("La face {0} donne nettement moins de signal que l'autre : sa tête est peut-être encrassée ou usée (nettoyage conseillé), ou cette face de la disquette est vierge ou abîmée. Refaites le test avec une disquette double face bien remplie.", faible))
-        niveaux.append("alerte")
-    elif all(n == "ok" for n in niveaux):
-        lignes.append(_("Les deux têtes lisent un signal sur toute la largeur de la disquette (pistes "
-                      "extérieures, milieu et intérieures)."))
-    niveau = "erreur" if "erreur" in niveaux else "alerte" if "alerte" in niveaux else "ok"
+            h = min(moyennes, key=moyennes.get)
+            lignes.append(_f("⚠ {0} capte nettement moins bien que l'autre.", nom[h].capitalize()))
+        lignes.append(_("Causes possibles : tête encrassée ou usée, disquette simple face, ou face abîmée.")
+                      + " " + conseil_nettoyage)
+    else:
+        niveau = "ok"
+        if len(faces) == 2:
+            lignes.append(_("✔ Les deux têtes de lecture fonctionnent."))
+        else:
+            lignes.append(_f("✔ {0} fonctionne.", nom[min(faces)].capitalize()))
+        lignes.append(_("Le signal magnétique de la disquette est bien capté, du bord jusqu'au centre. "
+                        "Le lecteur est prêt pour lire des disquettes."))
+    # le détail chiffré, pour qui veut comparer plus tard
+    lignes += ["", _("Détail (nombre de transitions magnétiques par milliseconde ; au-dessus de 150, c'est bon) :")]
+    for h in sorted(faces):
+        cyls = sorted(faces[h])
+        reperes = ([_("bord"), _("milieu"), _("centre")] if len(cyls) == 3
+                   else [_f("piste {0}", c) for c in cyls])
+        lignes.append("  " + nom[h].capitalize() + " : " + ", ".join(
+            f"{r} {round(faces[h][c])}" for r, c in zip(reperes, cyls)))
     return niveau, "\n".join(lignes)
 
 

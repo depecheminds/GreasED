@@ -387,7 +387,8 @@ class TestSortieReelle(unittest.TestCase):
                              for c in (0, 40, 79) for h, n in ((0, 44000), (1, 3000)))
         niveau, texte = analyse.verdict_surface(surface)
         self.assertEqual(niveau, "erreur")
-        self.assertIn("Face 1", texte)
+        self.assertIn("tête du haut", texte)
+        self.assertTrue(texte.startswith("✖"))          # la conclusion vient en premier
         self.assertIn("encrassée", texte)
         self.assertEqual(analyse.verdict_surface(surface.replace("3000", "43000"))[0], "ok")
         self.assertEqual(commandes.seek(["gw"], "A", 79), ["gw", "seek", "--drive", "A", "79"])
