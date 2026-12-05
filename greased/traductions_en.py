@@ -3221,4 +3221,6 @@ EN = {
         'Start here',
     'Outils détaillés, pour aller plus loin :':
         'Detailed tools, to go further:',
+    'gw {0} prêt':
+        'gw {0} ready',
 }

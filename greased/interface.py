@@ -9,27 +9,27 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 
 from . import bilan_lecteur
+from . import theme as T
 from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
 from .carte import CarteDisque
 
 TITRE = _("GreasED — interface pour Greaseweazle")
 
-# Palette
-FOND = "#eef1f6"
-PIED = "#f8fafc"
-CARTE = "#ffffff"
-ENCRE = "#0f172a"
-GRIS = "#64748b"
-BORD = "#dbe1ea"
-ACCENT = "#4f46e5"
-ACCENT_SURVOL = "#4338ca"
-DANGER = "#dc2626"
-DANGER_SURVOL = "#b91c1c"
-BANDEAU = "#0f172a"
-LATERAL = "#111827"
-LATERAL_ACTIF = "#1e293b"
-CONSOLE = "#0b1220"
+# Palette : thème « Disquette » (voir theme.py)
+FOND = T.COQUE_SOMBRE
+PIED = "#f4efe3"          # pied de page (boutons d'action), un ton sous l'étiquette
+CARTE = T.ETIQUETTE
+ENCRE = T.ENCRE
+GRIS = T.GRIS
+BORD = T.BORD
+ACCENT = T.ACCENT
+DANGER = T.DANGER
+DANGER_SURVOL = T.DANGER_SURVOL
+BANDEAU = T.COQUE_SOMBRE
+LATERAL = T.COQUE
+LATERAL_ACTIF = T.ORANGE
+CONSOLE = T.CONSOLE
 
 # Couleurs du journal, façon terminal
 COULEURS = {"info": "#cbd5e1", "ok": "#4ade80", "alerte": "#fbbf24", "erreur": "#f87171",
@@ -192,14 +192,14 @@ class SelecteurProfil(ttk.Frame):
         ttk.Label(self, text=_("Format de la disquette :")).grid(row=1, column=0, sticky="w", padx=(0, 8), pady=2)
         self.cb_format = ttk.Combobox(self, state="readonly", height=20)
         self.cb_format.grid(row=1, column=1, sticky="we", pady=2)
-        cadre = tk.Frame(self, background="#f5f7ff", highlightthickness=1, highlightbackground="#e0e7ff")
+        cadre = tk.Frame(self, background=T.ENCART, highlightthickness=1, highlightbackground=T.ENCART_BORD)
         cadre.grid(row=2, column=0, columnspan=2, sticky="we", pady=(8, 0))
         cadre.columnconfigure(1, weight=1)
         self._fiche = []
         for i, titre in enumerate((_("Machines"), _("Disquette"), _("Organisation"), _("Repère"), _("Fichier conseillé"))):
-            tk.Label(cadre, text=titre, bg="#f5f7ff", fg="#4338ca", font=("TkDefaultFont", 9, "bold"),
+            tk.Label(cadre, text=titre, bg=T.ENCART, fg=T.ACCENT, font=("TkDefaultFont", 9, "bold"),
                      anchor="nw").grid(row=i, column=0, sticky="nw", padx=(12, 10), pady=(6 if i == 0 else 1, 1))
-            val = tk.Label(cadre, text="", bg="#f5f7ff", fg=ENCRE, anchor="w", justify="left")
+            val = tk.Label(cadre, text="", bg=T.ENCART, fg=ENCRE, anchor="w", justify="left")
             val.grid(row=i, column=1, sticky="we", padx=(0, 12), pady=(6 if i == 0 else 1, 1 if i < 4 else 8))
             val.bind("<Configure>", lambda e, w=val: w.configure(wraplength=max(e.width - 10, 200)))
             self._fiche.append(val)
@@ -358,7 +358,7 @@ class FenetreBilan(tk.Toplevel):
         tk.Label(tete, text="●", fg=self.COULEURS[niveau], bg=CARTE, font=("TkDefaultFont", 30)).pack(side="left")
         bloc = tk.Frame(tete, background=CARTE)
         bloc.pack(side="left", fill="x", expand=True, padx=(10, 0))
-        tk.Label(bloc, text=_f("Lecteur {0} — bilan de santé du {1}", lecteur, date), bg=CARTE, fg="#64748b",
+        tk.Label(bloc, text=_f("Lecteur {0} — bilan de santé du {1}", lecteur, date), bg=CARTE, fg=GRIS,
                  anchor="w").pack(fill="x")
         tk.Label(bloc, text=phrase, bg=CARTE, font=("TkDefaultFont", 12, "bold"), anchor="w", justify="left",
                  wraplength=460).pack(fill="x")
@@ -372,11 +372,11 @@ class FenetreBilan(tk.Toplevel):
             tk.Label(texte, text=p["titre"], bg=CARTE, font=("TkDefaultFont", 10, "bold"), anchor="w").pack(fill="x")
             tk.Label(texte, text=p["resume"], bg=CARTE, anchor="w", justify="left", wraplength=460).pack(fill="x")
             if p["conseil"]:
-                tk.Label(texte, text="→ " + p["conseil"], bg=CARTE, fg="#475569", anchor="w", justify="left",
+                tk.Label(texte, text="→ " + p["conseil"], bg=CARTE, fg=T.ENCRE_DOUCE, anchor="w", justify="left",
                          wraplength=460).pack(fill="x")
         tk.Label(cadre, text=_("Vert : bon. Orange : à surveiller. Rouge : problème. Gris : non testé. "
                                "Bleu : information. Ce sont des indices, pas un diagnostic certain."),
-                 bg=CARTE, fg="#64748b", anchor="w", justify="left", wraplength=500).pack(fill="x", pady=(10, 0))
+                 bg=CARTE, fg=GRIS, anchor="w", justify="left", wraplength=500).pack(fill="x", pady=(10, 0))
         barre = ttk.Frame(cadre)
         barre.pack(fill="x", pady=(12, 0))
         rapport = bilan_lecteur.texte_rapport(points, lecteur, date)
@@ -563,92 +563,147 @@ class Application:
         if mono:
             tkfont.nametofont("TkFixedFont").configure(family=mono, size=10)
         self.police = base or "TkDefaultFont"
+        self.police_mono = mono or "Courier"
         P = self.police
         self.racine.configure(background=FOND)
 
         st = ttk.Style()
         st.theme_use("clam")
         st.configure(".", background=CARTE, foreground=ENCRE, bordercolor=BORD,
-                     lightcolor=BORD, darkcolor=BORD, troughcolor="#e2e8f0",
+                     lightcolor=BORD, darkcolor=BORD, troughcolor=T.BOUTON_SURVOL,
                      focuscolor=ACCENT, selectbackground=ACCENT, selectforeground="white")
         st.configure("TFrame", background=CARTE)
         st.configure("Fond.TFrame", background=FOND)
         st.configure("TLabel", background=CARTE, foreground=ENCRE)
-        st.configure("Fond.TLabel", background=FOND, foreground=ENCRE)
-        st.configure("Statut.TLabel", background=FOND, foreground=ENCRE, font=(P, 10, "bold"))
-        st.configure("Compteur.TLabel", background=FOND, foreground=GRIS)
+        st.configure("Fond.TLabel", background=FOND, foreground=T.COQUE_TEXTE)
+        st.configure("Statut.TLabel", background=FOND, foreground="#ece8df", font=(P, 10, "bold"))
+        st.configure("Compteur.TLabel", background=FOND, foreground=T.COQUE_TEXTE_PALE)
         st.configure("Aide.TLabel", background=CARTE, foreground=GRIS)
         st.configure("Lien.TLabel", background=CARTE, foreground=ACCENT, font=(P, 10))
-        st.configure("Page.TLabel", background=CARTE, foreground=ENCRE, font=(P, 16, "bold"))
+        st.configure("Page.TLabel", background=CARTE, foreground=ENCRE, font=(P, 19, "bold"))
         st.configure("Danger.TLabel", background="#fef2f2", foreground=DANGER, font=(P, 10, "bold"))
 
         st.configure("Carte.TLabelframe", background=CARTE, bordercolor=BORD, relief="solid", borderwidth=1)
         st.configure("Carte.TLabelframe.Label", background=CARTE, foreground=ACCENT, font=(P, 11, "bold"))
-        st.configure("Favoris.TFrame", background="#eef2ff", bordercolor=BORD, relief="solid", borderwidth=1)
-        st.configure("Favoris.TLabel", background="#eef2ff", foreground=ACCENT, font=(P, 11, "bold"))
+        st.configure("Favoris.TFrame", background=T.ENCART, bordercolor=BORD, relief="solid", borderwidth=1)
+        st.configure("Favoris.TLabel", background=T.ENCART, foreground=ACCENT, font=(P, 11, "bold"))
 
-        st.configure("TButton", background="#f1f5f9", foreground=ENCRE, bordercolor=BORD,
-                     lightcolor="#f8fafc", darkcolor="#e2e8f0", padding=(12, 6), relief="flat")
-        st.map("TButton", background=[("disabled", "#f8fafc"), ("pressed", "#cbd5e1"), ("active", "#e2e8f0")],
-               foreground=[("disabled", "#94a3b8")])
-        for nom, coul, survol in (("Primaire", ACCENT, ACCENT_SURVOL), ("Danger", DANGER, DANGER_SURVOL)):
-            st.configure(f"{nom}.TButton", background=coul, foreground="white", bordercolor=coul,
+        st.configure("TButton", background=T.BOUTON, foreground=ENCRE, bordercolor=BORD,
+                     lightcolor=T.BOUTON, darkcolor=T.BOUTON_SURVOL, padding=(12, 6), relief="flat")
+        st.map("TButton", background=[("disabled", T.BOUTON), ("pressed", T.BOUTON_APPUI),
+                                      ("active", T.BOUTON_SURVOL)],
+               foreground=[("disabled", "#a8a196")])
+        # bouton principal : orange des étiquettes, texte sombre (bien lisible) ; danger : rouge
+        for nom, coul, survol, texte in (("Primaire", T.ORANGE, T.ORANGE_SURVOL, T.SUR_ORANGE),
+                                         ("Danger", DANGER, DANGER_SURVOL, "white")):
+            st.configure(f"{nom}.TButton", background=coul, foreground=texte, bordercolor=coul,
                          lightcolor=coul, darkcolor=coul, padding=(22, 9), font=(P, 11, "bold"))
-            st.map(f"{nom}.TButton", background=[("disabled", "#cbd5e1"), ("pressed", survol), ("active", survol)],
+            st.map(f"{nom}.TButton", background=[("disabled", T.BOUTON_APPUI), ("pressed", survol), ("active", survol)],
                    bordercolor=[("active", survol)], lightcolor=[("active", survol)],
-                   darkcolor=[("active", survol)], foreground=[("disabled", "#f8fafc")])
-        st.configure("Sombre.TButton", background="#1e293b", foreground="#e2e8f0", bordercolor="#334155",
-                     lightcolor="#1e293b", darkcolor="#1e293b", padding=(12, 6))
-        st.map("Sombre.TButton", background=[("active", "#334155")])
+                   darkcolor=[("active", survol)], foreground=[("disabled", T.BOUTON)])
+        st.configure("Sombre.TButton", background=T.COQUE, foreground=T.COQUE_TEXTE, bordercolor=T.COQUE_CADRE,
+                     lightcolor=T.COQUE, darkcolor=T.COQUE, padding=(12, 6))
+        st.map("Sombre.TButton", background=[("active", T.COQUE_SURVOL)])
         st.configure("Toolbutton", background=CARTE, foreground=ACCENT, font=(P, 10, "bold"),
                      padding=(0, 4), borderwidth=0, relief="flat")
         st.map("Toolbutton", background=[("active", CARTE), ("selected", CARTE)])
 
         st.configure("TEntry", fieldbackground="white", padding=6, insertcolor=ENCRE)
         st.map("TEntry", bordercolor=[("focus", ACCENT)], lightcolor=[("focus", ACCENT)])
-        st.configure("TCombobox", fieldbackground="white", padding=6, arrowcolor=GRIS, background="#f8fafc")
+        st.configure("TCombobox", fieldbackground="white", padding=6, arrowcolor=GRIS, background=T.BOUTON)
         st.map("TCombobox", fieldbackground=[("readonly", "white")], bordercolor=[("focus", ACCENT)],
                lightcolor=[("focus", ACCENT)], selectbackground=[("readonly", "white")],
                selectforeground=[("readonly", ENCRE)])
         self.racine.option_add("*TCombobox*Listbox.font", (P, 10))
-        self.racine.option_add("*TCombobox*Listbox.selectBackground", ACCENT)
+        self.racine.option_add("*TCombobox*Listbox.selectBackground", T.ORANGE)
+        self.racine.option_add("*TCombobox*Listbox.selectForeground", T.SUR_ORANGE)
         st.configure("TCheckbutton", background=CARTE, indicatorbackground="white",
                      indicatorforeground="white", padding=(0, 2))
-        st.map("TCheckbutton", indicatorbackground=[("selected", ACCENT)], background=[("active", CARTE)])
+        st.map("TCheckbutton", indicatorbackground=[("selected", T.ORANGE)], background=[("active", CARTE)])
 
         st.configure("Treeview", background="white", fieldbackground="white", rowheight=26, bordercolor=BORD)
-        st.configure("Treeview.Heading", background="#f1f5f9", foreground=GRIS, font=(P, 10, "bold"), relief="flat")
-        st.map("Treeview", background=[("selected", "#e0e7ff")], foreground=[("selected", ENCRE)])
+        st.configure("Treeview.Heading", background=T.BOUTON, foreground=GRIS, font=(P, 10, "bold"), relief="flat")
+        st.map("Treeview", background=[("selected", T.ENCART)], foreground=[("selected", ENCRE)])
 
-        st.configure("Horizontal.TProgressbar", background=ACCENT, troughcolor="#dbe1ea",
-                     bordercolor="#dbe1ea", lightcolor=ACCENT, darkcolor=ACCENT, thickness=10)
-        st.configure("Vertical.TScrollbar", background="#e2e8f0", troughcolor=CARTE, bordercolor=CARTE,
-                     arrowcolor=GRIS, lightcolor="#e2e8f0", darkcolor="#e2e8f0")
+        st.configure("Horizontal.TProgressbar", background=T.ORANGE, troughcolor=T.COQUE_SURVOL,
+                     bordercolor=T.COQUE_SURVOL, lightcolor=T.ORANGE, darkcolor=T.ORANGE, thickness=10)
+        st.configure("Vertical.TScrollbar", background=T.BOUTON_SURVOL, troughcolor=CARTE, bordercolor=CARTE,
+                     arrowcolor=GRIS, lightcolor=T.BOUTON_SURVOL, darkcolor=T.BOUTON_SURVOL)
         st.configure("TPanedwindow", background=FOND)
         st.configure("Sash", sashthickness=6, gripcount=0, background=FOND)
 
         st.configure("Cache.TNotebook", background=CARTE, borderwidth=0, tabmargins=0)
         st.layout("Cache.TNotebook.Tab", [])
         st.configure("TNotebook", background=CARTE, bordercolor=BORD)
-        st.configure("TNotebook.Tab", background="#e2e8f0", foreground=GRIS, padding=(14, 6), bordercolor=BORD)
+        st.configure("TNotebook.Tab", background=T.BOUTON_SURVOL, foreground=GRIS, padding=(14, 6), bordercolor=BORD)
         st.map("TNotebook.Tab", background=[("selected", CARTE)], foreground=[("selected", ACCENT)])
 
     def _etat_gw(self, texte, niveau):
-        couleurs = {"ok": ("#14532d", "#86efac"), "attente": ("#422006", "#fcd34d"),
-                    "erreur": ("#450a0a", "#fca5a5")}
-        fond, texte_coul = couleurs[niveau]
-        self.var_etat_gw.set(f"  ●  {texte}  ")
-        self.pastille.configure(background=fond, foreground=texte_coul)
+        self.var_etat_gw.set(texte)
+        self._niveau_gw = niveau
+        self._maj_lcd()
+
+    def _maj_lcd(self, *_args):
+        """Afficheur du bandeau : l'opération en cours, sinon le lecteur choisi et l'état de l'appareil.
+        Le rétroéclairage change de couleur selon l'état (vert : prêt, ambre : en attente, rouge : erreur)."""
+        if not hasattr(self, "lcd"):
+            return
+        niveau = getattr(self, "_niveau_gw", "attente")
+        if self.execution is not None:
+            morceaux = [getattr(self, "_titre", "") or _("Opération en cours"), self.var_progression.get()]
+            niveau = "attente" if niveau == "erreur" else "ok"
+        else:
+            code = self.config.get("drive")
+            l = getattr(self, "lecteurs", {}).get(code) if code else None
+            lecteur = (code + ": " + self._description_lecteur(l)) if l else ""
+            # appareil prêt : un mot suffit ; sinon le message complet (recherche, erreur…)
+            etat = (_f("gw {0} prêt", self.version_gw) if niveau == "ok" and getattr(self, "version_gw", None)
+                    else self.var_etat_gw.get())
+            morceaux = [lecteur, etat]
+        texte = "  ·  ".join(m for m in morceaux if m).upper()
+        fond, encre = T.LCD.get(niveau, T.LCD["attente"])
+        self.lcd.configure(text=texte if len(texte) <= 96 else texte[:95] + "…", background=fond, foreground=encre)
 
     def _logo(self, parent):
         """Petite disquette dessinée (dessin original)."""
         c = tk.Canvas(parent, width=40, height=40, background=BANDEAU, highlightthickness=0)
-        c.create_polygon(4, 4, 30, 4, 36, 10, 36, 36, 4, 36, fill=ACCENT, outline="")
-        c.create_rectangle(11, 4, 27, 15, fill="#c7d2fe", outline="")
-        c.create_rectangle(22, 6, 25, 13, fill=ACCENT, outline="")
-        c.create_rectangle(9, 21, 31, 36, fill="white", outline="")
-        c.create_line(12, 26, 28, 26, fill="#cbd5e1")
-        c.create_line(12, 30, 25, 30, fill="#cbd5e1")
+        c.create_polygon(4, 3, 31, 3, 37, 9, 37, 37, 4, 37, fill=T.COQUE, outline=T.COQUE_CADRE)
+        c.create_rectangle(11, 3, 29, 15, fill=T.ORANGE, outline="")
+        c.create_rectangle(22, 5, 26, 13, fill=T.COQUE, outline="")
+        c.create_rectangle(8, 20, 33, 36, fill=T.ETIQUETTE, outline="")
+        c.create_rectangle(8, 20, 33, 23, fill=T.BLEU, outline="")
+        return c
+
+    @staticmethod
+    def _volet(parent, largeur=220):
+        """Haut de la colonne : le volet métallique de la disquette (dégradé + fenêtre de lecture)."""
+        h = 58
+        c = tk.Canvas(parent, width=largeur, height=h, background=LATERAL, highlightthickness=0)
+        x0, x1 = 22, largeur - 22
+
+        def melange(a, b, t):
+            a, b = int(a[1:], 16), int(b[1:], 16)
+            canaux = [((a >> d) & 255) * (1 - t) + ((b >> d) & 255) * t for d in (16, 8, 0)]
+            return "#%02x%02x%02x" % tuple(int(v) for v in canaux)
+        for y in range(h - 6):
+            t = y / (h - 7)
+            coul = melange(T.METAL_CLAIR, T.METAL_SOMBRE, 2 * t if t < .5 else 2 - 2 * t)
+            c.create_line(x0, y, x1, y, fill=coul)
+        c.create_line(x0, h - 7, x1, h - 7, fill=T.METAL_SOMBRE)
+        fx = x0 + int((x1 - x0) * .62)
+        c.create_rectangle(fx, 8, fx + 18, h - 15, fill=LATERAL, outline="")
+        return c
+
+    @staticmethod
+    def _bande(parent):
+        """Bande de couleur des étiquettes d'époque, en haut de la page."""
+        c = tk.Canvas(parent, height=8, background=CARTE, highlightthickness=0)
+
+        def dessiner(e):
+            c.delete("all")
+            for i, x in enumerate(range(0, e.width, 120)):
+                c.create_rectangle(x, 0, x + 120, 8, fill=T.BANDE[i % 3], outline="")
+        c.bind("<Configure>", dessiner)
         return c
 
     def _page(self, titre, sous_titre):
@@ -673,22 +728,30 @@ class Application:
             fond = LATERAL_ACTIF if sel else LATERAL
             for w in (ligne, lab):
                 w.configure(background=fond)
-            barre.configure(background=ACCENT if sel else LATERAL)
-            lab.configure(foreground="white" if sel else "#94a3b8")
+            barre.configure(background=T.ORANGE if sel else LATERAL)
+            lab.configure(foreground=T.SUR_ORANGE if sel else T.COQUE_TEXTE,
+                          font=(self.police, 11, "bold" if sel else "normal"))
 
     def _construire(self):
         P = self.police
-        haut = tk.Frame(self.racine, background=BANDEAU, padx=14, pady=6)
+        haut = tk.Frame(self.racine, background=BANDEAU, padx=14, pady=8)
         haut.pack(fill="x")
-        self._logo(haut).pack(side="left", padx=(0, 12))
+        self._logo(haut).pack(side="left", padx=(0, 10))
         titres = tk.Frame(haut, background=BANDEAU)
         titres.pack(side="left")
-        tk.Label(titres, text="GreasED", font=(P, 15, "bold"), fg="white", bg=BANDEAU).pack(anchor="w")
+        nom = tk.Frame(titres, background=BANDEAU)
+        nom.pack(anchor="w")
+        tk.Label(nom, text="Greas", font=(P, 17, "bold"), fg="white", bg=BANDEAU, padx=0).pack(side="left")
+        tk.Label(nom, text="ED", font=(P, 17, "bold"), fg=T.ORANGE, bg=BANDEAU, padx=0).pack(side="left")
         tk.Label(titres, text=_("Sauvegarde et écriture de disquettes avec Greaseweazle"),
-                 font=(P, 9), fg="#94a3b8", bg=BANDEAU).pack(anchor="w")
+                 font=(P, 8), fg=T.COQUE_TEXTE_PALE, bg=BANDEAU).pack(anchor="w")
         ttk.Button(haut, text=_("Choisir gw…"), style="Sombre.TButton", command=self.choisir_gw).pack(side="right")
-        self.pastille = tk.Label(haut, textvariable=self.var_etat_gw, font=(P, 9, "bold"), padx=6, pady=4)
-        self.pastille.pack(side="right", padx=12)
+        # afficheur LCD : état de l'appareil, lecteur choisi, opération en cours
+        cadre_lcd = tk.Frame(haut, background=T.LCD_CADRE, padx=3, pady=3)
+        cadre_lcd.pack(side="left", fill="x", expand=True, padx=(22, 16))
+        self.lcd = tk.Label(cadre_lcd, text="", font=(self.police_mono, 11, "bold"), anchor="w", padx=12, pady=6)
+        self.lcd.pack(fill="x")
+        self.var_progression.trace_add("write", self._maj_lcd)
         self._etat_gw(_("Recherche de Greaseweazle…"), "attente")
 
         corps = tk.Frame(self.racine, background=FOND)
@@ -697,7 +760,7 @@ class Application:
         lateral = tk.Frame(corps, background=LATERAL, width=220)
         lateral.pack(side="left", fill="y")
         lateral.pack_propagate(False)
-        tk.Frame(lateral, background=LATERAL, height=14).pack(fill="x")
+        self._volet(lateral).pack(fill="x", pady=(0, 10))
         self.navigation = {}
         for i in ORDRE_NAVIGATION:
             icone, nom = PAGES[i]
@@ -706,7 +769,7 @@ class Application:
             barre = tk.Frame(ligne, background=LATERAL, width=4)
             barre.pack(side="left", fill="y")
             lab = tk.Label(ligne, text=f"  {icone}   {nom}", anchor="w", font=(P, 11),
-                           fg="#94a3b8", bg=LATERAL, padx=10, pady=11, cursor="hand2")
+                           fg=T.COQUE_TEXTE, bg=LATERAL, padx=10, pady=10, cursor="hand2")
             lab.pack(side="left", fill="x", expand=True)
             for w in (ligne, lab):
                 w.bind("<Button-1>", lambda e, n=i: self._choisir_page(n))
@@ -714,13 +777,13 @@ class Application:
                 w.bind("<Leave>", lambda e, n=i: self._survol(n, False))
             self.navigation[i] = (ligne, barre, lab)
             if i == PAGE_VERIFICATION:
-                tk.Frame(lateral, background="#1f2937", height=1).pack(fill="x", padx=18, pady=6)
+                tk.Frame(lateral, background=T.COQUE_LIGNE, height=1).pack(fill="x", padx=18, pady=6)
         self._selecteur_langue(lateral)
-        tk.Label(lateral, text=_f('GreasED {0}', VERSION), font=(P, 8), fg="#475569", bg=LATERAL,
+        tk.Label(lateral, text=_f('GreasED {0}', VERSION), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL,
                  anchor="w", padx=18, pady=(0)).pack(side="bottom", fill="x", pady=(0, 12))
-        tk.Label(lateral, text=_("By Emmanuel D."), font=(P, 9, "italic"), fg="#a5b4fc", bg=LATERAL,
+        tk.Label(lateral, text=_("By Emmanuel D."), font=(P, 9, "italic"), fg=T.ORANGE_PALE, bg=LATERAL,
                  anchor="w", padx=18).pack(side="bottom", fill="x")
-        tk.Frame(lateral, background="#1f2937", height=1).pack(side="bottom", fill="x", padx=18, pady=(0, 10))
+        tk.Frame(lateral, background=T.COQUE_LIGNE, height=1).pack(side="bottom", fill="x", padx=18, pady=(0, 10))
         self.panneau_lecteurs = tk.Frame(lateral, background=LATERAL)
         self.panneau_lecteurs.pack(side="bottom", fill="x", pady=(0, 8))
         self.lecteurs = dict(self.config.get("lecteurs") or {})
@@ -749,14 +812,15 @@ class Application:
         zone = self.zone_details
         self.carte = CarteDisque(zone)
         self.carte.pack(side="right", fill="y", padx=(0, 6), pady=4)
-        tk.Frame(zone, background="#1e293b", width=1).pack(side="right", fill="y", pady=8)
+        tk.Frame(zone, background=T.COQUE_SURVOL, width=1).pack(side="right", fill="y", pady=8)
         self.mini_journal = tk.Text(zone, height=5, wrap="word", state="disabled", font="TkFixedFont",
                                     background=CONSOLE, foreground=COULEURS["info"], relief="flat",
                                     padx=12, pady=8, highlightthickness=0, borderwidth=0, width=40)
         self.mini_journal.pack(side="left", fill="both", expand=True)
 
-        cadre_onglets = tk.Frame(conteneur, background=CARTE, highlightthickness=1, highlightbackground=BORD)
+        cadre_onglets = tk.Frame(conteneur, background=CARTE, highlightthickness=0)
         cadre_onglets.pack(side="top", fill="both", expand=True)
+        self._bande(cadre_onglets).pack(fill="x")
         self.onglets = ttk.Notebook(cadre_onglets, style="Cache.TNotebook")
         self.onglets.pack(fill="both", expand=True)
         self._onglet_lire()
@@ -793,10 +857,10 @@ class Application:
         if index == self.onglets.index("current"):
             return
         ligne, barre, lab = self.navigation[index]
-        fond = "#172033" if dedans else LATERAL
+        fond = T.COQUE_SURVOL if dedans else LATERAL
         for w in (ligne, lab, barre):
             w.configure(background=fond)
-        lab.configure(foreground="#e2e8f0" if dedans else "#94a3b8")
+        lab.configure(foreground="white" if dedans else T.COQUE_TEXTE)
 
     # -- Sélecteurs communs -----------------------------------------------------------
     def _selecteur_lecteur(self, cadre, ligne, variable):
@@ -863,12 +927,12 @@ class Application:
         for w in p.winfo_children():
             w.destroy()
         P = self.police
-        tk.Label(p, text=_("LECTEURS DÉTECTÉS"), font=(P, 8, "bold"), fg="#64748b", bg=LATERAL,
+        tk.Label(p, text=_("LECTEURS DÉTECTÉS"), font=(P, 8, "bold"), fg=T.COQUE_TEXTE_PALE, bg=LATERAL,
                  anchor="w", padx=18).pack(fill="x", pady=(0, 4))
         presents = [c for c in self.ORDRE_LECTEURS if c in self.lecteurs and self.lecteurs[c]["etat"] != "absent"]
         if not presents:
             l = tk.Label(p, text=_("Aucun pour l'instant.\n→ Lancez « Vérifier l'installation »."),
-                         font=(P, 9), fg="#94a3b8", bg=LATERAL, anchor="w", justify="left", padx=18,
+                         font=(P, 9), fg=T.COQUE_TEXTE_PALE, bg=LATERAL, anchor="w", justify="left", padx=18,
                          cursor="hand2", wraplength=185)
             l.pack(fill="x")
             l.bind("<Button-1>", lambda e: self._choisir_page(PAGE_VERIFICATION))
@@ -877,22 +941,22 @@ class Application:
         for code in presents:
             l = self.lecteurs[code]
             actif = code == courant
-            fond = "#1e293b" if actif else LATERAL
+            fond = T.COQUE_SURVOL if actif else LATERAL
             ligne = tk.Frame(p, background=fond, cursor="hand2", highlightthickness=1,
-                             highlightbackground="#334155" if actif else LATERAL)
+                             highlightbackground=T.COQUE_CADRE if actif else LATERAL)
             ligne.pack(fill="x", padx=12, pady=2)
             if l["etat"] == "disquette" and l.get("densite"):
                 badge = schemas.BadgeDisquette(ligne, l.get("taille"), l["densite"], fond=fond, cote=40,
                                                protegee=l.get("protegee"))
             else:
-                badge = tk.Label(ligne, text="▭", font=(P, 18), fg="#475569", bg=fond, width=2)
+                badge = tk.Label(ligne, text="▭", font=(P, 18), fg=T.COQUE_TEXTE_DISCRET, bg=fond, width=2)
             badge.pack(side="left", padx=(6, 8), pady=5)
             col = tk.Frame(ligne, background=fond)
             col.pack(side="left", fill="x", expand=True)
             t = tk.Label(col, text=_f('Lecteur {0}', code) + ("  ✓" if actif else ""), font=(P, 10, "bold"),
                          fg="white", bg=fond, anchor="w")
             t.pack(fill="x")
-            d = tk.Label(col, text=self._description_lecteur(l), font=(P, 8), fg="#94a3b8", bg=fond,
+            d = tk.Label(col, text=self._description_lecteur(l), font=(P, 8), fg=T.COQUE_TEXTE_PALE, bg=fond,
                          anchor="w", justify="left", wraplength=140)
             d.pack(fill="x")
             for w in (ligne, badge, col, t, d):
@@ -905,8 +969,9 @@ class Application:
                 etat_b = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b["niveau"], _("problème"))
                 tk.Label(col, text="● " + _f("Santé : {0} ({1})", etat_b, langue.date_lisible(b["date"], courte=True)), fg=coul, bg=fond,
                          font=(self.police, 8), anchor="w").pack(fill="x")
-        tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg="#64748b",
+        tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
+        self._maj_lcd()
 
     def _ligne_protection(self, parent, code, protegee, fond):
         """Cadenas sous la description : fermé = protégée, ouvert = écriture possible.
@@ -974,10 +1039,10 @@ class Application:
         ligne.pack(side="bottom", fill="x", padx=18, pady=(0, 6))
         for i, (code, nom) in enumerate(langue.LANGUES):
             if i:
-                tk.Label(ligne, text="|", font=(self.police, 9), fg="#475569", bg=LATERAL).pack(side="left", padx=4)
+                tk.Label(ligne, text="|", font=(self.police, 9), fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL).pack(side="left", padx=4)
             actif = code == langue.LANGUE
             l = tk.Label(ligne, text=code.upper(), font=(self.police, 9, "bold" if actif else "normal"),
-                         fg="white" if actif else "#94a3b8", bg=LATERAL, cursor="" if actif else "hand2")
+                         fg="white" if actif else T.COQUE_TEXTE_PALE, bg=LATERAL, cursor="" if actif else "hand2")
             l.pack(side="left")
             if not actif:
                 l.bind("<Button-1>", lambda e, c=code, n=nom: self.changer_langue(c, n))
@@ -2673,10 +2738,10 @@ class Application:
                     "utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre "
                     "les essais.")).grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 6))
         # Le plus simple d'abord : un encadré « Commencez par là » pour le bilan de santé
-        carte_b = tk.Frame(c, background="#eef2ff", highlightbackground="#c7d2fe", highlightthickness=1)
+        carte_b = tk.Frame(c, background=T.ENCART, highlightbackground=T.ENCART_BORD, highlightthickness=1)
         carte_b.grid(row=1, column=0, columnspan=3, sticky="we", pady=(2, 10))
         carte_b.columnconfigure(1, weight=1)
-        tk.Label(carte_b, text=_("Commencez par là"), bg="#eef2ff", fg=ACCENT,
+        tk.Label(carte_b, text=_("Commencez par là"), bg=T.ENCART, fg=ACCENT,
                  font=("TkDefaultFont", 9, "bold"), anchor="w").grid(row=0, column=0, columnspan=2, sticky="w",
                                                                      padx=12, pady=(8, 2))
         b = ttk.Button(carte_b, text=_("✚  Bilan de santé du lecteur"), style="Primaire.TButton",
@@ -2686,7 +2751,7 @@ class Application:
         tk.Label(carte_b, text=_("Avec une disquette, sans rien écrire, environ une minute. Vérifie tout à la suite : "
                                  "le lecteur répond, la vitesse et sa régularité, le déplacement de la tête, les deux "
                                  "têtes de lecture et la protection. Résultat en vert, orange ou rouge, avec quoi "
-                                 "faire en clair."), bg="#eef2ff", fg="#334155", justify="left", anchor="w",
+                                 "faire en clair."), bg=T.ENCART, fg=T.ENCRE_DOUCE, justify="left", anchor="w",
                  wraplength=520).grid(row=1, column=1, sticky="we", padx=(0, 12), pady=(2, 10))
         ttk.Label(c, text=_("Outils détaillés, pour aller plus loin :"), style="Aide.TLabel").grid(
             row=2, column=0, columnspan=3, sticky="w", pady=(0, 2))
@@ -3392,15 +3457,15 @@ class Application:
         c.pack(fill="x", pady=(0, 10))
         self.verif_solutions = c
         if autre:
-            boite = tk.Frame(c, background="#eef2ff", highlightthickness=1, highlightbackground="#c7d2fe")
+            boite = tk.Frame(c, background=T.ENCART, highlightthickness=1, highlightbackground=T.ENCART_BORD)
             boite.pack(fill="x", pady=(0, 10))
             tk.Label(boite, text=_f('✔ Votre lecteur répond en « {0} », pas en « {1} ».', autre, self._verif_lecteur_demande),
-                     bg="#eef2ff", fg="#3730a3", font=(self.police, 10, "bold"), anchor="w").pack(
+                     bg=T.ENCART, fg=T.ACCENT, font=(self.police, 10, "bold"), anchor="w").pack(
                 fill="x", padx=12, pady=(10, 2))
             explication_txt = (_("Il est branché sur l'autre connecteur de la nappe. Deux solutions : déplacez-le "
                                "sur le connecteur ") + (_("en bout de nappe, après la torsade") if autre == "B" else
                                                        _("du milieu")) + _f(', ou choisissez simplement le lecteur « {0} » dans GreasED.', autre))
-            tk.Label(boite, text=explication_txt, bg="#eef2ff", fg=ENCRE, anchor="w", justify="left",
+            tk.Label(boite, text=explication_txt, bg=T.ENCART, fg=ENCRE, anchor="w", justify="left",
                      wraplength=700).pack(fill="x", padx=12)
             ttk.Button(boite, text=_f('Utiliser le lecteur {0} dans toutes les pages', autre),
                        style="Primaire.TButton",
@@ -4217,6 +4282,7 @@ class Application:
         self._noter_seek(args)
         self.execution = execution.Execution(args)
         self.execution.demarrer()
+        self._maj_lcd()
 
     # -- Synchroniser la tête dessinée avec le vrai lecteur ---------------------------------------
     # gw met un moment à démarrer (surtout la version Windows empaquetée) : si le dessin part au clic,
@@ -4352,6 +4418,7 @@ class Application:
 
     def _terminer(self, code):
         ex, self.execution = self.execution, None
+        self._maj_lcd()
         self.carte.terminer()
         self.barre.stop()
         self.barre.configure(mode="determinate")
