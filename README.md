@@ -4,29 +4,22 @@
 
 *[English version](README.en.md)*
 
-**Interface graphique en français (et en anglais) pour [Greaseweazle](https://github.com/keirf/greaseweazle) : disquettes d'ordinateurs anciens et d'instruments de musique** — by Emmanuel D.
+**L'interface graphique de [Greaseweazle](https://github.com/keirf/greaseweazle), en français et en anglais** — by Emmanuel D.
 
-Greaseweazle est un excellent outil de préservation de disquettes, mais il s'utilise en ligne
-de commande, avec des dizaines de profils aux noms techniques (`atarist.360`, `zx.trdos.ds80`…).
-**GreasED le rend accessible à tous** : chaque opération est découpée en étapes numérotées, chaque
-choix est expliqué en langage courant, et rien d'irréversible ne se fait sans confirmation.
+Sauvegarder, réécrire, dupliquer, vérifier et dépanner des disquettes d'ordinateurs anciens et
+d'instruments de musique, **sans taper une seule commande**.
 
-### En un coup d'œil
+- 🧭 **Pour débuter** : on choisit sa machine, GreasED choisit le bon format et explique chaque
+  étape en langage courant. Un écran d'accueil demande simplement « Que voulez-vous faire ? ».
+- 🗄️ **Pour les collectionneurs** : archive flux `.scp` et image pour émulateur en une seule lecture,
+  rapports avec empreintes, séries de disquettes, duplication vérifiée piste par piste.
+- 🔧 **Pour les bricoleurs** : bilan de santé du lecteur, outils de dépannage de la mécanique,
+  recherche du bon branchement, fiches tirées de la FAQ officielle et des forums.
+- 🎹 **Pour les musiciens** : Akai, Ensoniq, E-mu, General Music… et préparation des images pour Gotek.
+- 🔍 **Toujours transparent** : la commande `gw` exacte est affichée avant chaque opération, et la
+  sortie brute de Greaseweazle reste consultable. Rien d'irréversible sans votre confirmation.
 
-- 🏠 **Un écran d'accueil** : « Que voulez-vous faire ? » — sauvegarder, écrire, dupliquer, faire le
-  bilan du lecteur… un clic et GreasED vous guide.
-- 🧭 **Guidé de bout en bout** : vous choisissez votre machine ou votre instrument, GreasED choisit le
-  bon format et explique chaque option avec des mots simples.
-- 🩺 **Bilan de santé du lecteur** en une minute : vert, orange ou rouge, et quoi faire en clair.
-- ⧉ **Dupliquer une disquette** pas à pas : lecture de l'original, écriture vérifiée, relecture
-  de la copie et comparaison piste par piste.
-- 🎹 **Pensé aussi pour les musiciens** : Akai, Ensoniq, E-mu, General Music… et les Gotek.
-- 🗺️ **On voit ce qui se passe** : carte des pistes et des secteurs en direct, tête et disque animés.
-- 🛟 **Un vrai coup de main en cas de pépin** : fiches de dépannage tirées de la FAQ officielle et des
-  problèmes rencontrés par les utilisateurs.
-- 🔒 **Rien d'irréversible sans votre accord**, et un cadenas qui montre si la disquette est protégée.
-- 📦 **Images dans un `.zip`** : plus besoin de décompresser avant d'écrire ou de convertir.
-- 🇫🇷 🇬🇧 En français et en anglais, gratuit, pour Windows.
+Windows (prêt à l'emploi) · Linux et macOS depuis les sources · gratuit et open source.
 
 <p align="center"><img src="docs/captures/10-accueil.jpg" width="720" alt="Écran d'accueil de GreasED : six tâches, afficheur d'état et lecteurs détectés"></p>
 
@@ -355,7 +348,8 @@ Prérequis : Python 3.8+ avec Tkinter, et les outils Greaseweazle.
   parent) : il est trouvé automatiquement. Sinon, bouton « Choisir gw… ». `gw.exe` ne
   fonctionne pas seul, sans les fichiers de son archive.
 - Linux / macOS : `python3 lancer_greased.pyw`, avec `gw` dans le PATH (et la règle udev
-  sous Linux).
+  sous Linux). L'interface est développée et testée sous Linux avec un appareil simulé ; un premier
+  retour avec un vrai Greaseweazle sous Linux ou macOS est le bienvenu.
 
 Réglages : `%APPDATA%\GreasED\reglages.json` (Windows) ou `~/.config/GreasED/reglages.json`.
 

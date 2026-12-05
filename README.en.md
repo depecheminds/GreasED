@@ -4,29 +4,22 @@
 
 *[Version française](README.md)*
 
-**A friendly graphical front end for [Greaseweazle](https://github.com/keirf/greaseweazle), in English and French: floppy disks from vintage computers and music instruments** — by Emmanuel D.
+**The graphical interface for [Greaseweazle](https://github.com/keirf/greaseweazle), in English and French** — by Emmanuel D.
 
-Greaseweazle is an excellent floppy disk preservation tool, but it is used from the command line,
-with dozens of profiles with technical names (`atarist.360`, `zx.trdos.ds80`…).
-**GreasED makes it accessible to everyone**: each operation is split into numbered steps, each
-choice is explained in plain language, and nothing irreversible happens without confirmation.
+Back up, rewrite, duplicate, check and troubleshoot floppy disks from vintage computers and music
+instruments, **without typing a single command**.
 
-### At a glance
+- 🧭 **For beginners**: pick your machine, GreasED picks the right format and explains each step in
+  plain words. A home screen simply asks “What would you like to do?”.
+- 🗄️ **For collectors**: `.scp` flux archive and emulator image from a single read, reports with
+  checksums, disk series, duplication verified track by track.
+- 🔧 **For tinkerers**: drive health check, tools to troubleshoot the mechanics, help finding the right
+  wiring, troubleshooting sheets drawn from the official FAQ and from forums.
+- 🎹 **For musicians**: Akai, Ensoniq, E-mu, General Music… and images ready for Gotek.
+- 🔍 **Always transparent**: the exact `gw` command is shown before each operation, and the raw
+  Greaseweazle output stays available. Nothing irreversible without your confirmation.
 
-- 🏠 **A home screen**: “What would you like to do?” — back up, write, duplicate, check the drive…
-  one click and GreasED guides you.
-- 🧭 **Guided from start to finish**: pick your computer or instrument, GreasED picks the right format
-  and explains every option in plain words.
-- 🩺 **Drive health check** in one minute: green, orange or red, with plain advice.
-- ⧉ **Duplicate a disk** step by step: read the original, verified write, read the copy back and
-  compare it track by track.
-- 🎹 **Made for musicians too**: Akai, Ensoniq, E-mu, General Music… and Gotek drives.
-- 🗺️ **See what is happening**: live track and sector map, animated head and spinning disk.
-- 🛟 **Real help when things go wrong**: troubleshooting sheets drawn from the official FAQ and from
-  problems users actually ran into.
-- 🔒 **Nothing irreversible without your consent**, and a padlock showing whether the disk is protected.
-- 📦 **Images inside a `.zip`**: no need to unzip before writing or converting.
-- 🇬🇧 🇫🇷 In English and French, free, for Windows.
+Windows (ready to use) · Linux and macOS from source · free and open source.
 
 <p align="center"><img src="docs/captures/en/10-accueil.jpg" width="720" alt="GreasED home screen: six tasks, status display and detected drives"></p>
 
@@ -309,6 +302,8 @@ Requirements: Python 3.8+ with Tkinter, and the Greaseweazle tools.
   `greaseweazle-1.23` folder next to GreasED (or in its parent folder): it is found automatically.
   Otherwise use “Choose gw…”. `gw.exe` does not work on its own, without the files of its archive.
 - Linux / macOS: `python3 lancer_greased.pyw`, with `gw` in the PATH (and the udev rule on Linux).
+  The interface is developed and tested on Linux with a simulated device; a first report with a real
+  Greaseweazle on Linux or macOS is welcome.
 
 Settings: `%APPDATA%\GreasED\reglages.json` (Windows) or `~/.config/GreasED/reglages.json`.
 The `GREASED_LANGUE=en` (or `fr`) environment variable forces the language.
