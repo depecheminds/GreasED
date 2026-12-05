@@ -116,6 +116,9 @@ def _plage(valeur, nom, maxi):
     return v
 
 
+PISTES_PHYSIQUES_MAX = 81     # dernière piste physique sûre d'un lecteur 80 pistes (gw lit 0-81 par défaut)
+
+
 def specification_pistes(cylindres="", faces="", pas=None):
     """Construit une spécification TSPEC, par ex. « c=0-79:h=0-1:step=2 »."""
     parts = []
@@ -129,6 +132,18 @@ def specification_pistes(cylindres="", faces="", pas=None):
         parts.append("h=0:hswap" if f == "hswap" else "h=" + f)
     p = _entier(pas, _("Pas de tête"), 1, 9)
     if p and p != 1:
+        # Avec un pas > 1, chaque cylindre demandé fait avancer la tête de p pistes physiques. Sans limite,
+        # gw prend 0-81 par défaut : la tête irait jusqu'à la piste physique 162 et taperait en butée
+        # (constaté sur du vrai matériel le 5/12/2026). Un lecteur 80 pistes en a 80 à 83.
+        dernier = PISTES_PHYSIQUES_MAX // p
+        if not c:
+            parts.insert(0, f"c=0-{dernier}")
+        else:
+            plus_haut = max(int(b) for m in c.split(",") for b in m.split("-"))
+            if plus_haut > dernier:
+                raise ErreurParametre(_f(
+                    "Avec un pas de tête de {0}, les cylindres ne peuvent pas dépasser {1} : au-delà, la tête "
+                    "sortirait de la zone de lecture du lecteur et viendrait taper en butée.", p, dernier))
         parts.append(f"step={p}")
     return ":".join(parts) or None
 

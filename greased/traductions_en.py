@@ -3517,4 +3517,6 @@ EN = {
         '“Sides” setting set to {0} (advanced options of the Read page).',
     "Remarque : la face {0} contient autre chose, qui se décode avec un autre format ({1}). La disquette a sans doute été reformatée d'un seul côté par une autre machine ; l'archive .scp garde les deux faces.":
         'Note: side {0} holds something else, which decodes with another format ({1}). The disk was probably reformatted on one side only by another machine; the .scp archive keeps both sides.',
+    'Avec un pas de tête de {0}, les cylindres ne peuvent pas dépasser {1} : au-delà, la tête sortirait de la zone de lecture du lecteur et viendrait taper en butée.':
+        "With a head step of {0}, cylinders cannot go beyond {1}: past that, the head would leave the drive's readable area and knock against its end stop.",
 }

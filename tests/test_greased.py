@@ -176,6 +176,11 @@ class TestCommandes(unittest.TestCase):
     def test_face_b_hswap(self):
         # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
         self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")
+        # double pas : jamais au-delà de la dernière piste physique du lecteur (la tête taperait en butée)
+        self.assertEqual(commandes.specification_pistes("", "", "2"), "c=0-40:step=2")
+        self.assertEqual(commandes.specification_pistes("0-34", "0-1", "2"), "c=0-34:h=0-1:step=2")
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.specification_pistes("0-79", "", "2")
         a = commandes.lire(["gw"], os.path.join(self.dossier, "b.adm"), "A", "acorn.adfs.320",
                            cylindres="", faces="hswap")
         self.assertIn("--tracks", a)
