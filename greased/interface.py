@@ -9,7 +9,7 @@ import zipfile
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import accueil, archives, bilan_lecteur, duplication
+from . import accueil, archives, bilan_lecteur, duplication, mises_a_jour
 from . import theme as T
 from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
@@ -502,7 +502,7 @@ def question(parent, titre, texte, oui=_("Oui"), non=_("Annuler"), danger=False,
 
 # --- Application ------------------------------------------------------------------
 
-class Application(duplication.DuplicationMixin):
+class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
 
     def __init__(self, racine):
         self.racine = racine
@@ -543,6 +543,7 @@ class Application(duplication.DuplicationMixin):
         self._activer_molette()
         self.racine.protocol("WM_DELETE_WINDOW", self._quitter)
         self.racine.after(100, self.localiser_gw)
+        self.racine.after(4000, self._recherche_maj_auto)     # après la vérification de gw
         self.racine.after(100, self._lire_file)
 
     # -- Mise en forme ----------------------------------------------------------
@@ -647,6 +648,11 @@ class Application(duplication.DuplicationMixin):
         st.configure("Sombre.TButton", background=T.COQUE, foreground=T.COQUE_TEXTE, bordercolor=T.COQUE_CADRE,
                      lightcolor=T.COQUE, darkcolor=T.COQUE, padding=(12, 6))
         st.map("Sombre.TButton", background=[("active", T.COQUE_SURVOL)])
+        # boutons compacts (bandeau de mise à jour)
+        st.configure("Petit.TButton", padding=(10, 3), font=(P, 9))
+        st.configure("PetitPrimaire.TButton", background=T.ORANGE, foreground=T.SUR_ORANGE, bordercolor=T.ORANGE,
+                     lightcolor=T.ORANGE, darkcolor=T.ORANGE, padding=(12, 3), font=(P, 9, "bold"))
+        st.map("PetitPrimaire.TButton", background=[("pressed", T.ORANGE_SURVOL), ("active", T.ORANGE_SURVOL)])
         st.configure("Toolbutton", background=CARTE, foreground=ACCENT, font=(P, 10, "bold"),
                      padding=(0, 4), borderwidth=0, relief="flat")
         st.map("Toolbutton", background=[("active", CARTE), ("selected", CARTE)])
@@ -800,6 +806,7 @@ class Application(duplication.DuplicationMixin):
 
         corps = tk.Frame(self.racine, background=FOND)
         corps.pack(fill="both", expand=True)
+        self._zone_maj(avant=corps)
 
         lateral = tk.Frame(corps, background=LATERAL, width=220)
         lateral.pack(side="left", fill="y")
@@ -2551,6 +2558,26 @@ class Application(duplication.DuplicationMixin):
         ttk.Button(f, text=_("Choisir gw…"), command=self.choisir_gw).pack(side="left")
         ttk.Button(f, text=_("Recherche automatique"), command=self.recherche_auto).pack(side="left", padx=6)
         ttk.Button(f, text=_("Actualiser"), command=self.localiser_gw).pack(side="left")
+        f = ttk.Frame(c)
+        f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        ttk.Button(f, text=_("Rechercher les mises à jour"), command=self.rechercher_maj).pack(side="left")
+        self.var_maj_auto = tk.BooleanVar(value=self.config.get("maj_auto", True))
+
+        def memoriser_maj():
+            self.config["maj_auto"] = self.var_maj_auto.get()
+            execution.enregistrer_config(self.config)
+        ttk.Checkbutton(f, text=_("Rechercher au démarrage (une fois par jour)"), variable=self.var_maj_auto,
+                        command=memoriser_maj).pack(side="left", padx=(12, 0))
+        aide_repliable(c, _("Comment fonctionnent les mises à jour ?"),
+                       _("GreasED demande à GitHub quelle est la dernière version de GreasED et des outils "
+                         "Greaseweazle (gw), puis compare avec celles que vous avez. S'il y a du nouveau, un "
+                         "bandeau apparaît en haut de la fenêtre ; « Télécharger… » ouvre la page dans votre "
+                         "navigateur. Rien n'est téléchargé ni installé tout seul : vous décompressez le nouveau "
+                         "zip dans un nouveau dossier, vos réglages sont conservés.\n\n"
+                         "Seule votre adresse IP est connue de GitHub lors de cette demande, comme pour toute "
+                         "page web ; aucune information sur vous ou vos disquettes n'est envoyée. Décochez la "
+                         "case pour ne jamais faire de recherche automatique.")).grid(
+            row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
 
         c = etape(p, 2, _("Appareil Greaseweazle"))
         ttk.Label(c, text=_("Port (facultatif) :")).grid(row=0, column=0, sticky="w", padx=(0, 8))

@@ -251,6 +251,10 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
   help). It can be hidden at startup and stays available at the top of the left column.
 - **Status display** *(new)* in the header: selected drive, device ready or not, and progress of the
   current operation, in green, amber or red.
+- **New versions announced** *(new)*: at startup (at most once a day), GreasED checks GitHub for a newer
+  version of GreasED or of the Greaseweazle tools. If there is one, a banner says so, with what's new
+  and a button that opens the download page. Nothing is downloaded or installed on its own. Manual
+  check and opt-out in *Device and tools*; without Internet, nothing is shown.
 
 - **English or French**: **FR | EN** switch at the bottom of the left column (GreasED restarts in
   the chosen language). On first launch, the language follows Windows.

@@ -675,11 +675,54 @@ class TestExecution(unittest.TestCase):
 
 
 
+class TestMisesAJour(unittest.TestCase):
+    def test_comparaison_des_versions(self):
+        from greased import mises_a_jour as m
+        self.assertEqual(m.numeros("v0.22.0"), (0, 22))
+        self.assertEqual(m.numeros("1.23+dirty"), (1, 23))
+        self.assertIsNone(m.numeros("latest"))
+        self.assertTrue(m.plus_recente("v0.22.1", "0.22.0"))
+        self.assertTrue(m.plus_recente("0.100", "0.99.9"))
+        self.assertFalse(m.plus_recente("v0.22.0", "0.22"))
+        self.assertFalse(m.plus_recente("1.23", "1.24"))
+        self.assertFalse(m.plus_recente("abc", "1.0"))
+
+    def test_lecture_de_la_reponse_github(self):
+        from greased import mises_a_jour as m
+        r = m.lire_release({"tag_name": "v0.23.0", "html_url": "https://x/r", "body": "## Nouveautés\n- **A**"})
+        self.assertEqual((r["version"], r["page"]), ("0.23.0", "https://x/r"))
+        self.assertIsNone(m.lire_release({"tag_name": "v0.23.0", "prerelease": True}))
+        self.assertIsNone(m.lire_release({"message": "Not Found"}))
+        self.assertIsNone(m.lire_release(None))
+        self.assertEqual(m.resume_notes("## Titre\n\n![img](x.png)\n- **Gras** [lien](http://a)"), "Titre\n\n- Gras lien")
+
+    def test_reseau_absent_sans_erreur(self):
+        from greased import mises_a_jour as m
+
+        def panne(url):
+            raise OSError("pas de réseau")
+        self.assertIsNone(m.derniere_version(m.URL_GREASED, lecteur=panne))
+        self.assertEqual(m.derniere_version("u", lecteur=lambda u: {"tag_name": "1.24"})["version"], "1.24")
+
+    def test_frequence_et_version_ignoree(self):
+        from greased import mises_a_jour as m
+        self.assertTrue(m.recherche_due({}, maintenant=1e9))
+        self.assertFalse(m.recherche_due({"maj_auto": False}, maintenant=1e9))
+        self.assertFalse(m.recherche_due({"maj_derniere": 1e9 - 3600}, maintenant=1e9))
+        self.assertTrue(m.recherche_due({"maj_derniere": 1e9 - 25 * 3600}, maintenant=1e9))
+        self.assertTrue(m.recherche_due({"maj_derniere": "abc"}, maintenant=1e9))
+        rel = {"version": "0.23.0"}
+        self.assertTrue(m.a_signaler(rel, "0.22.0"))
+        self.assertFalse(m.a_signaler(rel, "0.22.0", ignoree="0.23"))
+        self.assertTrue(m.a_signaler({"version": "0.24.0"}, "0.22.0", ignoree="0.23.0"))
+        self.assertFalse(m.a_signaler(None, "0.22.0"))
+
+
 class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}

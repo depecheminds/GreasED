@@ -3355,4 +3355,50 @@ EN = {
         'Image “{0}” extracted from the archive “{1}”.',
     'Choisir':
         'Choose',
+    'Comment fonctionnent les mises à jour ?':
+        'How do updates work?',
+    "GreasED demande à GitHub quelle est la dernière version de GreasED et des outils Greaseweazle (gw), puis compare avec celles que vous avez. S'il y a du nouveau, un bandeau apparaît en haut de la fenêtre ; « Télécharger… » ouvre la page dans votre navigateur. Rien n'est téléchargé ni installé tout seul : vous décompressez le nouveau zip dans un nouveau dossier, vos réglages sont conservés.\n\nSeule votre adresse IP est connue de GitHub lors de cette demande, comme pour toute page web ; aucune information sur vous ou vos disquettes n'est envoyée. Décochez la case pour ne jamais faire de recherche automatique.":
+        'GreasED asks GitHub for the latest version of GreasED and of the Greaseweazle tools (gw), then compares them with yours. If there is something new, a banner appears at the top of the window; “Download…” opens the page in your browser. Nothing is downloaded or installed on its own: you unzip the new zip into a new folder, and your settings are kept.\n\nGitHub only sees your IP address during this request, as with any web page; no information about you or your disks is sent. Untick the box to never check automatically.',
+    'Rechercher les mises à jour':
+        'Check for updates',
+    'Rechercher au démarrage (une fois par jour)':
+        'Check at startup (once a day)',
+    'Outils Greaseweazle {0} disponibles (vous avez la {1}).':
+        'Greaseweazle tools {0} available (you have {1}).',
+    'Nouveautés de la version {0}':
+        "What's new in version {0}",
+    'Recherche de nouvelles versions sur GitHub…':
+        'Checking GitHub for new versions…',
+    'GreasED {0} est disponible (vous avez la {1}).':
+        'GreasED {0} is available (you have {1}).',
+    'GreasED {0} est disponible.':
+        'GreasED {0} is available.',
+    'Greaseweazle {0} est disponible.':
+        'Greaseweazle {0} is available.',
+    "GreasED {0} : c'est la dernière version.":
+        'GreasED {0}: this is the latest version.',
+    'Mises à jour':
+        'Updates',
+    'Page de téléchargement ouverte dans le navigateur. Une fois le zip téléchargé, décompressez-le dans un nouveau dossier ; vos réglages sont conservés.':
+        'Download page opened in the browser. Once the zip is downloaded, unzip it into a new folder; your settings are kept.',
+    'Ignorer cette version':
+        'Skip this version',
+    'Plus tard':
+        'Later',
+    'Nouveautés':
+        "What's new",
+    'Télécharger…':
+        'Download…',
+    'La liste complète est sur la page de téléchargement (bouton « Télécharger… »).':
+        'The full list is on the download page (“Download…” button).',
+    "Impossible de joindre GitHub pour le moment (pas de connexion Internet, pare-feu ou service indisponible). Rien n'a changé : réessayez plus tard, ou consultez la page des versions dans votre navigateur.":
+        'GitHub cannot be reached right now (no Internet connection, firewall or service unavailable). Nothing has changed: try again later, or open the releases page in your browser.',
+    'GreasED est préparé pour la {0} : en cas de doute, attendez la prochaine version de GreasED.':
+        'GreasED is set up for {0}: if in doubt, wait for the next GreasED version.',
+    "Outils Greaseweazle {0} : c'est la dernière version.":
+        'Greaseweazle tools {0}: this is the latest version.',
+    'Dernière version des outils Greaseweazle : {0}.':
+        'Latest version of the Greaseweazle tools: {0}.',
+    'Pas de description pour cette version.':
+        'No description for this version.',
 }

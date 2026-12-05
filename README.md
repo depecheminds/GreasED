@@ -288,6 +288,11 @@ vérifier que le fichier téléchargé est intact :
   colonne de gauche.
 - **Afficheur d'état** *(nouveau)* dans le bandeau : lecteur choisi, appareil prêt ou non, et
   progression de l'opération en cours, en vert, ambre ou rouge.
+- **Nouvelles versions signalées** *(nouveau)* : au démarrage (une fois par jour au plus), GreasED
+  regarde sur GitHub s'il existe une version plus récente de GreasED ou des outils Greaseweazle. Si
+  oui, un bandeau le dit, avec les nouveautés et un bouton qui ouvre la page de téléchargement.
+  Rien n'est téléchargé ni installé tout seul. Recherche manuelle et désactivation dans
+  *Appareil et outils* ; sans Internet, rien ne s'affiche.
 
 - **Français ou anglais** : choix **FR | EN** en bas de la colonne de gauche (GreasED redémarre
   dans la langue choisie). Au premier lancement, la langue suit celle de Windows. Tout est traduit :
