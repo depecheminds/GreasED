@@ -3545,4 +3545,8 @@ EN = {
         'Drive {0}: 80 tracks (remembered) — head step set to 2 for this {1}-track format.',
     "⚠ Attention : {0} Ko de l'image ne contiennent que la marque « -=[BAD SECTOR]=- » : ces secteurs n'ont pas été lus, malgré le bilan affiché. L'archive d'origine ne contenait probablement pas le signal brut de la disquette : relisez-la avec cette version de GreasED.":
         "⚠ Warning: {0} KB of the image contain only the “-=[BAD SECTOR]=-” marker: those sectors were not read, despite the summary shown. The source archive probably did not contain the disk's raw signal: read the disk again with this version of GreasED.",
+    "Format trouvé gardé sur la page Convertir : il suffit d'y cliquer sur « Convertir » pour créer l'image.":
+        'Detected format kept on the Convert page: just click “Convert” there to create the image.',
+    '✔ Format trouvé : {0}. Le formulaire est rempli : il reste à cliquer sur « Convertir ».':
+        '✔ Format found: {0}. The form is filled in: just click “Convert”.',
 }

@@ -1623,8 +1623,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         L'archive .scp et le rapport éventuels doivent eux aussi être libres."""
         base = self.l_nom.get().strip()
         ext = self._ext_lecture()
-        if base.lower().endswith(ext):
-            base = base[: -len(ext)]
+        # Extension tapée dans le nom (« jeu.scp ») : on la retire, sinon « jeu.scp.scp »
+        while formats.extension(base) in formats.EXTENSIONS or formats.extension(base) == ext:
+            base = os.path.splitext(base)[0]
         if self.l_date.get():
             base += "_" + datetime.date.today().isoformat()
         dossier = self.l_dossier.get().strip()
@@ -2302,8 +2303,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         lignes += estimation
         choix = Dialogue(self.racine, _("Format probable de l'archive"), "\n".join(lignes),
                          boutons=((_("Fermer"), False), (_f("Créer l'image {0}…", ext), True))).resultat
-        if choix:
-            self._preparer_conversion(d["scp"], profil, ext)
+        # Même en fermant la fenêtre, le format trouvé reste proposé sur la page Convertir
+        self._preparer_conversion(d["scp"], profil, ext, aller=bool(choix), nom_format=nom_format)
+        if not choix:
+            self.journaliser(_("Format trouvé gardé sur la page Convertir : il suffit d'y cliquer sur "
+                               "« Convertir » pour créer l'image."), "info")
 
     @staticmethod
     def _taux_faces(d, profil):
@@ -2541,7 +2545,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             shutil.rmtree(dossier, ignore_errors=True)
         self._examen = None
 
-    def _preparer_conversion(self, entree, profil, ext):
+    def _preparer_conversion(self, entree, profil, ext, aller=True, nom_format=None):
+        """Remplit la page Convertir avec le format trouvé. Le résultat reste affiché sur la page
+        (même si l'on ferme la fenêtre « Format probable » sans convertir)."""
         self.c_entree.set(entree)
         self.c_dossier.set(os.path.dirname(entree))
         self.c_nom.set(os.path.splitext(os.path.basename(entree))[0])
@@ -2550,7 +2556,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if profil:
             self.c_profil_cb.set(profil)
         self._maj_conversion()
-        self.onglets.select(2)
+        if profil:
+            self.c_trouve.configure(text=_f("✔ Format trouvé : {0}. Le formulaire est rempli : il reste à "
+                                            "cliquer sur « Convertir ».", nom_format or profil))
+        if aller:
+            self.onglets.select(2)
 
     def _suite_convertir(self):
         f = self._fichier_lu
@@ -2973,6 +2983,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         explication(c, _("Pour une archive .scp dont on ignore l'origine : GreasED essaie les formats courants "
                     "sur les premières pistes et identifie le contenu. Rien n'est modifié.")).grid(
             row=3, column=0, columnspan=2, sticky="we", pady=(2, 0))
+        self.c_trouve = ttk.Label(c, text="", style="Aide.TLabel", foreground=T.ACCENT, justify="left")
+        self.c_trouve.grid(row=4, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        replier_auto(self.c_trouve)
 
         a = self._cadre_avance(p)
         self.c_cyl, self.c_faces, self.c_pas = tk.StringVar(), tk.StringVar(), tk.StringVar(value="1")
@@ -2995,6 +3008,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             if not f:
                 return
             self.c_entree.set(f)
+            self.c_trouve.configure(text="")     # nouveau fichier : l'ancien format trouvé ne vaut plus
             self.c_dossier.set(dossier)          # le résultat va à côté de l'archive, pas dans le dossier temporaire
             self.c_nom.set(os.path.splitext(os.path.basename(f))[0])
 
