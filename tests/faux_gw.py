@@ -129,6 +129,9 @@ def main():
                 grille(cyls, heads, n, {(41, 0, 3), (41, 0, 7), (41, 1, 3), (41, 1, 7)} if manque else set())
             P(f"Found {160 * n - manque} sectors of {160 * n} ({100 if not manque else 99}%)")
         source = os.environ.get("FAUX_GW_IMAGE")
+        if SCENARIO == "doublepas" and not fmt:    # on note le pas utilisé, pour la conversion
+            open(sys.argv[-1], "wb").write(b"PAS2" if "step=2" in (option("--tracks") or "") else b"PAS1")
+            return 0
         open(sys.argv[-1], "wb").write(open(source, "rb").read() if source and fmt else b"\0" * 1024)
         return 0
     if action == "write" and SCENARIO == "protegee":
@@ -164,6 +167,14 @@ def main():
                 lus = (n - 3 if SCENARIO == "secteurs" and (c, h) == (1, 1) else n) if bon else 0
                 if SCENARIO in ("inconnu", "vierge"):     # aucun format ne décode
                     lus = 0
+                if SCENARIO == "moitie" and bon:        # un format décode à moitié : résultat incertain
+                    lus = 5
+                if SCENARIO == "doublepas":
+                    # disquette PC 360 Ko (40 pistes) dans un lecteur 80 pistes : sans double pas, les
+                    # cylindres impairs relisent la piste précédente (mauvais numéro) et ne passent pas
+                    pas2 = open(sys.argv[-2], "rb").read(4) == b"PAS2"
+                    lus = (9 if (pas2 or c % 2 == 0) else 0) if fmt == "ibm.360" else 0
+                    n = 9 if fmt == "ibm.360" else n
                 P(f"T{c}.{h}: IBM MFM ({lus}/{n} sectors) from Raw Flux (92519 flux in 400.12ms)")
         source = os.environ.get("FAUX_GW_IMAGE")
         if source and bon:

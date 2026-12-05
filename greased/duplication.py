@@ -248,6 +248,7 @@ class DuplicationMixin:
         self._dup["points"].append(p)
         try:
             args = commandes.ecrire(self.prefixe, self._dup["original"], self._dup["lecteur"], self._dup["profil"],
+                                    self.l_cyl.get(), self.l_faces.get(), self.l_pas.get(),
                                     device=self.var_device.get())
         except commandes.ErreurParametre as err:
             self._dup["points"].append(point_ecriture(False, str(err)))

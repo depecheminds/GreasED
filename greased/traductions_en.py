@@ -3475,4 +3475,22 @@ EN = {
         'Read page set up for a .scp flux archive: check the name, then click “Read the disk”.',
     'Essayer tous les formats':
         'Try all formats',
+    "Aucun format ne décode bien cette disquette. Le plus proche, {0} ({1}), ne décode qu'environ {2} % des secteurs":
+        'No format decodes this disk well. The closest, {0} ({1}), decodes only about {2} % of the sectors',
+    ", et d'autres formats font presque aussi bien ({0}) : ce n'est donc probablement pas le bon.":
+        ', and other formats do almost as well ({0}): so it is probably not the right one.',
+    "Conseil : archivez-la en .scp. L'archive garde tout le signal magnétique et pourra être décodée plus tard, quand on saura de quelle machine elle vient.":
+        'Tip: archive it as .scp. The archive keeps the whole magnetic signal and can be decoded later, once you know which machine it comes from.',
+    'Recherche du format : résultat incertain (meilleur : {0}, {1} %).':
+        'Format search: uncertain result (best: {0}, {1} %).',
+    "Examen : la piste 0 se lit mais la piste 1 relit la même piste — signe d'une disquette 40 pistes dans un lecteur 80 pistes. Nouvel examen en « double pas » (pas de tête 2, réglage gardé pour la lecture).":
+        'Examine: track 0 reads but track 1 reads the same track again — the sign of a 40-track disk in an 80-track drive. Examining again with “double step” (head step 2, kept for reading).',
+    "Disquette 40 pistes dans un lecteur 80 pistes : GreasED a réglé « Pas de tête » sur 2 (options avancées de la page Lire), la lecture l'utilisera.":
+        '40-track disk in an 80-track drive: GreasED set “Head step” to 2 (advanced options of the Read page); reading will use it.',
+    'Causes possibles : disquette abîmée ou protégée contre la copie, format que Greaseweazle ne sait pas décoder, ou lecteur mal adapté (une disquette 5¼" 40 pistes se lit mieux dans un lecteur 40 pistes, ou en « double pas » dans un lecteur 80 pistes).':
+        'Possible causes: damaged or copy-protected disk, a format Greaseweazle cannot decode, or an unsuited drive (a 5¼" 40-track disk reads better in a 40-track drive, or with “double step” in an 80-track drive).',
+    'Utiliser quand même':
+        'Use it anyway',
+    'Format incertain':
+        'Uncertain format',
 }

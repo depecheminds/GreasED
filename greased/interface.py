@@ -1901,6 +1901,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         scp = os.path.join(dossier, "examen.scp")
         pas = self.l_pas.get() if self.l_pas.get() in ("1", "2") else "1"
         cylindres = "0-1,17-18" if pas == "2" else "0-1,17-18,40"
+        self._examen_pas = pas
         try:
             args = commandes.lire(self.prefixe, scp, self.l_drive.get(), "", revs="2", cylindres=cylindres,
                                   pas=pas, device=self.var_device.get(), fake_index=self.l_fake.get())
@@ -2000,6 +2001,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             lus, attendus = lus + a, attendus + b
         if attendus:
             self._devine["scores"].append((lus / attendus, lus, profil, ext))
+            self._devine.setdefault("pistes", {})[profil] = meilleur
         self._devine_suivant()
 
     def _devine_complet(self):
@@ -2015,9 +2017,21 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         except commandes.ErreurParametre:
             return self._devine_fin(scores[0], None, scores)
         self.executer(args, _f('Recherche du format : décodage complet avec {0}', profil),
-                      apres=lambda code, s: self._devine_fin(scores[0], sortie, scores))
+                      apres=lambda code, s: self._devine_fin(scores[0], sortie, scores, s))
 
-    def _devine_fin(self, meilleur, image, scores):
+    def _double_pas_probable(self, d, profil):
+        """Signature d'une disquette 40 pistes lue dans un lecteur 80 pistes sans double pas : la piste 0
+        se décode, mais la piste 1 relit la même piste 0 (mauvais numéro de piste) et rien ne passe."""
+        pistes = d.get("pistes", {}).get(profil) or {}
+
+        def taux(c):
+            lus = sum(v[0] for (cc, _h), v in pistes.items() if cc == c)
+            att = sum(v[1] for (cc, _h), v in pistes.items() if cc == c)
+            return lus / att if att else None
+        t0, t1 = taux(0), taux(1)
+        return t0 is not None and t1 is not None and t0 >= 0.9 and t1 <= 0.1
+
+    def _devine_fin(self, meilleur, image, scores, sortie_complete=""):
         import shutil
         self._silencieux = False
         d = self._devine
@@ -2038,6 +2052,25 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self.journaliser(_("Recherche du format : aucun format courant reconnu."), "alerte")
             return Dialogue(self.racine, _("Deviner le format"), texte)
         taux, _ign, profil, ext = meilleur
+        if examen and getattr(self, "_examen_pas", "1") == "1" and not ident \
+                and any(self._double_pas_probable(d, p) for t, _i, p, _e in scores[:3] if t > 0):
+            # 40 pistes dans un lecteur 80 pistes : on recommence en double pas, sans rien demander
+            suite = getattr(self, "_suite_examen", None)
+            self._suite_examen = None
+            self._fin_examen()
+            self.journaliser(_("Examen : la piste 0 se lit mais la piste 1 relit la même piste — signe d'une "
+                               "disquette 40 pistes dans un lecteur 80 pistes. Nouvel examen en « double pas » "
+                               "(pas de tête 2, réglage gardé pour la lecture)."), "alerte")
+            self.l_pas.set("2")
+            self._suite_examen_prochaine = suite
+            self._double_pas_auto = True
+            return self.racine.after(200, self.examiner_disquette)
+        complet = analyse.secteurs_illisibles(sortie_complete) if sortie_complete else None
+        confiance = taux
+        if complet and complet[1]:
+            confiance = min(taux, 1 - complet[0] / complet[1])
+        if examen and not ident and confiance < 0.8:
+            return self._format_incertain(d, scores, profil, ext, confiance)
         if ident and ident.profil:
             profil, ext = ident.profil, ident.extension
         e = machines.entree(profil)
@@ -2058,6 +2091,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self.journaliser(_f('Recherche du format : {0} ({1}).', nom_format, profil), "ok")
         if examen:
             lignes[2] = _f('Sur les premières pistes, {0} % des secteurs attendus ont été décodés avec ce format.', round(taux * 100))
+            if getattr(self, "_double_pas_auto", False):
+                self._double_pas_auto = False
+                lignes += ["", _("Disquette 40 pistes dans un lecteur 80 pistes : GreasED a réglé « Pas de tête » "
+                                 "sur 2 (options avancées de la page Lire), la lecture l'utilisera.")]
             incomplet = taux < 0.95
             if incomplet:
                 # secteurs manquants dès les premières pistes : disquette abîmée… ou protection anti-copie
@@ -2095,11 +2132,60 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if choix:
             self._preparer_conversion(d["scp"], profil, ext)
 
+    def _format_incertain(self, d, scores, profil, ext, confiance):
+        """Un format « gagne », mais mal : le présenter comme probable serait trompeur."""
+        suite = getattr(self, "_suite_examen", None)
+        self._suite_examen = None
+        if getattr(self, "_double_pas_auto", False):
+            self._double_pas_auto = False
+            self.l_pas.set("1")                       # le double pas n'a rien arrangé : on revient au réglage normal
+        e = machines.entree(profil)
+        fam = machines.famille(machines.famille_de(profil))
+        nom_format = f"{fam[1]} — {e[1]}" if e and fam else profil
+        proches = [f"{p} ({round(t * 100)} %)" for t, _ign, p, _ign in scores[1:4] if t > 0]
+        texte = _f("Aucun format ne décode bien cette disquette. Le plus proche, {0} ({1}), ne décode qu'environ "
+                   "{2} % des secteurs", nom_format, profil, round(confiance * 100))
+        texte += (_f(", et d'autres formats font presque aussi bien ({0}) : ce n'est donc probablement pas le bon.",
+                     ", ".join(proches)) if proches else ".")
+        texte += "\n\n" + _("Causes possibles : disquette abîmée ou protégée contre la copie, format que "
+                             "Greaseweazle ne sait pas décoder, ou lecteur mal adapté (une disquette 5¼\" 40 pistes "
+                             "se lit mieux dans un lecteur 40 pistes, ou en « double pas » dans un lecteur 80 pistes).") \
+            + "\n\n" + _("Conseil : archivez-la en .scp. L'archive garde tout le signal magnétique et pourra être "
+                          "décodée plus tard, quand on saura de quelle machine elle vient.")
+        self.journaliser(_f("Recherche du format : résultat incertain (meilleur : {0}, {1} %).", profil,
+                            round(confiance * 100)), "alerte")
+        choix = Dialogue(self.racine, _("Format incertain"), texte,
+                         boutons=((_("Fermer"), None), (_("Utiliser quand même"), "utiliser"),
+                                  (_("Archiver en .scp"), "scp"))).resultat
+        self._fin_examen()
+        if choix == "utiliser":
+            self.l_profil_cb.set(profil)
+            self._maj_profil_lecture(True)
+            self.l_archive.set(True)
+            self._archive_auto = False
+            self._maj_apercu_nom()
+            if suite:
+                self.racine.after(200, suite)
+        elif choix == "scp":
+            self._preparer_archive_scp()
+
+    def _preparer_archive_scp(self):
+        """« Je ne sais pas » + archive flux, sur la page Lire : il ne reste qu'à cliquer sur Lire."""
+        self.l_profil_cb.set("")
+        self.l_ext_cb.set(formats.libelle_extension(".scp"))
+        self._maj_ext_lecture()
+        self._choisir_page(0)
+        self.journaliser(_("Page Lire préparée pour une archive flux .scp : vérifiez le nom, puis cliquez "
+                           "sur « Lire la disquette »."), "ok")
+
     def _examen_sans_format(self, d):
         """Aucun format reconnu à l'examen : dire ce qu'on peut en conclure, et proposer la suite
         (essayer tous les formats connus sans relire la disquette, ou l'archiver en flux .scp)."""
         suite = getattr(self, "_suite_examen", None)
         self._suite_examen = None
+        if getattr(self, "_double_pas_auto", False) and not d.get("tous"):
+            self._double_pas_auto = False
+            self.l_pas.set("1")
         flux = getattr(self, "_examen_flux", None)
         vierge = flux is not None and flux < 5000
         self.journaliser(_("Recherche du format : aucun format reconnu.") if d.get("tous") else
@@ -2132,13 +2218,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return self.deviner_format(d["scp"], examen=True, tous=True)
         self._fin_examen()
         if choix == "scp":
-            # « Je ne sais pas » + archive flux, sur la page Lire : il ne reste qu'à cliquer sur Lire
-            self.l_profil_cb.set("")
-            self.l_ext_cb.set(formats.libelle_extension(".scp"))
-            self._maj_ext_lecture()
-            self._choisir_page(0)
-            self.journaliser(_("Page Lire préparée pour une archive flux .scp : vérifiez le nom, puis cliquez "
-                               "sur « Lire la disquette »."), "ok")
+            self._preparer_archive_scp()
 
     def _fin_examen(self):
         dossier = getattr(self, "_examen", None)
