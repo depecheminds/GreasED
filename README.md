@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/greased.png" width="96" alt="Logo GreasED"></p>
+
 # GreasED
 
 *[English version](README.en.md)*
@@ -11,17 +13,26 @@ choix est expliqué en langage courant, et rien d'irréversible ne se fait sans 
 
 ### En un coup d'œil
 
+- 🏠 **Un écran d'accueil** : « Que voulez-vous faire ? » — sauvegarder, écrire, dupliquer, faire le
+  bilan du lecteur… un clic et GreasED vous guide.
 - 🧭 **Guidé de bout en bout** : vous choisissez votre machine ou votre instrument, GreasED choisit le
   bon format et explique chaque option avec des mots simples.
 - 🩺 **Bilan de santé du lecteur** en une minute : vert, orange ou rouge, et quoi faire en clair.
+- ⧉ **Dupliquer une disquette** pas à pas : lecture de l'original, écriture vérifiée, relecture
+  de la copie et comparaison piste par piste.
 - 🎹 **Pensé aussi pour les musiciens** : Akai, Ensoniq, E-mu, General Music… et les Gotek.
 - 🗺️ **On voit ce qui se passe** : carte des pistes et des secteurs en direct, tête et disque animés.
 - 🛟 **Un vrai coup de main en cas de pépin** : fiches de dépannage tirées de la FAQ officielle et des
   problèmes rencontrés par les utilisateurs.
 - 🔒 **Rien d'irréversible sans votre accord**, et un cadenas qui montre si la disquette est protégée.
+- 📦 **Images dans un `.zip`** : plus besoin de décompresser avant d'écrire ou de convertir.
 - 🇫🇷 🇬🇧 En français et en anglais, gratuit, pour Windows.
 
-<p align="center"><img src="docs/captures/9-bilan-sante.jpg" width="640" alt="Bilan de santé du lecteur : compte rendu en vert, orange ou rouge"></p>
+<p align="center"><img src="docs/captures/10-accueil.jpg" width="720" alt="Écran d'accueil de GreasED : six tâches, afficheur d'état et lecteurs détectés"></p>
+
+Nouveau look « disquette » depuis la version 0.22 : coque anthracite, étiquette crème, volet orange,
+et un **afficheur d'état** façon écran à cristaux liquides qui indique en permanence le lecteur choisi,
+l'état de l'appareil et la progression de l'opération en cours.
 
 ## Pour qui ?
 
@@ -137,14 +148,15 @@ vérifier que le fichier téléchargé est intact :
 
 ### 🩺 Comprendre et soigner son lecteur
 
-- **Bilan de santé du lecteur** *(nouveau)* : en une minute, sans rien écrire, GreasED vérifie le
+- **Bilan de santé du lecteur** : en une minute, sans rien écrire, GreasED vérifie le
   lecteur de A à Z — réponse, vitesse et régularité, déplacement de la tête, les deux têtes de lecture,
   protection — et rend un compte rendu en **vert / orange / rouge** avec, pour chaque point, quoi faire
   en clair. Le compte rendu se copie en un clic, et le dernier résultat reste affiché sous le lecteur.
 - **Vérifier l'installation** : en un clic, six contrôles avec voyant vert / orange / rouge —
   outils `gw`, appareil branché, firmware, rotation du lecteur (vitesse comparée à 300 et
-  360 tours/min), déplacement de la tête, lecture d'une piste (rien n'est écrit). Page affichée
-  au démarrage tant qu'une vérification complète n'a pas réussi.
+  360 tours/min), déplacement de la tête, lecture d'une piste (rien n'est écrit). Accessible
+  depuis l'accueil (« Premier branchement ») ; si l'accueil est désactivé, cette page s'ouvre au
+  démarrage tant qu'une vérification complète n'a pas réussi.
 - **Solutions et schéma en cas de problème** : chaque contrôle en échec affiche une liste de
   solutions à vérifier, avec un **schéma de branchement** (nappe à torsade, connecteurs A et B,
   broche 1, alimentation). Si le lecteur ne répond pas en A, GreasED essaie B (et inversement)
@@ -242,6 +254,14 @@ vérifier que le fichier téléchargé est intact :
 - **Écritures de flux signalées « non vérifiées »** : une image `.scp` ou `.hfe` ne peut pas être
   relue pour contrôle ; GreasED le dit clairement au lieu d'afficher « succès », et explique comment
   vérifier le résultat.
+- **Dupliquer une disquette** *(nouveau)* : depuis l'accueil, GreasED lit l'original (avec le format
+  choisi sur la page *Lire*), vous demande d'insérer la disquette de destination, vérifie qu'elle tourne
+  et qu'elle n'est pas protégée, l'écrit avec vérification, puis **relit la copie et la compare à
+  l'original piste par piste**. Compte rendu vert / orange / rouge ; les fichiers intermédiaires sont
+  supprimés à la fin. Un seul lecteur suffit : on change de disquette entre les deux étapes.
+- **Images dans un `.zip`** *(nouveau)* : choisissez directement l'archive dans *Écrire* ou *Convertir* ;
+  s'il y a plusieurs disquettes dedans, GreasED vous demande laquelle. L'image est extraite dans un
+  dossier temporaire, effacé à la fermeture ; l'archive n'est pas modifiée.
 - **Convertir une image** : par exemple `.scp` → `.img` / `.adf` / `.hfe`.
 
 ### 🖥️ Machines, instruments et formats
@@ -262,6 +282,12 @@ vérifier que le fichier téléchargé est intact :
   pour ces profils.
 
 ### 🤝 Confort et aide
+
+- **Écran d'accueil** *(nouveau)* : six grandes cartes (sauvegarder, écrire, dupliquer, bilan de santé,
+  premier branchement, aide). Il peut être masqué au démarrage et reste accessible en haut de la
+  colonne de gauche.
+- **Afficheur d'état** *(nouveau)* dans le bandeau : lecteur choisi, appareil prêt ou non, et
+  progression de l'opération en cours, en vert, ambre ou rouge.
 
 - **Français ou anglais** : choix **FR | EN** en bas de la colonne de gauche (GreasED redémarre
   dans la langue choisie). Au premier lancement, la langue suit celle de Windows. Tout est traduit :
@@ -288,7 +314,9 @@ la vraie machine.
 
 **Formats qui attendent encore un premier essai réel** : Akai MPC60 et MPC2000, E-mu SP-1200,
 Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, l'index simulé pour la face B des
-disquettes « flippy », le bouton « Examiner la disquette » et l'outil « Disquette ou lecteur ? ».
+disquettes « flippy », le bouton « Examiner la disquette », l'outil « Disquette ou lecteur ? »
+et la **duplication** (testée avec l'appareil simulé ; un premier essai avec deux vraies disquettes
+est le bienvenu).
 Le **bilan de santé** a besoin de vos résultats pour affiner ses seuils de vert, d'orange et de rouge :
 le bouton « Copier le compte rendu » est fait pour ça.
 
@@ -310,6 +338,8 @@ l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur u
 | **Instruments de musique** : échantillonneurs Akai | **Dépannage en direct** : vitesse mesurée, cadenas de protection |
 | ![Bilan de santé du lecteur](docs/captures/9-bilan-sante.jpg) | ![Schéma de branchement](docs/captures/6-schema-branchement.png) |
 | **Bilan de santé du lecteur** : vert, orange, rouge | **Schéma de branchement** et ordre de branchement |
+| ![Écran d'accueil](docs/captures/10-accueil.jpg) | ![Dupliquer une disquette](docs/captures/11-duplication.jpg) |
+| **Écran d'accueil** et afficheur d'état | **Dupliquer une disquette** : compte rendu de la copie |
 
 ## Lancer depuis les sources
 
@@ -330,6 +360,11 @@ Réglages : `%APPDATA%\GreasED\reglages.json` (Windows) ou `~/.config/GreasED/re
 |---|---|
 | `lancer_greased.pyw` | point d'entrée, signale toute erreur de démarrage |
 | `greased/interface.py` | fenêtre Tkinter : navigation, pages, récapitulatifs, confirmations |
+| `greased/theme.py`, `icone.py` | couleurs du thème « disquette », afficheur d'état, logo |
+| `greased/accueil.py` | écran d'accueil |
+| `greased/duplication.py` | assistant « Dupliquer une disquette » et comparaison piste par piste |
+| `greased/bilan_lecteur.py` | bilan de santé du lecteur (vert / orange / rouge) |
+| `greased/archives.py` | images contenues dans un `.zip` |
 | `greased/commandes.py` | validation et construction des commandes `gw` (listes d'arguments, jamais de shell) |
 | `greased/execution.py` | recherche de `gw`, exécution en arrière-plan, arrêt, réglages |
 | `greased/analyse.py` | progression, traduction des messages, fiches de dépannage |

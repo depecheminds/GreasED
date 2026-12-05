@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/greased.png" width="96" alt="GreasED logo"></p>
+
 # GreasED
 
 *[Version française](README.md)*
@@ -11,17 +13,26 @@ choice is explained in plain language, and nothing irreversible happens without 
 
 ### At a glance
 
+- 🏠 **A home screen**: “What would you like to do?” — back up, write, duplicate, check the drive…
+  one click and GreasED guides you.
 - 🧭 **Guided from start to finish**: pick your computer or instrument, GreasED picks the right format
   and explains every option in plain words.
 - 🩺 **Drive health check** in one minute: green, orange or red, with plain advice.
+- ⧉ **Duplicate a disk** step by step: read the original, verified write, read the copy back and
+  compare it track by track.
 - 🎹 **Made for musicians too**: Akai, Ensoniq, E-mu, General Music… and Gotek drives.
 - 🗺️ **See what is happening**: live track and sector map, animated head and spinning disk.
 - 🛟 **Real help when things go wrong**: troubleshooting sheets drawn from the official FAQ and from
   problems users actually ran into.
 - 🔒 **Nothing irreversible without your consent**, and a padlock showing whether the disk is protected.
+- 📦 **Images inside a `.zip`**: no need to unzip before writing or converting.
 - 🇬🇧 🇫🇷 In English and French, free, for Windows.
 
-<p align="center"><img src="docs/captures/en/9-bilan-sante.jpg" width="640" alt="Drive health check: green, orange or red report"></p>
+<p align="center"><img src="docs/captures/en/10-accueil.jpg" width="720" alt="GreasED home screen: six tasks, status display and detected drives"></p>
+
+New “floppy disk” look since version 0.22: charcoal shell, cream label, orange shutter, and an
+LCD-style **status display** that always shows the selected drive, the device state and the
+progress of the current operation.
 
 ## Who is it for?
 
@@ -130,13 +141,15 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 
 ### 🩺 Understand and care for your drive
 
-- **Drive health check** *(new)*: in one minute, without writing anything, GreasED checks the drive
+- **Drive health check**: in one minute, without writing anything, GreasED checks the drive
   from A to Z — response, speed and steadiness, head movement, both read heads, write protection —
   and gives a **green / orange / red** report with plain advice for each item. The report copies in
   one click, and the latest result stays visible under the drive.
 - **Check the setup**: six checks with green / orange / red lights — `gw` tools, device connected,
   firmware, drive rotation (speed compared with 300 and 360 rpm), head movement, reading one track
   (nothing is written). If the head does not find track 0, the check tries again with a slower head.
+  Reachable from the home screen (“First connection”); if the home screen is turned off, this page
+  opens at startup until a full check has succeeded.
 - **Solutions and a diagram when something fails**: each failed check lists things to check, with
   a **connection diagram** (ribbon with a twist, A and B connectors, pin 1, power). If the drive
   does not answer as A, GreasED tries B (and vice versa).
@@ -201,6 +214,14 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 ### ✍️ Write and convert
 
 - **Write a disk**, **Convert an image** (e.g. `.scp` → `.img` / `.adf` / `.hfe`).
+- **Duplicate a disk** *(new)*: from the home screen, GreasED reads the original (with the format
+  chosen on the *Read* page), asks you to insert the destination disk, checks that it spins and is not
+  write-protected, writes it with verification, then **reads the copy back and compares it with the
+  original track by track**. Green / orange / red report; temporary files are deleted at the end. One
+  drive is enough: you swap disks between the two steps.
+- **Images inside a `.zip`** *(new)*: pick the archive directly in *Write* or *Convert*; if it holds
+  several disks, GreasED asks which one. The image is extracted to a temporary folder that is removed
+  when GreasED closes; the archive itself is not changed.
 - **Series writing**: choose several images; GreasED asks you to insert each disk and waits for your
   click before each write. On failure: retry, skip or stop; a write-protected disk (maybe an
   original) is flagged; summary at the end.
@@ -226,6 +247,11 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 
 ### 🤝 Comfort and help
 
+- **Home screen** *(new)*: six large cards (back up, write, duplicate, health check, first connection,
+  help). It can be hidden at startup and stays available at the top of the left column.
+- **Status display** *(new)* in the header: selected drive, device ready or not, and progress of the
+  current operation, in green, amber or red.
+
 - **English or French**: **FR | EN** switch at the bottom of the left column (GreasED restarts in
   the chosen language). On first launch, the language follows Windows.
 - **Report a result** (Log and help, and after each read): GreasED prepares a message with the
@@ -245,7 +271,8 @@ machine.
 
 **Formats still waiting for a first real-world test**: Akai MPC60 and MPC2000, E-mu SP-1200,
 Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, the simulated index for side B of
-“flippy” disks, the “Examine the disk” button and the “Disk or drive?” tool. The **health check**
+“flippy” disks, the “Examine the disk” button, the “Disk or drive?” tool and **disk duplication**
+(tested with the simulated device; a first try with two real disks is welcome). The **health check**
 needs your results to fine-tune its green, orange and red thresholds: the “Copy the report” button
 is made for that.
 
@@ -265,8 +292,10 @@ drive is in high-density mode.
 | **Log and help** (with “Report a result”) | **Music instruments**: Akai samplers |
 | ![Guided format choice](docs/captures/en/0-choix-guide.jpg) | ![Live troubleshooting](docs/captures/en/8-depannage.jpg) |
 | **Guided format choice** and “Examine the disk” | **Live troubleshooting**: measured speed, write-protect padlock |
-| ![Drive health check](docs/captures/en/9-bilan-sante.jpg) | |
-| **Drive health check**: green, orange, red | |
+| ![Drive health check](docs/captures/en/9-bilan-sante.jpg) | ![Duplicate a disk](docs/captures/en/11-duplication.jpg) |
+| **Drive health check**: green, orange, red | **Duplicate a disk**: copy report |
+| ![Home screen](docs/captures/en/10-accueil.jpg) | |
+| **Home screen** and status display | |
 
 ## Run from source
 

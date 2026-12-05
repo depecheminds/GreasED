@@ -23,12 +23,18 @@ PREMIERS PAS
 ------------
 1. Branchez le Greaseweazle en USB, avec le lecteur de disquettes alimenté.
 2. Insérez une disquette quelconque (elle ne sera pas modifiée).
-3. Page « Vérifier l'installation » : cliquez sur « Lancer la vérification ».
+3. Sur l'écran d'accueil, cliquez sur « Premier branchement » (page
+   « Vérifier l'installation »), puis sur « Lancer la vérification ».
    Tous les voyants doivent être verts ; sinon, l'explication s'affiche.
 4. Page « Lire une disquette » : choisissez la machine d'origine (ordinateur
    ou instrument de musique). En cas de doute, cliquez sur « Examiner la
    disquette », ou gardez « Je ne sais pas » et le type .scp : vous pourrez
    convertir plus tard.
+
+Pour copier une disquette sur une autre : écran d'accueil, « Dupliquer
+une disquette ». Un seul lecteur suffit ; la copie est relue et comparée
+à l'original. Les images rangées dans un .zip s'ouvrent directement,
+sans décompresser.
 
 ATTENTION
 ---------

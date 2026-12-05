@@ -27,7 +27,8 @@ FIRST STEPS
 -----------
 1. Plug the Greaseweazle into USB, with the floppy drive powered.
 2. Insert any disk (it will not be modified).
-3. "Check the setup" page: click "Start the check".
+3. On the home screen, click "First connection" ("Check the setup"
+   page), then "Start the check".
    All lights should be green; otherwise, the explanation is shown.
 4. "Read a disk" page: choose the original machine (computer or music
    instrument). If in doubt, click "Examine the disk", or keep
@@ -36,6 +37,10 @@ FIRST STEPS
 Unsure about your drive? "Device and tools" page: the "Drive health
 check" tests everything in one minute, without writing anything, and
 answers in green, orange or red.
+
+To copy one disk onto another: home screen, "Duplicate a disk". One
+drive is enough; the copy is read back and compared with the original.
+Images stored in a .zip open directly, without unzipping.
 
 WARNING
 -------
