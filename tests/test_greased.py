@@ -132,6 +132,27 @@ class TestCommandes(unittest.TestCase):
         self.assertTrue(t("could not open port /dev/ttyACM0: [Errno 16] Device or resource busy"))
         self.assertTrue(t("T2.0: IBM: WARNING: Track is 103.20% too long"))
 
+    def test_duplication(self):
+        import tempfile
+        from greased import duplication as d
+        dossier = tempfile.mkdtemp()
+        a, b = os.path.join(dossier, "a.st"), os.path.join(dossier, "b.st")
+        donnees = bytearray(80 * 2 * 9 * 512)
+        open(a, "wb").write(donnees)
+        donnees[(41 * 2 + 1) * 9 * 512 + 5] = 1                      # piste 41, face 1 abîmée
+        open(b, "wb").write(donnees)
+        self.assertEqual(d.pistes_differentes(a, a, 80, 2), [])
+        self.assertEqual(d.pistes_differentes(a, b, 80, 2), [(41, 1)])
+        self.assertIsNone(d.pistes_differentes(a, b, 81, 2))          # géométrie incohérente
+        self.assertTrue(d.comparaison_par_piste_possible(".st"))
+        self.assertFalse(d.comparaison_par_piste_possible(".msa"))
+        pts = [d.point_lecture("Found 1440 sectors of 1440"), d.point_destination(True, False),
+               d.point_ecriture(True, ""), d.point_comparaison([], True)]
+        self.assertEqual(d.synthese(pts)[0], "ok")
+        pts[3] = d.point_comparaison([(41, 1)], True)
+        self.assertEqual(d.synthese(pts)[0], "erreur")
+        self.assertEqual(d.point_destination(True, True)["niveau"], "erreur")
+
     def test_face_b_hswap(self):
         # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
         self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")
@@ -638,7 +659,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}

@@ -3223,4 +3223,116 @@ EN = {
         'Detailed tools, to go further:',
     'gw {0} prêt':
         'gw {0} ready',
+    'Accueil':
+        'Home',
+    'Bonjour ! Que voulez-vous faire ?':
+        'Hello! What would you like to do?',
+    "Choisissez une tâche : GreasED vous guide ensuite pas à pas. Rien n'est écrit sur une disquette sans votre confirmation.":
+        'Pick a task: GreasED then guides you step by step. Nothing is written to a disk without your confirmation.',
+    'Sauvegarder une disquette':
+        'Back up a disk',
+    "Copier une disquette dans un fichier image, pour la garder ou l'utiliser dans un émulateur.":
+        'Copy a disk into an image file, to keep it or use it in an emulator.',
+    'Écrire une image':
+        'Write an image',
+    "Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe…).":
+        'Recreate a disk from an image file (.adf, .st, .img, .hfe…).',
+    'Dupliquer une disquette':
+        'Duplicate a disk',
+    'Copier une disquette sur une autre, pas à pas, avec vérification de la copie.':
+        'Copy one disk onto another, step by step, with the copy verified.',
+    'Une minute, sans rien écrire : vert, orange ou rouge, et quoi faire en clair.':
+        'One minute, nothing written: green, orange or red, with plain advice.',
+    'Premier branchement':
+        'First connection',
+    "Vérifier l'appareil et le lecteur, voir le schéma de branchement.":
+        'Check the device and the drive, see the wiring diagram.',
+    'Aide et dépannage':
+        'Help and troubleshooting',
+    "Le journal, les explications des messages d'erreur et les solutions.":
+        'The log, explanations of error messages and solutions.',
+    'Afficher cet écran au démarrage':
+        'Show this screen at startup',
+    'Vous le retrouvez à tout moment en haut de la colonne de gauche.':
+        'You can always get back to it at the top of the left column.',
+    "Lecture de l'original":
+        'Reading the original',
+    'Disquette de destination':
+        'Destination disk',
+    'Écriture et vérification':
+        'Writing and verification',
+    "Comparaison avec l'original":
+        'Comparison with the original',
+    "{0} secteurs sur {1} n'ont pas pu être lus sur l'original : ils seront vides sur la copie.":
+        '{0} of {1} sectors could not be read on the original: they will be empty on the copy.',
+    "Essayez de relire l'original après avoir nettoyé la tête, ou avec davantage de passages (options avancées de la page « Lire »).":
+        'Try reading the original again after cleaning the head, or with more passes (advanced options on the “Read” page).',
+    "Elle tourne et l'écriture est autorisée.":
+        'It spins and writing is allowed.',
+    "L'écriture a échoué : voir le journal.":
+        'Writing failed: see the log.',
+    "Essayez une autre disquette de destination ; si l'échec revient, lancez le bilan de santé du lecteur.":
+        'Try another destination disk; if it fails again, run the drive health check.',
+    "{0} piste(s) diffèrent de l'original : {1} (piste.face).":
+        '{0} track(s) differ from the original: {1} (track.side).',
+    'Réessayez avec une autre disquette de destination : la surface de celle-ci est peut-être fatiguée à ces endroits.':
+        'Try again with another destination disk: this one may have a worn surface in those places.',
+    "Copie réussie : la nouvelle disquette est identique à l'original.":
+        'Copy successful: the new disk is identical to the original.',
+    "Tous les secteurs de l'original ont été lus.":
+        'All sectors of the original were read.',
+    'La disquette de destination ne tourne pas.':
+        'The destination disk does not spin.',
+    "Vérifiez qu'elle est bien insérée, puis relancez.":
+        'Check that it is properly inserted, then try again.',
+    'La disquette de destination est protégée.':
+        'The destination disk is write-protected.',
+    'Déplacez l\'onglet de protection (3½" : fenêtre fermée ; 5¼" : encoche découverte), puis relancez.':
+        'Move the write-protect tab (3½": window closed; 5¼": notch uncovered), then try again.',
+    'Chaque piste a été écrite puis relue par Greaseweazle.':
+        'Every track was written then read back by Greaseweazle.',
+    "La copie n'a pas pu être comparée (relecture impossible).":
+        'The copy could not be compared (read-back failed).',
+    "La copie relue diffère de l'original.":
+        'The copy read back differs from the original.',
+    "La copie n'est pas fiable : voir les points en rouge.":
+        'The copy is not reliable: see the red items.',
+    'La copie est faite, mais un point est à vérifier.':
+        'The copy is done, but one item needs checking.',
+    "Dupliquer une disquette : lecture de l'original.":
+        'Duplicate a disk: reading the original.',
+    "Copie 1/4 : lecture de l'original":
+        'Copy 1/4: reading the original',
+    "Retirez l'original et insérez la disquette de DESTINATION.\n\n⚠ Son contenu sera entièrement remplacé.":
+        'Remove the original and insert the DESTINATION disk.\n\n⚠ Its content will be entirely replaced.',
+    'Copie 2/4 : contrôle de la disquette de destination':
+        'Copy 2/4: checking the destination disk',
+    'Copie 2/4 : protection de la destination':
+        'Copy 2/4: destination write protection',
+    'Copie 3/4 : écriture et vérification':
+        'Copy 3/4: writing and verification',
+    'Copie 4/4 : relecture et comparaison':
+        'Copy 4/4: read-back and comparison',
+    "La copie relue est identique à l'original, piste par piste.":
+        'The copy read back is identical to the original, track by track.',
+    "La copie relue est identique à l'original.":
+        'The copy read back is identical to the original.',
+    "Pour dupliquer, GreasED doit savoir quel format lire et pouvoir vérifier la copie :\n\n  1. page « Lire une disquette », choisissez l'ordinateur et le format (ou cliquez sur « Examiner la disquette ») ;\n  2. dans « Type d'image », choisissez une image de secteurs (.adf, .st, .img…).\n\nPuis relancez « Dupliquer une disquette ». Les disquettes protégées contre la copie ne peuvent pas être dupliquées ainsi : archivez-les plutôt en flux (.scp).":
+        'To duplicate, GreasED needs to know which format to read and be able to verify the copy:\n\n  1. on the “Read a disk” page, choose the computer and the format (or click “Examine the disk”);\n  2. in “Image type”, choose a sector image (.adf, .st, .img…).\n\nThen run “Duplicate a disk” again. Copy-protected disks cannot be duplicated this way: archive them as flux (.scp) instead.',
+    "Copie d'une disquette sur une autre, dans le lecteur {0}, format « {1} ».\n\n  1. lecture de l'original (il n'est pas modifié ; par prudence, protégez-le) ;\n  2. contrôle de la disquette de destination ;\n  3. écriture, vérifiée piste par piste par Greaseweazle ;\n  4. relecture de la copie et comparaison avec l'original.\n\n⚠ Tout le contenu de la disquette de destination sera remplacé.\n\nInsérez maintenant la disquette ORIGINALE.":
+        'Copying one disk onto another, in drive {0}, format “{1}”.\n\n  1. reading the original (it is not modified; to be safe, write-protect it);\n  2. checking the destination disk;\n  3. writing, verified track by track by Greaseweazle;\n  4. reading the copy back and comparing it with the original.\n\n⚠ The whole content of the destination disk will be replaced.\n\nInsert the ORIGINAL disk now.',
+    'Duplication interrompue.':
+        'Duplication interrupted.',
+    'Duplication : ':
+        'Duplication: ',
+    'Lecteur {0} — copie du {1}':
+        'Drive {0} — copy of {1}',
+    "Lire l'original":
+        'Read the original',
+    "L'original n'a pas pu être lu : voir le journal.":
+        'The original could not be read: see the log.',
+    'Écrire la copie':
+        'Write the copy',
+    'Duplication — lecteur {0} — {1}':
+        'Duplication — drive {0} — {1}',
 }

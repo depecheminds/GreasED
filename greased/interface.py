@@ -8,7 +8,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import bilan_lecteur
+from . import accueil, bilan_lecteur, duplication
 from . import theme as T
 from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
@@ -42,10 +42,12 @@ PAGES = [
     ("⚙", _("Appareil et outils")),
     ("☰", _("Journal et aide")),
     ("✔", _("Vérifier l'installation")),
+    ("⌂", _("Accueil")),
 ]
 # Ordre d'affichage dans la barre latérale (indices des pages ci-dessus)
-ORDRE_NAVIGATION = [5, 0, 1, 2, 3, 4]
+ORDRE_NAVIGATION = [6, 5, 0, 1, 2, 3, 4]
 PAGE_VERIFICATION = 5
+PAGE_ACCUEIL = 6
 
 
 # --- Petits composants réutilisables ---------------------------------------------
@@ -346,19 +348,21 @@ class FenetreBilan(tk.Toplevel):
     COULEURS = {"ok": "#16a34a", "alerte": "#f59e0b", "erreur": "#dc2626", "non_teste": "#94a3b8",
                 "info": "#2563eb"}
 
-    def __init__(self, parent, lecteur, date, points):
+    def __init__(self, parent, lecteur, date, points, titre=None, entete=None, synthese=None, rapport=None):
+        """titre, entete, synthese (niveau, phrase) et rapport (texte copiable) : pour réutiliser la fenêtre
+        ailleurs que dans le bilan de santé (assistant de duplication)."""
         super().__init__(parent, background=CARTE)
-        self.title(_("Bilan de santé du lecteur"))
+        self.title(titre or _("Bilan de santé du lecteur"))
         self.transient(parent)
         cadre = ttk.Frame(self, padding=16)
         cadre.pack(fill="both", expand=True)
-        niveau, phrase = bilan_lecteur.synthese(points)
+        niveau, phrase = synthese or bilan_lecteur.synthese(points)
         tete = tk.Frame(cadre, background=CARTE)
         tete.pack(fill="x", pady=(0, 10))
         tk.Label(tete, text="●", fg=self.COULEURS[niveau], bg=CARTE, font=("TkDefaultFont", 30)).pack(side="left")
         bloc = tk.Frame(tete, background=CARTE)
         bloc.pack(side="left", fill="x", expand=True, padx=(10, 0))
-        tk.Label(bloc, text=_f("Lecteur {0} — bilan de santé du {1}", lecteur, date), bg=CARTE, fg=GRIS,
+        tk.Label(bloc, text=entete or _f("Lecteur {0} — bilan de santé du {1}", lecteur, date), bg=CARTE, fg=GRIS,
                  anchor="w").pack(fill="x")
         tk.Label(bloc, text=phrase, bg=CARTE, font=("TkDefaultFont", 12, "bold"), anchor="w", justify="left",
                  wraplength=460).pack(fill="x")
@@ -379,7 +383,7 @@ class FenetreBilan(tk.Toplevel):
                  bg=CARTE, fg=GRIS, anchor="w", justify="left", wraplength=500).pack(fill="x", pady=(10, 0))
         barre = ttk.Frame(cadre)
         barre.pack(fill="x", pady=(12, 0))
-        rapport = bilan_lecteur.texte_rapport(points, lecteur, date)
+        rapport = rapport or bilan_lecteur.texte_rapport(points, lecteur, date)
 
         def copier():
             self.clipboard_clear()
@@ -459,7 +463,7 @@ def question(parent, titre, texte, oui=_("Oui"), non=_("Annuler"), danger=False,
 
 # --- Application ------------------------------------------------------------------
 
-class Application:
+class Application(duplication.DuplicationMixin):
 
     def __init__(self, racine):
         self.racine = racine
@@ -715,6 +719,12 @@ class Application:
         explication(p, sous_titre).pack(fill="x", pady=(0, 12))
         return p
 
+    def _onglet_accueil(self):
+        p = self._page(_("Bonjour ! Que voulez-vous faire ?"),
+                       _("Choisissez une tâche : GreasED vous guide ensuite pas à pas. Rien n'est écrit sur une "
+                         "disquette sans votre confirmation."))
+        accueil.construire(self, p)
+
     def _choisir_page(self, index):
         self.onglets.select(index)
 
@@ -829,8 +839,11 @@ class Application:
         self._onglet_appareil()
         self._onglet_journal()
         self._onglet_verification()
+        self._onglet_accueil()
         self.onglets.bind("<<NotebookTabChanged>>", self._maj_navigation)
-        if not self.config.get("verification_reussie"):
+        if self.config.get("accueil_au_demarrage", True):
+            self.onglets.select(PAGE_ACCUEIL)       # « par où je commence ? »
+        elif not self.config.get("verification_reussie"):
             self.onglets.select(PAGE_VERIFICATION)  # premier lancement : commencer par la vérification
         self._maj_navigation()
         self._remplir_profils()
