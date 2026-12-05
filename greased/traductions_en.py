@@ -3529,8 +3529,6 @@ EN = {
         'Telcon Zorba — 400 KB (community format)',
     'Telcon Zorba (portable CP/M, Z80)':
         'Telcon Zorba (CP/M portable, Z80)',
-    "Format absent de Greaseweazle, fourni avec GreasED : 10 secteurs de 512 octets par face, numérotés 1 à 10 sur la face 0 et 11 à 20 sur la face 1. Établi à partir de la disquette de démarrage d'un Zorba GC-200 restauré par Jim Farley III (club de Miami) — merci à lui. Vérifié sur une image de disquette (800 secteurs sur 800), pas encore sur une vraie disquette : l'archive .scp est cochée d'office. Avec un lecteur 80 pistes, la lecture se fait en double pas (pas de tête 2).":
-        'A format Greaseweazle does not include, supplied with GreasED: 10 sectors of 512 bytes per side, numbered 1 to 10 on side 0 and 11 to 20 on side 1. Worked out from the boot disk of a Zorba GC-200 restored by Jim Farley III (Miami club) — thanks to him. Checked on a disk image (800 sectors out of 800), not yet on a real disk: the .scp archive is ticked by default. With an 80-track drive, reading uses double stepping (head step 2).',
     'Lecteur 40 ou 80 pistes ?':
         '40-track or 80-track drive?',
     'Ce format n\'a que {0} pistes. Pour le lire correctement, GreasED doit savoir quel type de lecteur est branché en {1} :\n\n• 80 pistes : lecteur 5¼" 1,2 Mo (haute densité) ou 720 Ko, et tous les lecteurs 3½". C\'est le cas le plus courant sur un PC. GreasED fera sauter une piste sur deux à la tête (pas de tête 2).\n• 40 pistes : lecteur 5¼" 360 Ko (double densité, souvent marqué « 360K » ou venant d\'un vieux PC ou d\'un Apple II).\n\nDans le doute, « Examiner la disquette » le trouve tout seul. Votre réponse est mémorisée pour ce lecteur.':
@@ -3549,4 +3547,6 @@ EN = {
         'Detected format kept on the Convert page: just click “Convert” there to create the image.',
     '✔ Format trouvé : {0}. Le formulaire est rempli : il reste à cliquer sur « Convertir ».':
         '✔ Format found: {0}. The form is filled in: just click “Convert”.',
+    "Format absent de Greaseweazle, fourni avec GreasED : 10 secteurs de 512 octets par face, numérotés 1 à 10 sur la face 0 et 11 à 20 sur la face 1. Établi à partir de la disquette de démarrage d'un Zorba GC-200 restauré par Jim Farley III (club de Miami) — merci à lui. Décodage vérifié sur sa vraie disquette de démarrage, lue sur son matériel (800 secteurs sur 800). Pas encore vérifiés : la lecture avec GreasED et l'écriture : l'archive .scp est cochée d'office. Avec un lecteur 80 pistes, la lecture se fait en double pas (pas de tête 2).":
+        'Format missing from Greaseweazle, supplied with GreasED: 10 sectors of 512 bytes per side, numbered 1 to 10 on side 0 and 11 to 20 on side 1. Worked out from the boot disk of a Zorba GC-200 restored by Jim Farley III (Miami club) — thanks to him. Decoding verified on his real boot disk, read on his hardware (800 sectors out of 800). Not yet verified: reading with GreasED, and writing — the .scp archive is ticked by default. With an 80-track drive, the disk is read with double stepping (head step 2).',
 }
