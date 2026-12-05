@@ -3495,4 +3495,12 @@ EN = {
         'Help and troubleshooting: what error messages mean and how to fix them.',
     "{0} (aucun lecteur détecté pour l'instant : « Vérifier l'installation »)":
         '{0} (no drive detected yet: “Check the setup”)',
+    'Recherche du format : face {0} lue parfaitement, face {1} illisible avec {2}.':
+        'Format search: side {0} read perfectly, side {1} unreadable with {2}.',
+    "Une seule face se lit : avec le format {0} ({1}), la face {2} se décode parfaitement, mais la face {3} ne donne rien. Le format est donc très probablement le bon ; c'est la face {3} qui pose problème.\n\nDeux explications possibles :\n• la tête {3} du lecteur est sale ou défaillante — le plus fréquent. Vérifiez avec une disquette que vous savez bonne, ou lancez le bilan de santé du lecteur, et nettoyez les têtes au besoin ;\n• la face {3} de la disquette est effacée ou abîmée (ou la disquette n'a été utilisée que d'un côté).\n\nEn attendant, l'archive .scp garde tout : rien n'est perdu.":
+        'Only one side reads: with the format {0} ({1}), side {2} decodes perfectly, but side {3} gives nothing. So the format is most likely right; it is side {3} that is the problem.\n\nTwo possible explanations:\n• head {3} of the drive is dirty or faulty — the most common case. Check with a disk you know is good, or run the drive health check, and clean the heads if needed;\n• side {3} of the disk is erased or damaged (or the disk was only used on one side).\n\nMeanwhile, the .scp archive keeps everything: nothing is lost.',
+    'Utiliser ce format':
+        'Use this format',
+    'Une seule face lisible':
+        'Only one side readable',
 }

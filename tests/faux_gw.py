@@ -167,6 +167,8 @@ def main():
                 lus = (n - 3 if SCENARIO == "secteurs" and (c, h) == (1, 1) else n) if bon else 0
                 if SCENARIO in ("inconnu", "vierge"):     # aucun format ne décode
                     lus = 0
+                if SCENARIO == "uneface" and bon:       # face 0 muette (tête sale), face 1 parfaite
+                    lus = n if h == 1 else 0
                 if SCENARIO == "moitie" and bon:        # un format décode à moitié : résultat incertain
                     lus = 5
                 if SCENARIO == "doublepas":

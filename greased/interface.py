@@ -2166,6 +2166,18 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if choix:
             self._preparer_conversion(d["scp"], profil, ext)
 
+    @staticmethod
+    def _taux_faces(d, profil):
+        """{face: taux de secteurs décodés} pour un profil essayé."""
+        pistes = d.get("pistes", {}).get(profil) or {}
+        res = {}
+        for h in (0, 1):
+            lus = sum(v[0] for (_c, hh), v in pistes.items() if hh == h)
+            att = sum(v[1] for (_c, hh), v in pistes.items() if hh == h)
+            if att:
+                res[h] = lus / att
+        return res
+
     def _format_incertain(self, d, scores, profil, ext, confiance):
         """Un format « gagne », mais mal : le présenter comme probable serait trompeur."""
         suite = getattr(self, "_suite_examen", None)
@@ -2177,6 +2189,48 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         fam = machines.famille(machines.famille_de(profil))
         nom_format = f"{fam[1]} — {e[1]}" if e and fam else profil
         proches = [f"{p} ({round(t * 100)} %)" for t, _ign, p, _ign in scores[1:4] if t > 0]
+        faces = self._taux_faces(d, profil)
+        une_face = len(faces) == 2 and max(faces.values()) >= 0.9 and min(faces.values()) <= 0.1
+        if une_face:
+            # une face parfaite, l'autre muette : le format est sans doute le bon ; c'est la face (ou la tête) qui pose
+            # problème — très souvent une tête de lecteur encrassée, ou une face effacée / abîmée
+            bonne = max(faces, key=faces.get)
+            mauvaise = 1 - bonne
+            self.journaliser(_f("Recherche du format : face {0} lue parfaitement, face {1} illisible avec {2}.",
+                                bonne, mauvaise, profil), "alerte")
+            texte = _f("Une seule face se lit : avec le format {0} ({1}), la face {2} se décode parfaitement, "
+                       "mais la face {3} ne donne rien. Le format est donc très probablement le bon ; c'est la "
+                       "face {3} qui pose problème.\n\n"
+                       "Deux explications possibles :\n"
+                       "• la tête {3} du lecteur est sale ou défaillante — le plus fréquent. Vérifiez avec une "
+                       "disquette que vous savez bonne, ou lancez le bilan de santé du lecteur, et nettoyez les "
+                       "têtes au besoin ;\n"
+                       "• la face {3} de la disquette est effacée ou abîmée (ou la disquette n'a été utilisée que "
+                       "d'un côté).\n\n"
+                       "En attendant, l'archive .scp garde tout : rien n'est perdu.",
+                       nom_format, profil, bonne, mauvaise)
+            boutons = [(_("Fermer"), None), (_("Bilan de santé du lecteur"), "bilan")]
+            if d.get("examen"):
+                boutons.append((_("Utiliser ce format"), "utiliser"))
+            else:
+                boutons.append((_f("Créer l'image {0} quand même…", ext), "convertir"))
+            choix = Dialogue(self.racine, _("Une seule face lisible"), texte, boutons=tuple(boutons)).resultat
+            if d.get("examen"):
+                self._fin_examen()
+            if choix == "bilan":
+                self._choisir_page(3)
+                self.racine.after(150, self.bilan_lecteur)
+            elif choix == "convertir":
+                self._preparer_conversion(d["scp"], profil, ext)
+            elif choix == "utiliser":
+                self.l_profil_cb.set(profil)
+                self._maj_profil_lecture(True)
+                self.l_archive.set(True)
+                self._archive_auto = False
+                self._maj_apercu_nom()
+                if suite:
+                    self.racine.after(200, suite)
+            return
         texte = _f("Aucun format ne décode bien cette disquette. Le plus proche, {0} ({1}), ne décode qu'environ "
                    "{2} % des secteurs", nom_format, profil, round(confiance * 100))
         texte += (_f(", et d'autres formats font presque aussi bien ({0}) : ce n'est donc probablement pas le bon.",
