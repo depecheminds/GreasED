@@ -4,6 +4,7 @@ from .langue import _, _f
 import datetime
 import os
 import re
+import sys
 import math
 import threading
 import zipfile
@@ -551,6 +552,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             racine.iconphoto(True, self._icone)
         except tk.TclError:
             pass
+        # une erreur interne ne doit pas passer inaperçue (l'exécutable Windows n'a pas de console)
+        racine.report_callback_exception = self._erreur_interne
         self._construire()
         self._activer_molette()
         self.racine.protocol("WM_DELETE_WINDOW", self._quitter)
@@ -771,6 +774,17 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         ttk.Label(p, text=titre, style="Page.TLabel").pack(anchor="w")
         explication(p, sous_titre).pack(fill="x", pady=(0, 12))
         return p
+
+    def _erreur_interne(self, typ, valeur, tb):
+        import traceback
+        detail = "".join(traceback.format_exception(typ, valeur, tb))
+        sys.stderr.write(detail)
+        try:
+            self.journaliser(_("Erreur interne de GreasED (ce n'est pas votre faute). Merci de la signaler avec "
+                               "le détail ci-dessous :"), "erreur")
+            self.journaliser(detail.strip(), "erreur")
+        except Exception:
+            pass
 
     def _afficher_quoi_de_neuf(self):
         if self.config.get("version_vue") != VERSION:
@@ -1788,7 +1802,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if ctx["rapport"] and not ctx["echec"]:
             self._ecrire_rapport(ctx)
         self._proposer_suite(ctx["image"] if os.path.exists(ctx["image"]) or not ctx["scp"] else ctx["scp"],
-                             ctx.get("sortie", ""), echec=ctx["echec"], ident=ident, sup=sup)
+                             ctx.get("sortie", ""), echec=ctx["echec"], ident=ident, sup=sup,
+                             serie=bool(ctx["numero"]))
         if ctx["numero"]:
             self._apres_serie(ctx["numero"], ctx.get("sortie", ""), echec=ctx["echec"])
 
@@ -1829,7 +1844,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         except OSError as err:
             self.journaliser(_f("Impossible d'enregistrer le rapport : {0}", err), "erreur")
 
-    def _proposer_suite(self, chemin, sortie_lecture="", echec=False, ident=None, sup=None):
+    def _proposer_suite(self, chemin, sortie_lecture="", echec=False, ident=None, sup=None, serie=False):
         """Après une lecture réussie : ce qui a été lu, puis ouvrir, convertir ou écrire le fichier."""
         if echec or self._dernier_echec:
             self.suite.pack_forget()
@@ -1859,7 +1874,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             lignes[2] = (_f("Le contenu ressemble à une disquette {0}, mais le format choisi est celui d'une autre machine. Format conseillé : {1} (profil « {2} »).", ident.systeme, ident.extension, ident.profil))
         for l, t in zip(self.suite_infos, lignes):
             l.configure(text=t)
-            (l.pack if t else l.pack_forget)(fill="x")
+            if t:
+                l.pack(fill="x")
+            else:
+                l.pack_forget()
         for b in (self.bouton_suite_conv, self.bouton_suite_ecr):
             b.state(["!disabled"] if existe else ["disabled"])
         if conseil:
@@ -1872,7 +1890,32 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         else:
             self.bouton_suite_deviner.pack_forget()
         self.suite.pack(fill="x", pady=(14, 0))
-        self.racine.after(80, lambda: self.suite.master.master.yview_moveto(1.0))
+        self.racine.after(150, lambda: self._defiler_vers(self.suite))
+        if existe and formats.categorie(formats.extension(chemin)) == formats.FLUX \
+                and self.l_profil_cb.get() == "" and not serie:
+            # « Je ne sais pas » : proposer tout de suite de trouver la machine d'origine
+            self.racine.after(400, lambda c=chemin: self._proposer_deviner_apres_lecture(c))
+
+    def _proposer_deviner_apres_lecture(self, chemin):
+        if Dialogue(self.racine, _("Copie universelle terminée"),
+                    _f("La disquette est sauvegardée dans {0} : rien n'est perdu.\n\n"
+                       "Voulez-vous que GreasED cherche maintenant de quelle machine elle vient ? Il analyse "
+                       "l'archive qu'il vient de créer, sans relire la disquette. S'il trouve, il vous propose "
+                       "de créer en plus une image utilisable dans un émulateur.", os.path.basename(chemin)),
+                    boutons=((_("Plus tard"), False), (_("Chercher le format"), True))).resultat:
+            self.deviner_format(chemin)
+
+    def _defiler_vers(self, widget):
+        """Fait défiler la page qui contient « widget » jusqu'à lui (il était souvent hors de vue)."""
+        w = widget.master
+        while w is not None and not isinstance(w, CadreDefilant):
+            w = w.master
+        if w is None:
+            return
+        w.update_idletasks()
+        hauteur = w.interieur.winfo_height() or 1
+        y = widget.winfo_rooty() - w.interieur.winfo_rooty()
+        w.canvas.yview_moveto(max(y - 20, 0) / hauteur)
 
     def _suite_conseil(self):
         """Prépare la conversion vers le format conseillé par l'identification du contenu."""
@@ -2038,19 +2081,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         ident = identification.identifier(image) if image else None
         shutil.rmtree(d["dossier"], ignore_errors=True)
         examen = d.get("examen")
-        if not meilleur and examen:
+        if not meilleur:
             return self._examen_sans_format(d)
         if examen:
             self._fin_examen()
-        if not meilleur:
-            if examen:
-                pass
-            else:
-                texte = (_("Aucun des formats courants ne décode cette archive. Elle provient peut-être d'une "
-                         "machine plus rare, d'une disquette protégée ou d'une disquette vierge. Elle reste "
-                         "utilisable telle quelle (émulateurs acceptant le .scp, écriture sur disquette)."))
-            self.journaliser(_("Recherche du format : aucun format courant reconnu."), "alerte")
-            return Dialogue(self.racine, _("Deviner le format"), texte)
         taux, _ign, profil, ext = meilleur
         if examen and getattr(self, "_examen_pas", "1") == "1" and not ident \
                 and any(self._double_pas_probable(d, p) for t, _i, p, _e in scores[:3] if t > 0):
@@ -2069,7 +2103,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         confiance = taux
         if complet and complet[1]:
             confiance = min(taux, 1 - complet[0] / complet[1])
-        if examen and not ident and confiance < 0.8:
+        if not ident and confiance < 0.8:
             return self._format_incertain(d, scores, profil, ext, confiance)
         if ident and ident.profil:
             profil, ext = ident.profil, ident.extension
@@ -2147,13 +2181,26 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                    "{2} % des secteurs", nom_format, profil, round(confiance * 100))
         texte += (_f(", et d'autres formats font presque aussi bien ({0}) : ce n'est donc probablement pas le bon.",
                      ", ".join(proches)) if proches else ".")
+        if not d.get("examen") and any(self._double_pas_probable(d, p) for t, _i, p, _e in scores[:3] if t > 0):
+            self.l_pas.set("2")
+            texte += "\n\n" + _("Indice : la piste 0 se décode mais la piste 1 relit la même piste. C'est le signe "
+                                 "d'une disquette 40 pistes lue dans un lecteur 80 pistes. Relisez-la avec « Pas de "
+                                 "tête » sur 2 (GreasED vient de le régler dans les options avancées de la page Lire), "
+                                 "ou dans un lecteur 40 pistes.")
         texte += "\n\n" + _("Causes possibles : disquette abîmée ou protégée contre la copie, format que "
                              "Greaseweazle ne sait pas décoder, ou lecteur mal adapté (une disquette 5¼\" 40 pistes "
                              "se lit mieux dans un lecteur 40 pistes, ou en « double pas » dans un lecteur 80 pistes).") \
-            + "\n\n" + _("Conseil : archivez-la en .scp. L'archive garde tout le signal magnétique et pourra être "
-                          "décodée plus tard, quand on saura de quelle machine elle vient.")
+            + "\n\n" + (_("Conseil : archivez-la en .scp. L'archive garde tout le signal magnétique et pourra être "
+                           "décodée plus tard, quand on saura de quelle machine elle vient.") if d.get("examen") else
+                         _("Gardez précieusement l'archive .scp : elle contient tout le signal magnétique et pourra "
+                           "être décodée plus tard, quand on saura de quelle machine elle vient."))
         self.journaliser(_f("Recherche du format : résultat incertain (meilleur : {0}, {1} %).", profil,
                             round(confiance * 100)), "alerte")
+        if not d.get("examen"):
+            if Dialogue(self.racine, _("Format incertain"), texte,
+                        boutons=((_("Fermer"), False), (_f("Créer l'image {0} quand même…", ext), True))).resultat:
+                self._preparer_conversion(d["scp"], profil, ext)
+            return
         choix = Dialogue(self.racine, _("Format incertain"), texte,
                          boutons=((_("Fermer"), None), (_("Utiliser quand même"), "utiliser"),
                                   (_("Archiver en .scp"), "scp"))).resultat
@@ -2186,7 +2233,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if getattr(self, "_double_pas_auto", False) and not d.get("tous"):
             self._double_pas_auto = False
             self.l_pas.set("1")
-        flux = getattr(self, "_examen_flux", None)
+        examen = d.get("examen")
+        flux = getattr(self, "_examen_flux", None) if examen else None
         vierge = flux is not None and flux < 5000
         self.journaliser(_("Recherche du format : aucun format reconnu.") if d.get("tous") else
                          _("Recherche du format : aucun format courant reconnu."), "alerte")
@@ -2209,13 +2257,15 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                        "sans relire la disquette. Comptez une à deux minutes.\n\n"
                        "• Archiver en .scp : la sauvegarde qui marche toujours, quel que soit le format ; elle "
                        "pourra être décodée plus tard.", len(self.CANDIDATS_FORMAT), len(self.tous_les_formats()))
-        boutons = [(_("Fermer"), None), (_("Archiver en .scp"), "scp")]
+            if not examen:
+                texte = texte.split("\n\n• " + _("Archiver en .scp"))[0]
+        boutons = [(_("Fermer"), None)] + ([(_("Archiver en .scp"), "scp")] if examen else [])
         if not vierge and not d.get("tous"):
             boutons.append((_("Essayer tous les formats"), "tous"))
         choix = Dialogue(self.racine, _("Format inconnu"), texte, boutons=tuple(boutons)).resultat
         if choix == "tous":
             self._suite_examen = suite
-            return self.deviner_format(d["scp"], examen=True, tous=True)
+            return self.deviner_format(d["scp"], examen=examen, tous=True)
         self._fin_examen()
         if choix == "scp":
             self._preparer_archive_scp()

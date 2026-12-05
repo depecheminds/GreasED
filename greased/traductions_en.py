@@ -165,8 +165,6 @@ EN = {
         'Wait for the current operation to finish.',
     "Aucun des essais n'a ramené la tête en piste 0.\n\n• Vous avez vu ou entendu la tête bouger : le moteur fonctionne. Le capteur de piste 0 ne détecte pas la tête (à dépoussiérer, ou mal positionné), ou la tête bute avant d'arriver jusqu'à lui.\n\n• Rien n'a bougé, aucun bruit : les impulsions n'atteignent pas le moteur. Vérifiez la petite nappe ou le connecteur qui relie le moteur de la tête à la carte du lecteur. S'il est bien en place, l'électronique du lecteur est probablement en cause.\n\nLe ralentissement reste actif jusqu'à « Réinitialiser » ou au débranchement de l'appareil.":
         "None of the attempts brought the head back to track 0.\n\n• You saw or heard the head move: the motor works. The track 0 sensor does not detect the head (dust it, or it is misaligned), or the head stops before reaching it.\n\n• Nothing moved, no sound: the pulses do not reach the motor. Check the small ribbon or connector linking the head motor to the drive's board. If it is properly seated, the drive's electronics are probably at fault.\n\nThe slowdown stays active until “Reset” or until the device is unplugged.",
-    "Aucun des formats courants ne décode cette archive. Elle provient peut-être d'une machine plus rare, d'une disquette protégée ou d'une disquette vierge. Elle reste utilisable telle quelle (émulateurs acceptant le .scp, écriture sur disquette).":
-        'None of the common formats decodes this archive. It may come from a rarer machine, a copy-protected disk or a blank disk. It remains usable as it is (emulators that accept .scp, writing back to a disk).',
     'Aucun dossier accessible en écriture pour les journaux.':
         'No writable folder is available for the logs.',
     "Aucun pour l'instant.\n→ Lancez « Vérifier l'installation ».":
@@ -339,8 +337,6 @@ EN = {
         'Date of the read',
     "Des avertissements ont été rencontrés : voir l'onglet Dépannage.":
         'Warnings were encountered: see the Troubleshooting tab.',
-    'Deviner le format':
-        'Guess the format',
     'Disquette : ':
         'Disk: ',
     'Disquette suivante ?':
@@ -3493,4 +3489,18 @@ EN = {
         'Use it anyway',
     'Format incertain':
         'Uncertain format',
+    'Copie universelle terminée':
+        'Universal copy finished',
+    "La disquette est sauvegardée dans {0} : rien n'est perdu.\n\nVoulez-vous que GreasED cherche maintenant de quelle machine elle vient ? Il analyse l'archive qu'il vient de créer, sans relire la disquette. S'il trouve, il vous propose de créer en plus une image utilisable dans un émulateur.":
+        'The disk is saved in {0}: nothing is lost.\n\nDo you want GreasED to find out now which machine it comes from? It analyses the archive it has just created, without reading the disk again. If it finds out, it offers to also create an image you can use in an emulator.',
+    'Chercher le format':
+        'Find the format',
+    "Indice : la piste 0 se décode mais la piste 1 relit la même piste. C'est le signe d'une disquette 40 pistes lue dans un lecteur 80 pistes. Relisez-la avec « Pas de tête » sur 2 (GreasED vient de le régler dans les options avancées de la page Lire), ou dans un lecteur 40 pistes.":
+        'Clue: track 0 decodes but track 1 reads the same track again. This is the sign of a 40-track disk read in an 80-track drive. Read it again with “Head step” set to 2 (GreasED has just set it in the advanced options of the Read page), or in a 40-track drive.',
+    "Gardez précieusement l'archive .scp : elle contient tout le signal magnétique et pourra être décodée plus tard, quand on saura de quelle machine elle vient.":
+        'Keep the .scp archive safe: it holds the whole magnetic signal and can be decoded later, once you know which machine it comes from.',
+    "Créer l'image {0} quand même…":
+        'Create the {0} image anyway…',
+    "Erreur interne de GreasED (ce n'est pas votre faute). Merci de la signaler avec le détail ci-dessous :":
+        'GreasED internal error (not your fault). Please report it with the details below:',
 }
