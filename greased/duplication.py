@@ -135,6 +135,11 @@ class DuplicationMixin:
                        "⚠ Tout le contenu de la disquette de destination sera remplacé.\n\n"
                        "Insérez maintenant la disquette ORIGINALE (par prudence, protégez-la en écriture), "
                        "puis cliquez sur « Commencer ».", lecteur)
+            autres = [c for c in self.ORDRE_LECTEURS if c != lecteur and c in self.lecteurs
+                      and self.lecteurs[c]["etat"] != "absent"]
+            if autres:
+                texte += "\n\n" + _f("Ce n'est pas le bon lecteur ? Annulez, puis choisissez le lecteur {0} en haut "
+                                     "de l'accueil (ou dans la colonne de gauche).", ", ".join(autres))
             boutons = [(_("Annuler"), None)]
             if nom:
                 texte += "\n\n" + _f("Vous connaissez déjà le format ? Celui choisi sur la page Lire est « {0} » : "

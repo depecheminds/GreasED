@@ -3451,4 +3451,12 @@ EN = {
         'Read the original again',
     'Copier quand même':
         'Copy anyway',
+    'Lecteur utilisé :':
+        'Drive in use:',
+    "{0} (aucun lecteur détecté pour l'instant : « Premier branchement » pour vérifier)":
+        '{0} (no drive detected yet: “First connection” to check)',
+    'Cliquez pour changer : les tâches ci-dessous utiliseront ce lecteur.':
+        'Click to change: the tasks below will use this drive.',
+    "Ce n'est pas le bon lecteur ? Annulez, puis choisissez le lecteur {0} en haut de l'accueil (ou dans la colonne de gauche).":
+        'Wrong drive? Cancel, then choose drive {0} at the top of the home screen (or in the left column).',
 }

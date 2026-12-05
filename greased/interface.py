@@ -1017,6 +1017,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                          cursor="hand2", wraplength=185)
             l.pack(fill="x")
             l.bind("<Button-1>", lambda e: self._choisir_page(PAGE_VERIFICATION))
+            accueil.maj_lecteurs(self)
             return
         courant = self.config.get("drive") or (self.l_drive.get() if hasattr(self, "l_drive") else "A")
         for code in presents:
@@ -1052,6 +1053,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                          font=(self.police, 8), anchor="w").pack(fill="x")
         tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
+        accueil.maj_lecteurs(self)
         self._maj_lcd()
 
     def _ligne_protection(self, parent, code, protegee, fond):

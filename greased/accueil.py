@@ -8,7 +8,7 @@ from tkinter import ttk
 
 from . import icones
 from . import theme as T
-from .langue import _
+from .langue import _, _f
 
 
 def cartes(app):
@@ -38,6 +38,10 @@ def cartes(app):
 def construire(app, page):
     """Remplit la page d'accueil (page = cadre intérieur de la page)."""
     P = app.police
+    # choix du lecteur, bien visible : toutes les cartes travaillent avec le lecteur choisi ici
+    app._cadre_lecteur_accueil = tk.Frame(page, background=T.ETIQUETTE)
+    app._cadre_lecteur_accueil.pack(fill="x", padx=6, pady=(2, 4))
+    maj_lecteurs(app)
     grille = tk.Frame(page, background=T.ETIQUETTE)
     grille.pack(fill="x", pady=(4, 10))
     for col in range(3):
@@ -83,3 +87,38 @@ def construire(app, page):
                     command=memoriser).pack(side="left", padx=6)
     ttk.Label(pied, text=_("Vous le retrouvez à tout moment en haut de la colonne de gauche."),
               style="Aide.TLabel").pack(side="left", padx=10)
+
+
+def maj_lecteurs(app):
+    """Ligne « Lecteur utilisé : [A …] [B …] » en haut de l'accueil (redessinée quand les lecteurs changent)."""
+    cadre = getattr(app, "_cadre_lecteur_accueil", None)
+    if cadre is None or not cadre.winfo_exists():
+        return
+    for w in cadre.winfo_children():
+        w.destroy()
+    P = app.police
+    presents = [c for c in app.ORDRE_LECTEURS
+                if c in getattr(app, "lecteurs", {}) and app.lecteurs[c]["etat"] != "absent"]
+    courant = app.config.get("drive") or "A"
+    ligne = tk.Frame(cadre, background=T.ETIQUETTE)
+    ligne.pack(fill="x")
+    tk.Label(ligne, text=_("Lecteur utilisé :"), font=(P, 10, "bold"), fg=T.ENCRE, bg=T.ETIQUETTE).pack(side="left")
+    if not presents:
+        tk.Label(ligne, text=_f("{0} (aucun lecteur détecté pour l'instant : « Premier branchement » pour vérifier)",
+                                courant), font=(P, 9), fg=T.GRIS, bg=T.ETIQUETTE).pack(side="left", padx=8)
+        return
+    for code in presents:
+        actif = code == courant
+        texte = _f("Lecteur {0}", code)
+        desc = app._description_lecteur(app.lecteurs[code]).split("\n")[0]
+        if desc:
+            texte += " — " + desc
+        b = tk.Label(ligne, text=("●  " if actif else "○  ") + texte, font=(P, 10, "bold" if actif else "normal"),
+                     fg=T.SUR_ORANGE if actif else T.ENCRE, bg=T.ORANGE if actif else "white",
+                     padx=12, pady=5, cursor="hand2", highlightthickness=1,
+                     highlightbackground=T.ORANGE if actif else T.BORD)
+        b.pack(side="left", padx=(8, 0))
+        b.bind("<Button-1>", lambda e, c=code: app.racine.after_idle(app.utiliser_lecteur, c))
+    if len(presents) > 1:
+        tk.Label(cadre, text=_("Cliquez pour changer : les tâches ci-dessous utiliseront ce lecteur."),
+                 font=(P, 9), fg=T.GRIS, bg=T.ETIQUETTE).pack(anchor="w", pady=(3, 0))
