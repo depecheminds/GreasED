@@ -3531,4 +3531,16 @@ EN = {
         'Telcon Zorba (CP/M portable, Z80)',
     "Format absent de Greaseweazle, fourni avec GreasED : 10 secteurs de 512 octets par face, numérotés 1 à 10 sur la face 0 et 11 à 20 sur la face 1. Établi à partir de la disquette de démarrage d'un Zorba GC-200 restauré par Jim Farley III (club de Miami) — merci à lui. Vérifié sur une image de disquette (800 secteurs sur 800), pas encore sur une vraie disquette : l'archive .scp est cochée d'office. Avec un lecteur 80 pistes, la lecture se fait en double pas (pas de tête 2).":
         'A format Greaseweazle does not include, supplied with GreasED: 10 sectors of 512 bytes per side, numbered 1 to 10 on side 0 and 11 to 20 on side 1. Worked out from the boot disk of a Zorba GC-200 restored by Jim Farley III (Miami club) — thanks to him. Checked on a disk image (800 sectors out of 800), not yet on a real disk: the .scp archive is ticked by default. With an 80-track drive, reading uses double stepping (head step 2).',
+    'Lecteur 40 ou 80 pistes ?':
+        '40-track or 80-track drive?',
+    'Ce format n\'a que {0} pistes. Pour le lire correctement, GreasED doit savoir quel type de lecteur est branché en {1} :\n\n• 80 pistes : lecteur 5¼" 1,2 Mo (haute densité) ou 720 Ko, et tous les lecteurs 3½". C\'est le cas le plus courant sur un PC. GreasED fera sauter une piste sur deux à la tête (pas de tête 2).\n• 40 pistes : lecteur 5¼" 360 Ko (double densité, souvent marqué « 360K » ou venant d\'un vieux PC ou d\'un Apple II).\n\nDans le doute, « Examiner la disquette » le trouve tout seul. Votre réponse est mémorisée pour ce lecteur.':
+        'This format has only {0} tracks. To read it correctly, GreasED needs to know what kind of drive is connected as {1}:\n\n• 80 tracks: 5¼" 1.2 MB (high density) or 720 KB drive, and all 3½" drives. This is the most common case on a PC. GreasED will make the head skip every other track (head step 2).\n• 40 tracks: 5¼" 360 KB drive (double density, often marked “360K” or taken from an old PC or an Apple II).\n\nIf in doubt, “Examine the disk” finds out by itself. Your answer is remembered for this drive.',
+    'Je ne sais pas — examiner':
+        "I don't know — examine",
+    '40 pistes':
+        '40 tracks',
+    '80 pistes':
+        '80 tracks',
+    'Lecteur {0} : 80 pistes (mémorisé) — pas de tête réglé sur 2 pour ce format de {1} pistes.':
+        'Drive {0}: 80 tracks (remembered) — head step set to 2 for this {1}-track format.',
 }

@@ -72,8 +72,13 @@ def construire(app, page):
             w.bind("<Enter>", survol)
             w.bind("<Leave>", lambda e, s=survol: s(e, dedans=False))
         # la largeur du texte suit celle de la carte
-        carte.bind("<Configure>", lambda e, t=(tit, txt): [x.configure(wraplength=max(e.width - 36, 120))
-                                                           for x in t], add="+")
+        def replier(e, t=(tit, txt)):
+            from .interface import doit_rereplier
+            largeur = max(e.width - 36, 120)
+            for x in t:
+                if doit_rereplier(int(str(x.cget("wraplength")) or 0), largeur):
+                    x.configure(wraplength=largeur)
+        carte.bind("<Configure>", replier, add="+")
 
     pied = tk.Frame(page, background=T.ETIQUETTE)
     pied.pack(fill="x", pady=(6, 0))

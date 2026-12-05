@@ -181,7 +181,8 @@ class MiseAJourMixin:
         tk.Label(b, text="⬆", font=(self.police, 12, "bold"), fg=T.ACCENT, bg=T.ENCART).pack(side="left", padx=(0, 10))
         lab = tk.Label(b, text=texte, font=(self.police, 10), fg=T.ENCRE, bg=T.ENCART, justify="left", anchor="w")
         lab.pack(side="left", fill="x", expand=True)
-        lab.bind("<Configure>", lambda e: lab.configure(wraplength=max(e.width - 10, 200)))
+        from .interface import replier_auto
+        replier_auto(lab)
 
         def fermer(ignorer=False):
             if ignorer:

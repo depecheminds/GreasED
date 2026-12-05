@@ -115,8 +115,7 @@ class CadreDefilant(ttk.Frame):
             self.pied_resume = tk.Label(interieur, text="", background=PIED, foreground=GRIS,
                                         anchor="w", justify="left")
             self.pied_resume.pack(side="left", fill="x", expand=True, padx=(0, 16))
-            self.pied_resume.bind("<Configure>", lambda e: self.pied_resume.configure(
-                wraplength=max(e.width - 10, 200)))
+            replier_auto(self.pied_resume)
         return self.pied_boutons, self.pied_resume
 
     def defiler(self, pas):
@@ -124,6 +123,24 @@ class CadreDefilant(ttk.Frame):
         if haut <= 0 and bas >= 1:
             return  # tout est déjà visible
         self.canvas.yview_scroll(pas, "units")
+
+
+def doit_rereplier(actuelle, nouvelle):
+    """Faut-il changer la largeur de repli d'un texte ? On rétrécit tout de suite, mais on n'élargit que pour
+    un vrai gain : sinon l'apparition puis la disparition de la barre de défilement (≈ 17 px) fait osciller
+    la mise en page sans fin, et le texte « vibre » (constaté sous Windows le 5/12/2026)."""
+    if nouvelle < actuelle:
+        return actuelle - nouvelle > 2
+    return nouvelle - actuelle > 24
+
+
+def replier_auto(widget, marge=10, mini=200):
+    """La largeur de repli d'un texte suit celle de son widget, sans oscillation (voir doit_rereplier)."""
+    def ajuster(e):
+        largeur = max(e.width - marge, mini)
+        if doit_rereplier(int(str(widget.cget("wraplength")) or 0), largeur):
+            widget.configure(wraplength=largeur)
+    widget.bind("<Configure>", ajuster, add="+")
 
 
 def explication(parent, texte, **kw):
@@ -135,7 +152,7 @@ def explication(parent, texte, **kw):
 
     def ajuster(e):
         largeur = max(e.width - 10, 200)
-        if abs(largeur - int(str(lab.cget("wraplength")) or 0)) > 2:
+        if doit_rereplier(int(str(lab.cget("wraplength")) or 0), largeur):
             lab.configure(wraplength=largeur)
     lab.bind("<Configure>", ajuster)
     return lab
@@ -214,7 +231,7 @@ class SelecteurProfil(ttk.Frame):
                      anchor="nw").grid(row=i, column=0, sticky="nw", padx=(12, 10), pady=(6 if i == 0 else 1, 1))
             val = tk.Label(cadre, text="", bg=T.ENCART, fg=ENCRE, anchor="w", justify="left")
             val.grid(row=i, column=1, sticky="we", padx=(0, 12), pady=(6 if i == 0 else 1, 1 if i < 4 else 8))
-            val.bind("<Configure>", lambda e, w=val: w.configure(wraplength=max(e.width - 10, 200)))
+            replier_auto(val)
             self._fiche.append(val)
         self.cb_famille.bind("<<ComboboxSelected>>", lambda e: self._famille_choisie())
         self.cb_format.bind("<<ComboboxSelected>>", lambda e: self._format_choisi())
@@ -1486,7 +1503,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         for coul in ("#14532d", "#14532d", "#9a3412"):
             l = tk.Label(colonne, text="", bg="#f0fdf4", fg=coul, anchor="w", justify="left")
             l.pack(fill="x")
-            l.bind("<Configure>", lambda e, w=l: w.configure(wraplength=max(e.width - 10, 200)))
+            replier_auto(l)
             self.suite_infos.append(l)
         tk.Label(self.suite, text=_("Et maintenant ?"), bg="#f0fdf4", fg="#166534", anchor="w").pack(
             fill="x", padx=14)
@@ -1691,6 +1708,39 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if hasattr(self, "c_profil_cb"):
             self._maj_conversion()
 
+    def _pas_pour_format_40_pistes(self, code, profil, pas_var, cyl_var):
+        """Format de 40 pistes ou moins (Apple II, PC 360 Ko, Zorba…) : dans un lecteur 80 pistes, il faut un pas
+        de tête de 2. GreasED ne peut pas deviner le type du lecteur : il le demande une fois, s'en souvient pour ce
+        lecteur, puis règle le pas de tête tout seul. Renvoie False si l'utilisateur annule ou veut examiner."""
+        cyls = commandes._cyl_profil(profil) if profil else None
+        if not cyls or cyls > 42 or (cyl_var.get() or "").strip() or (pas_var.get() or "").strip() not in ("", "1"):
+            return True
+        types = self.config.setdefault("pistes_lecteur", {})
+        choix = types.get(code)
+        if choix not in ("40", "80"):
+            choix = Dialogue(self.racine, _("Lecteur 40 ou 80 pistes ?"), _f(
+                "Ce format n'a que {0} pistes. Pour le lire correctement, GreasED doit savoir quel type de lecteur "
+                "est branché en {1} :\n\n"
+                "• 80 pistes : lecteur 5¼\" 1,2 Mo (haute densité) ou 720 Ko, et tous les lecteurs 3½\". C'est le cas "
+                "le plus courant sur un PC. GreasED fera sauter une piste sur deux à la tête (pas de tête 2).\n"
+                "• 40 pistes : lecteur 5¼\" 360 Ko (double densité, souvent marqué « 360K » ou venant d'un vieux PC "
+                "ou d'un Apple II).\n\n"
+                "Dans le doute, « Examiner la disquette » le trouve tout seul. Votre réponse est mémorisée pour ce "
+                "lecteur.", cyls, code), boutons=((_("Annuler"), None), (_("Je ne sais pas — examiner"), "examen"),
+                                                  (_("40 pistes"), "40"), (_("80 pistes"), "80"))).resultat
+            if choix is None:
+                return False
+            if choix == "examen":
+                self.racine.after_idle(self.examiner_disquette)
+                return False
+            types[code] = choix
+            execution.enregistrer_config(self.config)
+        if choix == "80":
+            pas_var.set("2")
+            self.journaliser(_f("Lecteur {0} : 80 pistes (mémorisé) — pas de tête réglé sur 2 pour ce format de "
+                                "{1} pistes.", code, cyls))
+        return True
+
     def lancer_lecture(self, numero_serie=None):
         if not self._gw_pret():
             return
@@ -1709,6 +1759,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 "Pour fabriquer une image {0} en plus de l'archive flux, Greaseweazle doit savoir quel "
                 "format décoder.", ext))
         cible = scp or image
+        if not self._pas_pour_format_40_pistes(self.l_drive.get(), nom, self.l_pas, self.l_cyl):
+            return
         if self.l_faces.get() == "1" and nom and geometrie.GEOMETRIE_V123.get(nom, (0, 2))[1] == 1:
             return info(self.racine, _("Réglage à corriger"),
                         _f("Le profil « {0} » ne décrit qu'une face : Greaseweazle ne peut pas y ranger la "
@@ -2715,6 +2767,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 return info(self.racine, _("Série terminée"), _("Cette série est terminée. Choisissez une "
                             "nouvelle série ou une image."))
             self.e_fichier.set(self.serie.courant())
+        if not self._pas_pour_format_40_pistes(self.e_drive.get(), nom, self.e_pas, self.e_cyl):
+            return
         try:
             args = self._commande_ecriture(nom)
         except commandes.ErreurParametre as err:
@@ -4063,7 +4117,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             for n, conseil in enumerate(conseils, 1):
                 l = ttk.Label(c, text=f"  {n}.  {conseil}", justify="left", foreground=ENCRE)
                 l.pack(fill="x", anchor="w")
-                l.bind("<Configure>", lambda e, w=l: w.configure(wraplength=max(e.width - 10, 200)))
+                replier_auto(l)
             schema = schema or avec_schema
             if cle == "tete":
                 b = ttk.Frame(c)
