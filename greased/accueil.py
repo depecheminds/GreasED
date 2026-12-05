@@ -25,7 +25,7 @@ def cartes(app):
         ("✚", "#16a34a", _("Bilan de santé du lecteur"),
          _("Une minute, sans rien écrire : vert, orange ou rouge, et quoi faire en clair."),
          lambda: (app._choisir_page(3), app.racine.after(150, app.bilan_lecteur))),
-        ("🔌", T.ACCENT, _("Premier branchement"),
+        ("✔", T.ACCENT, _("Premier branchement"),
          _("Vérifier l'appareil et le lecteur, voir le schéma de branchement."),
          lambda: app._choisir_page(5)),
         ("☰", T.GRIS, _("Aide et dépannage"),
