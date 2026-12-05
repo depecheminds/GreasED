@@ -2019,7 +2019,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         deja = {p for p, _e in Application.CANDIDATS_FORMAT}
         res = []
         for p in sorted(machines.PAR_PROFIL):
-            if not p or p in deja or p.startswith("raw.") or p == "ibm.scan" or machines.famille_de(p) == machines.PERSO:
+            # zx.rocky.ss40 : définition défectueuse dans gw 1.23 (« cylinder out of range »), constaté le 5/12/2026
+            if not p or p in deja or p.startswith("raw.") or p in ("ibm.scan", "zx.rocky.ss40") \
+                    or machines.famille_de(p) == machines.PERSO:
                 continue
             ext = machines.extension_conseillee(p)
             if formats.categorie(ext) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
