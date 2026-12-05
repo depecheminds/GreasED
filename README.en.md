@@ -183,7 +183,10 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Examine the disk** (Read page): in a few seconds, GreasED reads only a few tracks, guesses the
   format, shows the content when possible and offers to use it for reading. Nothing is saved.
 - **Archive mode**: a single read produces both the `.scp` flux archive (preservation) and the
-  emulator image (`.adf`, `.st`, `.img`…), made from the archive.
+  emulator image (`.adf`, `.st`, `.img`…), made from the archive. Since 0.22, the archive records
+  **the signal actually read**, copy protection and doubtful sectors included. Archives made with a
+  chosen format by an earlier version held only the decoded sectors: re-read those disks. GreasED
+  warns when an image holds only sectors marked as unreadable.
 - **Read report** (`_rapport.txt`): date, drive, format, result, track map, commands and CRC32 /
   MD5 / SHA-1 checksums of each file.
 - **Sector-by-sector map**: at the end of a read, each track on the disk view is split into its
@@ -232,9 +235,20 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
   Epson PF-10 (40-track reading set automatically).
 - **3" disks (Amstrad CPC / PCW, Spectrum +3)**: reading limited to tracks 0-41, side 0, with
   explanations for side B.
-- **Apple II**: disks are read with a **PC 5¼" drive** connected to the Greaseweazle; an original
-  Apple Disk II drive cannot be connected to it directly. Greaseweazle 1.23 does not create `.woz`
-  files: for a copy-protected disk, make a `.scp` flux copy.
+- **Apple II** — *tested on real hardware*: a DOS 3.3 System Master and Locksmith 6.0 were read
+  at 560 sectors out of 560, converted to `.do` and booted in an emulator. Disks are read with a
+  **PC 5¼" drive** connected to the Greaseweazle; an original Apple Disk II drive cannot be
+  connected to it directly. Greaseweazle 1.23 does not create `.woz` files and does not decode
+  13-sector disks (DOS 3.2): for commercial games, often copy-protected, keep the `.scp` flux copy
+  even when the `.do` image is complete.
+- **40-track disks in an 80-track drive** *(new)*: Apple II, Commodore 1541, PC 360 KB, BBC Micro,
+  TRS-80… GreasED asks once whether the drive has 40 or 80 tracks, remembers it and sets the head
+  step by itself, for reading and writing, including images without a profile (`.dmk`, `.hfe`,
+  `.imd`, whose track count it reads). To write 40 tracks with an 80-track drive, use a **new or
+  bulk-erased disk**: otherwise the old in-between tracks remain and can confuse the original drive.
+- **Community formats** *(new)*: formats missing from Greaseweazle, supplied with GreasED and
+  credited to the people who worked them out. First one: **Telcon Zorba** (CP/M portable), thanks to
+  Jim Farley III of the Miami club; decoding verified on his real boot disk.
 - **Side B of disks**: `hswap` option to read each side into a separate image (Acorn DFS / BBC), and
   “Simulated index” (`--fake-index`) for side B of “flippy” disks.
 - **Personal profiles**: for a format Greaseweazle does not know, a definitions file (same syntax as
@@ -270,8 +284,9 @@ machine.
 
 **Formats still waiting for a first real-world test**: Akai MPC60 and MPC2000, E-mu SP-1200,
 Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, the simulated index for side B of
-“flippy” disks, the “Examine the disk” button, the “Disk or drive?” tool and **disk duplication**
-(tested with the simulated device; a first try with two real disks is welcome). The **health check**
+“flippy” disks, the “Disk or drive?” tool, **disk duplication** (tested with the simulated device;
+a first try with two real disks is welcome), reading and writing **Telcon Zorba** disks, and
+writing TRS-80 `.dmk` images. The **health check**
 needs your results to fine-tune its green, orange and red thresholds: the “Copy the report” button
 is made for that.
 

@@ -207,7 +207,11 @@ vérifier que le fichier téléchargé est intact :
   pistes, devine le format, affiche si possible le contenu et propose de l'utiliser pour la
   lecture. Rien n'est enregistré.
 - **Mode archivage** : une seule lecture produit à la fois l'archive flux `.scp` (conservation)
-  et l'image pour émulateur (`.adf`, `.st`, `.img`…), fabriquée à partir de l'archive.
+  et l'image pour émulateur (`.adf`, `.st`, `.img`…), fabriquée à partir de l'archive. Depuis la
+  0.22, l'archive enregistre **le signal réellement lu**, protections et secteurs douteux compris.
+  Les archives faites avec un format choisi par une version précédente ne contenaient que les
+  secteurs décodés : relisez ces disquettes. GreasED prévient si une image ne contient que des
+  secteurs marqués illisibles.
 - **Rapport de lecture** (`_rapport.txt`) à côté de l'image : date, lecteur, format, résultat,
   carte des pistes, commandes, et empreintes CRC32 / MD5 / SHA-1 de chaque fichier produit.
 - **Carte des pistes animée** : chaque piste prend sa couleur pendant la lecture — lue (vert),
@@ -268,9 +272,21 @@ vérifier que le fichier téléchargé est intact :
 - **Disquettes 3" (Amstrad CPC / PCW, Spectrum +3)** : badge spécifique ; en choisissant
   « Amstrad CPC, PCW », la lecture est limitée aux pistes 0 à 41, face 0 (lecteur 3" à 40 pistes
   et une seule tête), avec l'explication pour lire la face B en retournant la disquette.
-- **Apple II** : les disquettes se lisent avec un **lecteur 5¼" de PC** branché sur le
-  Greaseweazle ; un lecteur Apple Disk II d'origine ne s'y branche pas directement. Greaseweazle
-  1.23 ne crée pas de fichiers `.woz` : pour une disquette protégée, faites une copie flux `.scp`.
+- **Apple II** — *testé sur du vrai matériel* : un System Master DOS 3.3 et Locksmith 6.0 ont été
+  lus à 560 secteurs sur 560, convertis en `.do` et démarrés dans un émulateur. Les disquettes se
+  lisent avec un **lecteur 5¼" de PC** branché sur le Greaseweazle ; un lecteur Apple Disk II
+  d'origine ne s'y branche pas directement. Greaseweazle 1.23 ne crée pas de fichiers `.woz` et ne
+  décode pas le 13 secteurs (DOS 3.2) : pour un jeu du commerce, souvent protégé, gardez la copie
+  flux `.scp`, même si l'image `.do` est complète.
+- **Disquettes 40 pistes dans un lecteur 80 pistes** *(nouveau)* : Apple II, Commodore 1541,
+  PC 360 Ko, BBC Micro, TRS-80… GreasED demande une fois si le lecteur est un 40 ou un 80 pistes,
+  s'en souvient et règle seul le pas de tête, en lecture comme en écriture, y compris pour les
+  images sans profil (`.dmk`, `.hfe`, `.imd`, dont il lit le nombre de pistes). Pour écrire du
+  40 pistes avec un lecteur 80 pistes, prenez une disquette **neuve ou démagnétisée** : sinon les
+  anciennes pistes intermédiaires restent et peuvent gêner le lecteur d'origine.
+- **Formats de la communauté** *(nouveau)* : des formats absents de Greaseweazle, fournis avec
+  GreasED et crédités à ceux qui les ont établis. Premier : **Telcon Zorba** (portable CP/M), grâce
+  à Jim Farley III, du club de Miami ; décodage vérifié sur sa vraie disquette de démarrage.
 - **Face B des disquettes** : option `hswap` pour lire chaque face dans une image séparée
   (Acorn DFS / BBC), et « Index simulé » (`--fake-index`) pour la face B des disquettes « flippy ».
 - **Profils personnels** : pour un format inconnu de Greaseweazle, un fichier de définitions
@@ -315,9 +331,9 @@ la vraie machine.
 
 **Formats qui attendent encore un premier essai réel** : Akai MPC60 et MPC2000, E-mu SP-1200,
 Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, l'index simulé pour la face B des
-disquettes « flippy », le bouton « Examiner la disquette », l'outil « Disquette ou lecteur ? »
-et la **duplication** (testée avec l'appareil simulé ; un premier essai avec deux vraies disquettes
-est le bienvenu).
+disquettes « flippy », l'outil « Disquette ou lecteur ? »
+la **duplication** (testée avec l'appareil simulé ; un premier essai avec deux vraies disquettes
+est le bienvenu), la lecture et l'écriture du **Telcon Zorba**, et l'écriture d'images TRS-80 `.dmk`.
 Le **bilan de santé** a besoin de vos résultats pour affiner ses seuils de vert, d'orange et de rouge :
 le bouton « Copier le compte rendu » est fait pour ça.
 
