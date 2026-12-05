@@ -143,7 +143,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Check the setup**: six checks with green / orange / red lights — `gw` tools, device connected,
   firmware, drive rotation (speed compared with 300 and 360 rpm), head movement, reading one track
   (nothing is written). If the head does not find track 0, the check tries again with a slower head.
-  Reachable from the home screen (“First connection”); if the home screen is turned off, this page
+  Reachable from the home screen (“Check the setup” card); if the home screen is turned off, this page
   opens at startup until a full check has succeeded.
 - **Solutions and a diagram when something fails**: each failed check lists things to check, with
   a **connection diagram** (ribbon with a twist, A and B connectors, pin 1, power). If the drive
@@ -242,8 +242,8 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 
 ### 🤝 Comfort and help
 
-- **Home screen** *(new)*: six large cards (back up, write, duplicate, health check, first connection,
-  help). It can be hidden at startup and stays available at the top of the left column.
+- **Home screen** *(new)*: six large cards (read, write, duplicate, health check, check the setup,
+  log and help), with the drive choice (A or B) at the top. It can be hidden at startup and stays available at the top of the left column.
 - **Status display** *(new)* in the header: selected drive, device ready or not, and progress of the
   current operation, in green, amber or red.
 - **New versions announced** *(new)*: at startup (at most once a day), GreasED checks GitHub for a newer

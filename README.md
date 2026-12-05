@@ -151,7 +151,7 @@ vérifier que le fichier téléchargé est intact :
 - **Vérifier l'installation** : en un clic, six contrôles avec voyant vert / orange / rouge —
   outils `gw`, appareil branché, firmware, rotation du lecteur (vitesse comparée à 300 et
   360 tours/min), déplacement de la tête, lecture d'une piste (rien n'est écrit). Accessible
-  depuis l'accueil (« Premier branchement ») ; si l'accueil est désactivé, cette page s'ouvre au
+  depuis l'accueil (carte « Vérifier l'installation ») ; si l'accueil est désactivé, cette page s'ouvre au
   démarrage tant qu'une vérification complète n'a pas réussi.
 - **Solutions et schéma en cas de problème** : chaque contrôle en échec affiche une liste de
   solutions à vérifier, avec un **schéma de branchement** (nappe à torsade, connecteurs A et B,
@@ -279,8 +279,8 @@ vérifier que le fichier téléchargé est intact :
 
 ### 🤝 Confort et aide
 
-- **Écran d'accueil** *(nouveau)* : six grandes cartes (sauvegarder, écrire, dupliquer, bilan de santé,
-  premier branchement, aide). Il peut être masqué au démarrage et reste accessible en haut de la
+- **Écran d'accueil** *(nouveau)* : six grandes cartes (lire, écrire, dupliquer, bilan de santé,
+  vérifier l'installation, journal et aide), avec en haut le choix du lecteur (A ou B). Il peut être masqué au démarrage et reste accessible en haut de la
   colonne de gauche.
 - **Afficheur d'état** *(nouveau)* dans le bandeau : lecteur choisi, appareil prêt ou non, et
   progression de l'opération en cours, en vert, ambre ou rouge.

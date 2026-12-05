@@ -14,11 +14,11 @@ from .langue import _, _f
 def cartes(app):
     """(icône — clé de icones.ACCUEIL —, couleur, titre, explication, action) — l'action est appelée au clic."""
     return [
-        ("sauvegarder", T.ORANGE, _("Sauvegarder une disquette"),
-         _("Copier une disquette dans un fichier image, pour la garder ou l'utiliser dans un émulateur."),
+        ("sauvegarder", T.ORANGE, _("Lire une disquette"),
+         _("La sauvegarder dans un fichier image, pour la garder ou l'utiliser dans un émulateur."),
          lambda: app._choisir_page(0)),
-        ("ecrire", T.BLEU, _("Écrire une image"),
-         _("Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe…)."),
+        ("ecrire", T.BLEU, _("Écrire une disquette"),
+         _("Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe, .zip…)."),
          lambda: app._choisir_page(1)),
         ("dupliquer", "#b8860b", _("Dupliquer une disquette"),
          _("Copier une disquette sur une autre, pas à pas, avec vérification de la copie."),
@@ -26,11 +26,11 @@ def cartes(app):
         ("bilan", "#16a34a", _("Bilan de santé du lecteur"),
          _("Une minute, sans rien écrire : vert, orange ou rouge, et quoi faire en clair."),
          lambda: (app._choisir_page(3), app.racine.after(150, app.bilan_lecteur))),
-        ("branchement", T.ACCENT, _("Premier branchement"),
-         _("Vérifier l'appareil et le lecteur, voir le schéma de branchement."),
+        ("branchement", T.ACCENT, _("Vérifier l'installation"),
+         _("Premier branchement : contrôler l'appareil et le lecteur, voir le schéma de branchement."),
          lambda: app._choisir_page(5)),
-        ("aide", T.GRIS, _("Aide et dépannage"),
-         _("Le journal, les explications des messages d'erreur et les solutions."),
+        ("aide", T.GRIS, _("Journal et aide"),
+         _("Aide et dépannage : les explications des messages d'erreur et les solutions."),
          lambda: app._choisir_page(4)),
     ]
 
@@ -104,7 +104,7 @@ def maj_lecteurs(app):
     ligne.pack(fill="x")
     tk.Label(ligne, text=_("Lecteur utilisé :"), font=(P, 10, "bold"), fg=T.ENCRE, bg=T.ETIQUETTE).pack(side="left")
     if not presents:
-        tk.Label(ligne, text=_f("{0} (aucun lecteur détecté pour l'instant : « Premier branchement » pour vérifier)",
+        tk.Label(ligne, text=_f("{0} (aucun lecteur détecté pour l'instant : « Vérifier l'installation »)",
                                 courant), font=(P, 9), fg=T.GRIS, bg=T.ETIQUETTE).pack(side="left", padx=8)
         return
     for code in presents:

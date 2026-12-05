@@ -3205,28 +3205,12 @@ EN = {
         'Hello! What would you like to do?',
     "Choisissez une tâche : GreasED vous guide ensuite pas à pas. Rien n'est écrit sur une disquette sans votre confirmation.":
         'Pick a task: GreasED then guides you step by step. Nothing is written to a disk without your confirmation.',
-    'Sauvegarder une disquette':
-        'Back up a disk',
-    "Copier une disquette dans un fichier image, pour la garder ou l'utiliser dans un émulateur.":
-        'Copy a disk into an image file, to keep it or use it in an emulator.',
-    'Écrire une image':
-        'Write an image',
-    "Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe…).":
-        'Recreate a disk from an image file (.adf, .st, .img, .hfe…).',
     'Dupliquer une disquette':
         'Duplicate a disk',
     'Copier une disquette sur une autre, pas à pas, avec vérification de la copie.':
         'Copy one disk onto another, step by step, with the copy verified.',
     'Une minute, sans rien écrire : vert, orange ou rouge, et quoi faire en clair.':
         'One minute, nothing written: green, orange or red, with plain advice.',
-    'Premier branchement':
-        'First connection',
-    "Vérifier l'appareil et le lecteur, voir le schéma de branchement.":
-        'Check the device and the drive, see the wiring diagram.',
-    'Aide et dépannage':
-        'Help and troubleshooting',
-    "Le journal, les explications des messages d'erreur et les solutions.":
-        'The log, explanations of error messages and solutions.',
     'Afficher cet écran au démarrage':
         'Show this screen at startup',
     'Vous le retrouvez à tout moment en haut de la colonne de gauche.':
@@ -3447,8 +3431,6 @@ EN = {
         'Copy anyway',
     'Lecteur utilisé :':
         'Drive in use:',
-    "{0} (aucun lecteur détecté pour l'instant : « Premier branchement » pour vérifier)":
-        '{0} (no drive detected yet: “First connection” to check)',
     'Cliquez pour changer : les tâches ci-dessous utiliseront ce lecteur.':
         'Click to change: the tasks below will use this drive.',
     "Ce n'est pas le bon lecteur ? Annulez, puis choisissez le lecteur {0} en haut de l'accueil (ou dans la colonne de gauche).":
@@ -3503,4 +3485,14 @@ EN = {
         'Create the {0} image anyway…',
     "Erreur interne de GreasED (ce n'est pas votre faute). Merci de la signaler avec le détail ci-dessous :":
         'GreasED internal error (not your fault). Please report it with the details below:',
+    "La sauvegarder dans un fichier image, pour la garder ou l'utiliser dans un émulateur.":
+        'Back it up to an image file, to keep it or use it in an emulator.',
+    "Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe, .zip…).":
+        'Recreate a disk from an image file (.adf, .st, .img, .hfe, .zip…).',
+    "Premier branchement : contrôler l'appareil et le lecteur, voir le schéma de branchement.":
+        'First connection: check the device and the drive, see the wiring diagram.',
+    "Aide et dépannage : les explications des messages d'erreur et les solutions.":
+        'Help and troubleshooting: what error messages mean and how to fix them.',
+    "{0} (aucun lecteur détecté pour l'instant : « Vérifier l'installation »)":
+        '{0} (no drive detected yet: “Check the setup”)',
 }
