@@ -388,20 +388,28 @@ class CarteDisque(tk.Canvas):
             self.tag_raise(i)
         self._bulle = items
 
+    def _a_probleme(self, c, h):
+        if (c, h) in self.grille:
+            return not all(self.grille[(c, h)])
+        return self.etats.get((c, h)) in ("incomplet", "echec", "relue")
+
     def _survol(self, e):
         self._effacer_bulle()
         for h, (x, y) in self.centres.items():
             r = math.hypot(e.x - x, e.y - y)
-            if self.R_INT <= r <= self.R_EXT:
+            # marge autour du disque : les pistes 0 à 3 sont collées au bord extérieur, et leurs marques
+            # rouges débordent du trait ; sans cette marge, elles étaient impossibles à survoler.
+            if self.R_INT - 4 <= r <= self.R_EXT + 7:
                 c = int((self.R_EXT - r) / self._pas())
                 c = min(max(c, 0), self.cyl_max)
+                # Les pistes font moins d'un pixel : on « aimante » la souris vers la piste à problème
+                # la plus proche (jusqu'à 5 pistes, environ 4 pixels), sinon elle serait presque
+                # impossible à viser.
+                voisines = [cc for cc in range(max(c - 5, 0), min(c + 5, self.cyl_max) + 1)
+                            if self._a_probleme(cc, h)]
+                if voisines:
+                    c = min(voisines, key=lambda cc: abs(cc - c))
                 if (c, h) in self.grille:
-                    # Les pistes font moins d'un pixel : on « aimante » la souris vers une piste
-                    # voisine à problème, sinon elle serait presque impossible à viser.
-                    for cc in (c, c - 1, c + 1):
-                        if not all(self.grille.get((cc, h), [True])):
-                            c = cc
-                            break
                     return self._bulle_secteurs(e, c, h)
                 texte = self.details.get((c, h)) or {
                     "ok": _("lue"), "relue": _("lue après relecture"), "partiel": _("relecture en cours"),

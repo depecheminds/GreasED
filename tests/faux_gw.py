@@ -120,7 +120,11 @@ def main():
                     P(f"T{c}.{h}: IBM MFM ({n}/{n} sectors) from Raw Flux ({flux})")
         if fmt:
             manque = 4 if SCENARIO == "secteurs" else 0
-            grille(cyls, heads, n, {(41, 0, 3), (41, 0, 7), (41, 1, 3), (41, 1, 7)} if manque else set())
+            if SCENARIO == "bord":      # secteurs manquants regroupés au bord extérieur (pistes 0 à 3)
+                manque = 5
+                grille(cyls, heads, n, {(0, 1, 4), (1, 0, 4), (1, 1, 4), (2, 0, 4), (3, 0, 4)})
+            else:
+                grille(cyls, heads, n, {(41, 0, 3), (41, 0, 7), (41, 1, 3), (41, 1, 7)} if manque else set())
             P(f"Found {160 * n - manque} sectors of {160 * n} ({100 if not manque else 99}%)")
         source = os.environ.get("FAUX_GW_IMAGE")
         open(sys.argv[-1], "wb").write(open(source, "rb").read() if source and fmt else b"\0" * 1024)

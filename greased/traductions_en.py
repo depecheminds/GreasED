@@ -3265,12 +3265,8 @@ EN = {
         'All sectors of the original were read.',
     'La disquette de destination ne tourne pas.':
         'The destination disk does not spin.',
-    "Vérifiez qu'elle est bien insérée, puis relancez.":
-        'Check that it is properly inserted, then try again.',
     'La disquette de destination est protégée.':
         'The destination disk is write-protected.',
-    'Déplacez l\'onglet de protection (3½" : fenêtre fermée ; 5¼" : encoche découverte), puis relancez.':
-        'Move the write-protect tab (3½": window closed; 5¼": notch uncovered), then try again.',
     'Chaque piste a été écrite puis relue par Greaseweazle.':
         'Every track was written then read back by Greaseweazle.',
     "La copie n'a pas pu être comparée (relecture impossible).":
@@ -3421,6 +3417,8 @@ EN = {
         'Already know the format? The one chosen on the Read page is “{0}”: “Keep this format” skips the search.',
     'Garder ce format':
         'Keep this format',
+    'Annuler la copie':
+        'Cancel the copy',
     "• Trouver le format (conseillé si vous ne le connaissez pas) : la disquette étant dans le lecteur, GreasED lit quelques pistes (rien n'est écrit), vous montre le format trouvé, puis la sauvegarde démarre.\n\n• Choisir moi-même : choisissez l'ordinateur d'origine, puis le format, à l'étape 2 de cette page.":
         '• Find the format (recommended if you do not know it): with the disk in the drive, GreasED reads a few tracks (nothing is written), shows you the format it found, then the backup starts.\n\n• Choose it myself: pick the original computer, then the format, in step 2 of this page.',
     "Avant d'écrire":
@@ -3439,4 +3437,18 @@ EN = {
         'Check again',
     'Utiliser ce format et lancer la sauvegarde':
         'Use this format and start the backup',
+    "Vérifiez qu'elle est bien insérée et que le volet est du bon côté.":
+        'Check that it is properly inserted, shutter first.',
+    'Déplacez l\'onglet de protection (3½" : fenêtre fermée ; 5¼" : encoche découverte).':
+        'Move the write-protect tab (3½": window closed; 5¼": notch uncovered).',
+    "Copie 1/4 : nouvelle lecture de l'original":
+        'Copy 1/4: reading the original again',
+    "Lecture n° {0}. Une nouvelle lecture récupère souvent ces secteurs quand la disquette est juste fragile à cet endroit. Si les mêmes secteurs manquent à chaque fois, c'est plus probablement une protection anti-copie : la copie ne fonctionnera sans doute pas, gardez plutôt une archive flux .scp de l'original.\n\n• Relire l'original : laissez l'original dans le lecteur.\n• Copier quand même : retirez l'original et insérez la disquette de DESTINATION (son contenu sera entièrement remplacé).":
+        'Read no. {0}. Another read often recovers these sectors when the disk is just fragile at that spot. If the same sectors are missing every time, copy protection is more likely: the copy will probably not work, so keep a .scp flux archive of the original instead.\n\n• Read the original again: leave the original in the drive.\n• Copy anyway: take out the original and insert the DESTINATION disk (its whole content will be replaced).',
+    "L'original est déjà lu : corrigez la disquette de destination (ou prenez-en une autre), puis cliquez sur « Vérifier à nouveau » pour continuer la copie.":
+        'The original has already been read: fix the destination disk (or use another one), then click “Check again” to continue the copy.',
+    "Relire l'original":
+        'Read the original again',
+    'Copier quand même':
+        'Copy anyway',
 }

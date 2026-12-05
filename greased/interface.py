@@ -4666,7 +4666,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             motif = analyse.motif_regulier(sortie)
             if motif:
                 self.journaliser(_("Secteurs manquants regroupés : protection anti-copie ou zone abîmée (voir le rapport)."), "alerte")
-            if not getattr(self, "_silencieux", False):
+            # pendant une duplication, l'assistant pose lui-même la question (relire ou copier quand même)
+            if not getattr(self, "_silencieux", False) and not getattr(self, "_dup", None):
                 Dialogue(self.racine, _f('{0} — lecture incomplète', self._titre),
                          _f("Le fichier a été créé, mais {0} : leur contenu manque dans l'image.\n\nLes pistes en orange ou en rouge sur la vue disquette, en bas à droite, sont celles qui posent problème ; survolez-les pour le détail.\n\n", detail)
                          + (motif + "\n\n" if motif else

@@ -6,29 +6,30 @@ un habitué décoche « Afficher au démarrage » et retombe sur sa page habitue
 import tkinter as tk
 from tkinter import ttk
 
+from . import icones
 from . import theme as T
 from .langue import _
 
 
 def cartes(app):
-    """(icône, couleur de l'icône, titre, explication, action) — l'action est appelée au clic."""
+    """(icône — clé de icones.ACCUEIL —, couleur, titre, explication, action) — l'action est appelée au clic."""
     return [
-        ("⤓", T.ORANGE, _("Sauvegarder une disquette"),
+        ("sauvegarder", T.ORANGE, _("Sauvegarder une disquette"),
          _("Copier une disquette dans un fichier image, pour la garder ou l'utiliser dans un émulateur."),
          lambda: app._choisir_page(0)),
-        ("⤒", T.BLEU, _("Écrire une image"),
+        ("ecrire", T.BLEU, _("Écrire une image"),
          _("Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe…)."),
          lambda: app._choisir_page(1)),
-        ("⧉", "#b8860b", _("Dupliquer une disquette"),
+        ("dupliquer", "#b8860b", _("Dupliquer une disquette"),
          _("Copier une disquette sur une autre, pas à pas, avec vérification de la copie."),
          app.dupliquer_disquette),
-        ("✚", "#16a34a", _("Bilan de santé du lecteur"),
+        ("bilan", "#16a34a", _("Bilan de santé du lecteur"),
          _("Une minute, sans rien écrire : vert, orange ou rouge, et quoi faire en clair."),
          lambda: (app._choisir_page(3), app.racine.after(150, app.bilan_lecteur))),
-        ("✔", T.ACCENT, _("Premier branchement"),
+        ("branchement", T.ACCENT, _("Premier branchement"),
          _("Vérifier l'appareil et le lecteur, voir le schéma de branchement."),
          lambda: app._choisir_page(5)),
-        ("☰", T.GRIS, _("Aide et dépannage"),
+        ("aide", T.GRIS, _("Aide et dépannage"),
          _("Le journal, les explications des messages d'erreur et les solutions."),
          lambda: app._choisir_page(4)),
     ]
@@ -45,7 +46,10 @@ def construire(app, page):
         carte = tk.Frame(grille, background="white", highlightthickness=1, highlightbackground=T.BORD,
                          cursor="hand2", padx=16, pady=14)
         carte.grid(row=n // 3, column=n % 3, sticky="nsew", padx=6, pady=6)
-        ico = tk.Label(carte, text=icone, font=(P, 24, "bold"), fg=couleur, bg="white", anchor="w")
+        # images plutôt que symboles Unicode : sous Windows, ⤓ ⤒ ⧉ manquent en gras et s'affichaient en « ? »
+        image = tk.PhotoImage(master=carte, data=icones.ACCUEIL[icone])
+        app._images_accueil = getattr(app, "_images_accueil", []) + [image]
+        ico = tk.Label(carte, image=image, bg="white", anchor="w")
         ico.pack(anchor="w")
         tit = tk.Label(carte, text=titre, font=(P, 12, "bold"), fg=T.ENCRE, bg="white", anchor="w",
                        justify="left", wraplength=230)

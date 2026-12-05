@@ -66,11 +66,11 @@ def point_destination(tourne, protegee):
     titre = _("Disquette de destination")
     if not tourne:
         return bilan_lecteur.point("destination", titre, ERREUR, _("La disquette de destination ne tourne pas."),
-                                   _("Vérifiez qu'elle est bien insérée, puis relancez."))
+                                   _("Vérifiez qu'elle est bien insérée et que le volet est du bon côté."))
     if protegee:
         return bilan_lecteur.point("destination", titre, ERREUR, _("La disquette de destination est protégée."),
                                    _("Déplacez l'onglet de protection (3½\" : fenêtre fermée ; 5¼\" : encoche "
-                                     "découverte), puis relancez."))
+                                     "découverte)."))
     return bilan_lecteur.point("destination", titre, OK, _("Elle tourne et l'écriture est autorisée."))
 
 
@@ -184,11 +184,38 @@ class DuplicationMixin:
             return self._dup_fin(arrete=self._dernier_arret,
                                  message=_("L'original n'a pas pu être lu : voir le journal."))
         p = point_lecture(sortie)
-        self._dup["points"].append(p)
-        texte = p["resume"] + "\n\n" + _("Retirez l'original et insérez la disquette de DESTINATION.\n\n"
-                                          "⚠ Son contenu sera entièrement remplacé.")
-        if not question(self.racine, _("Dupliquer une disquette"), texte, oui=_("Écrire la copie"), danger=True):
-            return self._dup_fin(arrete=True)
+        if p["niveau"] != OK:
+            # quelques secteurs manquent : une deuxième lecture les récupère souvent (zone fragile) ;
+            # si ce sont exactement les mêmes, une protection anti-copie devient plus probable.
+            self._dup["essais"] = self._dup.get("essais", 1)
+            from .interface import Dialogue
+            choix = Dialogue(self.racine, _("Dupliquer une disquette"),
+                             p["resume"] + "\n\n" + _f(
+                                 "Lecture n° {0}. Une nouvelle lecture récupère souvent ces secteurs quand la "
+                                 "disquette est juste fragile à cet endroit. Si les mêmes secteurs manquent à "
+                                 "chaque fois, c'est plus probablement une protection anti-copie : la copie ne "
+                                 "fonctionnera sans doute pas, gardez plutôt une archive flux .scp de l'original.\n\n"
+                                 "• Relire l'original : laissez l'original dans le lecteur.\n"
+                                 "• Copier quand même : retirez l'original et insérez la disquette de "
+                                 "DESTINATION (son contenu sera entièrement remplacé).", self._dup["essais"]),
+                             boutons=((_("Annuler"), None), (_("Relire l'original"), "relire"),
+                                      (_("Copier quand même"), "copier")), danger=True).resultat
+            if choix == "relire":
+                self._dup["essais"] += 1
+                return self._dup_lire(self._dup["original"], _("Copie 1/4 : nouvelle lecture de l'original"),
+                                      self._dup_original_lu)
+            if choix != "copier":
+                return self._dup_fin(arrete=True)
+            self._dup["points"].append(p)
+        else:
+            self._dup["points"].append(p)
+            texte = p["resume"] + "\n\n" + _("Retirez l'original et insérez la disquette de DESTINATION.\n\n"
+                                              "⚠ Son contenu sera entièrement remplacé.")
+            if not question(self.racine, _("Dupliquer une disquette"), texte, oui=_("Écrire la copie"), danger=True):
+                return self._dup_fin(arrete=True)
+        self._dup_controler_destination()
+
+    def _dup_controler_destination(self):
         # contrôle de la destination : elle tourne ? elle n'est pas protégée ?
         self.executer(commandes.rpm(self.prefixe, self._dup["lecteur"], 2, self.var_device.get()),
                       _("Copie 2/4 : contrôle de la disquette de destination"), apres=self._dup_rpm)
@@ -203,9 +230,17 @@ class DuplicationMixin:
     def _dup_protection(self, code, sortie):
         haut = analyse.niveau_broche(sortie)
         p = point_destination(self._dup.get("tourne"), haut is False)
-        self._dup["points"].append(p)
         if p["niveau"] == ERREUR:
+            from .interface import Dialogue
+            if Dialogue(self.racine, _("Dupliquer une disquette"),
+                        p["resume"] + "\n\n" + (p.get("conseil") or "") + "\n\n" +
+                        _("L'original est déjà lu : corrigez la disquette de destination (ou prenez-en une "
+                          "autre), puis cliquez sur « Vérifier à nouveau » pour continuer la copie."),
+                        boutons=((_("Annuler la copie"), False), (_("Vérifier à nouveau"), True))).resultat:
+                return self._dup_controler_destination()
+            self._dup["points"].append(p)
             return self._dup_fin()
+        self._dup["points"].append(p)
         try:
             args = commandes.ecrire(self.prefixe, self._dup["original"], self._dup["lecteur"], self._dup["profil"],
                                     device=self.var_device.get())
@@ -245,6 +280,7 @@ class DuplicationMixin:
         d = getattr(self, "_dup", None)
         if d:
             shutil.rmtree(d["dossier"], ignore_errors=True)
+        self._dup = None        # plus de duplication en cours (les lectures normales réaffichent leurs fenêtres)
 
     def _dup_fin(self, arrete=False, message=None):
         from .interface import FenetreBilan, info
