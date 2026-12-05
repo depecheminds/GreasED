@@ -127,8 +127,16 @@ class CadreDefilant(ttk.Frame):
 
 def explication(parent, texte, **kw):
     """Texte d'aide gris qui se replie à la largeur disponible."""
+    # largeur de repli initiale raisonnable : sans elle, chaque texte demande d'abord toute sa longueur
+    # sur une ligne, et la mise en page de toutes les pages se recalcule en cascade au démarrage (lent).
+    kw.setdefault("wraplength", 640)
     lab = ttk.Label(parent, text=texte, style="Aide.TLabel", justify="left", **kw)
-    lab.bind("<Configure>", lambda e: lab.configure(wraplength=max(e.width - 10, 200)))
+
+    def ajuster(e):
+        largeur = max(e.width - 10, 200)
+        if abs(largeur - int(str(lab.cget("wraplength")) or 0)) > 2:
+            lab.configure(wraplength=largeur)
+    lab.bind("<Configure>", ajuster)
     return lab
 
 
