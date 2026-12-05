@@ -708,14 +708,9 @@ class Application(duplication.DuplicationMixin):
         self.lcd.configure(text=texte if len(texte) <= 96 else texte[:95] + "…", background=fond, foreground=encre)
 
     def _logo(self, parent):
-        """Petite disquette dessinée (dessin original)."""
-        c = tk.Canvas(parent, width=40, height=40, background=BANDEAU, highlightthickness=0)
-        c.create_polygon(4, 3, 31, 3, 37, 9, 37, 37, 4, 37, fill=T.COQUE, outline=T.COQUE_CADRE)
-        c.create_rectangle(11, 3, 29, 15, fill=T.ORANGE, outline="")
-        c.create_rectangle(22, 5, 26, 13, fill=T.COQUE, outline="")
-        c.create_rectangle(8, 20, 33, 36, fill=T.ETIQUETTE, outline="")
-        c.create_rectangle(8, 20, 33, 23, fill=T.BLEU, outline="")
-        return c
+        """Logo de GreasED (même dessin que l'icône de la fenêtre et de l'exécutable)."""
+        self._image_logo = tk.PhotoImage(data=icone.PNG_40)
+        return tk.Label(parent, image=self._image_logo, background=BANDEAU, borderwidth=0)
 
     @staticmethod
     def _volet(parent, largeur=220):
