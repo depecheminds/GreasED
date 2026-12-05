@@ -3,6 +3,7 @@
 # et à proposer des valeurs ; la liste réellement disponible est relue auprès de
 # l'outil « gw » installé.
 GEOMETRIE_V123 = {
+    'communaute:telcon.zorba': (40, 2),
     'acorn.adfs.160': (40, 1),
     'acorn.adfs.1600': (80, 2),
     'acorn.adfs.320': (80, 1),
@@ -207,6 +208,7 @@ DETAILS_V123 = {
     'gem.1600': (('ibm.mfm',), (10, 10), 1024, 500, None, 1638400),
     'hp.mmfm.9885': (('hp.mmfm',), (30, 30), 256, None, None, 514560),
     'hp.mmfm.9895': (('hp.mmfm',), (30, 30), 256, None, None, 1182720),
+    'communaute:telcon.zorba': (('ibm.mfm',), (10, 10), 512, 250, None, 409600),
     'ibm.1200': (('ibm.mfm',), (15, 15), 512, 500, 360, 1228800),
     'ibm.1440': (('ibm.mfm',), (18, 18), 512, 500, None, 1474560),
     'ibm.160': (('ibm.mfm',), (8, 8), 512, 250, None, 163840),

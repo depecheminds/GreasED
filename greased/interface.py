@@ -330,7 +330,7 @@ class SelecteurProfil(ttk.Frame):
         elif p == "ibm.scan":
             orga = _("détectée automatiquement, piste par piste")
         if orga and p:
-            orga += _f('   (profil gw « {0} »)', p)
+            orga += _f('   (profil gw « {0} »)', profils_perso.nom_gw(p))
         repere = (e[4] if e else "") or "—"
         if p and not self._existe(p):
             repere = _("⚠ Ce profil n'existe pas dans la version de gw installée.")
@@ -1731,7 +1731,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             "",
             _f('Lecteur : {0}', self.l_drive.get()),
             _f('Ordinateur : {0}', fam),
-            _f('Format : {0}', fmt) + (_f('  (profil gw « {0} »)', nom) if nom else ""),
+            _f('Format : {0}', fmt) + (_f('  (profil gw « {0} »)', profils_perso.nom_gw(nom)) if nom else ""),
             "",
         ]
         if scp:
@@ -1859,7 +1859,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             (_("Appareil"), getattr(self, "appareil_txt", "") or _("non interrogé (bouton « Détecter l'appareil »)")),
             (_("Lecteur"), self.l_drive.get()),
             (_("Ordinateur"), ctx["famille"]),
-            (_("Format"), ctx["format"] + (_f(' (profil gw « {0} »)', ctx['profil']) if ctx["profil"] else "")),
+            (_("Format"), ctx["format"] + (_f(' (profil gw « {0} »)', profils_perso.nom_gw(ctx['profil'])) if ctx["profil"] else "")),
             (_("Résultat"), resultat),
         ]
         if ctx.get("support"):
@@ -4638,7 +4638,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     def _alertes_profil_perso(self, profil, taille):
         """Un profil écrit à la main peut demander plus que ce qu'une piste contient, ou un format
         double densité qui échoue sur une disquette HD : on le dit avant d'écrire."""
-        if not profils_perso.est_perso(profil) or not commandes.FICHIER_PROFILS_PERSO:
+        if not profils_perso.est_perso(profil) or profils_perso.est_communaute(profil) \
+                or not commandes.FICHIER_PROFILS_PERSO:
             return []
         p = profils_perso.parametres(commandes.FICHIER_PROFILS_PERSO, profils_perso.nom_gw(profil))
         alertes = []

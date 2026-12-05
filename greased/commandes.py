@@ -59,10 +59,14 @@ def _profil(valeur, obligatoire=False):
         nom = profils_perso.nom_gw(v)
         if not _RE_PROFIL.match(nom):
             raise ErreurParametre(_f('Nom de profil invalide : « {0} ».', nom))
-        if not FICHIER_PROFILS_PERSO or not os.path.isfile(FICHIER_PROFILS_PERSO):
+        fichier = profils_perso.fichier(v, FICHIER_PROFILS_PERSO)
+        if not fichier or not os.path.isfile(fichier):
+            if profils_perso.est_communaute(v):
+                raise ErreurParametre(_f("Le fichier des formats de la communauté est introuvable ({0}). "
+                                         "Réinstallez GreasED.", profils_perso.FICHIER_COMMUNAUTE))
             raise ErreurParametre(_f("Le profil personnel « {0} » vient d'un fichier de profils qui n'est plus "
                                      "disponible. Choisissez-le de nouveau dans « Appareil et outils ».", nom))
-        return ["--diskdefs", FICHIER_PROFILS_PERSO, "--format", nom]
+        return ["--diskdefs", fichier, "--format", nom]
     if not _RE_PROFIL.match(v):
         raise ErreurParametre(_f('Nom de profil invalide : « {0} ».', v))
     return ["--format", v]

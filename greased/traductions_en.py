@@ -3523,4 +3523,12 @@ EN = {
         ' · test {0}',
     ' (essai {0})':
         ' (test {0})',
+    'Le fichier des formats de la communauté est introuvable ({0}). Réinstallez GreasED.':
+        'The community formats file cannot be found ({0}). Reinstall GreasED.',
+    'Telcon Zorba — 400 Ko (format de la communauté)':
+        'Telcon Zorba — 400 KB (community format)',
+    'Telcon Zorba (portable CP/M, Z80)':
+        'Telcon Zorba (CP/M portable, Z80)',
+    "Format absent de Greaseweazle, fourni avec GreasED : 10 secteurs de 512 octets par face, numérotés 1 à 10 sur la face 0 et 11 à 20 sur la face 1. Établi à partir de la disquette de démarrage d'un Zorba GC-200 restauré par Jim Farley III (club de Miami) — merci à lui. Vérifié sur une image de disquette (800 secteurs sur 800), pas encore sur une vraie disquette : l'archive .scp est cochée d'office. Avec un lecteur 80 pistes, la lecture se fait en double pas (pas de tête 2).":
+        'A format Greaseweazle does not include, supplied with GreasED: 10 sectors of 512 bytes per side, numbered 1 to 10 on side 0 and 11 to 20 on side 1. Worked out from the boot disk of a Zorba GC-200 restored by Jim Farley III (Miami club) — thanks to him. Checked on a disk image (800 sectors out of 800), not yet on a real disk: the .scp archive is ticked by default. With an 80-track drive, reading uses double stepping (head step 2).',
 }

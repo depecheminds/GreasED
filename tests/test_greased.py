@@ -734,6 +734,19 @@ class TestNouveautes(unittest.TestCase):
         self.assertFalse(n.a_afficher({"version_vue": "0.21.2"}, "0.22.5"))   # rien de prévu pour cette version
 
 
+class TestFormatsCommunaute(unittest.TestCase):
+    def test_zorba(self):
+        from greased import commandes, profils_perso, machines
+        p = "communaute:telcon.zorba"
+        args = commandes._profil(p)
+        self.assertEqual(args[0], "--diskdefs")
+        self.assertTrue(os.path.isfile(args[1]))
+        self.assertEqual(args[2:], ["--format", "telcon.zorba"])
+        self.assertIn("telcon.zorba", profils_perso.noms(profils_perso.FICHIER_COMMUNAUTE))
+        self.assertEqual(machines.famille_de(p), "pro")
+        self.assertEqual(profils_perso.nom_gw(p), "telcon.zorba")
+
+
 class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 

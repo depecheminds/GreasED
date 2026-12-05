@@ -66,7 +66,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "pyinstaller>=6,<7"
           pyinstaller --noconfirm --clean --windowed --onedir `
-            --name GreasED --icon assets\greased.ico lancer_greased.pyw
+            --name GreasED --icon assets\greased.ico --add-data "greased\donnees;greased\donnees" lancer_greased.pyw
 
       - name: Ajout des outils Greaseweazle officiels
         shell: pwsh

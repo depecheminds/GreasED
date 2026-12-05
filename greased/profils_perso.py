@@ -11,6 +11,10 @@ import re
 from .langue import _f
 
 PREFIXE = "perso:"
+# Formats de la communauté livrés avec GreasED (fichier diskdefs intégré, voir donnees/formats_communaute.cfg) :
+# ils passent par le même mécanisme --diskdefs que les profils personnels, avec leur propre préfixe.
+PREFIXE_COMMUNAUTE = "communaute:"
+FICHIER_COMMUNAUTE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "donnees", "formats_communaute.cfg")
 _RE_DISK = re.compile(r"\s*disk\s+([\w,.-]+)")
 _RE_IMPORT = re.compile(r'\s*import\s+([\w,.-]*)\s*"([^"]+)"')
 
@@ -45,13 +49,25 @@ def noms(chemin, _prefixe="", _vus=None):
     return trouves
 
 
+def est_communaute(profil):
+    return bool(profil) and profil.startswith(PREFIXE_COMMUNAUTE)
+
+
 def est_perso(profil):
-    return bool(profil) and profil.startswith(PREFIXE)
+    """Profil défini hors de Greaseweazle (fichier personnel ou formats de la communauté) : il faut --diskdefs."""
+    return bool(profil) and (profil.startswith(PREFIXE) or profil.startswith(PREFIXE_COMMUNAUTE))
 
 
 def nom_gw(profil):
-    """Nom à donner à --format pour un profil personnel."""
+    """Nom à donner à --format pour un profil personnel ou de la communauté."""
+    if est_communaute(profil):
+        return profil[len(PREFIXE_COMMUNAUTE):]
     return profil[len(PREFIXE):] if est_perso(profil) else profil
+
+
+def fichier(profil, fichier_perso):
+    """Fichier diskdefs à transmettre à gw pour ce profil."""
+    return FICHIER_COMMUNAUTE if est_communaute(profil) else fichier_perso
 
 
 # -- Contrôle d'un profil personnel -------------------------------------------------------------
