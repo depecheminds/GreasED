@@ -52,6 +52,15 @@ jobs:
           Write-Host "Version $v - nouvelle release : $nouvelle"
           $global:LASTEXITCODE = 0
 
+      - name: Marquage des exécutables d'essai
+        if: github.ref_name != 'main'
+        shell: pwsh
+        run: |
+          $id = "${{ github.sha }}".Substring(0, 7)
+          (Get-Content greased\__init__.py -Raw -Encoding utf8) -replace 'BUILD = ""', "BUILD = `"$id`"" |
+            Set-Content greased\__init__.py -Encoding utf8 -NoNewline
+          Select-String -Path greased\__init__.py -Pattern '^BUILD'
+
       - name: Compilation de GreasED.exe
         run: |
           python -m pip install --upgrade pip

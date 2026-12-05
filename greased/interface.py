@@ -13,7 +13,7 @@ from tkinter import filedialog, ttk
 
 from . import accueil, archives, bilan_lecteur, duplication, mises_a_jour, nouveautes
 from . import theme as T
-from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
+from . import (VERSION, VERSION_GW_REFERENCE, BUILD, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
 from .carte import CarteDisque
 
@@ -905,7 +905,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             if i == PAGE_VERIFICATION:
                 tk.Frame(lateral, background=T.COQUE_LIGNE, height=1).pack(fill="x", padx=18, pady=6)
         self._selecteur_langue(lateral)
-        tk.Label(lateral, text=_f('GreasED {0}', VERSION), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL,
+        tk.Label(lateral, text=_f('GreasED {0}', VERSION) + (_f(' · essai {0}', BUILD) if BUILD else ""), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL,
                  anchor="w", padx=18, pady=(0)).pack(side="bottom", fill="x", pady=(0, 12))
         tk.Label(lateral, text=_("By Emmanuel D."), font=(P, 9, "italic"), fg=T.ORANGE_PALE, bg=LATERAL,
                  anchor="w", padx=18).pack(side="bottom", fill="x")
@@ -1854,7 +1854,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         motif = analyse.motif_regulier(sortie)
         infos = [
             (_("Date de la lecture"), _f("{0:%d/%m/%Y à %H:%M:%S}", ctx['debut'])),
-            ("GreasED", VERSION),
+            ("GreasED", VERSION + (_f(' (essai {0})', BUILD) if BUILD else "")),
             (_("Greaseweazle (outils)"), self.version_gw or "?"),
             (_("Appareil"), getattr(self, "appareil_txt", "") or _("non interrogé (bouton « Détecter l'appareil »)")),
             (_("Lecteur"), self.l_drive.get()),
@@ -4564,7 +4564,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if not d:
             return
         self._chemin_journal = os.path.join(d, f"journal-{datetime.date.today().isoformat()}.txt")
-        self._fichier_journal("\n" + "=" * 70 + _f('\nSéance du {0:%d/%m/%Y à %H:%M:%S} — GreasED {1}\n', datetime.datetime.now(), VERSION) + "=" * 70)
+        self._fichier_journal("\n" + "=" * 70 + _f('\nSéance du {0:%d/%m/%Y à %H:%M:%S} — GreasED {1}\n', datetime.datetime.now(), VERSION + (f" ({BUILD})" if BUILD else "")) + "=" * 70)
 
     def _fichier_journal(self, texte):
         chemin = getattr(self, "_chemin_journal", None)
