@@ -7,14 +7,16 @@
 **The graphical interface for [Greaseweazle](https://github.com/keirf/greaseweazle), in English and French** — by Emmanuel D.
 
 Back up, rewrite, duplicate, check and troubleshoot floppy disks from vintage computers and music
-instruments, **without typing a single command**.
+instruments, **without typing a single command**. And when something fails, **GreasED explains why and
+what to try**, in plain words.
 
 - 🧭 **For beginners**: pick your machine, GreasED picks the right format and explains each step in
   plain words. A home screen simply asks “What would you like to do?”.
 - 🗄️ **For collectors**: `.scp` flux archive and emulator image from a single read, reports with
   checksums, disk series, duplication verified track by track.
-- 🔧 **For tinkerers**: drive health check, tools to troubleshoot the mechanics, help finding the right
-  wiring, troubleshooting sheets drawn from the official FAQ and from forums.
+- 🛟 **When things go wrong**: every Greaseweazle error message is translated, with its possible causes
+  and what to try, from the simplest fix to the most involved; drive health check, tools to troubleshoot
+  the mechanics, help finding the right wiring, sheets drawn from the official FAQ and from forums.
 - 🎹 **For musicians**: Akai, Ensoniq, E-mu, General Music… and images ready for Gotek.
 - 🔍 **Always transparent**: the exact `gw` command is shown before each operation, and the raw
   Greaseweazle output stays available. Nothing irreversible without your confirmation.

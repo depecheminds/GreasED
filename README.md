@@ -7,14 +7,17 @@
 **L'interface graphique de [Greaseweazle](https://github.com/keirf/greaseweazle), en français et en anglais** — by Emmanuel D.
 
 Sauvegarder, réécrire, dupliquer, vérifier et dépanner des disquettes d'ordinateurs anciens et
-d'instruments de musique, **sans taper une seule commande**.
+d'instruments de musique, **sans taper une seule commande**. Et quand ça échoue, **GreasED explique
+pourquoi et quoi essayer**, en clair.
 
 - 🧭 **Pour débuter** : on choisit sa machine, GreasED choisit le bon format et explique chaque
   étape en langage courant. Un écran d'accueil demande simplement « Que voulez-vous faire ? ».
 - 🗄️ **Pour les collectionneurs** : archive flux `.scp` et image pour émulateur en une seule lecture,
   rapports avec empreintes, séries de disquettes, duplication vérifiée piste par piste.
-- 🔧 **Pour les bricoleurs** : bilan de santé du lecteur, outils de dépannage de la mécanique,
-  recherche du bon branchement, fiches tirées de la FAQ officielle et des forums.
+- 🛟 **Quand ça ne marche pas** : chaque message d'erreur de Greaseweazle est traduit, avec ses causes
+  possibles et les pistes à essayer, de la plus simple à la plus compliquée ; bilan de santé du lecteur,
+  outils de dépannage de la mécanique, recherche du bon branchement, fiches tirées de la FAQ officielle
+  et des forums.
 - 🎹 **Pour les musiciens** : Akai, Ensoniq, E-mu, General Music… et préparation des images pour Gotek.
 - 🔍 **Toujours transparent** : la commande `gw` exacte est affichée avant chaque opération, et la
   sortie brute de Greaseweazle reste consultable. Rien d'irréversible sans votre confirmation.
