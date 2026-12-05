@@ -3401,4 +3401,36 @@ EN = {
         'Latest version of the Greaseweazle tools: {0}.',
     'Pas de description pour cette version.':
         'No description for this version.',
+    'Quoi de neuf dans GreasED {0} ?':
+        "What's new in GreasED {0}?",
+    "Ce résumé ne s'affiche qu'une fois. Le détail est dans le README, sur GitHub.":
+        'This summary is shown only once. The details are in the README, on GitHub.',
+    "Attention : certains secteurs n'ont pas pu être décodés. La disquette est peut-être abîmée, ou protégée contre la copie (fréquent pour les jeux). Une image de secteurs et la duplication ne reproduisent pas une protection : pour ne rien perdre, gardez une archive flux .scp. « Utiliser ce format » coche donc aussi le mode archivage.":
+        'Note: some sectors could not be decoded. The disk may be damaged, or copy-protected (common for games). A sector image and disk duplication cannot reproduce a protection: to lose nothing, keep a .scp flux archive. “Use this format” therefore also ticks archive mode.',
+    'Examen : secteurs manquants dès les premières pistes (disquette abîmée ou protégée) ; mode archivage conseillé.':
+        'Examine: sectors missing from the first tracks (damaged or protected disk); archive mode recommended.',
+    "Écran d'accueil":
+        'Home screen',
+    '« Que voulez-vous faire ? » : six grandes cartes pour démarrer sans chercher.':
+        '“What would you like to do?”: six large cards to get started without searching.',
+    "Lecture de l'original, écriture vérifiée, puis la copie est relue et comparée piste par piste.":
+        'The original is read, the write is verified, then the copy is read back and compared track by track.',
+    "Afficheur d'état":
+        'Status display',
+    "En haut de la fenêtre : lecteur choisi, appareil prêt, progression de l'opération.":
+        'At the top of the window: selected drive, device ready, progress of the operation.',
+    'Nouvelles versions signalées':
+        'New versions announced',
+    'Un bandeau vous prévient quand une mise à jour existe (désactivable dans Appareil et outils).':
+        'A banner tells you when an update exists (can be turned off in Device and tools).',
+    'Images dans un .zip':
+        'Images in a .zip',
+    "Écrire ou convertir directement depuis l'archive, sans décompresser.":
+        'Write or convert straight from the archive, without unzipping.',
+    'Nouveau look':
+        'New look',
+    "Les couleurs d'une disquette : coque anthracite, étiquette crème, volet orange.":
+        'The colours of a floppy disk: charcoal shell, cream label, orange shutter.',
+    "Voir l'accueil":
+        'Go to the home screen',
 }

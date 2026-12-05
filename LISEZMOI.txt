@@ -36,6 +36,11 @@ une disquette ». Un seul lecteur suffit ; la copie est relue et comparée
 à l'original. Les images rangées dans un .zip s'ouvrent directement,
 sans décompresser.
 
+Quand une nouvelle version de GreasED ou des outils Greaseweazle sort,
+un bandeau le signale au démarrage (une fois par jour au plus) avec un
+bouton vers la page de téléchargement. Rien ne s'installe tout seul.
+Pour désactiver : page « Appareil et outils ».
+
 ATTENTION
 ---------
 L'écriture et l'effacement remplacent définitivement le contenu de la

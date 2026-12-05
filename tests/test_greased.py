@@ -718,11 +718,22 @@ class TestMisesAJour(unittest.TestCase):
         self.assertFalse(m.a_signaler(None, "0.22.0"))
 
 
+class TestNouveautes(unittest.TestCase):
+    def test_quoi_de_neuf_une_seule_fois(self):
+        from greased import nouveautes as n
+        self.assertTrue(n.liste("0.22.0"))
+        self.assertFalse(n.a_afficher({}, "0.22.0"))                          # tout premier lancement
+        self.assertTrue(n.a_afficher({"langue": "fr"}, "0.22.0"))             # mise à jour depuis la 0.21
+        self.assertTrue(n.a_afficher({"version_vue": "0.21.2"}, "0.22.0"))
+        self.assertFalse(n.a_afficher({"version_vue": "0.22.0"}, "0.22.0"))   # déjà vu
+        self.assertFalse(n.a_afficher({"version_vue": "0.21.2"}, "0.22.5"))   # rien de prévu pour cette version
+
+
 class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}

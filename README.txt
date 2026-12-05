@@ -42,6 +42,11 @@ To copy one disk onto another: home screen, "Duplicate a disk". One
 drive is enough; the copy is read back and compared with the original.
 Images stored in a .zip open directly, without unzipping.
 
+When a new version of GreasED or of the Greaseweazle tools comes out,
+a banner says so at startup (at most once a day), with a button to the
+download page. Nothing installs itself. To turn it off: "Device and
+tools" page.
+
 WARNING
 -------
 Writing and erasing permanently replace the content of the disk.

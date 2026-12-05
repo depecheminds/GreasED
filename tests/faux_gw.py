@@ -155,7 +155,8 @@ def main():
         P(f"Converting c={c0}-{c1}:h=0-1 -> c={c0}-{c1}:h=0-1")
         for c in range(c0, c1 + 1):
             for h in range(2):
-                P(f"T{c}.{h}: IBM MFM ({n if bon else 0}/{n} sectors) from Raw Flux (92519 flux in 400.12ms)")
+                lus = (n - 3 if SCENARIO == "secteurs" and (c, h) == (1, 1) else n) if bon else 0
+                P(f"T{c}.{h}: IBM MFM ({lus}/{n} sectors) from Raw Flux (92519 flux in 400.12ms)")
         source = os.environ.get("FAUX_GW_IMAGE")
         if source and bon:
             open(sys.argv[-1], "wb").write(open(source, "rb").read())

@@ -4,12 +4,13 @@ from .langue import _, _f
 import datetime
 import os
 import re
+import math
 import threading
 import zipfile
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import accueil, archives, bilan_lecteur, duplication, mises_a_jour
+from . import accueil, archives, bilan_lecteur, duplication, mises_a_jour, nouveautes
 from . import theme as T
 from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
@@ -454,8 +455,10 @@ class Dialogue(tk.Toplevel):
         if danger:
             tk.Label(cadre, text="⚠  " + titre, fg="#b91c1c", font=("TkDefaultFont", 12, "bold"),
                      anchor="w").pack(fill="x", pady=(0, 8))
-        lignes = texte.count("\n") + 1
-        zone = tk.Text(cadre, wrap="word", width=largeur, height=hauteur or min(max(lignes + 1, 4), 24),
+        # hauteur : lignes de texte, y compris celles que le retour à la ligne automatique crée
+        # (largeur exprimée en caractères « 0 » : un texte courant en loge environ 10 % de plus)
+        lignes = sum(max(1, math.ceil(len(l) / (largeur * 1.1))) for l in texte.split("\n"))
+        zone = tk.Text(cadre, wrap="word", width=largeur, height=hauteur or min(max(lignes + 1, 4), 30),
                        relief="flat", background=CARTE, font="TkDefaultFont", highlightthickness=0)
         zone.insert("1.0", texte)
         zone.configure(state="disabled")
@@ -515,6 +518,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self._styles()
 
         self.config = execution.charger_config()
+        self._quoi_de_neuf = nouveautes.a_afficher(self.config, VERSION)
         self._profils_perso_message = self._charger_profils_perso(self.config.get("diskdefs_perso", ""))
         self.prefixe = None
         self.version_gw = None
@@ -544,6 +548,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self.racine.protocol("WM_DELETE_WINDOW", self._quitter)
         self.racine.after(100, self.localiser_gw)
         self.racine.after(4000, self._recherche_maj_auto)     # après la vérification de gw
+        self.racine.after(1200, self._afficher_quoi_de_neuf)
         self.racine.after(100, self._lire_file)
 
     # -- Mise en forme ----------------------------------------------------------
@@ -758,6 +763,20 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         ttk.Label(p, text=titre, style="Page.TLabel").pack(anchor="w")
         explication(p, sous_titre).pack(fill="x", pady=(0, 12))
         return p
+
+    def _afficher_quoi_de_neuf(self):
+        if self.config.get("version_vue") != VERSION:
+            self.config["version_vue"] = VERSION
+            execution.enregistrer_config(self.config)
+        if not self._quoi_de_neuf:
+            return
+        self._quoi_de_neuf = False
+        choix = Dialogue(self.racine, _f("Quoi de neuf dans GreasED {0} ?", VERSION),
+                         nouveautes.texte(VERSION) + "\n\n" + _("Ce résumé ne s'affiche qu'une fois. Le détail est dans "
+                                                                  "le README, sur GitHub."),
+                         boutons=((_("Fermer"), False), (_("Voir l'accueil"), True))).resultat
+        if choix:
+            self._choisir_page(PAGE_ACCUEIL)
 
     def _onglet_accueil(self):
         p = self._page(_("Bonjour ! Que voulez-vous faire ?"),
@@ -1989,10 +2008,20 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         autres = [f"{p} : {round(t * 100)} %" for t, _ign, p, _ign in scores[1:4] if t > 0]
         if autres:
             lignes += ["", _("Autres formats essayés : ") + ", ".join(autres)]
-        lignes += ["", _("C'est une estimation : vérifiez qu'elle correspond à la disquette d'origine.")]
+        estimation = ["", _("C'est une estimation : vérifiez qu'elle correspond à la disquette d'origine.")]
         self.journaliser(_f('Recherche du format : {0} ({1}).', nom_format, profil), "ok")
         if examen:
             lignes[2] = _f('Sur les premières pistes, {0} % des secteurs attendus ont été décodés avec ce format.', round(taux * 100))
+            incomplet = taux < 0.95
+            if incomplet:
+                # secteurs manquants dès les premières pistes : disquette abîmée… ou protection anti-copie
+                lignes += ["", _("Attention : certains secteurs n'ont pas pu être décodés. La disquette est peut-être "
+                                 "abîmée, ou protégée contre la copie (fréquent pour les jeux). Une image de secteurs "
+                                 "et la duplication ne reproduisent pas une protection : pour ne rien perdre, gardez "
+                                 "une archive flux .scp. « Utiliser ce format » coche donc aussi le mode archivage.")]
+                self.journaliser(_("Examen : secteurs manquants dès les premières pistes (disquette abîmée ou "
+                                   "protégée) ; mode archivage conseillé."), "alerte")
+            lignes += estimation
             choix = Dialogue(self.racine, _("Format probable de la disquette"), "\n".join(lignes),
                              boutons=((_("Fermer"), False), (_("Utiliser ce format pour la lecture"), True))).resultat
             if choix:
@@ -2001,7 +2030,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 if ext in formats.extensions_creables():
                     self.l_ext_cb.set(formats.libelle_extension(ext))
                     self._maj_ext_lecture()
+                if incomplet:
+                    self.l_archive.set(True)
+                    self._archive_auto = False      # choix motivé : ne pas le décocher en changeant de format
+                    self._maj_apercu_nom()
             return
+        lignes += estimation
         choix = Dialogue(self.racine, _("Format probable de l'archive"), "\n".join(lignes),
                          boutons=((_("Fermer"), False), (_f("Créer l'image {0}…", ext), True))).resultat
         if choix:
