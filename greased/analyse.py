@@ -190,9 +190,11 @@ def support(sortie, rpm=None, famille=None, profil=None):
     sont ceux choisis pour la lecture : ils aident à reconnaître une disquette 3".
     raison (explication de la taille). None si aucune mesure n'est disponible."""
     revs = None
-    m = re.search(r"^Reading \S+ revs=(\d+)", sortie, re.M)
+    m = re.search(r"^Reading \S+ revs=([\d.]+)", sortie, re.M)
     if m:
-        revs = int(m.group(1))
+        # « revs=1.1 » (formats Apple II, Mac…) : 1,1 tour par lecture. Arrondir à 1 faisait prendre 1,1 tour
+        # pour un seul et afficher 327 tr/min au lieu de 360 (constaté le 5/12/2026).
+        revs = float(m.group(1))
     debits, periodes = [], []
     for m in re.finditer(r"^T(\d+)\.(\d+)(?: <- \w+ [\d.]+)?:.*?\((\d+) flux in ([\d.]+)ms\)(.*)$", sortie, re.M):
         c, n, ms, reste = int(m.group(1)), int(m.group(3)), float(m.group(4)), m.group(5)
@@ -474,9 +476,10 @@ def traduire(ligne):
     if m:
         return (_f("Piste {0}, face {1} : trop remplie ({2} % de la longueur d'une piste).",
                    m.group(1), m.group(2), langue.nombre(float(m.group(3)), 0)), "alerte")
-    m = re.match(r"^Reading (c=\S+) revs=(\d+)", s)
+    m = re.match(r"^Reading (c=\S+) revs=([\d.]+)", s)
     if m:
-        return (_f('Lecture de {0}, {1} rotation(s) par piste.', _spec_fr(m.group(1)), m.group(2)), "info")
+        tours = langue.nombre(float(m.group(2)), 1) if "." in m.group(2) else m.group(2)
+        return (_f('Lecture de {0}, {1} rotation(s) par piste.', _spec_fr(m.group(1)), tours), "info")
     m = re.match(r"^Writing (c=\S+)", s)
     if m:
         return (_f('Écriture de {0}.', _spec_fr(m.group(1))), "info")
