@@ -250,8 +250,8 @@ vérifier que le fichier téléchargé est intact :
 - **Écritures de flux signalées « non vérifiées »** : une image `.scp` ou `.hfe` ne peut pas être
   relue pour contrôle ; GreasED le dit clairement au lieu d'afficher « succès », et explique comment
   vérifier le résultat.
-- **Dupliquer une disquette** *(nouveau)* : depuis l'accueil, GreasED lit l'original (avec le format
-  choisi sur la page *Lire*), vous demande d'insérer la disquette de destination, vérifie qu'elle tourne
+- **Dupliquer une disquette** *(nouveau)* : depuis l'accueil, insérez l'original et cliquez sur
+  « Commencer » : GreasED trouve le format tout seul (vous le confirmez), lit l'original, vous demande d'insérer la disquette de destination, vérifie qu'elle tourne
   et qu'elle n'est pas protégée, l'écrit avec vérification, puis **relit la copie et la compare à
   l'original piste par piste**. Compte rendu vert / orange / rouge ; les fichiers intermédiaires sont
   supprimés à la fin. Un seul lecteur suffit : on change de disquette entre les deux étapes.

@@ -1884,6 +1884,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         import tempfile
         if not self._gw_pret():
             return
+        self._suite_examen = getattr(self, "_suite_examen_prochaine", None)
+        self._suite_examen_prochaine = None
         dossier = tempfile.mkdtemp(prefix="greased-examen-")
         scp = os.path.join(dossier, "examen.scp")
         pas = self.l_pas.get() if self.l_pas.get() in ("1", "2") else "1"
@@ -2022,8 +2024,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 self.journaliser(_("Examen : secteurs manquants dès les premières pistes (disquette abîmée ou "
                                    "protégée) ; mode archivage conseillé."), "alerte")
             lignes += estimation
+            suite = getattr(self, "_suite_examen", None)      # examen lancé par « Dupliquer une disquette »
+            self._suite_examen = None
             choix = Dialogue(self.racine, _("Format probable de la disquette"), "\n".join(lignes),
-                             boutons=((_("Fermer"), False), (_("Utiliser ce format pour la lecture"), True))).resultat
+                             boutons=((_("Annuler la copie") if suite else _("Fermer"), False),
+                                      (_("Utiliser ce format et continuer la copie") if suite else
+                                       _("Utiliser ce format pour la lecture"), True))).resultat
+            if choix and suite:
+                self.racine.after(200, suite)
             if choix:
                 self.l_profil_cb.set(profil)
                 self._maj_profil_lecture(True)

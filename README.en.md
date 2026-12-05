@@ -209,8 +209,8 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 ### ✍️ Write and convert
 
 - **Write a disk**, **Convert an image** (e.g. `.scp` → `.img` / `.adf` / `.hfe`).
-- **Duplicate a disk** *(new)*: from the home screen, GreasED reads the original (with the format
-  chosen on the *Read* page), asks you to insert the destination disk, checks that it spins and is not
+- **Duplicate a disk** *(new)*: from the home screen, insert the original and click “Start”: GreasED
+  finds the format by itself (you confirm it), reads the original, asks you to insert the destination disk, checks that it spins and is not
   write-protected, writes it with verification, then **reads the copy back and compares it with the
   original track by track**. Green / orange / red report; temporary files are deleted at the end. One
   drive is enough: you swap disks between the two steps.

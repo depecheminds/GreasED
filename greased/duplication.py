@@ -18,7 +18,7 @@ import os
 import shutil
 import tempfile
 
-from . import analyse, bilan_lecteur, commandes, formats, geometrie
+from . import analyse, bilan_lecteur, commandes, formats, geometrie, machines
 from .langue import _, _f, date_lisible
 
 OK, ALERTE, ERREUR, NON_TESTE, INFO = (bilan_lecteur.OK, bilan_lecteur.ALERTE, bilan_lecteur.ERREUR,
@@ -116,33 +116,45 @@ def synthese(points):
 class DuplicationMixin:
     """Méthodes ajoutées à l'application (voir interface.Application)."""
 
-    def dupliquer_disquette(self):
-        from .interface import info, question
+    def dupliquer_disquette(self, original_en_place=False):
+        """Copie guidée : l'utilisateur n'a qu'à insérer l'original, puis la destination quand on la demande.
+        Par défaut, le format est trouvé automatiquement (« Examiner la disquette »), puis la copie enchaîne."""
+        from .interface import Dialogue
         if not self._gw_pret():
             return
-        nom = self.l_profil_cb.get()
-        ext = self._ext_lecture()
-        if not nom or formats.categorie(ext) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
-            self._choisir_page(0)
-            return info(self.racine, _("Dupliquer une disquette"),
-                        _("Pour dupliquer, GreasED doit savoir quel format lire et pouvoir vérifier la copie :\n\n"
-                          "  1. page « Lire une disquette », choisissez l'ordinateur et le format (ou cliquez sur "
-                          "« Examiner la disquette ») ;\n"
-                          "  2. dans « Type d'image », choisissez une image de secteurs (.adf, .st, .img…).\n\n"
-                          "Puis relancez « Dupliquer une disquette ». Les disquettes protégées contre la copie "
-                          "ne peuvent pas être dupliquées ainsi : archivez-les plutôt en flux (.scp)."))
         lecteur = self.l_drive.get()
-        fmt = self.l_profil_cb.cb_format.get()
-        if not question(self.racine, _("Dupliquer une disquette"),
-                        _f("Copie d'une disquette sur une autre, dans le lecteur {0}, format « {1} ».\n\n"
-                           "  1. lecture de l'original (il n'est pas modifié ; par prudence, protégez-le) ;\n"
-                           "  2. contrôle de la disquette de destination ;\n"
-                           "  3. écriture, vérifiée piste par piste par Greaseweazle ;\n"
-                           "  4. relecture de la copie et comparaison avec l'original.\n\n"
-                           "⚠ Tout le contenu de la disquette de destination sera remplacé.\n\n"
-                           "Insérez maintenant la disquette ORIGINALE.", lecteur, fmt),
-                        oui=_("Lire l'original")):
-            return
+        nom = self.l_profil_cb.get()
+        if not original_en_place:
+            texte = _f("GreasED va copier une disquette sur une autre, avec le lecteur {0}. Tout s'enchaîne :\n\n"
+                       "  1. il trouve le format de l'original (rien n'est écrit) et vous le montre ;\n"
+                       "  2. il lit l'original ;\n"
+                       "  3. il vous demande d'insérer la disquette de destination, vérifie qu'elle n'est "
+                       "pas protégée, puis l'écrit en contrôlant chaque piste ;\n"
+                       "  4. il relit la copie et la compare avec l'original.\n\n"
+                       "Vous n'avez qu'à changer de disquette quand il vous le demande.\n\n"
+                       "⚠ Tout le contenu de la disquette de destination sera remplacé.\n\n"
+                       "Insérez maintenant la disquette ORIGINALE (par prudence, protégez-la en écriture), "
+                       "puis cliquez sur « Commencer ».", lecteur)
+            boutons = [(_("Annuler"), None)]
+            if nom:
+                texte += "\n\n" + _f("Vous connaissez déjà le format ? Celui choisi sur la page Lire est « {0} » : "
+                                     "« Garder ce format » saute la recherche.", self.l_profil_cb.cb_format.get())
+                boutons.append((_("Garder ce format"), "garder"))
+            boutons.append((_("Commencer"), "examen"))
+            choix = Dialogue(self.racine, _("Dupliquer une disquette"), texte, boutons=tuple(boutons)).resultat
+            if choix == "examen":
+                self._suite_examen_prochaine = lambda: self.dupliquer_disquette(original_en_place=True)
+                self.examiner_disquette()
+                return
+            if choix != "garder":
+                return
+        # le fichier intermédiaire doit être une image de secteurs (pour vérifier et comparer la copie) ;
+        # il est interne à la duplication : le « Type d'image » de la page Lire n'a pas à être changé.
+        ext = self._ext_lecture()
+        if formats.categorie(ext) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
+            ext = machines.extension_conseillee(nom)
+            if formats.categorie(ext) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
+                ext = ".img"
         dossier = tempfile.mkdtemp(prefix="greased-copie-")
         self._dup = {"lecteur": lecteur, "profil": nom, "ext": ext, "dossier": dossier, "points": [],
                      "original": os.path.join(dossier, "original" + ext),

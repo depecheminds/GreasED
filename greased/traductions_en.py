@@ -3317,18 +3317,12 @@ EN = {
         'The copy read back is identical to the original, track by track.',
     "La copie relue est identique à l'original.":
         'The copy read back is identical to the original.',
-    "Pour dupliquer, GreasED doit savoir quel format lire et pouvoir vérifier la copie :\n\n  1. page « Lire une disquette », choisissez l'ordinateur et le format (ou cliquez sur « Examiner la disquette ») ;\n  2. dans « Type d'image », choisissez une image de secteurs (.adf, .st, .img…).\n\nPuis relancez « Dupliquer une disquette ». Les disquettes protégées contre la copie ne peuvent pas être dupliquées ainsi : archivez-les plutôt en flux (.scp).":
-        'To duplicate, GreasED needs to know which format to read and be able to verify the copy:\n\n  1. on the “Read a disk” page, choose the computer and the format (or click “Examine the disk”);\n  2. in “Image type”, choose a sector image (.adf, .st, .img…).\n\nThen run “Duplicate a disk” again. Copy-protected disks cannot be duplicated this way: archive them as flux (.scp) instead.',
-    "Copie d'une disquette sur une autre, dans le lecteur {0}, format « {1} ».\n\n  1. lecture de l'original (il n'est pas modifié ; par prudence, protégez-le) ;\n  2. contrôle de la disquette de destination ;\n  3. écriture, vérifiée piste par piste par Greaseweazle ;\n  4. relecture de la copie et comparaison avec l'original.\n\n⚠ Tout le contenu de la disquette de destination sera remplacé.\n\nInsérez maintenant la disquette ORIGINALE.":
-        'Copying one disk onto another, in drive {0}, format “{1}”.\n\n  1. reading the original (it is not modified; to be safe, write-protect it);\n  2. checking the destination disk;\n  3. writing, verified track by track by Greaseweazle;\n  4. reading the copy back and comparing it with the original.\n\n⚠ The whole content of the destination disk will be replaced.\n\nInsert the ORIGINAL disk now.',
     'Duplication interrompue.':
         'Duplication interrupted.',
     'Duplication : ':
         'Duplication: ',
     'Lecteur {0} — copie du {1}':
         'Drive {0} — copy of {1}',
-    "Lire l'original":
-        'Read the original',
     "L'original n'a pas pu être lu : voir le journal.":
         'The original could not be read: see the log.',
     'Écrire la copie':
@@ -3433,4 +3427,14 @@ EN = {
         'The colours of a floppy disk: charcoal shell, cream label, orange shutter.',
     "Voir l'accueil":
         'Go to the home screen',
+    'Utiliser ce format et continuer la copie':
+        'Use this format and continue the copy',
+    "GreasED va copier une disquette sur une autre, avec le lecteur {0}. Tout s'enchaîne :\n\n  1. il trouve le format de l'original (rien n'est écrit) et vous le montre ;\n  2. il lit l'original ;\n  3. il vous demande d'insérer la disquette de destination, vérifie qu'elle n'est pas protégée, puis l'écrit en contrôlant chaque piste ;\n  4. il relit la copie et la compare avec l'original.\n\nVous n'avez qu'à changer de disquette quand il vous le demande.\n\n⚠ Tout le contenu de la disquette de destination sera remplacé.\n\nInsérez maintenant la disquette ORIGINALE (par prudence, protégez-la en écriture), puis cliquez sur « Commencer ».":
+        'GreasED will copy one disk onto another, using drive {0}. Everything follows on:\n\n  1. it finds the format of the original (nothing is written) and shows it to you;\n  2. it reads the original;\n  3. it asks you to insert the destination disk, checks that it is not write-protected, then writes it, checking every track;\n  4. it reads the copy back and compares it with the original.\n\nYou only need to swap disks when asked.\n\n⚠ The whole content of the destination disk will be replaced.\n\nInsert the ORIGINAL disk now (to be safe, write-protect it), then click “Start”.',
+    'Vous connaissez déjà le format ? Celui choisi sur la page Lire est « {0} » : « Garder ce format » saute la recherche.':
+        'Already know the format? The one chosen on the Read page is “{0}”: “Keep this format” skips the search.',
+    'Garder ce format':
+        'Keep this format',
+    'Annuler la copie':
+        'Cancel the copy',
 }
