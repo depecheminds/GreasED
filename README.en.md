@@ -327,7 +327,7 @@ python -m unittest discover -s tests
 
 ## Safety
 
-- No writing, erasing or update without a tick box and then a confirmation.
+- No writing, erasing or update without explicit confirmation: a summary, with a mandatory tick box.
 - Parameters are validated; paths containing `::` (gw file options) are refused.
 - The exact command is shown before running and kept in the log.
 

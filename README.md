@@ -396,7 +396,7 @@ version, le zip est seulement disponible comme artefact dans l'onglet Actions.
 
 ## Sécurité des opérations
 
-- Aucune écriture, aucun effacement ni aucune mise à jour sans case à cocher puis confirmation.
+- Aucune écriture, aucun effacement ni aucune mise à jour sans confirmation explicite : un récapitulatif, avec une case à cocher obligatoire.
 - Les paramètres sont validés ; les chemins contenant `::` (options de fichier de gw) sont refusés.
 - La commande exacte est affichée avant exécution et conservée dans le journal.
 
