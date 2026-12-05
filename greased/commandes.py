@@ -230,7 +230,12 @@ def ecrire(prefixe, fichier, drive, profil="", cylindres="", faces="", pas=None,
     ext = formats.extension(chemin)
     args = list(prefixe) + ["write"] + _device(device) + ["--drive", _drive(drive)]
     args += _profil(profil, obligatoire=formats.profil_requis_ecriture(ext))
-    args += _pistes(cylindres, faces, pas, profil)
+    if profil:
+        args += _pistes(cylindres, faces, pas, profil)
+    else:
+        # Sans profil, la géométrie vient de l'image elle-même (.dmk, .hfe, .imd)
+        spec = specification_pistes(cylindres, faces, pas, formats.cylindres_image(chemin))
+        args += ["--tracks", spec] if spec else []
     if no_verify:
         args.append("--no-verify")
     n = _entier(retries, _("Nouvelles tentatives"), 0, 30)

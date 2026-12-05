@@ -2947,20 +2947,12 @@ EN = {
         'Disk no. {0} written, without verification (flux image).',
     '{0} : terminé, mais non vérifié.':
         '{0}: finished, but not verified.',
-    '⚠ Écriture terminée sans vérification possible (image de flux).':
-        '⚠ Writing finished without verification (flux image).',
     '{0} — non vérifié':
         '{0} — not verified',
-    "L'écriture s'est terminée sans erreur, mais elle n'a pas pu être vérifiée : avec une image de flux, Greaseweazle ne relit pas ce qu'il écrit.":
-        'Writing finished without error, but it could not be verified: with a flux image, Greaseweazle does not read back what it writes.',
     'La face du haut donne beaucoup moins de signal que celle du bas ({0} % en moyenne). Disquette simple face, ou tête du haut sale ou abîmée : comparez avec une disquette connue (outil « Disquette ou lecteur ? »).':
         'The top side gives much less signal than the bottom side ({0} % on average). Single-sided disk, or a dirty or damaged top head: compare with a known disk (“Disk or drive?” tool).',
-    'Écriture non vérifiée (image de flux)':
-        'Write not verified (flux image)',
     "Aucune piste n'a pu être vérifiée : avec une image de flux (.scp, .hfe…), Greaseweazle écrit sans pouvoir relire pour contrôler.":
         'No track could be verified: with a flux image (.scp, .hfe…), Greaseweazle writes without being able to read back to check.',
-    "Une image de flux (.scp, .hfe, .raw…) contient le signal brut, pas des secteurs : Greaseweazle l'écrit mais ne peut pas la relire pour comparer. Une écriture ratée passe alors sans message.":
-        'A flux image (.scp, .hfe, .raw…) holds the raw signal, not sectors: Greaseweazle writes it but cannot read it back to compare. A failed write then goes through without any message.',
     "Si la disquette n'a pas changé du tout : mauvais lecteur sélectionné (le signal part vers une autre adresse), onglet de protection, ou, selon la carte, cavalier d'autorisation d'écriture.":
         'If the disk did not change at all: wrong drive selected (the signal goes to another address), write-protect tab, or, depending on the board, the write-enable jumper.',
     'Quand elle existe, préférez une image de secteurs (.adf, .img, .st…) : chaque piste est alors vérifiée.':
@@ -3531,8 +3523,6 @@ EN = {
         'Telcon Zorba (CP/M portable, Z80)',
     'Lecteur 40 ou 80 pistes ?':
         '40-track or 80-track drive?',
-    'Ce format n\'a que {0} pistes. Pour le lire correctement, GreasED doit savoir quel type de lecteur est branché en {1} :\n\n• 80 pistes : lecteur 5¼" 1,2 Mo (haute densité) ou 720 Ko, et tous les lecteurs 3½". C\'est le cas le plus courant sur un PC. GreasED fera sauter une piste sur deux à la tête (pas de tête 2).\n• 40 pistes : lecteur 5¼" 360 Ko (double densité, souvent marqué « 360K » ou venant d\'un vieux PC ou d\'un Apple II).\n\nDans le doute, « Examiner la disquette » le trouve tout seul. Votre réponse est mémorisée pour ce lecteur.':
-        'This format has only {0} tracks. To read it correctly, GreasED needs to know what kind of drive is connected as {1}:\n\n• 80 tracks: 5¼" 1.2 MB (high density) or 720 KB drive, and all 3½" drives. This is the most common case on a PC. GreasED will make the head skip every other track (head step 2).\n• 40 tracks: 5¼" 360 KB drive (double density, often marked “360K” or taken from an old PC or an Apple II).\n\nIf in doubt, “Examine the disk” finds out by itself. Your answer is remembered for this drive.',
     'Je ne sais pas — examiner':
         "I don't know — examine",
     '40 pistes':
@@ -3551,4 +3541,14 @@ EN = {
         'Format missing from Greaseweazle, supplied with GreasED: 10 sectors of 512 bytes per side, numbered 1 to 10 on side 0 and 11 to 20 on side 1. Worked out from the boot disk of a Zorba GC-200 restored by Jim Farley III (Miami club) — thanks to him. Decoding verified on his real boot disk, read on his hardware (800 sectors out of 800). Not yet verified: reading with GreasED, and writing — the .scp archive is ticked by default. With an 80-track drive, the disk is read with double stepping (head step 2).',
     "⚠ Un fichier « {0} » existe déjà dans ce dossier : celui-ci s'appellera « {1} ». Si c'est une autre disquette, annulez et changez le nom à l'étape 3.":
         '⚠ A file “{0}” already exists in this folder: this one will be called “{1}”. If this is a different disk, cancel and change the name in step 3.',
+    'Écriture non vérifiée (image de flux ou de pistes)':
+        'Write not verified (flux or track image)',
+    "Une image de flux (.scp, .raw…) ou de pistes (.hfe, .dmk…) décrit les pistes telles quelles, pas des secteurs : Greaseweazle l'écrit mais ne peut pas la relire pour comparer. Une écriture ratée passe alors sans message.":
+        'A flux image (.scp, .raw…) or track image (.hfe, .dmk…) describes the tracks as they are, not sectors: Greaseweazle writes it but cannot read it back to compare. A failed write then goes unnoticed.',
+    "L'écriture s'est terminée sans erreur, mais elle n'a pas pu être vérifiée : avec une image de flux ou de pistes, Greaseweazle ne relit pas ce qu'il écrit.":
+        'The write finished without error, but could not be verified: with a flux or track image, Greaseweazle does not read back what it writes.',
+    '⚠ Écriture terminée sans vérification possible (image de flux ou de pistes).':
+        '⚠ Write finished; verification not possible (flux or track image).',
+    'Ce format n\'a que {0} pistes. Pour le lire ou l\'écrire correctement, GreasED doit savoir quel type de lecteur est branché en {1} :\n\n• 80 pistes : lecteur 5¼" 1,2 Mo (haute densité) ou 720 Ko, et tous les lecteurs 3½". C\'est le cas le plus courant sur un PC. GreasED fera sauter une piste sur deux à la tête (pas de tête 2).\n• 40 pistes : lecteur 5¼" 360 Ko (double densité, souvent marqué « 360K » ou venant d\'un vieux PC ou d\'un Apple II).\n\nDans le doute, « Examiner la disquette » le trouve tout seul. Votre réponse est mémorisée pour ce lecteur.':
+        'This format has only {0} tracks. To read or write it correctly, GreasED needs to know what kind of drive is connected as {1}:\n\n• 80 tracks: 5¼" 1.2 MB (high density) or 720 KB drive, and all 3½" drives. This is the most common case on a PC. GreasED will make the head skip every other track (head step 2).\n• 40 tracks: 5¼" 360 KB drive (double density, often marked “360K” or taken from an old PC or an Apple II).\n\nIf in doubt, “Examine the disk” finds out by itself. Your answer is remembered for this drive.',
 }

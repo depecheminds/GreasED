@@ -794,10 +794,11 @@ DEPANNAGE = [
     },
     {
         "motifs": [r"Reason: Verify unavailable"],
-        "titre": _("Écriture non vérifiée (image de flux)"),
+        "titre": _("Écriture non vérifiée (image de flux ou de pistes)"),
         "causes": [
-            _("Une image de flux (.scp, .hfe, .raw…) contient le signal brut, pas des secteurs : Greaseweazle "
-              "l'écrit mais ne peut pas la relire pour comparer. Une écriture ratée passe alors sans message."),
+            _("Une image de flux (.scp, .raw…) ou de pistes (.hfe, .dmk…) décrit les pistes telles quelles, pas "
+              "des secteurs : Greaseweazle l'écrit mais ne peut pas la relire pour comparer. Une écriture ratée "
+              "passe alors sans message."),
             _("Si la disquette n'a pas changé du tout : mauvais lecteur sélectionné (le signal part vers une "
               "autre adresse), onglet de protection, ou, selon la carte, cavalier d'autorisation d'écriture."),
         ],

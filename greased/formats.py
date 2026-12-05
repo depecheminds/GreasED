@@ -248,3 +248,43 @@ def disquette_auto(profil):
     if geo[0] == 77:
         morceaux.append(_("format typique des disquettes 8\""))
     return ", ".join(morceaux)
+
+
+def cylindres_image(chemin):
+    """Nombre de cylindres d'une image qui porte sa propre géométrie (.dmk, .hfe, .imd), lu dans
+    l'en-tête du fichier ; None si inconnu. Sert à régler seul le pas de tête quand on écrit,
+    sans profil, une image 40 pistes avec un lecteur 80 pistes."""
+    ext = extension(chemin)
+    try:
+        with open(chemin, "rb") as f:
+            if ext == ".dmk":
+                tete = f.read(16)
+                return tete[1] if len(tete) == 16 and 0 < tete[1] <= 99 else None
+            if ext == ".hfe":
+                tete = f.read(12)
+                if tete[:8] in (b"HXCPICFE", b"HXCHFEV3") and 0 < tete[9] <= 99:
+                    return tete[9]
+                return None
+            if ext == ".imd":
+                d = f.read()
+                i = d.find(b"\x1a")
+                if not d.startswith(b"IMD") or i < 0:
+                    return None
+                i += 1
+                plus_haut = -1
+                while i + 5 <= len(d):
+                    _mode, cyl, tete_, nsec, taille = d[i:i + 5]
+                    i += 5
+                    if taille > 6:
+                        return None
+                    i += nsec + (nsec if tete_ & 0x80 else 0) + (nsec if tete_ & 0x40 else 0)
+                    for _k in range(nsec):
+                        t = d[i]
+                        i += 1
+                        if t:
+                            i += (128 << taille) if t % 2 else 1
+                    plus_haut = max(plus_haut, cyl)
+                return plus_haut + 1 if plus_haut >= 0 else None
+    except (OSError, IndexError):
+        return None
+    return None

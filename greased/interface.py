@@ -1711,18 +1711,18 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if hasattr(self, "c_profil_cb"):
             self._maj_conversion()
 
-    def _pas_pour_format_40_pistes(self, code, profil, pas_var, cyl_var):
+    def _pas_pour_format_40_pistes(self, code, profil, pas_var, cyl_var, image=None):
         """Format de 40 pistes ou moins (Apple II, PC 360 Ko, Zorba…) : dans un lecteur 80 pistes, il faut un pas
         de tête de 2. GreasED ne peut pas deviner le type du lecteur : il le demande une fois, s'en souvient pour ce
         lecteur, puis règle le pas de tête tout seul. Renvoie False si l'utilisateur annule ou veut examiner."""
-        cyls = commandes._cyl_profil(profil) if profil else None
+        cyls = commandes._cyl_profil(profil) if profil else (formats.cylindres_image(image) if image else None)
         if not cyls or cyls > 42 or (cyl_var.get() or "").strip() or (pas_var.get() or "").strip() not in ("", "1"):
             return True
         types = self.config.setdefault("pistes_lecteur", {})
         choix = types.get(code)
         if choix not in ("40", "80"):
             choix = Dialogue(self.racine, _("Lecteur 40 ou 80 pistes ?"), _f(
-                "Ce format n'a que {0} pistes. Pour le lire correctement, GreasED doit savoir quel type de lecteur "
+                "Ce format n'a que {0} pistes. Pour le lire ou l'écrire correctement, GreasED doit savoir quel type de lecteur "
                 "est branché en {1} :\n\n"
                 "• 80 pistes : lecteur 5¼\" 1,2 Mo (haute densité) ou 720 Ko, et tous les lecteurs 3½\". C'est le cas "
                 "le plus courant sur un PC. GreasED fera sauter une piste sur deux à la tête (pas de tête 2).\n"
@@ -2801,7 +2801,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 return info(self.racine, _("Série terminée"), _("Cette série est terminée. Choisissez une "
                             "nouvelle série ou une image."))
             self.e_fichier.set(self.serie.courant())
-        if not self._pas_pour_format_40_pistes(self.e_drive.get(), nom, self.e_pas, self.e_cyl):
+        if not self._pas_pour_format_40_pistes(self.e_drive.get(), nom, self.e_pas, self.e_cyl,
+                                               image=self.e_fichier.get().strip()):
             return
         try:
             args = self._commande_ecriture(nom)
@@ -5132,16 +5133,16 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 if choix == "schema":
                     schemas.fenetre_schema(self.racine, lecteur_actif=self._action_lecteur(ex.args) if ex else None)
         elif ex and self._action(ex.args) == "write" and re.search(r"Reason: Verify unavailable", sortie):
-            # écriture d'une image de flux : terminée, mais rien ne garantit que la disquette a changé
+            # écriture d'une image de flux ou de pistes : terminée, mais rien ne garantit que la disquette a changé
             self.barre["value"] = 1000
             self.var_statut.set(_f('{0} : terminé, mais non vérifié.', self._titre))
-            self.journaliser(_("⚠ Écriture terminée sans vérification possible (image de flux)."), "alerte")
+            self.journaliser(_("⚠ Écriture terminée sans vérification possible (image de flux ou de pistes)."), "alerte")
             fiches = analyse.diagnostiquer(sortie)
             self._afficher_depannage(fiches)
             if not getattr(self, "_silencieux", False) and not getattr(self, "_serie_active", False):
                 Dialogue(self.racine, _f('{0} — non vérifié', self._titre),
                          _("L'écriture s'est terminée sans erreur, mais elle n'a pas pu être vérifiée : avec "
-                           "une image de flux, Greaseweazle ne relit pas ce qu'il écrit.") + "\n\n"
+                           "une image de flux ou de pistes, Greaseweazle ne relit pas ce qu'il écrit.") + "\n\n"
                          + "\n\n".join(analyse.texte_fiche(f) for f in fiches), hauteur=16)
         elif analyse.secteurs_illisibles(sortie):
             manquants, total = analyse.secteurs_illisibles(sortie)

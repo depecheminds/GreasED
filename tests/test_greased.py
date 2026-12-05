@@ -799,5 +799,38 @@ class TestTraduction(unittest.TestCase):
             marques = lambda t: sorted(re.findall(r"\{(\d+)", t))
             self.assertEqual(marques(fr), marques(en), fr)
 
+
+class TestCylindresImage(unittest.TestCase):
+    """Géométrie lue dans l'en-tête des images écrites sans profil (pas de tête automatique)."""
+
+    def _fichier(self, nom, contenu):
+        import tempfile
+        d = tempfile.mkdtemp()
+        chemin = os.path.join(d, nom)
+        with open(chemin, "wb") as f:
+            f.write(contenu)
+        return chemin
+
+    def test_dmk(self):
+        self.assertEqual(formats.cylindres_image(self._fichier("a.dmk", bytes([0, 40, 0x80, 0x19, 0x10]) + bytes(11))), 40)
+
+    def test_hfe(self):
+        self.assertEqual(formats.cylindres_image(self._fichier("a.hfe", b"HXCPICFE" + bytes([0, 35, 1, 0]))), 35)
+
+    def test_imd(self):
+        piste = lambda c: bytes([5, c, 0, 2, 1]) + bytes([1, 2]) + bytes([2, 0xE5]) + bytes([1]) + bytes(256)
+        d = b"IMD 1.18: test\x1a" + b"".join(piste(c) for c in range(40))
+        self.assertEqual(formats.cylindres_image(self._fichier("a.imd", d)), 40)
+
+    def test_inconnu(self):
+        self.assertIsNone(formats.cylindres_image(self._fichier("a.dmk", b"x")))
+        self.assertIsNone(formats.cylindres_image(self._fichier("a.adf", bytes(100))))
+
+    def test_ecriture_dmk_double_pas(self):
+        f = self._fichier("a.dmk", bytes([0, 40, 0x80, 0x19, 0x10]) + bytes(11))
+        args = commandes.ecrire(["gw"], f, "B", "", "", "", "2")
+        self.assertIn("c=0-39:step=2", args)
+
+
 if __name__ == "__main__":
     unittest.main()
