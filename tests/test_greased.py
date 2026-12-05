@@ -735,6 +735,12 @@ class TestNouveautes(unittest.TestCase):
 
 
 class TestFormatsCommunaute(unittest.TestCase):
+    def test_double_pas_limite_au_format(self):
+        from greased import commandes
+        a = commandes.lire(["gw"], os.path.join(tempfile.gettempdir(), "x.scp"), "B", "apple2.appledos.140", pas="2")
+        self.assertIn("c=0-34:step=2", a)
+        a = commandes.lire(["gw"], os.path.join(tempfile.gettempdir(), "x.scp"), "B", "", pas="2")
+        self.assertIn("c=0-40:step=2", a)
     def test_zorba(self):
         from greased import commandes, profils_perso, machines
         p = "communaute:telcon.zorba"

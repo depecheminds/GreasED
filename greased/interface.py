@@ -1785,8 +1785,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             if scp and not self._dernier_echec:
                 try:
                     faces_conv = "0" if self.l_faces.get() == "hswap" else self.l_faces.get()  # déjà inversée dans le .scp
-                    conv = commandes.convertir(self.prefixe, scp, image, nom, self.l_cyl.get(),
-                                               faces_conv, self.l_pas.get())
+                    # Pas de « step » ici : avec un pas de tête de 2, l'archive .scp range déjà les pistes à leur
+                    # numéro logique (piste 1 = piste physique 2). Le redonner à gw convert lui ferait lire une piste
+                    # sur deux de l'archive (constaté le 5/12/2026 : 560/560 à la lecture, 16/288 dans le .do).
+                    conv = commandes.convertir(self.prefixe, scp, image, nom, self.l_cyl.get(), faces_conv, None)
                 except commandes.ErreurParametre as err:
                     self.journaliser(_f('Image {0} non créée : {1}', ext, err), "erreur")
                     return self._fin_lecture(contexte)

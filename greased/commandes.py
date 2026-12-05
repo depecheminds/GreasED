@@ -123,8 +123,9 @@ def _plage(valeur, nom, maxi):
 PISTES_PHYSIQUES_MAX = 81     # dernière piste physique sûre d'un lecteur 80 pistes (gw lit 0-81 par défaut)
 
 
-def specification_pistes(cylindres="", faces="", pas=None):
-    """Construit une spécification TSPEC, par ex. « c=0-79:h=0-1:step=2 »."""
+def specification_pistes(cylindres="", faces="", pas=None, cyl_profil=None):
+    """Construit une spécification TSPEC, par ex. « c=0-79:h=0-1:step=2 ».
+    cyl_profil : nombre de cylindres du format choisi, s'il est connu (limite la lecture en double pas)."""
     parts = []
     c = _plage(cylindres, _("Cylindres"), 254)
     if c:
@@ -141,7 +142,10 @@ def specification_pistes(cylindres="", faces="", pas=None):
         # (constaté sur du vrai matériel le 5/12/2026). Un lecteur 80 pistes en a 80 à 83.
         dernier = PISTES_PHYSIQUES_MAX // p
         if not c:
-            parts.insert(0, f"c=0-{dernier}")
+            # Format connu (ex. Apple II, 35 pistes) : on s'arrête à ses pistes, sinon gw lit des pistes
+            # vides au-delà et les signale « hors du format » (avertissements inutiles, constaté le 5/12/2026).
+            fin = min(dernier, cyl_profil - 1) if cyl_profil else dernier
+            parts.insert(0, f"c=0-{fin}")
         else:
             plus_haut = max(int(b) for m in c.split(",") for b in m.split("-"))
             if plus_haut > dernier:
@@ -152,8 +156,14 @@ def specification_pistes(cylindres="", faces="", pas=None):
     return ":".join(parts) or None
 
 
-def _pistes(cylindres, faces, pas):
-    spec = specification_pistes(cylindres, faces, pas)
+def _cyl_profil(profil):
+    from . import geometrie
+    g = geometrie.GEOMETRIE_V123.get(profil or "")
+    return g[0] if g else None
+
+
+def _pistes(cylindres, faces, pas, profil=None):
+    spec = specification_pistes(cylindres, faces, pas, _cyl_profil(profil))
     return ["--tracks", spec] if spec else []
 
 
@@ -194,7 +204,7 @@ def lire(prefixe, fichier, drive, profil="", revs=None, retries=None,
     n = _entier(seek_retries, _("Repositionnements de tête"), 0, 30)
     if n is not None:
         args += ["--seek-retries", str(n)]
-    args += _pistes(cylindres, faces, pas)
+    args += _pistes(cylindres, faces, pas, profil)
     if raw:
         if formats.categorie(ext) != formats.FLUX:
             raise ErreurParametre(_("L'option --raw n'a de sens qu'avec une archive flux (.scp, .raw)."))
@@ -216,7 +226,7 @@ def ecrire(prefixe, fichier, drive, profil="", cylindres="", faces="", pas=None,
     ext = formats.extension(chemin)
     args = list(prefixe) + ["write"] + _device(device) + ["--drive", _drive(drive)]
     args += _profil(profil, obligatoire=formats.profil_requis_ecriture(ext))
-    args += _pistes(cylindres, faces, pas)
+    args += _pistes(cylindres, faces, pas, profil)
     if no_verify:
         args.append("--no-verify")
     n = _entier(retries, _("Nouvelles tentatives"), 0, 30)
