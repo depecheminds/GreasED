@@ -139,6 +139,13 @@ def extension(nom_fichier: str) -> str:
     return os.path.splitext(nom_fichier)[1].lower()
 
 
+def sans_extension(nom: str, ext_attendue: str = "") -> str:
+    """Retire d'un nom tapé par l'utilisateur les extensions d'image connues (« jeu.scp » → « jeu »)."""
+    while extension(nom) in EXTENSIONS or (ext_attendue and extension(nom) == ext_attendue):
+        nom = nom[: -len(extension(nom))]
+    return nom
+
+
 def categorie(ext: str):
     info = EXTENSIONS.get(ext.lower())
     return info[0] if info else None

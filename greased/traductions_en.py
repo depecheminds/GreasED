@@ -3551,4 +3551,16 @@ EN = {
         '⚠ Write finished; verification not possible (flux or track image).',
     'Ce format n\'a que {0} pistes. Pour le lire ou l\'écrire correctement, GreasED doit savoir quel type de lecteur est branché en {1} :\n\n• 80 pistes : lecteur 5¼" 1,2 Mo (haute densité) ou 720 Ko, et tous les lecteurs 3½". C\'est le cas le plus courant sur un PC. GreasED fera sauter une piste sur deux à la tête (pas de tête 2).\n• 40 pistes : lecteur 5¼" 360 Ko (double densité, souvent marqué « 360K » ou venant d\'un vieux PC ou d\'un Apple II).\n\nDans le doute, « Examiner la disquette » le trouve tout seul. Votre réponse est mémorisée pour ce lecteur.':
         'This format has only {0} tracks. To read or write it correctly, GreasED needs to know what kind of drive is connected as {1}:\n\n• 80 tracks: 5¼" 1.2 MB (high density) or 720 KB drive, and all 3½" drives. This is the most common case on a PC. GreasED will make the head skip every other track (head step 2).\n• 40 tracks: 5¼" 360 KB drive (double density, often marked “360K” or taken from an old PC or an Apple II).\n\nIf in doubt, “Examine the disk” finds out by itself. Your answer is remembered for this drive.',
+    'Disquettes 40 pistes dans un lecteur 80 pistes':
+        '40-track disks in an 80-track drive',
+    'Apple II, Commodore, PC 360 Ko, TRS-80… : GreasED demande une fois le type de lecteur et règle seul le pas de tête, en lecture comme en écriture.':
+        'Apple II, Commodore, PC 360 KB, TRS-80…: GreasED asks once what kind of drive you have and sets the head step by itself, for reading and writing.',
+    'Vraies archives flux':
+        'True flux archives',
+    'Le mode archivage enregistre désormais le signal réellement lu, protections et secteurs douteux compris. Les archives faites avec un format choisi par une version précédente ne contenaient que les secteurs décodés : relisez ces disquettes.':
+        'Archive mode now records the signal actually read, including copy protection and doubtful sectors. Archives made with a chosen format by an earlier version held only the decoded sectors: re-read those disks.',
+    'Testé sur du vrai matériel':
+        'Tested on real hardware',
+    'Apple II DOS 3.3 validé de bout en bout : lecture, image .do, démarrage dans un émulateur.':
+        'Apple II DOS 3.3 validated end to end: reading, .do image, booting in an emulator.',
 }

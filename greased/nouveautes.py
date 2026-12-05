@@ -23,6 +23,15 @@ def liste(version):
              _("Écrire ou convertir directement depuis l'archive, sans décompresser.")),
             ("•", _("Nouveau look"),
              _("Les couleurs d'une disquette : coque anthracite, étiquette crème, volet orange.")),
+            ("•", _("Disquettes 40 pistes dans un lecteur 80 pistes"),
+             _("Apple II, Commodore, PC 360 Ko, TRS-80… : GreasED demande une fois le type de lecteur et règle "
+               "seul le pas de tête, en lecture comme en écriture.")),
+            ("•", _("Vraies archives flux"),
+             _("Le mode archivage enregistre désormais le signal réellement lu, protections et secteurs douteux "
+               "compris. Les archives faites avec un format choisi par une version précédente "
+               "ne contenaient que les secteurs décodés : relisez ces disquettes.")),
+            ("•", _("Testé sur du vrai matériel"),
+             _("Apple II DOS 3.3 validé de bout en bout : lecture, image .do, démarrage dans un émulateur.")),
         ]
     return []
 

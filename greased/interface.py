@@ -1625,9 +1625,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         L'archive .scp et le rapport éventuels doivent eux aussi être libres."""
         base = self.l_nom.get().strip()
         ext = self._ext_lecture()
-        # Extension tapée dans le nom (« jeu.scp ») : on la retire, sinon « jeu.scp.scp »
-        while formats.extension(base) in formats.EXTENSIONS or formats.extension(base) == ext:
-            base = os.path.splitext(base)[0]
+        base = formats.sans_extension(base, ext)     # « jeu.scp » tapé : pas de « jeu.scp.scp »
         if self.l_date.get():
             base += "_" + datetime.date.today().isoformat()
         dossier = self.l_dossier.get().strip()
@@ -1815,9 +1813,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         recap += ["", _("Conseil : ouvrez le volet (ou regardez par la fenêtre de la pochette) avant de lire. Des "
                         "taches ou un voile blanchâtre signalent de la moisissure : ne lisez pas cette disquette "
                         "telle quelle, elle encrasserait la tête et pourrait contaminer les suivantes.")]
-        base_tapee = self.l_nom.get().strip()
-        while formats.extension(base_tapee) in formats.EXTENSIONS:
-            base_tapee = os.path.splitext(base_tapee)[0]
+        base_tapee = formats.sans_extension(self.l_nom.get().strip(), ext)
         if numero is None and not self.l_gotek.get() and not self.l_date.get() \
                 and os.path.splitext(os.path.basename(image))[0] != base_tapee:
             recap[2:2] = [_f("⚠ Un fichier « {0} » existe déjà dans ce dossier : celui-ci s'appellera « {1} ». "
@@ -2354,7 +2350,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         suite = getattr(self, "_suite_examen", None)
         self._suite_examen = None
         self._double_pas_auto = False
-        (p0, e0), (p1, e1) = deux[0], deux[1]
+        p0, p1 = deux[0][0], deux[1][0]
         self.journaliser(_f("Recherche du format : deux formats différents — face 0 : {0}, face 1 : {1}.", p0, p1), "alerte")
         texte = _f("Les deux faces de cette disquette n'ont pas le même format :\n\n"
                    "• face 0 : {0} ({1}) — se décode parfaitement ;\n"
