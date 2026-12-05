@@ -2607,8 +2607,6 @@ EN = {
         'On the first tracks, {0} % of the expected sectors were decoded with this format.',
     '🔍  Examiner la disquette':
         '🔍  Examine the disk',
-    "Aucun des formats courants ne correspond à cette disquette. Elle vient peut-être d'une machine plus rare (choisissez-la dans la liste), d'une disquette protégée ou vierge. En cas de doute, faites une copie flux .scp (« Je ne sais pas ») : elle garde tout et pourra être convertie plus tard.":
-        "None of the common formats matches this disk. It may come from a rarer machine (choose it in the list), or be copy-protected or blank. If in doubt, make a .scp flux copy (“I don't know”): it keeps everything and can be converted later.",
     '1 normalement. Choisissez 2 pour une disquette 40 pistes dans un lecteur 80 pistes : la tête saute alors une piste sur deux (step=2). Exemples : 5¼" 360 Ko, Commodore 1541 (.d64) ou Apple II dans un lecteur 1,2 Mo ; 3½" 40 pistes (Epson PF-10) dans un lecteur 3½" ordinaire. Sans ce réglage, la plupart des secteurs paraissent illisibles.':
         '1 normally. Choose 2 for a 40-track disk in an 80-track drive: the head then skips every other track (step=2). Examples: 5¼" 360 KB, Commodore 1541 (.d64) or Apple II in a 1.2 MB drive; 3½" 40-track (Epson PF-10) in an ordinary 3½" drive. Without this setting, most sectors appear unreadable.',
     "Lit seulement quelques pistes (quelques secondes), devine le format et, si possible, affiche le contenu (nom du disque, fichiers). Rien n'est enregistré.":
@@ -3459,4 +3457,22 @@ EN = {
         'Click to change: the tasks below will use this drive.',
     "Ce n'est pas le bon lecteur ? Annulez, puis choisissez le lecteur {0} en haut de l'accueil (ou dans la colonne de gauche).":
         'Wrong drive? Cancel, then choose drive {0} at the top of the home screen (or in the left column).',
+    "Le lecteur ne capte presque aucun signal sur cette disquette : elle est très probablement vierge (jamais formatée) ou effacée. Il n'y a sans doute rien à sauvegarder.\n\nSi vous pensez qu'elle contient quelque chose, nettoyez la tête du lecteur et réessayez, ou essayez-la dans un autre lecteur.":
+        'The drive picks up almost no signal from this disk: it is most likely blank (never formatted) or erased. There is probably nothing to back up.\n\nIf you think it holds something, clean the drive head and try again, or try it in another drive.',
+    'Recherche du format : essai de {0} formats sur les pistes 0 et 1…':
+        'Format search: trying {0} formats on tracks 0 and 1…',
+    'Recherche du format : aucun format reconnu.':
+        'Format search: no format recognised.',
+    "Aucun des {0} formats connus de GreasED ne décode cette disquette. Elle est peut-être protégée contre la copie, abîmée au début, ou d'un format que Greaseweazle ne sait pas décoder.\n\nLa meilleure sauvegarde reste une archive flux .scp : elle enregistre le signal magnétique tel quel, quel que soit le format, et pourra être décodée plus tard (par exemple par un spécialiste de la machine, sur un forum).":
+        'None of the {0} formats GreasED knows decodes this disk. It may be copy-protected, damaged at the start, or in a format Greaseweazle cannot decode.\n\nThe best backup is still a .scp flux archive: it records the magnetic signal as is, whatever the format, and can be decoded later (for example by a specialist of the machine, on a forum).',
+    "Aucun des {0} formats les plus courants ne correspond à cette disquette.\n\n• Essayer tous les formats : GreasED teste les {1} autres formats qu'il connaît (Apple, Acorn, MSX, Thomson, Kaypro, Tandy CoCo, Spectrum, PC-98…) sur ce qu'il vient de lire, sans relire la disquette. Comptez une à deux minutes.\n\n• Archiver en .scp : la sauvegarde qui marche toujours, quel que soit le format ; elle pourra être décodée plus tard.":
+        'None of the {0} most common formats matches this disk.\n\n• Try all formats: GreasED tests the {1} other formats it knows (Apple, Acorn, MSX, Thomson, Kaypro, Tandy CoCo, Spectrum, PC-98…) on what it has just read, without reading the disk again. Allow one to two minutes.\n\n• Archive as .scp: the backup that always works, whatever the format; it can be decoded later.',
+    'Archiver en .scp':
+        'Archive as .scp',
+    'Format inconnu':
+        'Unknown format',
+    'Page Lire préparée pour une archive flux .scp : vérifiez le nom, puis cliquez sur « Lire la disquette ».':
+        'Read page set up for a .scp flux archive: check the name, then click “Read the disk”.',
+    'Essayer tous les formats':
+        'Try all formats',
 }

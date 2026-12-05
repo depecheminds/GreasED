@@ -106,6 +106,8 @@ def main():
             P("Command Failed: No Index")
             return 0
         flux = "92519 flux in 400.12ms" if (fmt or "").endswith("720") else "165432 flux in 400.12ms"
+        if SCENARIO == "vierge":            # disquette jamais formatée : presque aucun signal
+            flux = "312 flux in 400.12ms"
         n = 9 if (fmt or "").endswith("720") else 18
         for c in range(cyls):
             for h in range(heads):
@@ -160,6 +162,8 @@ def main():
         for c in range(c0, c1 + 1):
             for h in range(2):
                 lus = (n - 3 if SCENARIO == "secteurs" and (c, h) == (1, 1) else n) if bon else 0
+                if SCENARIO in ("inconnu", "vierge"):     # aucun format ne décode
+                    lus = 0
                 P(f"T{c}.{h}: IBM MFM ({lus}/{n} sectors) from Raw Flux (92519 flux in 400.12ms)")
         source = os.environ.get("FAUX_GW_IMAGE")
         if source and bon:

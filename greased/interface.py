@@ -1914,6 +1914,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 shutil.rmtree(dossier, ignore_errors=True)
                 self._examen = None
                 return
+            flux = [int(n) for n in re.findall(r"Raw Flux \((\d+) flux", sortie)]
+            self._examen_flux = max(flux) if flux else None
             self.deviner_format(scp, examen=True)
         self.journaliser(_("Examen rapide : lecture de quelques pistes…"), "titre")
         self.executer(args, _("Examen rapide de la disquette"), apres=apres)
@@ -1932,7 +1934,22 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self._suite_examen_prochaine = lambda: self.lancer_lecture(numero_serie)
             self.examiner_disquette()
 
-    def deviner_format(self, scp, examen=False):
+    @staticmethod
+    def tous_les_formats():
+        """Tous les profils connus de GreasED (hors flux brut et profils perso), sauf les formats courants
+        déjà essayés en premier : (profil, extension)."""
+        deja = {p for p, _e in Application.CANDIDATS_FORMAT}
+        res = []
+        for p in sorted(machines.PAR_PROFIL):
+            if not p or p in deja or p.startswith("raw.") or p == "ibm.scan" or machines.famille_de(p) == machines.PERSO:
+                continue
+            ext = machines.extension_conseillee(p)
+            if formats.categorie(ext) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
+                ext = ".img"
+            res.append((p, ext))
+        return res
+
+    def deviner_format(self, scp, examen=False, tous=False):
         """Essaie les formats courants sur les premières pistes d'une archive flux, puis
         identifie le contenu avec le meilleur. Aucun fichier de l'utilisateur n'est modifié."""
         import tempfile
@@ -1942,23 +1959,26 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return info(self.racine, _("Archive flux nécessaire"),
                         _("Choisissez d'abord une archive flux (.scp) comme fichier d'entrée."))
         self._devine = {"scp": scp, "dossier": tempfile.mkdtemp(prefix="greased-format-"),
-                        "scores": [], "rang": 0, "examen": examen}
+                        "scores": [], "rang": 0, "examen": examen, "tous": tous,
+                        "candidats": self.tous_les_formats() if tous else list(self.CANDIDATS_FORMAT)}
         self._silencieux = True
-        self.journaliser(_("Recherche du format : essai des formats courants sur les pistes 0 et 1…"), "titre")
+        self.journaliser(_f("Recherche du format : essai de {0} formats sur les pistes 0 et 1…",
+                            len(self._devine["candidats"])) if tous else
+                         _("Recherche du format : essai des formats courants sur les pistes 0 et 1…"), "titre")
         self._devine_suivant()
 
     def _devine_suivant(self):
         d = self._devine
-        if d["rang"] >= len(self.CANDIDATS_FORMAT):
+        if d["rang"] >= len(d["candidats"]):
             return self._devine_complet()
-        profil, ext = self.CANDIDATS_FORMAT[d["rang"]]
+        profil, ext = d["candidats"][d["rang"]]
         d["rang"] += 1
         sortie = os.path.join(d["dossier"], f"essai{d['rang']}{ext}")
         try:
             args = commandes.convertir(self.prefixe, d["scp"], sortie, profil, cylindres="0-1")
         except commandes.ErreurParametre:
             return self._devine_suivant()
-        self.executer(args, _f('Recherche du format ({0}/{1}) : {2}', d['rang'], len(self.CANDIDATS_FORMAT), profil),
+        self.executer(args, _f('Recherche du format ({0}/{1}) : {2}', d['rang'], len(d["candidats"]), profil),
                       apres=lambda code, s, p=profil, e=ext: self._devine_score(p, e, s))
 
     def _devine_score(self, profil, ext, sortie):
@@ -2004,14 +2024,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         ident = identification.identifier(image) if image else None
         shutil.rmtree(d["dossier"], ignore_errors=True)
         examen = d.get("examen")
+        if not meilleur and examen:
+            return self._examen_sans_format(d)
         if examen:
             self._fin_examen()
         if not meilleur:
             if examen:
-                texte = (_("Aucun des formats courants ne correspond à cette disquette. Elle vient peut-être "
-                         "d'une machine plus rare (choisissez-la dans la liste), d'une disquette protégée ou "
-                         "vierge. En cas de doute, faites une copie flux .scp (« Je ne sais pas ») : elle garde "
-                         "tout et pourra être convertie plus tard."))
+                pass
             else:
                 texte = (_("Aucun des formats courants ne décode cette archive. Elle provient peut-être d'une "
                          "machine plus rare, d'une disquette protégée ou d'une disquette vierge. Elle reste "
@@ -2075,6 +2094,51 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                          boutons=((_("Fermer"), False), (_f("Créer l'image {0}…", ext), True))).resultat
         if choix:
             self._preparer_conversion(d["scp"], profil, ext)
+
+    def _examen_sans_format(self, d):
+        """Aucun format reconnu à l'examen : dire ce qu'on peut en conclure, et proposer la suite
+        (essayer tous les formats connus sans relire la disquette, ou l'archiver en flux .scp)."""
+        suite = getattr(self, "_suite_examen", None)
+        self._suite_examen = None
+        flux = getattr(self, "_examen_flux", None)
+        vierge = flux is not None and flux < 5000
+        self.journaliser(_("Recherche du format : aucun format reconnu.") if d.get("tous") else
+                         _("Recherche du format : aucun format courant reconnu."), "alerte")
+        if vierge:
+            texte = _("Le lecteur ne capte presque aucun signal sur cette disquette : elle est très probablement "
+                      "vierge (jamais formatée) ou effacée. Il n'y a sans doute rien à sauvegarder.\n\n"
+                      "Si vous pensez qu'elle contient quelque chose, nettoyez la tête du lecteur et "
+                      "réessayez, ou essayez-la dans un autre lecteur.")
+        elif d.get("tous"):
+            texte = _f("Aucun des {0} formats connus de GreasED ne décode cette disquette. Elle est peut-être "
+                       "protégée contre la copie, abîmée au début, ou d'un format que Greaseweazle ne sait pas "
+                       "décoder.\n\nLa meilleure sauvegarde reste une archive flux .scp : elle enregistre le "
+                       "signal magnétique tel quel, quel que soit le format, et pourra être décodée plus tard "
+                       "(par exemple par un spécialiste de la machine, sur un forum).",
+                       len(d["candidats"]) + len(self.CANDIDATS_FORMAT))
+        else:
+            texte = _f("Aucun des {0} formats les plus courants ne correspond à cette disquette.\n\n"
+                       "• Essayer tous les formats : GreasED teste les {1} autres formats qu'il connaît (Apple, "
+                       "Acorn, MSX, Thomson, Kaypro, Tandy CoCo, Spectrum, PC-98…) sur ce qu'il vient de lire, "
+                       "sans relire la disquette. Comptez une à deux minutes.\n\n"
+                       "• Archiver en .scp : la sauvegarde qui marche toujours, quel que soit le format ; elle "
+                       "pourra être décodée plus tard.", len(self.CANDIDATS_FORMAT), len(self.tous_les_formats()))
+        boutons = [(_("Fermer"), None), (_("Archiver en .scp"), "scp")]
+        if not vierge and not d.get("tous"):
+            boutons.append((_("Essayer tous les formats"), "tous"))
+        choix = Dialogue(self.racine, _("Format inconnu"), texte, boutons=tuple(boutons)).resultat
+        if choix == "tous":
+            self._suite_examen = suite
+            return self.deviner_format(d["scp"], examen=True, tous=True)
+        self._fin_examen()
+        if choix == "scp":
+            # « Je ne sais pas » + archive flux, sur la page Lire : il ne reste qu'à cliquer sur Lire
+            self.l_profil_cb.set("")
+            self.l_ext_cb.set(formats.libelle_extension(".scp"))
+            self._maj_ext_lecture()
+            self._choisir_page(0)
+            self.journaliser(_("Page Lire préparée pour une archive flux .scp : vérifiez le nom, puis cliquez "
+                               "sur « Lire la disquette »."), "ok")
 
     def _fin_examen(self):
         dossier = getattr(self, "_examen", None)
