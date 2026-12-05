@@ -1638,7 +1638,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return
         nom = self.l_profil_cb.get()
         if nom is None:
-            return info(self.racine, _("Profil manquant"), _("Choisissez l'ordinateur d'origine, puis le format de la disquette."))
+            return self._proposer_examen_lecture(numero_serie)
         base = self.l_nom.get().strip()
         if not base or re.search(r'[\\/:*?"<>|]', base):
             return info(self.racine, _("Nom de fichier invalide"),
@@ -1647,8 +1647,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         chemin, numero = self._nom_lecture(numero_serie)
         image, scp, chemin_rapport = self._fichiers_lecture(chemin)
         if scp and nom == "" and formats.profil_requis(ext):
-            return info(self.racine, _("Format nécessaire"),
-                        _f("Pour fabriquer une image {0} à partir de l'archive flux, Greaseweazle doit savoir quel format décoder : choisissez le type de disquette à l'étape 2.", ext))
+            return self._proposer_examen_lecture(numero_serie, _f(
+                "Pour fabriquer une image {0} en plus de l'archive flux, Greaseweazle doit savoir quel "
+                "format décoder.", ext))
         cible = scp or image
         if self.l_faces.get() == "1" and nom and geometrie.GEOMETRIE_V123.get(nom, (0, 2))[1] == 1:
             return info(self.racine, _("Réglage à corriger"),
@@ -1907,6 +1908,20 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self.journaliser(_("Examen rapide : lecture de quelques pistes…"), "titre")
         self.executer(args, _("Examen rapide de la disquette"), apres=apres)
 
+    def _proposer_examen_lecture(self, numero_serie=None, raison=None):
+        """Format inconnu au moment de lire : plutôt que renvoyer l'utilisateur à l'étape 2,
+        proposer de le trouver (Examiner la disquette) ; la lecture démarre ensuite toute seule."""
+        texte = ((raison + "\n\n") if raison else _("Le format de la disquette n'est pas encore choisi.") + "\n\n") + _(
+            "• Trouver le format (conseillé si vous ne le connaissez pas) : la disquette étant dans le "
+            "lecteur, GreasED lit quelques pistes (rien n'est écrit), vous montre le format trouvé, puis la "
+            "sauvegarde démarre.\n\n"
+            "• Choisir moi-même : choisissez l'ordinateur d'origine, puis le format, à l'étape 2 de cette page.")
+        choix = Dialogue(self.racine, _("Quel format ?"), texte,
+                         boutons=((_("Choisir moi-même"), None), (_("Trouver le format"), True))).resultat
+        if choix:
+            self._suite_examen_prochaine = lambda: self.lancer_lecture(numero_serie)
+            self.examiner_disquette()
+
     def deviner_format(self, scp, examen=False):
         """Essaie les formats courants sur les premières pistes d'une archive flux, puis
         identifie le contenu avec le meilleur. Aucun fichier de l'utilisateur n'est modifié."""
@@ -2027,8 +2042,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             suite = getattr(self, "_suite_examen", None)      # examen lancé par « Dupliquer une disquette »
             self._suite_examen = None
             choix = Dialogue(self.racine, _("Format probable de la disquette"), "\n".join(lignes),
-                             boutons=((_("Annuler la copie") if suite else _("Fermer"), False),
-                                      (_("Utiliser ce format et continuer la copie") if suite else
+                             boutons=((_("Annuler") if suite else _("Fermer"), False),
+                                      (_("Utiliser ce format et continuer la copie")
+                                       if getattr(suite, "copie", False) else
+                                       _("Utiliser ce format et lancer la sauvegarde") if suite else
                                        _("Utiliser ce format pour la lecture"), True))).resultat
             if choix and suite:
                 self.racine.after(200, suite)
@@ -2164,13 +2181,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self.e_fake = tk.StringVar()
         self._champ_index_fictif(a, 10, self.e_fake, ecriture=True)
 
-        c = etape(p, 4, _("Confirmer"))
-        self.e_compris = tk.BooleanVar(value=False)
-        ttk.Checkbutton(c, text=_("J'ai compris que tout le contenu actuel de la disquette sera effacé."),
-                        variable=self.e_compris).grid(row=0, column=0, sticky="w")
+        c = etape(p, 4, _("Avant d'écrire"))
+        self.e_compris = tk.BooleanVar(value=False)     # conservé pour compatibilité ; la confirmation
+        # explicite se fait dans le récapitulatif final (case à cocher obligatoire), une seule fois.
         explication(c, _("Vérifiez que la disquette n'est pas protégée en écriture et qu'elle ne contient "
                     "rien d'important. Conseil : lisez-la d'abord vers un fichier .scp pour en garder "
-                    "une copie.")).grid(row=1, column=0, sticky="we", pady=(6, 0))
+                    "une copie. Avant d'écrire, GreasED récapitule tout et vous demande de confirmer "
+                    "l'effacement.")).grid(row=0, column=0, sticky="we")
         boutons, self.e_resume = self._cd_courant.pied()
         b = ttk.Button(boutons, text=_("Écrire sur la disquette  →"), style="Danger.TButton",
                        command=self.lancer_ecriture)
@@ -2228,8 +2245,6 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             if f and getattr(self, "serie", None) is not None:
                 texte = _f('Série de {0} images (n° {1} : {2})  →  lecteur {3}  ·  {4}', len(self.serie),
                            min(self.serie.numero(), len(self.serie)), os.path.basename(f), self.e_drive.get(), fmt)
-            if f and not self.e_compris.get():
-                texte += _("\nCochez la confirmation de l'étape 4 avant d'écrire.")
             self.e_resume.configure(text=texte, foreground=GRIS)
         ext = formats.extension(self.e_fichier.get())
         nom = self.e_profil_cb.get()
@@ -2280,19 +2295,19 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return self._verifier_protection(self.e_drive.get(),
                                              suite=lambda: self.lancer_ecriture(protection_lue=True))
         if self._protection_lue == (self.e_drive.get(), True) and self.serie is None:
-            return info(self.racine, _("Disquette protégée en écriture"),
+            if Dialogue(self.racine, _("Disquette protégée en écriture"),
                         _f("La disquette du lecteur {0} est protégée en écriture : rien ne peut y être écrit.\n\n"
                            "Si c'est un original, gardez-la protégée et prenez une autre disquette. Sinon, "
                            "retirez-la et déplacez l'onglet : 3½\" : taquet fermé (on ne voit plus à travers) ; "
-                           "5¼\" : encoche découverte (retirez l'autocollant). Puis relancez l'écriture.",
-                           self.e_drive.get()))
+                           "5¼\" : encoche découverte (retirez l'autocollant).\n\n"
+                           "Ensuite, cliquez sur « Vérifier à nouveau » : l'écriture continue si la disquette "
+                           "n'est plus protégée.", self.e_drive.get()),
+                        boutons=((_("Annuler"), False), (_("Vérifier à nouveau"), True))).resultat:
+                self.racine.after(100, self.lancer_ecriture)
+            return
         nom = self.e_profil_cb.get()
         if nom is None:
             return info(self.racine, _("Profil manquant"), _("Choisissez l'ordinateur d'origine, puis le format de la disquette."))
-        if not self.e_compris.get():
-            return info(self.racine, _("Confirmation nécessaire"),
-                        _("Cochez la case de l'étape 4 pour confirmer que vous acceptez l'effacement "
-                        "du contenu de la disquette."))
         if self.serie is not None:
             if self.serie.terminee():
                 return info(self.racine, _("Série terminée"), _("Cette série est terminée. Choisissez une "

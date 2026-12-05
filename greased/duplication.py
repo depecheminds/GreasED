@@ -143,7 +143,9 @@ class DuplicationMixin:
             boutons.append((_("Commencer"), "examen"))
             choix = Dialogue(self.racine, _("Dupliquer une disquette"), texte, boutons=tuple(boutons)).resultat
             if choix == "examen":
-                self._suite_examen_prochaine = lambda: self.dupliquer_disquette(original_en_place=True)
+                suite = lambda: self.dupliquer_disquette(original_en_place=True)
+                suite.copie = True
+                self._suite_examen_prochaine = suite
                 self.examiner_disquette()
                 return
             if choix != "garder":

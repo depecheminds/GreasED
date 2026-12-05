@@ -13,8 +13,6 @@ EN = {
         '\n(the number increases with each disk)',
     '\nCause probable : {0}.':
         '\nProbable cause: {0}.',
-    "\nCochez la confirmation de l'étape 4 avant d'écrire.":
-        '\nTick the confirmation in step 4 before writing.',
     '\nLe mode archivage est sans objet : le fichier choisi est déjà une archive flux.':
         '\nArchive mode does not apply: the chosen file is already a flux archive.',
     '\nNote : le format KryoFlux crée un fichier par piste. Le nom indiqué sert de préfixe ; prévoyez un dossier dédié.':
@@ -253,8 +251,6 @@ EN = {
         'Choose the input file.',
     "Cliquez sur un lecteur pour l'utiliser partout.":
         'Click a drive to use it everywhere.',
-    "Cochez la case de l'étape 4 pour confirmer que vous acceptez l'effacement du contenu de la disquette.":
-        'Tick the box in step 4 to confirm that you accept erasing the content of the disk.',
     'Code de retour : {0}':
         'Return code: {0}',
     'Commande exécutée :':
@@ -277,8 +273,6 @@ EN = {
         'Commodore 1581',
     'Comprendre les termes':
         'Understanding the terms',
-    'Confirmation nécessaire':
-        'Confirmation required',
     "Confirmer l'effacement":
         'Confirm erasing',
     "Confirmer l'écriture sur la disquette":
@@ -475,8 +469,6 @@ EN = {
         'Format: {0}',
     'Format de la disquette :':
         'Disk format:',
-    'Format nécessaire':
-        'Format required',
     'Format probable : {0}':
         'Probable format: {0}',
     "Format probable de l'archive":
@@ -559,8 +551,6 @@ EN = {
         'Querying the device…',
     'Inverser les pistes (--reverse)':
         'Reverse the tracks (--reverse)',
-    "J'ai compris que tout le contenu actuel de la disquette sera effacé.":
-        'I understand that all the current content of the disk will be erased.',
     'Journal et aide':
         'Log and help',
     'Journaux indisponibles':
@@ -827,8 +817,6 @@ EN = {
         'Port (optional):',
     "Pour extraire des secteurs d'un flux, Greaseweazle doit savoir quel format décoder : choisissez le profil correspondant à la disquette d'origine.":
         'To extract sectors from flux, Greaseweazle needs to know which format to decode: choose the profile matching the original disk.',
-    "Pour fabriquer une image {0} à partir de l'archive flux, Greaseweazle doit savoir quel format décoder : choisissez le type de disquette à l'étape 2.":
-        'To make a {0} image from the flux archive, Greaseweazle needs to know which format to decode: choose the disk type in step 2.',
     "Pour la face B d'une disquette « flippy » retournée dans le lecteur.":
         'For side B of a “flippy” disk turned over in the drive.',
     'Pour les disquettes « hard-sectored » (North Star, Micropolis…). Cochée automatiquement quand vous choisissez un tel format.':
@@ -1115,8 +1103,6 @@ EN = {
         "Check the connector, the orientation of the ribbon (red wire = pin 1) and the drive's power. Only one drive on the ribbon during tests.",
     "Vérifiez qu'une disquette de NETTOYAGE est insérée, et non une disquette de données.":
         'Check that a CLEANING disk is inserted, not a data disk.',
-    "Vérifiez que la disquette n'est pas protégée en écriture et qu'elle ne contient rien d'important. Conseil : lisez-la d'abord vers un fichier .scp pour en garder une copie.":
-        'Check that the disk is not write-protected and contains nothing important. Tip: read it first into a .scp file to keep a copy.',
     'Vérifiez que le lecteur correspond au type de disquette (3½" ou 5¼").':
         'Check that the drive matches the disk type (3½" or 5¼").',
     "Windows : ouvrez le Gestionnaire de périphériques ; l'appareil doit apparaître dans « Ports (COM et LPT) ».":
@@ -2439,8 +2425,6 @@ EN = {
         'Device',
     'Appliquer':
         'Apply',
-    'Confirmer':
-        'Confirm',
     'Continuer':
         'Continue',
     'Convertir':
@@ -2903,8 +2887,6 @@ EN = {
         'Answer:',
     "Greaseweazle n'a pas donné l'état de la protection pour le lecteur {0}. Un firmware ancien ne connaît pas cette commande : la mise à jour du firmware (page Appareil et outils) peut l'ajouter.":
         'Greaseweazle did not report the write-protect state for drive {0}. Older firmware does not know this command: updating the firmware (Device and tools page) may add it.',
-    'La disquette du lecteur {0} est protégée en écriture : rien ne peut y être écrit.\n\nSi c\'est un original, gardez-la protégée et prenez une autre disquette. Sinon, retirez-la et déplacez l\'onglet : 3½" : taquet fermé (on ne voit plus à travers) ; 5¼" : encoche découverte (retirez l\'autocollant). Puis relancez l\'écriture.':
-        'The disk in drive {0} is write-protected: nothing can be written to it.\n\nIf it is an original, keep it protected and use another disk. Otherwise, remove it and move the tab: 3½": tab closed (you can no longer see through it); 5¼": notch uncovered (remove the sticker). Then start writing again.',
     'écriture bloquée':
         'write-protected',
     'Aucun lecteur trouvé.':
@@ -3429,12 +3411,32 @@ EN = {
         'Go to the home screen',
     'Utiliser ce format et continuer la copie':
         'Use this format and continue the copy',
+    'Choisir moi-même':
+        'Choose it myself',
+    'Trouver le format':
+        'Find the format',
     "GreasED va copier une disquette sur une autre, avec le lecteur {0}. Tout s'enchaîne :\n\n  1. il trouve le format de l'original (rien n'est écrit) et vous le montre ;\n  2. il lit l'original ;\n  3. il vous demande d'insérer la disquette de destination, vérifie qu'elle n'est pas protégée, puis l'écrit en contrôlant chaque piste ;\n  4. il relit la copie et la compare avec l'original.\n\nVous n'avez qu'à changer de disquette quand il vous le demande.\n\n⚠ Tout le contenu de la disquette de destination sera remplacé.\n\nInsérez maintenant la disquette ORIGINALE (par prudence, protégez-la en écriture), puis cliquez sur « Commencer ».":
         'GreasED will copy one disk onto another, using drive {0}. Everything follows on:\n\n  1. it finds the format of the original (nothing is written) and shows it to you;\n  2. it reads the original;\n  3. it asks you to insert the destination disk, checks that it is not write-protected, then writes it, checking every track;\n  4. it reads the copy back and compares it with the original.\n\nYou only need to swap disks when asked.\n\n⚠ The whole content of the destination disk will be replaced.\n\nInsert the ORIGINAL disk now (to be safe, write-protect it), then click “Start”.',
     'Vous connaissez déjà le format ? Celui choisi sur la page Lire est « {0} » : « Garder ce format » saute la recherche.':
         'Already know the format? The one chosen on the Read page is “{0}”: “Keep this format” skips the search.',
     'Garder ce format':
         'Keep this format',
-    'Annuler la copie':
-        'Cancel the copy',
+    "• Trouver le format (conseillé si vous ne le connaissez pas) : la disquette étant dans le lecteur, GreasED lit quelques pistes (rien n'est écrit), vous montre le format trouvé, puis la sauvegarde démarre.\n\n• Choisir moi-même : choisissez l'ordinateur d'origine, puis le format, à l'étape 2 de cette page.":
+        '• Find the format (recommended if you do not know it): with the disk in the drive, GreasED reads a few tracks (nothing is written), shows you the format it found, then the backup starts.\n\n• Choose it myself: pick the original computer, then the format, in step 2 of this page.',
+    "Avant d'écrire":
+        'Before writing',
+    "Pour fabriquer une image {0} en plus de l'archive flux, Greaseweazle doit savoir quel format décoder.":
+        'To make a {0} image in addition to the flux archive, Greaseweazle needs to know which format to decode.',
+    'Quel format ?':
+        'Which format?',
+    "Le format de la disquette n'est pas encore choisi.":
+        'The disk format has not been chosen yet.',
+    "Vérifiez que la disquette n'est pas protégée en écriture et qu'elle ne contient rien d'important. Conseil : lisez-la d'abord vers un fichier .scp pour en garder une copie. Avant d'écrire, GreasED récapitule tout et vous demande de confirmer l'effacement.":
+        'Check that the disk is not write-protected and holds nothing important. Tip: read it to a .scp file first to keep a copy. Before writing, GreasED sums everything up and asks you to confirm the erasure.',
+    'La disquette du lecteur {0} est protégée en écriture : rien ne peut y être écrit.\n\nSi c\'est un original, gardez-la protégée et prenez une autre disquette. Sinon, retirez-la et déplacez l\'onglet : 3½" : taquet fermé (on ne voit plus à travers) ; 5¼" : encoche découverte (retirez l\'autocollant).\n\nEnsuite, cliquez sur « Vérifier à nouveau » : l\'écriture continue si la disquette n\'est plus protégée.':
+        'The disk in drive {0} is write-protected: nothing can be written to it.\n\nIf it is an original, keep it protected and use another disk. Otherwise, take it out and move the tab: 3½": tab closed (you can no longer see through); 5¼": notch uncovered (remove the sticker).\n\nThen click “Check again”: writing continues if the disk is no longer protected.',
+    'Vérifier à nouveau':
+        'Check again',
+    'Utiliser ce format et lancer la sauvegarde':
+        'Use this format and start the backup',
 }
