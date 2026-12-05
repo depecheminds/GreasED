@@ -5,10 +5,11 @@ import datetime
 import os
 import re
 import threading
+import zipfile
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import accueil, bilan_lecteur, duplication
+from . import accueil, archives, bilan_lecteur, duplication
 from . import theme as T
 from . import (VERSION, VERSION_GW_REFERENCE, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
@@ -398,6 +399,44 @@ class FenetreBilan(tk.Toplevel):
         y = parent.winfo_rooty() + max((parent.winfo_height() - self.winfo_height()) // 4, 0)
         self.geometry(f"+{x}+{y}")
         self.grab_set()
+
+
+class ChoixDansListe(tk.Toplevel):
+    """Choisir un élément dans une liste (ex. : une disquette parmi celles d'une archive)."""
+
+    def __init__(self, parent, titre, texte, elements):
+        super().__init__(parent, background=CARTE)
+        self.title(titre)
+        self.transient(parent)
+        self.resultat = None
+        cadre = ttk.Frame(self, padding=16)
+        cadre.pack(fill="both", expand=True)
+        ttk.Label(cadre, text=texte, wraplength=460, justify="left").pack(anchor="w", pady=(0, 8))
+        self.liste = tk.Listbox(cadre, height=min(len(elements), 12), width=60, activestyle="none",
+                                selectbackground=T.ORANGE, selectforeground=T.SUR_ORANGE, relief="flat",
+                                highlightthickness=1, highlightbackground=BORD)
+        for e in elements:
+            self.liste.insert("end", e)
+        self.liste.selection_set(0)
+        self.liste.pack(fill="both", expand=True)
+        self.liste.bind("<Double-Button-1>", lambda e: self._valider(elements))
+        barre = ttk.Frame(cadre)
+        barre.pack(fill="x", pady=(12, 0))
+        ttk.Button(barre, text=_("Choisir"), style="Primaire.TButton",
+                   command=lambda: self._valider(elements)).pack(side="right", padx=(6, 0))
+        ttk.Button(barre, text=_("Annuler"), command=self.destroy).pack(side="right")
+        self.bind("<Escape>", lambda e: self.destroy())
+        self.update_idletasks()
+        x = parent.winfo_rootx() + max((parent.winfo_width() - self.winfo_width()) // 2, 0)
+        y = parent.winfo_rooty() + max((parent.winfo_height() - self.winfo_height()) // 3, 0)
+        self.geometry(f"+{x}+{y}")
+        self.grab_set()
+        self.wait_window()
+
+    def _valider(self, elements):
+        sel = self.liste.curselection()
+        self.resultat = elements[sel[0]] if sel else None
+        self.destroy()
 
 
 class Dialogue(tk.Toplevel):
@@ -1102,7 +1141,38 @@ class Application(duplication.DuplicationMixin):
 
     def _types_fichiers_image(self):
         exts = " ".join("*" + e for e in formats.EXTENSIONS)
-        return [(_("Images de disquette"), exts), (_("Tous les fichiers"), "*")]
+        return [(_("Images de disquette"), exts + " *.zip"), (_("Archives .zip"), "*.zip"),
+                (_("Tous les fichiers"), "*")]
+
+    def _depuis_archive(self, chemin):
+        """Un .zip choisi comme image : extraire l'image (en demandant laquelle s'il y en a plusieurs).
+        Renvoie le chemin du fichier extrait, le chemin inchangé si ce n'est pas une archive, ou None."""
+        if not archives.est_archive(chemin):
+            return chemin
+        try:
+            noms = archives.images(chemin)
+        except (OSError, zipfile.BadZipFile) as err:
+            info(self.racine, _("Archive illisible"), _f("Impossible d'ouvrir l'archive :\n{0}", err))
+            return None
+        if not noms:
+            info(self.racine, _("Aucune image dans l'archive"),
+                 _("Cette archive ne contient aucun fichier d'image de disquette reconnu (.adf, .st, .img, "
+                   ".scp, .hfe…)."))
+            return None
+        membre = noms[0] if len(noms) == 1 else ChoixDansListe(
+            self.racine, _("Plusieurs disquettes dans l'archive"),
+            _f("L'archive « {0} » contient {1} images. Laquelle utiliser ?", os.path.basename(chemin), len(noms)),
+            noms).resultat
+        if not membre:
+            return None
+        try:
+            extrait = archives.extraire(chemin, membre)
+        except (OSError, zipfile.BadZipFile) as err:
+            info(self.racine, _("Archive illisible"), _f("Impossible d'extraire l'image :\n{0}", err))
+            return None
+        self.journaliser(_f("Image « {0} » extraite de l'archive « {1} ».", os.path.basename(membre),
+                            os.path.basename(chemin)), "info")
+        return extrait
 
     def _cadre_avance(self, parent, texte=_("Options avancées")):
         """Section repliable : les options avancées n'encombrent pas le parcours principal."""
@@ -2071,9 +2141,12 @@ class Application(duplication.DuplicationMixin):
                                        self.config.get("dossier_lecture", os.path.expanduser("~")),
                                        filetypes=self._types_fichiers_image())
         if f:
+            self.config["dossier_ecriture"] = os.path.dirname(f)
+            f = self._depuis_archive(f)
+            if not f:
+                return
             self._annuler_serie()
             self.e_fichier.set(f)
-            self.config["dossier_ecriture"] = os.path.dirname(f)
 
     def _deviner_profil(self, chemin):
         """Profil probable d'une image, d'après son extension et sa taille (ou None)."""
@@ -2388,8 +2461,12 @@ class Application(duplication.DuplicationMixin):
                                        initialdir=self.config.get("dossier_lecture", os.path.expanduser("~")),
                                        filetypes=self._types_fichiers_image())
         if f:
+            dossier = os.path.dirname(f)
+            f = self._depuis_archive(f)
+            if not f:
+                return
             self.c_entree.set(f)
-            self.c_dossier.set(os.path.dirname(f))
+            self.c_dossier.set(dossier)          # le résultat va à côté de l'archive, pas dans le dossier temporaire
             self.c_nom.set(os.path.splitext(os.path.basename(f))[0])
 
     def _ext_conversion(self):

@@ -3335,4 +3335,24 @@ EN = {
         'Write the copy',
     'Duplication — lecteur {0} — {1}':
         'Duplication — drive {0} — {1}',
+    'Archives .zip':
+        '.zip archives',
+    'Archive illisible':
+        'Unreadable archive',
+    "Impossible d'ouvrir l'archive :\n{0}":
+        'Cannot open the archive:\n{0}',
+    "Aucune image dans l'archive":
+        'No image in the archive',
+    "Cette archive ne contient aucun fichier d'image de disquette reconnu (.adf, .st, .img, .scp, .hfe…).":
+        'This archive contains no recognised floppy image file (.adf, .st, .img, .scp, .hfe…).',
+    "Plusieurs disquettes dans l'archive":
+        'Several disks in the archive',
+    "L'archive « {0} » contient {1} images. Laquelle utiliser ?":
+        'The archive “{0}” contains {1} images. Which one should be used?',
+    "Impossible d'extraire l'image :\n{0}":
+        'Cannot extract the image:\n{0}',
+    "Image « {0} » extraite de l'archive « {1} ».":
+        'Image “{0}” extracted from the archive “{1}”.',
+    'Choisir':
+        'Choose',
 }

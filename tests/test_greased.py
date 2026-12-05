@@ -153,6 +153,26 @@ class TestCommandes(unittest.TestCase):
         self.assertEqual(d.synthese(pts)[0], "erreur")
         self.assertEqual(d.point_destination(True, True)["niveau"], "erreur")
 
+    def test_archives_zip(self):
+        import tempfile, zipfile
+        from greased import archives
+        dossier = tempfile.mkdtemp()
+        z = os.path.join(dossier, "jeu.zip")
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("Jeu (Disk 2).adf", b"2" * 10)
+            f.writestr("Jeu (Disk 1).adf", b"1" * 10)
+            f.writestr("lisezmoi.txt", b"texte")
+            f.writestr("__MACOSX/._Jeu (Disk 1).adf", b"x")
+            f.writestr("../../piege.st", b"p" * 4)
+        self.assertTrue(archives.est_archive(z))
+        noms = archives.images(z)
+        self.assertEqual(noms, ["../../piege.st", "Jeu (Disk 1).adf", "Jeu (Disk 2).adf"])
+        chemin = archives.extraire(z, "Jeu (Disk 1).adf")
+        self.assertEqual(open(chemin, "rb").read(), b"1" * 10)
+        piege = archives.extraire(z, "../../piege.st")              # reste dans le dossier temporaire
+        self.assertEqual(os.path.basename(piege), "piege.st")
+        self.assertTrue(os.path.dirname(piege).startswith(tempfile.gettempdir()))
+
     def test_face_b_hswap(self):
         # Acorn DFS / BBC : chaque face est un disque séparé, image simple face à la bonne taille.
         self.assertEqual(commandes.specification_pistes("", "hswap", None), "h=0:hswap")
@@ -659,7 +679,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
