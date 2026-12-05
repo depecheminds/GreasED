@@ -194,7 +194,7 @@ def support(sortie, rpm=None, famille=None, profil=None):
     if m:
         revs = int(m.group(1))
     debits, periodes = [], []
-    for m in re.finditer(r"^T(\d+)\.(\d+):.*?\((\d+) flux in ([\d.]+)ms\)(.*)$", sortie, re.M):
+    for m in re.finditer(r"^T(\d+)\.(\d+)(?: <- \w+ [\d.]+)?:.*?\((\d+) flux in ([\d.]+)ms\)(.*)$", sortie, re.M):
         c, n, ms, reste = int(m.group(1)), int(m.group(3)), float(m.group(4)), m.group(5)
         if ms <= 0 or c > 20 or "Retry" in reste:
             continue
@@ -212,7 +212,7 @@ def support(sortie, rpm=None, famille=None, profil=None):
         if 140 < p < 220:           # un tour : 200 ms à 300 tours/min, 166 ms à 360
             rpm = 60000 / p
     secteurs = {}
-    for m in re.finditer(r"^T(\d+)\.(\d+): .*?\((\d+)/(\d+) sectors\)", sortie, re.M):
+    for m in re.finditer(r"^T(\d+)\.(\d+)(?: <- \w+ [\d.]+)?: .*?\((\d+)/(\d+) sectors\)", sortie, re.M):
         cle = (int(m.group(1)), int(m.group(2)))
         secteurs[cle] = max(secteurs.get(cle, 0), int(m.group(3)))
     faces = pistes = None
