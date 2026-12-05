@@ -157,11 +157,12 @@ def main():
         fmt = option("--format") or ""
         pistes = option("--tracks") or ""
         m = re.match(r"c=(\d+)-(\d+)", pistes)
-        c0, c1 = (int(m.group(1)), int(m.group(2))) if m else (0, 79)
+        c0, c1 = (int(m.group(1)), int(m.group(2))) if m else (0, 39 if fmt == "ibm.360" else 79)
         # Formats « reconnus » par le faux gw : 9 secteurs par piste en MFM PC/Atari 720 Ko
         bon = fmt in ("", "ibm.720", "atarist.720")
         n = 9 if fmt.endswith("720") else 18
         P(f"Converting c={c0}-{c1}:h=0-1 -> c={c0}-{c1}:h=0-1")
+        total_lus = total_att = 0
         for c in range(c0, c1 + 1):
             for h in range(2):
                 lus = (n - 3 if SCENARIO == "secteurs" and (c, h) == (1, 1) else n) if bon else 0
@@ -178,6 +179,9 @@ def main():
                         lus = 0
                 if SCENARIO == "uneface" and bon:       # face 0 muette (tête sale), face 1 parfaite
                     lus = n if h == 1 else 0
+                if SCENARIO == "pc360":                 # PC 360 Ko : 40 pistes seulement
+                    n = 9
+                    lus = 9 if fmt in ("ibm.360", "ibm.720") and c < 40 else 0
                 if SCENARIO == "moitie" and bon:        # un format décode à moitié : résultat incertain
                     lus = 5
                 if SCENARIO == "doublepas":
@@ -187,6 +191,9 @@ def main():
                     lus = (9 if (pas2 or c % 2 == 0) else 0) if fmt == "ibm.360" else 0
                     n = 9 if fmt == "ibm.360" else n
                 P(f"T{c}.{h}: IBM MFM ({lus}/{n} sectors) from Raw Flux (92519 flux in 400.12ms)")
+                total_lus, total_att = total_lus + lus, total_att + n
+        if total_att and SCENARIO in ("pc360",):
+            P(f"Found {total_lus} sectors of {total_att} ({100 * total_lus // total_att}%)")
         source = os.environ.get("FAUX_GW_IMAGE")
         if source and bon:
             open(sys.argv[-1], "wb").write(open(source, "rb").read())

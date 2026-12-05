@@ -2085,19 +2085,43 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self._devine_suivant()
 
     def _devine_complet(self):
+        """Décodage complet du meilleur format. Si plusieurs formats sont à égalité sur les pistes 0 et 1
+        (ex. PC 360 Ko et PC 720 Ko : mêmes secteurs, nombre de pistes différent), on les décode tous
+        entièrement (3 au plus) et on garde celui qui lit le mieux toute la disquette."""
         d = self._devine
         scores = sorted(d["scores"], reverse=True)
         if not scores or scores[0][0] < 0.5:
             self._devine_fin(None, None, scores)
             return
-        taux, _ign, profil, ext = scores[0]
-        sortie = os.path.join(d["dossier"], "complet" + ext)
-        try:
-            args = commandes.convertir(self.prefixe, d["scp"], sortie, profil)
-        except commandes.ErreurParametre:
-            return self._devine_fin(scores[0], None, scores)
-        self.executer(args, _f('Recherche du format : décodage complet avec {0}', profil),
-                      apres=lambda code, s: self._devine_fin(scores[0], sortie, scores, s))
+        egaux = [sc for sc in scores if sc[0] >= scores[0][0] - 0.02 and sc[1] >= scores[0][1]][:3]
+        d["complets"] = []
+
+        def suivant(i=0):
+            if i >= len(egaux):
+                # meilleur décodage complet (secteurs trouvés / attendus) ; en cas d'égalité, l'ordre initial
+                meilleur = max(d["complets"], key=lambda c: c[0]) if d["complets"] else None
+                if not meilleur:
+                    return self._devine_fin(scores[0], None, scores)
+                _t, sc, sortie, s = meilleur
+                ordre = [sc] + [x for x in scores if x is not sc]
+                return self._devine_fin(sc, sortie, ordre, s)
+            sc = egaux[i]
+            _taux, _ign, profil, ext = sc
+            sortie = os.path.join(d["dossier"], f"complet{i}" + ext)
+            try:
+                args = commandes.convertir(self.prefixe, d["scp"], sortie, profil)
+            except commandes.ErreurParametre:
+                return suivant(i + 1)
+
+            def fini(code, s, sc=sc, sortie=sortie):
+                if self._dernier_arret:
+                    return self._devine_fin(sc, None, scores)
+                m = analyse.secteurs_illisibles(s)
+                taux_complet = (1 - m[0] / m[1]) if m and m[1] else (1.0 if code == 0 else 0.0)
+                d["complets"].append((taux_complet, sc, sortie, s))
+                suivant(i + 1)
+            self.executer(args, _f('Recherche du format : décodage complet avec {0}', profil), apres=fini)
+        suivant()
 
     def _double_pas_probable(self, d, profil):
         """Signature d'une disquette 40 pistes lue dans un lecteur 80 pistes sans double pas : la piste 0
