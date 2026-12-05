@@ -1033,3 +1033,19 @@ def grille_secteurs(texte):
                 pistes.append(car == ".")
     return grille
 
+
+
+MARQUE_ILLISIBLE = b"-=[BAD SECTOR]=-"
+
+
+def octets_marques_illisibles(chemin):
+    """Octets d'une image de secteurs remplis par Greaseweazle avec « -=[BAD SECTOR]=- » (secteurs absents),
+    comptés par blocs de 128 octets. Un tel secteur peut venir d'une ancienne archive « recodée » : gw convert
+    le relit alors comme un secteur valide et annonce 100 %, à tort (constaté le 5/12/2026). 0 si illisible."""
+    try:
+        with open(chemin, "rb") as f:
+            d = f.read(64 * 1024 * 1024)
+    except OSError:
+        return 0
+    bloc = MARQUE_ILLISIBLE * 8
+    return 128 * sum(1 for i in range(0, len(d) - 127, 128) if d[i:i + 128] == bloc)

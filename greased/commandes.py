@@ -205,9 +205,13 @@ def lire(prefixe, fichier, drive, profil="", revs=None, retries=None,
     if n is not None:
         args += ["--seek-retries", str(n)]
     args += _pistes(cylindres, faces, pas, profil)
-    if raw:
-        if formats.categorie(ext) != formats.FLUX:
-            raise ErreurParametre(_("L'option --raw n'a de sens qu'avec une archive flux (.scp, .raw)."))
+    if raw and formats.categorie(ext) != formats.FLUX:
+        raise ErreurParametre(_("L'option --raw n'a de sens qu'avec une archive flux (.scp, .raw)."))
+    # Archive flux + profil : sans --raw, gw n'enregistre PAS le signal lu mais les secteurs décodés, recodés
+    # en un flux « parfait » (les secteurs illisibles y deviennent « -=[BAD SECTOR]=- »). L'archive perdrait
+    # alors tout ce qui fait sa valeur (protections, secteurs douteux). Avec --raw, le profil sert seulement
+    # à vérifier la lecture et à relire les pistes incomplètes (constaté sur du vrai matériel le 5/12/2026).
+    if formats.categorie(ext) == formats.FLUX and (raw or profil):
         args.append("--raw")
     args += _densel(densel)
     if reverse:

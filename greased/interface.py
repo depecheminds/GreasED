@@ -1852,6 +1852,19 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self._taille_carte(self.l_profil_cb, nom)
         self.executer(args, titre, apres=apres_lecture)
 
+    def _signaler_secteurs_marques(self, image):
+        """Image de secteurs contenant des secteurs « -=[BAD SECTOR]=- » : on le dit clairement, même si gw a
+        annoncé 100 % (cas d'une archive .scp recodée par une ancienne version de GreasED)."""
+        if formats.categorie(formats.extension(image)) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
+            return 0
+        n = analyse.octets_marques_illisibles(image)
+        if n:
+            self.journaliser(_f("⚠ Attention : {0} Ko de l'image ne contiennent que la marque "
+                                "« -=[BAD SECTOR]=- » : ces secteurs n'ont pas été lus, malgré le bilan affiché. "
+                                "L'archive d'origine ne contenait probablement pas le signal brut de la "
+                                "disquette : relisez-la avec cette version de GreasED.", langue.nombre(n / 1024, 1)), "erreur")
+        return n
+
     def _fin_lecture(self, ctx):
         """Dernière étape d'une lecture : rapport, « Et maintenant ? », disquette suivante."""
         if ctx.get("arret"):
@@ -1878,6 +1891,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if not ctx["echec"] and formats.categorie(formats.extension(ctx["image"])) in (
                 formats.SECTEURS, formats.SECTEURS_PLUS):
             ident = identification.identifier(ctx["image"])
+            self._signaler_secteurs_marques(ctx["image"])
         if sup and ctx.get("lecteur"):
             self._noter_lecteur(ctx["lecteur"], "disquette", sup=sup)
         if sup:
@@ -3051,6 +3065,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             def apres(code, sortie, image=args[-1]):
                 if self._dernier_echec:
                     return
+                self._signaler_secteurs_marques(image)
                 ident = identification.identifier(image)
                 if ident:
                     self.journaliser(_("Contenu : ") + ident.resume() + (_f('. Fichiers : {0}', ident.liste_fichiers(10))
