@@ -1386,7 +1386,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
 
         c = etape(p, 3, _("Choisir le fichier à créer"))
         self.l_dossier = tk.StringVar(value=self.config.get("dossier_lecture", os.path.expanduser("~")))
-        self.l_nom = tk.StringVar(value=self.config.get("nom_lecture", "disquette"))
+        # Le nom n'est pas repris d'une session à l'autre : il change à chaque disquette, et un nom
+        # oublié faisait enregistrer une nouvelle disquette sous le titre de la précédente.
+        self.l_nom = tk.StringVar(value="disquette")
         self.l_date = tk.BooleanVar(value=self.config.get("date_lecture", False))
         self.l_serie = tk.BooleanVar(value=self.config.get("serie_lecture", False))
         self.l_rapport = tk.BooleanVar(value=self.config.get("rapport_lecture", True))
@@ -1813,6 +1815,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         recap += ["", _("Conseil : ouvrez le volet (ou regardez par la fenêtre de la pochette) avant de lire. Des "
                         "taches ou un voile blanchâtre signalent de la moisissure : ne lisez pas cette disquette "
                         "telle quelle, elle encrasserait la tête et pourrait contaminer les suivantes.")]
+        base_tapee = self.l_nom.get().strip()
+        while formats.extension(base_tapee) in formats.EXTENSIONS:
+            base_tapee = os.path.splitext(base_tapee)[0]
+        if numero is None and not self.l_gotek.get() and not self.l_date.get() \
+                and os.path.splitext(os.path.basename(image))[0] != base_tapee:
+            recap[2:2] = [_f("⚠ Un fichier « {0} » existe déjà dans ce dossier : celui-ci s'appellera « {1} ». "
+                             "Si c'est une autre disquette, annulez et changez le nom à l'étape 3.",
+                             base_tapee, os.path.basename(image)), ""]
         if numero is not None:
             recap.insert(2, _f('Série de disquettes : disquette n° {0}. Après chaque lecture réussie, GreasED proposera de lire la suivante.', numero))
         if numero_serie is None and not question(self.racine, _("Récapitulatif de la lecture"),
