@@ -554,6 +554,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             pass
         # une erreur interne ne doit pas passer inaperçue (l'exécutable Windows n'a pas de console)
         racine.report_callback_exception = self._erreur_interne
+        self._surveiller_blocage()
         self._construire()
         self._activer_molette()
         self.racine.protocol("WM_DELETE_WINDOW", self._quitter)
@@ -775,10 +776,43 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         explication(p, sous_titre).pack(fill="x", pady=(0, 12))
         return p
 
+    def _surveiller_blocage(self):
+        """Si la fenêtre ne répond plus pendant 10 s, enregistre où le programme est bloqué
+        (journaux/blocage-….txt) : indispensable pour corriger un gel qu'on ne reproduit pas."""
+        import faulthandler
+        import time
+        self._pouls = time.monotonic()
+
+        def battre():
+            self._pouls = time.monotonic()
+            self.racine.after(1000, battre)
+        battre()
+
+        def surveiller():
+            signale = False
+            while True:
+                time.sleep(2)
+                fige = time.monotonic() - self._pouls > 10
+                if fige and not signale:
+                    signale = True
+                    try:
+                        chemin = os.path.join(execution.dossier_journaux(),
+                                              f"blocage-{datetime.datetime.now():%Y-%m-%d_%H%M%S}.txt")
+                        with open(chemin, "w", encoding="utf-8") as f:
+                            f.write(f"GreasED {VERSION} : fenêtre bloquée depuis plus de 10 s.\n\n")
+                            f.flush()
+                            faulthandler.dump_traceback(file=f, all_threads=True)
+                    except Exception:
+                        pass
+                elif not fige:
+                    signale = False
+        threading.Thread(target=surveiller, daemon=True).start()
+
     def _erreur_interne(self, typ, valeur, tb):
         import traceback
         detail = "".join(traceback.format_exception(typ, valeur, tb))
-        sys.stderr.write(detail)
+        if sys.stderr:                  # None dans l'exécutable Windows (pas de console)
+            sys.stderr.write(detail)
         try:
             self.journaliser(_("Erreur interne de GreasED (ce n'est pas votre faute). Merci de la signaler avec "
                                "le détail ci-dessous :"), "erreur")
