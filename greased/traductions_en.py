@@ -3563,4 +3563,6 @@ EN = {
         'Tested on real hardware',
     'Apple II DOS 3.3 validé de bout en bout : lecture, image .do, démarrage dans un émulateur.':
         'Apple II DOS 3.3 validated end to end: reading, .do image, booting in an emulator.',
+    'disquette':
+        'disk',
 }

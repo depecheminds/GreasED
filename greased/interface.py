@@ -1388,7 +1388,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self.l_dossier = tk.StringVar(value=self.config.get("dossier_lecture", os.path.expanduser("~")))
         # Le nom n'est pas repris d'une session à l'autre : il change à chaque disquette, et un nom
         # oublié faisait enregistrer une nouvelle disquette sous le titre de la précédente.
-        self.l_nom = tk.StringVar(value="disquette")
+        self.l_nom = tk.StringVar(value=_("disquette"))     # nom de fichier par défaut (« disk » en anglais)
         self.l_date = tk.BooleanVar(value=self.config.get("date_lecture", False))
         self.l_serie = tk.BooleanVar(value=self.config.get("serie_lecture", False))
         self.l_rapport = tk.BooleanVar(value=self.config.get("rapport_lecture", True))
