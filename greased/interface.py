@@ -2004,7 +2004,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                         _("Choisissez d'abord une archive flux (.scp) comme fichier d'entrée."))
         self._devine = {"scp": scp, "dossier": tempfile.mkdtemp(prefix="greased-format-"),
                         "scores": [], "rang": 0, "examen": examen, "tous": tous,
-                        "candidats": self.tous_les_formats() if tous else list(self.CANDIDATS_FORMAT)}
+                        "candidats": (list(self.CANDIDATS_FORMAT) + self.tous_les_formats()) if tous
+                        else list(self.CANDIDATS_FORMAT)}
         self._silencieux = True
         self.journaliser(_f("Recherche du format : essai de {0} formats sur les pistes 0 et 1…",
                             len(self._devine["candidats"])) if tous else
@@ -2083,8 +2084,6 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         examen = d.get("examen")
         if not meilleur:
             return self._examen_sans_format(d)
-        if examen:
-            self._fin_examen()
         taux, _ign, profil, ext = meilleur
         if examen and getattr(self, "_examen_pas", "1") == "1" and not ident \
                 and any(self._double_pas_probable(d, p) for t, _i, p, _e in scores[:3] if t > 0):
@@ -2104,7 +2103,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if complet and complet[1]:
             confiance = min(taux, 1 - complet[0] / complet[1])
         if not ident and confiance < 0.8:
+            deux = self._deux_formats(d, scores)
+            if deux:
+                return self._dialogue_deux_formats(d, deux)
             return self._format_incertain(d, scores, profil, ext, confiance)
+        if examen:
+            self._fin_examen()     # (après les cas ci-dessus, qui peuvent encore avoir besoin de l'archive d'examen)
         if ident and ident.profil:
             profil, ext = ident.profil, ident.extension
         e = machines.entree(profil)
@@ -2119,6 +2123,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             if ident.fichiers:
                 lignes.append(_("Fichiers : ") + ident.liste_fichiers(20))
         autres = [f"{p} : {round(t * 100)} %" for t, _ign, p, _ign in scores[1:4] if t > 0]
+        deux = self._deux_formats(d, scores)
+        if deux and profil in (deux[0][0], deux[1][0]):
+            autre_face = 1 if profil == deux[0][0] else 0
+            p_autre = deux[autre_face][0]
+            lignes += ["", _f("Remarque : la face {0} contient autre chose, qui se décode avec un autre format ({1}). "
+                              "La disquette a sans doute été reformatée d'un seul côté par une autre machine ; "
+                              "l'archive .scp garde les deux faces.", autre_face, p_autre)]
         if autres:
             lignes += ["", _("Autres formats essayés : ") + ", ".join(autres)]
         estimation = ["", _("C'est une estimation : vérifiez qu'elle correspond à la disquette d'origine.")]
@@ -2178,13 +2189,66 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 res[h] = lus / att
         return res
 
+    def _deux_formats(self, d, scores):
+        """Chaque face lue parfaitement, mais avec deux formats différents (disquette reformatée d'un seul côté
+        par une autre machine, ou disquette « flippy ») : {face: (profil, extension)} ou None."""
+        meilleurs = {}
+        for _t, _l, p, e in scores:
+            for h, t in self._taux_faces(d, p).items():
+                if t >= 0.9 and t > meilleurs.get(h, (0,))[0]:
+                    meilleurs[h] = (t, p, e)
+        if len(meilleurs) == 2 and meilleurs[0][1] != meilleurs[1][1] \
+                and self._taux_faces(d, meilleurs[0][1]).get(1, 0) < 0.5 \
+                and self._taux_faces(d, meilleurs[1][1]).get(0, 0) < 0.5:
+            return {h: (meilleurs[h][1], meilleurs[h][2]) for h in (0, 1)}
+        return None
+
+    def _nom_format(self, profil):
+        e = machines.entree(profil)
+        fam = machines.famille(machines.famille_de(profil))
+        return f"{fam[1]} — {e[1]}" if e and fam else profil
+
+    def _dialogue_deux_formats(self, d, deux):
+        suite = getattr(self, "_suite_examen", None)
+        self._suite_examen = None
+        self._double_pas_auto = False
+        (p0, e0), (p1, e1) = deux[0], deux[1]
+        self.journaliser(_f("Recherche du format : deux formats différents — face 0 : {0}, face 1 : {1}.", p0, p1), "alerte")
+        texte = _f("Les deux faces de cette disquette n'ont pas le même format :\n\n"
+                   "• face 0 : {0} ({1}) — se décode parfaitement ;\n"
+                   "• face 1 : {2} ({3}) — se décode parfaitement.\n\n"
+                   "C'est le cas d'une disquette reformatée d'un seul côté par une autre machine (l'autre face garde "
+                   "son ancien contenu), ou d'une disquette utilisée des deux côtés. Les formats indiqués sont des "
+                   "estimations : plusieurs machines utilisent des secteurs semblables.\n\n"
+                   "GreasED peut lire une seule face avec son format. L'archive flux .scp (cochée) garde de toute "
+                   "façon les deux faces telles quelles.", self._nom_format(p0), p0, self._nom_format(p1), p1)
+        boutons = [(_("Fermer"), None), (_f("Lire la face 1 ({0})", p1), 1), (_f("Lire la face 0 ({0})", p0), 0)]
+        choix = Dialogue(self.racine, _("Deux formats sur la même disquette"), texte, boutons=tuple(boutons)).resultat
+        if d.get("examen"):
+            self._fin_examen()
+        if choix is None:
+            return
+        profil, ext = deux[choix]
+        if d.get("examen"):
+            self.l_profil_cb.set(profil)
+            self._maj_profil_lecture(True)
+            self.l_faces.set(str(choix))
+            if ext in formats.extensions_creables():
+                self.l_ext_cb.set(formats.libelle_extension(ext))
+                self._maj_ext_lecture()
+            self.l_archive.set(True)
+            self._archive_auto = False
+            self._maj_apercu_nom()
+            self.journaliser(_f("Réglage « Faces » mis sur {0} (options avancées de la page Lire).", choix), "info")
+            if suite and not getattr(suite, "copie", False):
+                self.racine.after(200, suite)
+        else:
+            self._preparer_conversion(d["scp"], profil, ext)
+
     def _format_incertain(self, d, scores, profil, ext, confiance):
         """Un format « gagne », mais mal : le présenter comme probable serait trompeur."""
         suite = getattr(self, "_suite_examen", None)
         self._suite_examen = None
-        if getattr(self, "_double_pas_auto", False):
-            self._double_pas_auto = False
-            self.l_pas.set("1")                       # le double pas n'a rien arrangé : on revient au réglage normal
         e = machines.entree(profil)
         fam = machines.famille(machines.famille_de(profil))
         nom_format = f"{fam[1]} — {e[1]}" if e and fam else profil
@@ -2199,22 +2263,29 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self.journaliser(_f("Recherche du format : face {0} lue parfaitement, face {1} illisible avec {2}.",
                                 bonne, mauvaise, profil), "alerte")
             texte = _f("Une seule face se lit : avec le format {0} ({1}), la face {2} se décode parfaitement, "
-                       "mais la face {3} ne donne rien. Le format est donc très probablement le bon ; c'est la "
-                       "face {3} qui pose problème.\n\n"
-                       "Deux explications possibles :\n"
+                       "mais la face {3} ne donne rien. Le format est donc probablement le bon, au moins pour la face {2} ; "
+                       "c'est la face {3} qui pose question.\n\n"
+                       "Trois explications possibles :\n"
                        "• la tête {3} du lecteur est sale ou défaillante — le plus fréquent. Vérifiez avec une "
                        "disquette que vous savez bonne, ou lancez le bilan de santé du lecteur, et nettoyez les "
                        "têtes au besoin ;\n"
                        "• la face {3} de la disquette est effacée ou abîmée (ou la disquette n'a été utilisée que "
-                       "d'un côté).\n\n"
+                       "d'un côté) ;\n"
+                       "• la face {3} a un autre format (disquette reformatée d'un seul côté par une autre machine) : "
+                       "« Essayer tous les formats » le vérifie.\n\n"
                        "En attendant, l'archive .scp garde tout : rien n'est perdu.",
                        nom_format, profil, bonne, mauvaise)
             boutons = [(_("Fermer"), None), (_("Bilan de santé du lecteur"), "bilan")]
+            if not d.get("tous"):
+                boutons.append((_("Essayer tous les formats"), "tous"))
             if d.get("examen"):
                 boutons.append((_("Utiliser ce format"), "utiliser"))
             else:
                 boutons.append((_f("Créer l'image {0} quand même…", ext), "convertir"))
             choix = Dialogue(self.racine, _("Une seule face lisible"), texte, boutons=tuple(boutons)).resultat
+            if choix == "tous":
+                self._suite_examen = suite
+                return self.deviner_format(d["scp"], examen=d.get("examen"), tous=True)
             if d.get("examen"):
                 self._fin_examen()
             if choix == "bilan":
@@ -2231,6 +2302,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 if suite:
                     self.racine.after(200, suite)
             return
+        if getattr(self, "_double_pas_auto", False) and not d.get("tous"):
+            self._double_pas_auto = False
+            self.l_pas.set("1")                       # le double pas n'a rien arrangé : on revient au réglage normal
         texte = _f("Aucun format ne décode bien cette disquette. Le plus proche, {0} ({1}), ne décode qu'environ "
                    "{2} % des secteurs", nom_format, profil, round(confiance * 100))
         texte += (_f(", et d'autres formats font presque aussi bien ({0}) : ce n'est donc probablement pas le bon.",
@@ -2250,14 +2324,22 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                            "être décodée plus tard, quand on saura de quelle machine elle vient."))
         self.journaliser(_f("Recherche du format : résultat incertain (meilleur : {0}, {1} %).", profil,
                             round(confiance * 100)), "alerte")
+        tous = () if d.get("tous") else ((_("Essayer tous les formats"), "tous"),)
         if not d.get("examen"):
-            if Dialogue(self.racine, _("Format incertain"), texte,
-                        boutons=((_("Fermer"), False), (_f("Créer l'image {0} quand même…", ext), True))).resultat:
+            choix = Dialogue(self.racine, _("Format incertain"), texte,
+                             boutons=((_("Fermer"), None),) + tous +
+                                     ((_f("Créer l'image {0} quand même…", ext), "convertir"),)).resultat
+            if choix == "tous":
+                return self.deviner_format(d["scp"], tous=True)
+            if choix == "convertir":
                 self._preparer_conversion(d["scp"], profil, ext)
             return
         choix = Dialogue(self.racine, _("Format incertain"), texte,
-                         boutons=((_("Fermer"), None), (_("Utiliser quand même"), "utiliser"),
+                         boutons=((_("Fermer"), None),) + tous + ((_("Utiliser quand même"), "utiliser"),
                                   (_("Archiver en .scp"), "scp"))).resultat
+        if choix == "tous":
+            self._suite_examen = suite
+            return self.deviner_format(d["scp"], examen=True, tous=True)
         self._fin_examen()
         if choix == "utiliser":
             self.l_profil_cb.set(profil)
@@ -2303,7 +2385,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                        "décoder.\n\nLa meilleure sauvegarde reste une archive flux .scp : elle enregistre le "
                        "signal magnétique tel quel, quel que soit le format, et pourra être décodée plus tard "
                        "(par exemple par un spécialiste de la machine, sur un forum).",
-                       len(d["candidats"]) + len(self.CANDIDATS_FORMAT))
+                       len(d["candidats"]))
         else:
             texte = _f("Aucun des {0} formats les plus courants ne correspond à cette disquette.\n\n"
                        "• Essayer tous les formats : GreasED teste les {1} autres formats qu'il connaît (Apple, "

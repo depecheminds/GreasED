@@ -3497,10 +3497,24 @@ EN = {
         '{0} (no drive detected yet: “Check the setup”)',
     'Recherche du format : face {0} lue parfaitement, face {1} illisible avec {2}.':
         'Format search: side {0} read perfectly, side {1} unreadable with {2}.',
-    "Une seule face se lit : avec le format {0} ({1}), la face {2} se décode parfaitement, mais la face {3} ne donne rien. Le format est donc très probablement le bon ; c'est la face {3} qui pose problème.\n\nDeux explications possibles :\n• la tête {3} du lecteur est sale ou défaillante — le plus fréquent. Vérifiez avec une disquette que vous savez bonne, ou lancez le bilan de santé du lecteur, et nettoyez les têtes au besoin ;\n• la face {3} de la disquette est effacée ou abîmée (ou la disquette n'a été utilisée que d'un côté).\n\nEn attendant, l'archive .scp garde tout : rien n'est perdu.":
-        'Only one side reads: with the format {0} ({1}), side {2} decodes perfectly, but side {3} gives nothing. So the format is most likely right; it is side {3} that is the problem.\n\nTwo possible explanations:\n• head {3} of the drive is dirty or faulty — the most common case. Check with a disk you know is good, or run the drive health check, and clean the heads if needed;\n• side {3} of the disk is erased or damaged (or the disk was only used on one side).\n\nMeanwhile, the .scp archive keeps everything: nothing is lost.',
     'Utiliser ce format':
         'Use this format',
     'Une seule face lisible':
         'Only one side readable',
+    "Les deux faces de cette disquette n'ont pas le même format :\n\n• face 0 : {0} ({1}) — se décode parfaitement ;\n• face 1 : {2} ({3}) — se décode parfaitement.\n\nC'est le cas d'une disquette reformatée d'un seul côté par une autre machine (l'autre face garde son ancien contenu), ou d'une disquette utilisée des deux côtés. Les formats indiqués sont des estimations : plusieurs machines utilisent des secteurs semblables.\n\nGreasED peut lire une seule face avec son format. L'archive flux .scp (cochée) garde de toute façon les deux faces telles quelles.":
+        'The two sides of this disk do not have the same format:\n\n• side 0: {0} ({1}) — decodes perfectly;\n• side 1: {2} ({3}) — decodes perfectly.\n\nThis happens with a disk reformatted on one side only by another machine (the other side keeps its old content), or a disk used on both sides. The formats shown are estimates: several machines use similar sectors.\n\nGreasED can read one side with its format. The .scp flux archive (ticked) keeps both sides as they are anyway.',
+    'Recherche du format : deux formats différents — face 0 : {0}, face 1 : {1}.':
+        'Format search: two different formats — side 0: {0}, side 1: {1}.',
+    "Une seule face se lit : avec le format {0} ({1}), la face {2} se décode parfaitement, mais la face {3} ne donne rien. Le format est donc probablement le bon, au moins pour la face {2} ; c'est la face {3} qui pose question.\n\nTrois explications possibles :\n• la tête {3} du lecteur est sale ou défaillante — le plus fréquent. Vérifiez avec une disquette que vous savez bonne, ou lancez le bilan de santé du lecteur, et nettoyez les têtes au besoin ;\n• la face {3} de la disquette est effacée ou abîmée (ou la disquette n'a été utilisée que d'un côté) ;\n• la face {3} a un autre format (disquette reformatée d'un seul côté par une autre machine) : « Essayer tous les formats » le vérifie.\n\nEn attendant, l'archive .scp garde tout : rien n'est perdu.":
+        'Only one side reads: with the format {0} ({1}), side {2} decodes perfectly, but side {3} gives nothing. So the format is probably right, at least for side {2}; side {3} is the open question.\n\nThree possible explanations:\n• head {3} of the drive is dirty or faulty — the most common case. Check with a disk you know is good, or run the drive health check, and clean the heads if needed;\n• side {3} of the disk is erased or damaged (or the disk was only used on one side);\n• side {3} has another format (disk reformatted on one side only by another machine): “Try all formats” checks this.\n\nMeanwhile, the .scp archive keeps everything: nothing is lost.',
+    'Lire la face 1 ({0})':
+        'Read side 1 ({0})',
+    'Lire la face 0 ({0})':
+        'Read side 0 ({0})',
+    'Deux formats sur la même disquette':
+        'Two formats on the same disk',
+    'Réglage « Faces » mis sur {0} (options avancées de la page Lire).':
+        '“Sides” setting set to {0} (advanced options of the Read page).',
+    "Remarque : la face {0} contient autre chose, qui se décode avec un autre format ({1}). La disquette a sans doute été reformatée d'un seul côté par une autre machine ; l'archive .scp garde les deux faces.":
+        'Note: side {0} holds something else, which decodes with another format ({1}). The disk was probably reformatted on one side only by another machine; the .scp archive keeps both sides.',
 }
