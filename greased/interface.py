@@ -7,6 +7,7 @@ import re
 import sys
 import math
 import threading
+import time
 import zipfile
 import tkinter as tk
 from tkinter import filedialog, ttk
@@ -1181,6 +1182,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return
         if self.execution is not None or self.prefixe is None:
             return suite() if suite else None
+        # Lue il y a moins de 4 s pour ce lecteur : la réutiliser (arrivée sur la page Écrire puis lancement
+        # de l'écriture relisaient l'onglet 3 à 4 fois de suite, constaté le 6/12/2026)
+        recente = getattr(self, "_protection_recente", None)
+        if not manuel and recente and recente[0] == code and time.monotonic() - recente[1] < 4:
+            self._protection_lue = (code, recente[2])
+            return suite() if suite else None
         try:
             args = commandes.broche(self.prefixe, code, 28, self.var_device.get())
         except commandes.ErreurParametre:
@@ -1194,6 +1201,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             self.var_statut.set(statut)       # vérification discrète : la barre d'état ne change pas
             haut = analyse.niveau_broche(sortie) if retour == 0 else None
             self._protection_lue = (code, None if haut is None else not haut)
+            if haut is not None:
+                self._protection_recente = (code, time.monotonic(), not haut)
             if code in self.lecteurs:
                 if haut is None:
                     self.lecteurs[code].pop("protegee", None)
@@ -1322,13 +1331,15 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             noms).resultat
         if not membre:
             return None
+        deja = len(archives._DEJA)
         try:
             extrait = archives.extraire(chemin, membre)
         except (OSError, zipfile.BadZipFile) as err:
             info(self.racine, _("Archive illisible"), _f("Impossible d'extraire l'image :\n{0}", err))
             return None
-        self.journaliser(_f("Image « {0} » extraite de l'archive « {1} ».", os.path.basename(membre),
-                            os.path.basename(chemin)), "info")
+        if len(archives._DEJA) != deja:      # déjà extraite plus tôt : rien de nouveau à signaler
+            self.journaliser(_f("Image « {0} » extraite de l'archive « {1} ».", os.path.basename(membre),
+                                os.path.basename(chemin)), "info")
         return extrait
 
     def _cadre_avance(self, parent, texte=_("Options avancées")):

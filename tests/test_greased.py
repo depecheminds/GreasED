@@ -1052,5 +1052,18 @@ class TestOrdreApple(unittest.TestCase):
         self.assertEqual(collection.classer("Choplifter.dsk", "Apple-II-Commun")[0], collection.OK)
 
 
+class TestExtractionUnique(unittest.TestCase):
+    def test_meme_zip_extrait_une_fois(self):
+        import tempfile, zipfile
+        from greased import archives
+        d = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, d, True)
+        z = os.path.join(d, "jeu.zip")
+        with zipfile.ZipFile(z, "w") as f:
+            f.writestr("jeu.dsk", b"x" * 100)
+        a = archives.extraire(z, "jeu.dsk")
+        self.assertEqual(archives.extraire(z, "jeu.dsk"), a)
+
+
 if __name__ == "__main__":
     unittest.main()

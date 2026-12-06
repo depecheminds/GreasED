@@ -37,12 +37,25 @@ def images(chemin):
     return sorted(noms, key=lambda n: n.lower())
 
 
+_DEJA = {}
+
+
 def extraire(chemin, membre):
     """Extrait un seul fichier dans un dossier temporaire neuf et renvoie son chemin. Seul le nom
-    de fichier est conservé : un nom piégé (« ../../ ») ne peut rien écrire ailleurs."""
+    de fichier est conservé : un nom piégé (« ../../ ») ne peut rien écrire ailleurs. La même image d'un
+    même .zip (inchangé) n'est extraite qu'une fois par séance (constaté : 3 extractions pour une écriture)."""
+    try:
+        st = os.stat(chemin)
+        cle = (os.path.abspath(chemin), membre, st.st_size, st.st_mtime)
+    except OSError:
+        cle = None
+    if cle in _DEJA and os.path.isfile(_DEJA[cle]):
+        return _DEJA[cle]
     dossier = tempfile.mkdtemp(prefix="greased-zip-")
     _DOSSIERS.append(dossier)
     cible = os.path.join(dossier, os.path.basename(membre) or "image")
     with zipfile.ZipFile(chemin) as z, z.open(membre) as src, open(cible, "wb") as dst:
         shutil.copyfileobj(src, dst)
+    if cle:
+        _DEJA[cle] = cible
     return cible

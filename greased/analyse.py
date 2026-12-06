@@ -792,15 +792,17 @@ DEPANNAGE = [
               "trou HD et passe en haute densité. Cause très fréquente avec les formats de micros 8 bits."),
             _("Profil ne correspondant pas au contenu de l'image, ou profil personnel trop rempli (trop de "
               "secteurs pour la piste)."),
-            _("Échec dès la première piste : la lecture ne fonctionne peut-être pas sur ce montage (la "
-              "vérification relit ce qui vient d'être écrit), ou, selon le modèle de carte, le cavalier "
-              "d'autorisation d'écriture n'est pas en place."),
+            _("Échec dès la première piste, à chaque tentative : le lecteur n'écrit sans doute pas du tout, "
+              "même s'il lit très bien (circuit d'écriture, ou, sur un lecteur ancien, réglage de ses cavaliers "
+              "ou de son « shunt »). Plus rarement, la lecture ne fonctionne pas sur ce montage (la "
+              "vérification relit ce qui vient d'être écrit)."),
         ],
         "actions": [
             _("Vérifiez d'abord qu'une disquette connue se lit bien avec ce lecteur : si la lecture échoue, "
               "l'écriture ne pourra jamais être vérifiée."),
-            _("Selon le modèle de carte Greaseweazle, contrôlez le cavalier d'autorisation d'écriture "
-              "(voir la documentation de votre carte)."),
+            _("Pour savoir si c'est le lecteur ou la disquette : écrivez la même image sur la même disquette "
+              "avec un autre lecteur. S'il réussit, la disquette est bonne et c'est le premier lecteur qui "
+              "n'écrit pas."),
             _("Pour un format double densité : prenez une disquette DD (720 Ko) ou masquez le trou HD avec un adhésif."),
             _("Pour séparer matériel et réglages : écrivez une image PC standard (profil ibm.720 ou ibm.1440) "
               "sur la même disquette. Si elle échoue aussi, c'est la disquette ou le lecteur ; sinon, c'est "
@@ -817,7 +819,7 @@ DEPANNAGE = [
               "des secteurs : Greaseweazle l'écrit mais ne peut pas la relire pour comparer. Une écriture ratée "
               "passe alors sans message."),
             _("Si la disquette n'a pas changé du tout : mauvais lecteur sélectionné (le signal part vers une "
-              "autre adresse), onglet de protection, ou, selon la carte, cavalier d'autorisation d'écriture."),
+              "autre adresse), onglet de protection, ou lecteur qui n'écrit pas (essayez un autre lecteur)."),
         ],
         "actions": [
             _("Quand elle existe, préférez une image de secteurs (.adf, .img, .st…) : chaque piste est alors "

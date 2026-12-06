@@ -2919,12 +2919,8 @@ EN = {
         'Double-density format written to an HD disk in a 1.44 MB drive: the drive sees the HD hole and switches to high density. A very common cause with 8-bit computer formats.',
     "Profil ne correspondant pas au contenu de l'image, ou profil personnel trop rempli (trop de secteurs pour la piste).":
         'Profile not matching the image content, or an over-full personal profile (too many sectors for the track).',
-    "Échec dès la première piste : la lecture ne fonctionne peut-être pas sur ce montage (la vérification relit ce qui vient d'être écrit), ou, selon le modèle de carte, le cavalier d'autorisation d'écriture n'est pas en place.":
-        'Failure from the very first track: reading may not work on this setup (verification re-reads what was just written), or, depending on the board model, the write-enable jumper is not fitted.',
     "Vérifiez d'abord qu'une disquette connue se lit bien avec ce lecteur : si la lecture échoue, l'écriture ne pourra jamais être vérifiée.":
         'First check that a known disk reads well in this drive: if reading fails, writing can never be verified.',
-    "Selon le modèle de carte Greaseweazle, contrôlez le cavalier d'autorisation d'écriture (voir la documentation de votre carte).":
-        "Depending on your Greaseweazle board model, check the write-enable jumper (see your board's documentation).",
     'Pour un format double densité : prenez une disquette DD (720 Ko) ou masquez le trou HD avec un adhésif.':
         'For a double-density format: use a DD (720 KB) disk or cover the HD hole with tape.',
     "Pour séparer matériel et réglages : écrivez une image PC standard (profil ibm.720 ou ibm.1440) sur la même disquette. Si elle échoue aussi, c'est la disquette ou le lecteur ; sinon, c'est le profil.":
@@ -2945,8 +2941,6 @@ EN = {
         'The top side gives much less signal than the bottom side ({0} % on average). Single-sided disk, or a dirty or damaged top head: compare with a known disk (“Disk or drive?” tool).',
     "Aucune piste n'a pu être vérifiée : avec une image de flux (.scp, .hfe…), Greaseweazle écrit sans pouvoir relire pour contrôler.":
         'No track could be verified: with a flux image (.scp, .hfe…), Greaseweazle writes without being able to read back to check.',
-    "Si la disquette n'a pas changé du tout : mauvais lecteur sélectionné (le signal part vers une autre adresse), onglet de protection, ou, selon la carte, cavalier d'autorisation d'écriture.":
-        'If the disk did not change at all: wrong drive selected (the signal goes to another address), write-protect tab, or, depending on the board, the write-enable jumper.',
     'Quand elle existe, préférez une image de secteurs (.adf, .img, .st…) : chaque piste est alors vérifiée.':
         'When available, prefer a sector image (.adf, .img, .st…): every track is then verified.',
     "Contrôlez le résultat : « Examiner la disquette » doit reconnaître le format attendu, ou relisez la disquette et essayez l'image dans un émulateur.":
@@ -3835,4 +3829,10 @@ EN = {
         'Write to a disk…',
     'Ranger dans ma collection…':
         'File in my collection…',
+    "Échec dès la première piste, à chaque tentative : le lecteur n'écrit sans doute pas du tout, même s'il lit très bien (circuit d'écriture, ou, sur un lecteur ancien, réglage de ses cavaliers ou de son « shunt »). Plus rarement, la lecture ne fonctionne pas sur ce montage (la vérification relit ce qui vient d'être écrit).":
+        'Failure from the very first track, on every attempt: the drive probably does not write at all, even if it reads very well (write circuit, or, on an old drive, its jumper or “shunt” settings). More rarely, reading does not work on this setup (verification re-reads what was just written).',
+    "Pour savoir si c'est le lecteur ou la disquette : écrivez la même image sur la même disquette avec un autre lecteur. S'il réussit, la disquette est bonne et c'est le premier lecteur qui n'écrit pas.":
+        'To tell the drive from the disk: write the same image to the same disk with another drive. If it succeeds, the disk is fine and the first drive is not writing.',
+    "Si la disquette n'a pas changé du tout : mauvais lecteur sélectionné (le signal part vers une autre adresse), onglet de protection, ou lecteur qui n'écrit pas (essayez un autre lecteur).":
+        'If the disk did not change at all: wrong drive selected (the signal goes to another address), write-protect tab, or a drive that does not write (try another drive).',
 }
