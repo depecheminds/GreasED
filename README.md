@@ -286,7 +286,7 @@ vérifier que le fichier téléchargé est intact :
   anciennes pistes intermédiaires restent et peuvent gêner le lecteur d'origine.
 - **Formats de la communauté** *(nouveau)* : des formats absents de Greaseweazle, fournis avec
   GreasED et crédités à ceux qui les ont établis. Premier : **Telcon Zorba** (portable CP/M), grâce
-  à David, du [South Florida Retrocomputer Club](https://www.flretro.com/) ; décodage vérifié sur sa vraie disquette de démarrage.
+  à David ; décodage vérifié sur sa vraie disquette de démarrage.
 - **Face B des disquettes** : option `hswap` pour lire chaque face dans une image séparée
   (Acorn DFS / BBC), et « Index simulé » (`--fake-index`) pour la face B des disquettes « flippy ».
 - **Profils personnels** : pour un format inconnu de Greaseweazle, un fichier de définitions
