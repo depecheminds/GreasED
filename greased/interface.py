@@ -11,7 +11,7 @@ import zipfile
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import accueil, archives, bilan_lecteur, duplication, mises_a_jour, nouveautes, rangement
+from . import accueil, archives, bilan_lecteur, collection, duplication, mises_a_jour, nouveautes, rangement
 from . import theme as T
 from . import (VERSION, VERSION_GW_REFERENCE, BUILD, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
@@ -46,9 +46,10 @@ PAGES = [
     ("☰", _("Journal et aide")),
     ("✔", _("Vérifier l'installation")),
     ("⌂", _("Accueil")),
+    ("☷", _("Ma collection")),
 ]
 # Ordre d'affichage dans la barre latérale (indices des pages ci-dessus)
-ORDRE_NAVIGATION = [6, 5, 0, 1, 2, 3, 4]
+ORDRE_NAVIGATION = [6, 5, 0, 1, 2, 7, 3, 4]
 PAGE_VERIFICATION = 5
 PAGE_ACCUEIL = 6
 
@@ -531,7 +532,8 @@ def question(parent, titre, texte, oui=_("Oui"), non=_("Annuler"), danger=False,
 
 # --- Application ------------------------------------------------------------------
 
-class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, rangement.RangementMixin):
+class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, rangement.RangementMixin,
+                  collection.CollectionMixin):
 
     def __init__(self, racine):
         self.racine = racine
@@ -973,6 +975,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._onglet_journal()
         self._onglet_verification()
         self._onglet_accueil()
+        self._onglet_collection()
         self.onglets.bind("<<NotebookTabChanged>>", self._maj_navigation)
         if self.config.get("accueil_au_demarrage", True):
             self.onglets.select(PAGE_ACCUEIL)       # « par où je commence ? »

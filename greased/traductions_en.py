@@ -3701,4 +3701,90 @@ EN = {
         'Failed for {0}: the copy does not match the original and was removed.',
     'Échec pour {0} : {1}':
         'Failed for {0}: {1}',
+    'Atari 8 bits : format non géré par Greaseweazle':
+        'Atari 8-bit: format not supported by Greaseweazle',
+    "Apple II / IIGS (.2mg) : à convertir d'abord en .po":
+        'Apple II / IIGS (.2mg): convert to .po first',
+    "Apple II (.nib) : Greaseweazle ne sait pas l'écrire":
+        'Apple II (.nib): Greaseweazle cannot write it',
+    "Apple II (.woz) : Greaseweazle ne sait pas l'écrire":
+        'Apple II (.woz): Greaseweazle cannot write it',
+    "Archive ShrinkIt (Apple II) : à décompresser d'abord":
+        'ShrinkIt archive (Apple II): unpack it first',
+    "Image compressée (.gz) : à décompresser d'abord":
+        'Compressed image (.gz): unpack it first',
+    'Zip sans image de disquette':
+        'Zip without a disk image',
+    'Zip contenant {0} : format non géré par Greaseweazle':
+        'Zip containing {0}: format not supported by Greaseweazle',
+    'Index du {0} : {1} images utilisables, {2} non gérées par Greaseweazle (en gris).':
+        'Index of {0}: {1} usable images, {2} not supported by Greaseweazle (greyed out).',
+    'Lecture du sommaire des .zip : {0} sur {1}':
+        'Reading .zip contents: {0} of {1}',
+    '{0} — {1}':
+        '{0} — {1}',
+    'Ma collection':
+        'My collection',
+    "⟳  Mettre à jour l'index":
+        '⟳  Update the index',
+    'Toutes':
+        'All',
+    'Nom':
+        'Name',
+    'Plateforme':
+        'Platform',
+    'Type':
+        'Type',
+    'Taille':
+        'Size',
+    'Dossier':
+        'Folder',
+    'Choisissez une image dans la liste.':
+        'Choose an image from the list.',
+    '⤒  Écrire sur une disquette…':
+        '⤒  Write to a disk…',
+    '⇄  Convertir…':
+        '⇄  Convert…',
+    'Parcours de la collection : {0} fichiers vus':
+        'Scanning the collection: {0} files seen',
+    'Ma collection : parcours impossible ({0}).':
+        'My collection: scan failed ({0}).',
+    'Contenu du zip : {0}':
+        'Zip contents: {0}',
+    'Rapport de lecture : {0}':
+        'Read report: {0}',
+    'Fichier introuvable':
+        'File not found',
+    "{0}\n\nLe fichier n'est plus à cet endroit (déplacé, ou NAS inaccessible). Mettez l'index à jour.":
+        '{0}\n\nThe file is no longer there (moved, or NAS unreachable). Update the index.',
+    'Toutes les images de disquettes de votre collection, rangées par plateforme : cherchez, puis écrivez ou convertissez. GreasED ne renomme, ne déplace ni ne modifie aucun fichier de la collection.':
+        'All the disk images in your collection, sorted by platform: search, then write or convert. GreasED never renames, moves or modifies any file in the collection.',
+    'Collection : {0}':
+        'Collection: {0}',
+    'Collection : aucun dossier choisi':
+        'Collection: no folder chosen',
+    "Pas encore d'index : cliquez sur « Mettre à jour l'index ». Le premier parcours peut prendre plusieurs minutes sur un NAS ; vous pouvez continuer à utiliser GreasED pendant ce temps.":
+        'No index yet: click “Update the index”. The first scan can take several minutes on a NAS; you can keep using GreasED meanwhile.',
+    '{0} .zip restent à examiner.':
+        '{0} .zip files still to examine.',
+    '⚠ Cet index concerne {0} : mettez-le à jour.':
+        '⚠ This index covers {0}: update it.',
+    'Parcours impossible : {0}. Le dossier de la collection est-il accessible (NAS allumé, lecteur réseau connecté) ?':
+        'Scan failed: {0}. Is the collection folder reachable (NAS on, network drive connected)?',
+    '{0} image(s)':
+        '{0} image(s)',
+    '{0} images — {1} affichées : précisez la recherche':
+        '{0} images — {1} shown: refine the search',
+    'Zip illisible : {0}':
+        'Unreadable zip: {0}',
+    'Chercher :':
+        'Search:',
+    'Seulement ce que GreasED peut écrire':
+        'Only what GreasED can write',
+    'Index illisible : {0}':
+        'Unreadable index: {0}',
+    '(mise à jour interrompue)':
+        '(update interrupted)',
+    "Zip pas encore examiné : son contenu sera vérifié à l'ouverture.":
+        'Zip not examined yet: its contents will be checked when opened.',
 }

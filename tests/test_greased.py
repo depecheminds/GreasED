@@ -757,7 +757,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
@@ -947,6 +947,72 @@ class TestRangement(unittest.TestCase):
         res = rangement.ranger(etapes[1:2])
         self.assertEqual(res[0][2], rangement.CONFLIT)
         self.assertFalse(any(n.endswith(".partiel") for n in os.listdir(dest)))
+
+
+class TestCollection(unittest.TestCase):
+    """« Ma collection » : index des images du NAS, zips examinés en fond, recherche."""
+
+    def setUp(self):
+        import tempfile, zipfile
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, self.d, True)
+        r = self.racine = os.path.join(self.d, "10_Plateforme")
+        def f(rel, contenu=b"x"):
+            c = os.path.join(r, rel)
+            os.makedirs(os.path.dirname(c), exist_ok=True)
+            open(c, "wb").write(contenu)
+            return c
+        f("Apple-II-Commun/Image/Originaux/AppleWorks-Amorcage/AppleWorks-Amorcage.do")
+        f("Apple-II-Commun/Image/Jeux/Choplifter.dsk")
+        f("Apple-II-Commun/Image/Jeux/Karateka.woz")
+        f("Apple-II-Commun/Doc-logiciel/manuel.pdf")
+        f("Atari-XL-XE/Image/Boulder Dash.atr")
+        f("Amstrad-6128/Cassettes/jeu.cdt")
+        for nom, membres in (("Amstrad-6128/Image/Gryzor.zip", ["Gryzor.dsk"]),
+                             ("Atari-XL-XE/Image/lot.zip", ["a.atr"]),
+                             ("Apple-II-Commun/Image/doc.zip", ["lisez-moi.txt"])):
+            c = os.path.join(r, nom)
+            os.makedirs(os.path.dirname(c), exist_ok=True)
+            with zipfile.ZipFile(c, "w") as z:
+                for m in membres:
+                    z.writestr(m, "x")
+        os.makedirs(os.path.join(r, "_Docker"))
+        open(os.path.join(r, "_Docker", "x.dsk"), "w").close()
+
+    def index(self):
+        from greased import collection
+        ix = collection.Index(os.path.join(self.d, "ix.sqlite"))
+        self.addCleanup(ix.fermer)
+        return ix
+
+    def test_parcours_et_zips(self):
+        from greased import collection
+        ix = self.index()
+        self.assertEqual(ix.parcourir(self.racine), 7)      # ni pdf, ni cdt, ni _Docker
+        self.assertEqual(ix.zips_a_examiner(), 3)
+        self.assertEqual(ix.examiner_zips(), 3)
+        n = ix.compter()
+        self.assertEqual(n.get(collection.OK), 3)           # .do, .dsk, zip avec .dsk
+        self.assertEqual(n.get(collection.GRIS), 4)         # .woz, .atr, zip de .atr, zip sans image
+        lignes, total = ix.chercher("gryzor")
+        self.assertEqual((total, lignes[0]["etat"], lignes[0]["contenu"]), (1, collection.OK, "Gryzor.dsk"))
+        _l, total = ix.chercher("", "Apple-II-Commun", utilisables=True)
+        self.assertEqual(total, 2)
+        _l, total = ix.chercher("boulder dash")
+        self.assertEqual(total, 1)
+        _l, total = ix.chercher("amorcage")                 # trouvé par le nom du dossier
+        self.assertEqual(total, 1)
+
+    def test_zips_deja_examines_conserves(self):
+        ix = self.index()
+        ix.parcourir(self.racine)
+        ix.examiner_zips()
+        ix.parcourir(self.racine)
+        self.assertEqual(ix.zips_a_examiner(), 0)
+
+    def test_interruption(self):
+        ix = self.index()
+        self.assertIsNone(ix.parcourir(self.racine, arret=lambda: True))
 
 
 if __name__ == "__main__":
