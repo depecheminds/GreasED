@@ -290,6 +290,9 @@ writing TRS-80 `.dmk` images. The **health check**
 needs your results to fine-tune its green, orange and red thresholds: the “Copy the report” button
 is made for that.
 
+**Which drive should I use?** Drive-by-drive field reports are collected in
+[docs/drives.md](docs/drives.md). Add yours!
+
 Good to know: Greaseweazle measures the drive's actual speed and compensates when reading and
 writing. A Japanese 2HD disk (360 rpm) can therefore be read in a 300 rpm drive, as long as the
 drive is in high-density mode.

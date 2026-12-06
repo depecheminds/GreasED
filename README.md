@@ -337,6 +337,9 @@ est le bienvenu), la lecture et l'écriture du **Telcon Zorba**, et l'écriture 
 Le **bilan de santé** a besoin de vos résultats pour affiner ses seuils de vert, d'orange et de rouge :
 le bouton « Copier le compte rendu » est fait pour ça.
 
+**Quel lecteur choisir ?** Les retours d'expérience, lecteur par lecteur, sont rassemblés dans
+[docs/lecteurs.md](docs/lecteurs.md). Ajoutez-y le vôtre !
+
 Bon à savoir : Greaseweazle mesure la vitesse réelle du lecteur et compense à la lecture comme à
 l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur un lecteur à
 300 tours/min, du moment qu'il est en mode haute densité.
