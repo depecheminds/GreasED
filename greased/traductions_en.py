@@ -3609,8 +3609,6 @@ EN = {
         '✔  Everything works: GreasED uses drive {0}, the only one connected.',
     '{0} : pas de lecteur à cette adresse.':
         '{0}: no drive at this address.',
-    '⇲  Ranger dans ma collection…':
-        '⇲  File in my collection…',
     'Lecture de la liste des plateformes de votre collection…':
         'Reading the list of platforms in your collection…',
     'Ranger cette disquette dans ma collection':
@@ -3723,8 +3721,6 @@ EN = {
         '{0} — {1}',
     'Ma collection':
         'My collection',
-    "⟳  Mettre à jour l'index":
-        '⟳  Update the index',
     'Toutes':
         'All',
     'Nom':
@@ -3739,8 +3735,6 @@ EN = {
         'Folder',
     'Choisissez une image dans la liste.':
         'Choose an image from the list.',
-    '⤒  Écrire sur une disquette…':
-        '⤒  Write to a disk…',
     '⇄  Convertir…':
         '⇄  Convert…',
     'Ma collection : parcours impossible ({0}).':
@@ -3835,4 +3829,10 @@ EN = {
         'GreasED will scan the whole folder:\n{0}\n\nStep 1 — scanning folders: each file is listed (without being opened) to spot disk images.\nStep 2 — .zip contents: GreasED reads the file list of each .zip (only the end of the file) to know whether it contains a disk image.\n\nDuration: depending on the size of the collection and the network speed, this can take several minutes or more (for reference: about 8 minutes for 65,000 files on a home NAS). Progress is shown continuously, with a remaining-time estimate as soon as possible.\n\nThis is done once: afterwards, searching is instant. Later updates scan the folders again but do not re-read .zip files already examined.\n\nMeanwhile, you can keep using GreasED (read, write a disk…). You can also stop at any time with the same button: .zip files already examined are kept; a scan stopped during step 1 has to be started again.\n\nNothing in your collection is modified.',
     'estimation du temps restant au prochain parcours (nombre total de fichiers encore inconnu)':
         'remaining-time estimate from the next scan on (total number of files not known yet)',
+    "Mettre à jour l'index":
+        'Update the index',
+    'Écrire sur une disquette…':
+        'Write to a disk…',
+    'Ranger dans ma collection…':
+        'File in my collection…',
 }

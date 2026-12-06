@@ -1572,7 +1572,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             fill="x", padx=14)
         boutons = tk.Frame(self.suite, background="#f0fdf4")
         boutons.pack(fill="x", padx=14, pady=(6, 12))
-        ttk.Button(boutons, text=_("⇲  Ranger dans ma collection…"), style="Primaire.TButton",
+        ttk.Button(boutons, text=_("Ranger dans ma collection…"), style="Primaire.TButton",
                    command=self.ranger_disquette).pack(side="left", padx=(0, 6))
         ttk.Button(boutons, text=_("↗  Ouvrir le dossier"),
                    command=lambda: ouvrir_dossier(os.path.dirname(self._fichier_lu))).pack(side="left")

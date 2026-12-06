@@ -270,7 +270,7 @@ class CollectionMixin:
         self.col_racine = ttk.Label(haut, text="")
         self.col_racine.pack(side="left")
         ttk.Button(haut, text=_("Changer…"), command=self._col_changer_racine).pack(side="left", padx=(8, 0))
-        self.col_bouton_maj = ttk.Button(haut, text=_("⟳  Mettre à jour l'index"), style="Primaire.TButton",
+        self.col_bouton_maj = ttk.Button(haut, text=_("Mettre à jour l'index"), style="Primaire.TButton",
                                          command=self.col_mettre_a_jour)
         self.col_bouton_maj.pack(side="right")
         self.col_etat = ttk.Label(p, text="", style="Aide.TLabel")
@@ -318,7 +318,7 @@ class CollectionMixin:
         self.col_detail.pack(fill="x")
         boutons = ttk.Frame(fiche)
         boutons.pack(fill="x", pady=(6, 0))
-        self.col_b_ecrire = ttk.Button(boutons, text=_("⤒  Écrire sur une disquette…"), style="Primaire.TButton",
+        self.col_b_ecrire = ttk.Button(boutons, text=_("Écrire sur une disquette…"), style="Primaire.TButton",
                                        command=self._col_ecrire)
         self.col_b_ecrire.pack(side="left")
         self.col_b_conv = ttk.Button(boutons, text=_("⇄  Convertir…"), command=self._col_convertir)
@@ -480,7 +480,7 @@ class CollectionMixin:
         self._col_travail = None
         self.col_barre.stop()
         self.col_barre.pack_forget()
-        self.col_bouton_maj.configure(text=_("⟳  Mettre à jour l'index"))
+        self.col_bouton_maj.configure(text=_("Mettre à jour l'index"))
         if t["erreur"] is not None:
             self.journaliser(_f("Ma collection : parcours impossible ({0}).", t["erreur"]), "erreur")
             self.col_etat.configure(text=_f("Parcours impossible : {0}. Le dossier de la collection est-il "
