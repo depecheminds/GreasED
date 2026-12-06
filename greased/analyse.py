@@ -792,10 +792,11 @@ DEPANNAGE = [
               "trou HD et passe en haute densité. Cause très fréquente avec les formats de micros 8 bits."),
             _("Profil ne correspondant pas au contenu de l'image, ou profil personnel trop rempli (trop de "
               "secteurs pour la piste)."),
-            _("Échec dès la première piste, à chaque tentative : le lecteur n'écrit sans doute pas du tout, "
-              "même s'il lit très bien (circuit d'écriture, ou, sur un lecteur ancien, réglage de ses cavaliers "
-              "ou de son « shunt »). Plus rarement, la lecture ne fonctionne pas sur ce montage (la "
-              "vérification relit ce qui vient d'être écrit)."),
+            _("Échec dès la première piste, à chaque tentative : le lecteur n'écrit pas, ou écrit trop "
+              "faiblement, même s'il lit correctement (circuit d'écriture, tête fatiguée, mauvais contact de la "
+              "disquette contre la tête, ou, sur un lecteur ancien, réglage de ses cavaliers ou de son « shunt »). "
+              "Pour trancher : relisez la piste 0 avec un autre lecteur. Ancien contenu intact = rien n'a été "
+              "écrit ; quelques secteurs seulement = écriture trop faible (cas réel : Tandon TM100-1)."),
         ],
         "actions": [
             _("Vérifiez d'abord qu'une disquette connue se lit bien avec ce lecteur : si la lecture échoue, "
