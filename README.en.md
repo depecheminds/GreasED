@@ -248,7 +248,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
   bulk-erased disk**: otherwise the old in-between tracks remain and can confuse the original drive.
 - **Community formats** *(new)*: formats missing from Greaseweazle, supplied with GreasED and
   credited to the people who worked them out. First one: **Telcon Zorba** (CP/M portable), thanks to
-  David of the [South Florida Retrocomputer Club](https://www.flretro.com/); decoding verified on his real boot disk.
+  David; decoding verified on his real boot disk.
 - **Side B of disks**: `hswap` option to read each side into a separate image (Acorn DFS / BBC), and
   “Simulated index” (`--fake-index`) for side B of “flippy” disks.
 - **Personal profiles**: for a format Greaseweazle does not know, a definitions file (same syntax as
