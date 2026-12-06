@@ -3609,4 +3609,96 @@ EN = {
         '✔  Everything works: GreasED uses drive {0}, the only one connected.',
     '{0} : pas de lecteur à cette adresse.':
         '{0}: no drive at this address.',
+    '⇲  Ranger dans ma collection…':
+        '⇲  File in my collection…',
+    'Lecture de la liste des plateformes de votre collection…':
+        'Reading the list of platforms in your collection…',
+    'Ranger cette disquette dans ma collection':
+        'File this disk in my collection',
+    "Proposé d'après la machine choisie ({0}) : vérifiez avant de ranger.":
+        'Suggested from the chosen machine ({0}): check before filing.',
+    "Choisissez le dossier de la machine d'origine dans la liste.":
+        "Choose the original machine's folder from the list.",
+    'Rangement dans {0}':
+        'Filing into {0}',
+    'Rangement : copie et vérification en cours…':
+        'Filing: copying and verifying…',
+    'Disquette rangée':
+        'Disk filed',
+    'Rangement incomplet':
+        'Filing incomplete',
+    'Ranger cette disquette':
+        'File this disk',
+    "Les fichiers de cette lecture n'existent plus à leur emplacement d'origine (déjà rangés ou déplacés ?).":
+        'The files from this read are no longer at their original location (already filed or moved?).',
+    'Dossier de votre collection':
+        'Your collection folder',
+    "Choisissez le dossier qui contient un sous-dossier par plateforme (Apple II, Amiga, Amstrad CPC…), par exemple sur votre NAS.\n\nGreasED rangera chaque disquette lue dans :\n    <ce dossier>\\<plateforme>\\Image\\Originaux\\<titre>\n\nIl ne renomme, ne déplace ni n'écrase jamais les fichiers déjà présents. Ce choix est mémorisé ; vous pourrez le changer à chaque rangement.":
+        'Choose the folder that contains one subfolder per platform (Apple II, Amiga, Amstrad CPC…), for example on your NAS.\n\nGreasED will file each disk you read in:\n    <this folder>\\<platform>\\Image\\Originaux\\<title>\n\nIt never renames, moves or overwrites existing files. This choice is remembered; you can change it each time you file a disk.',
+    'Ranger':
+        'File',
+    'Rangement : fichier {0} sur {1} ({2})…':
+        'Filing: file {0} of {1} ({2})…',
+    'Rangement : échec.':
+        'Filing: failed.',
+    'Rangement impossible : {0}':
+        'Filing failed: {0}',
+    'Rangement impossible':
+        'Filing failed',
+    'Rangement terminé.':
+        'Filing complete.',
+    'Rangement terminé avec des problèmes : voir le journal.':
+        'Filing complete with problems: see the log.',
+    'Collection inaccessible':
+        'Collection unreachable',
+    "Impossible d'ouvrir le dossier de la collection :\n{0}\n\n({1})\n\nLe NAS est-il allumé et le partage accessible depuis l'Explorateur Windows ?":
+        'Cannot open the collection folder:\n{0}\n\n({1})\n\nIs the NAS switched on and the share reachable from Windows Explorer?',
+    'Aucune plateforme':
+        'No platform',
+    "Le dossier de la collection ne contient aucun sous-dossier :\n{0}\n\nGreasED range les disquettes dans des dossiers de plateforme existants (il n'en crée pas). Créez-en un, ou choisissez un autre dossier.":
+        'The collection folder contains no subfolder:\n{0}\n\nGreasED files disks in existing platform folders (it does not create them). Create one, or choose another folder.',
+    'Choisissez une plateforme et un titre.':
+        'Choose a platform and a title.',
+    'Copié et vérifié : {0}':
+        'Copied and verified: {0}',
+    'Dossier : {0}\n\n':
+        'Folder: {0}\n\n',
+    "Les fichiers de cette lecture sont copiés dans votre collection, puis vérifiés (empreinte SHA-256). Rien n'est jamais écrasé.":
+        'The files from this read are copied into your collection, then verified (SHA-256 hash). Nothing is ever overwritten.',
+    'Collection :':
+        'Collection:',
+    'Changer…':
+        'Change…',
+    'Plateforme :':
+        'Platform:',
+    'Sous-dossier :':
+        'Subfolder:',
+    "Sépare vos lectures d'originaux des images téléchargées.":
+        'Keeps your reads of originals apart from downloaded images.',
+    'Titre :':
+        'Title:',
+    'Nom du dossier de la disquette, et des fichiers (ex. « AppleWorks - Amorçage »).':
+        'Name of the disk folder and of the files (e.g. “AppleWorks - Boot”).',
+    'Déplacer : supprimer les fichiers de cet ordinateur une fois la copie vérifiée':
+        'Move: delete the files from this computer once the copy is verified',
+    'Dossier : {0}':
+        'Folder: {0}',
+    'Déjà présent et identique : {0}':
+        'Already present and identical: {0}',
+    '— original supprimé':
+        '— original deleted',
+    '— original conservé ({0})':
+        '— original kept ({0})',
+    'Choisir le dossier…':
+        'Choose the folder…',
+    "Non copié : un fichier DIFFÉRENT nommé {0} existe déjà (rien n'est écrasé).":
+        'Not copied: a DIFFERENT file named {0} already exists (nothing is overwritten).',
+    'Ouvrir le dossier':
+        'Open folder',
+    'Choisir un autre dossier…':
+        'Choose another folder…',
+    "Échec pour {0} : la copie ne correspond pas à l'original, elle a été retirée.":
+        'Failed for {0}: the copy does not match the original and was removed.',
+    'Échec pour {0} : {1}':
+        'Failed for {0}: {1}',
 }

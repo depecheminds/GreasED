@@ -11,7 +11,7 @@ import zipfile
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import accueil, archives, bilan_lecteur, duplication, mises_a_jour, nouveautes
+from . import accueil, archives, bilan_lecteur, duplication, mises_a_jour, nouveautes, rangement
 from . import theme as T
 from . import (VERSION, VERSION_GW_REFERENCE, BUILD, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
@@ -531,7 +531,7 @@ def question(parent, titre, texte, oui=_("Oui"), non=_("Annuler"), danger=False,
 
 # --- Application ------------------------------------------------------------------
 
-class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
+class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, rangement.RangementMixin):
 
     def __init__(self, racine):
         self.racine = racine
@@ -1557,6 +1557,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             fill="x", padx=14)
         boutons = tk.Frame(self.suite, background="#f0fdf4")
         boutons.pack(fill="x", padx=14, pady=(6, 12))
+        ttk.Button(boutons, text=_("⇲  Ranger dans ma collection…"), style="Primaire.TButton",
+                   command=self.ranger_disquette).pack(side="left", padx=(0, 6))
         ttk.Button(boutons, text=_("↗  Ouvrir le dossier"),
                    command=lambda: ouvrir_dossier(os.path.dirname(self._fichier_lu))).pack(side="left")
         self.bouton_suite_conv = ttk.Button(boutons, text=_("⇄  Convertir ce fichier…"),
@@ -2003,6 +2005,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 _("Pour un original du commerce, refaites une lecture en mode archivage (.scp).")), "info")
         if ctx["rapport"] and not ctx["echec"]:
             self._ecrire_rapport(ctx)
+        self._ctx_suite = ctx
         self._proposer_suite(ctx["image"] if os.path.exists(ctx["image"]) or not ctx["scp"] else ctx["scp"],
                              ctx.get("sortie", ""), echec=ctx["echec"], ident=ident, sup=sup,
                              serie=bool(ctx["numero"]))

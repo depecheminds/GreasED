@@ -757,7 +757,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
@@ -885,6 +885,61 @@ class TestSupportLecture(unittest.TestCase):
         sup = analyse.support(sortie, profil="ibm.360")
         self.assertEqual(sup["densite"], "DD")
         self.assertIsNone(sup["codage"])
+
+
+class TestRangement(unittest.TestCase):
+    """« Ranger cette disquette » : choix de la plateforme, copie vérifiée, jamais d'écrasement."""
+
+    def setUp(self):
+        import tempfile
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, self.d, True)
+
+    def test_titre(self):
+        from greased import rangement
+        self.assertEqual(rangement.nettoyer_titre(' AppleWorks: "Amorçage"? '), "AppleWorks Amorçage")
+        self.assertEqual(rangement.nettoyer_titre("CON"), "_CON")
+
+    def test_proposer(self):
+        from greased import rangement
+        p = ["Amstrad-CPC", "Apple-IIGS", "Apple-II-Commun", "Atari-ST"]
+        self.assertEqual(rangement.proposer(p, "Apple II"), "Apple-II-Commun")
+        self.assertEqual(rangement.proposer(p, "Amstrad CPC / PCW"), "Amstrad-CPC")
+        self.assertIsNone(rangement.proposer(p, "Thomson MO5"))
+
+    def test_dossiers(self):
+        from greased import rangement
+        for n in ("Apple-II-Commun", "_Docker", "Amiga"):
+            os.makedirs(os.path.join(self.d, n))
+        open(os.path.join(self.d, "notes.txt"), "w").close()
+        self.assertEqual(rangement.dossiers(self.d), ["Amiga", "Apple-II-Commun"])
+
+    def test_ranger(self):
+        from greased import rangement
+        src = os.path.join(self.d, "src")
+        os.makedirs(src)
+        fichiers = []
+        for nom, contenu in (("disquette (5).do", b"A" * 1000), ("disquette (5).scp", b"B" * 5000),
+                             ("disquette (5)_rapport.txt", b"rapport")):
+            f = os.path.join(src, nom)
+            open(f, "wb").write(contenu)
+            fichiers.append(f)
+        dest = rangement.destination(os.path.join(self.d, "nas"), "Apple-II-Commun", "AppleWorks")
+        etapes = rangement.plan(fichiers, "disquette (5)", "AppleWorks", dest)
+        self.assertEqual([os.path.basename(c) for _s, c in etapes],
+                         ["AppleWorks.do", "AppleWorks.scp", "AppleWorks_rapport.txt"])
+        # un fichier différent du même nom existe déjà : il n'est pas écrasé
+        os.makedirs(dest)
+        open(os.path.join(dest, "AppleWorks.scp"), "wb").write(b"autre")
+        res = rangement.ranger(etapes, deplacer=True)
+        self.assertEqual([r[2] for r in res], [rangement.COPIE, rangement.CONFLIT, rangement.COPIE])
+        self.assertEqual(open(os.path.join(dest, "AppleWorks.scp"), "rb").read(), b"autre")
+        self.assertFalse(os.path.exists(fichiers[0]))      # copié et vérifié : original supprimé
+        self.assertTrue(os.path.exists(fichiers[1]))       # conflit : original gardé
+        # relancer : déjà présent et identique
+        res = rangement.ranger(etapes[1:2])
+        self.assertEqual(res[0][2], rangement.CONFLIT)
+        self.assertFalse(any(n.endswith(".partiel") for n in os.listdir(dest)))
 
 
 if __name__ == "__main__":

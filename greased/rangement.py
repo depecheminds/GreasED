@@ -1,0 +1,394 @@
+"""Ranger une disquette lue dans la collection (par exemple sur un NAS).
+
+Rangement : <racine>\\<plateforme>\\<sous-dossier>\\<titre>\\, par exemple
+\\\\SKYLINER\\Retro\\10_Plateforme\\Apple-II-Commun\\Image\\Originaux\\AppleWorks\\.
+
+Règles : la plateforme est choisie parmi les dossiers qui existent déjà ; chaque copie est vérifiée
+par empreinte SHA-256 ; rien n'est jamais écrasé (un fichier déjà présent et identique est ignoré, un
+fichier différent du même nom bloque ce fichier) ; les originaux ne sont supprimés que sur demande et
+seulement après une copie vérifiée.
+
+Module sans interface graphique : testable seul."""
+
+import hashlib
+import os
+import re
+import shutil
+import unicodedata
+
+SOUS_DOSSIER = os.path.join("Image", "Originaux")
+
+# Résultats possibles pour chaque fichier
+COPIE, DEJA, CONFLIT, ERREUR = "copie", "deja", "conflit", "erreur"
+
+
+def nettoyer_titre(titre):
+    """Titre utilisable comme nom de dossier et de fichier sous Windows."""
+    t = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", titre or "")
+    t = re.sub(r"\s+", " ", t).strip().rstrip(". ")
+    if t.upper() in ("CON", "PRN", "AUX", "NUL") or re.fullmatch(r"(COM|LPT)\d", t.upper()):
+        t = "_" + t
+    return t[:120]
+
+
+def _mots(texte):
+    t = unicodedata.normalize("NFKD", texte or "").encode("ascii", "ignore").decode().lower()
+    return [m for m in re.split(r"[^a-z0-9]+", t) if m]
+
+
+def dossiers(racine):
+    """Sous-dossiers de la racine (les plateformes), triés ; ceux qui commencent par « . » ou « _ » sont
+    ignorés. Lève OSError si la racine est inaccessible (NAS éteint, partage déconnecté…)."""
+    with os.scandir(racine) as it:
+        noms = [e.name for e in it if e.is_dir() and not e.name.startswith((".", "_"))]
+    return sorted(noms, key=str.lower)
+
+
+def proposer(plateformes, *noms):
+    """Dossier de plateforme le plus proche de la machine (ex. « Apple II » → « Apple-II-Commun » plutôt
+    que « Apple-IIGS »). Compare les mots ; renvoie None si aucun mot en commun."""
+    cherches = set()
+    for n in noms:
+        cherches.update(_mots(n))
+    meilleur, score = None, 0
+    for p in plateformes:
+        mots = _mots(p)
+        commun = len(cherches & set(mots))
+        # à égalité, le nom le plus court (le moins spécialisé) l'emporte
+        if commun > score or (commun == score and commun and len(mots) < len(_mots(meilleur))):
+            meilleur, score = p, commun
+    return meilleur
+
+
+def destination(racine, plateforme, titre, sous_dossier=SOUS_DOSSIER):
+    return os.path.join(racine, plateforme, sous_dossier, nettoyer_titre(titre))
+
+
+def plan(fichiers, base, titre, dossier):
+    """[(source, cible)] : chaque fichier garde ce qui suit le nom de base (extension, « _rapport.txt »…)
+    et prend le titre comme début de nom. Ex. « disquette (5).do » → « AppleWorks.do »."""
+    t = nettoyer_titre(titre)
+    res = []
+    for f in fichiers:
+        nom = os.path.basename(f)
+        fin = nom[len(base):] if base and nom.startswith(base) else os.path.splitext(nom)[1]
+        res.append((f, os.path.join(dossier, t + fin)))
+    return res
+
+
+def empreinte(chemin, bloc=1 << 20):
+    h = hashlib.sha256()
+    with open(chemin, "rb") as f:
+        for morceau in iter(lambda: f.read(bloc), b""):
+            h.update(morceau)
+    return h.hexdigest()
+
+
+def ranger(etapes, deplacer=False, signaler=None):
+    """Copie vérifiée de chaque (source, cible). signaler(i, total, nom) est appelé avant chaque fichier.
+    Renvoie [(source, cible, résultat, détail)] ; détail : « supprime » si l'original a été supprimé, sinon le
+    message d'erreur éventuel (« SHA-256 » : la copie ne correspond pas à l'original, elle est retirée)."""
+    resultats = []
+    for i, (src, dst) in enumerate(etapes):
+        if signaler:
+            signaler(i, len(etapes), os.path.basename(src))
+        try:
+            h1 = empreinte(src)
+        except OSError as err:
+            resultats.append((src, dst, ERREUR, str(err)))
+            continue
+        if os.path.exists(dst):
+            try:
+                identique = empreinte(dst) == h1
+            except OSError as err:
+                resultats.append((src, dst, ERREUR, str(err)))
+                continue
+            if not identique:
+                resultats.append((src, dst, CONFLIT, ""))
+                continue
+            etat = DEJA
+        else:
+            partiel = dst + ".partiel"
+            try:
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(src, partiel)
+                if empreinte(partiel) != h1:
+                    os.remove(partiel)
+                    resultats.append((src, dst, ERREUR, "SHA-256"))
+                    continue
+                if os.path.exists(dst):      # apparu pendant la copie : ne rien écraser
+                    os.remove(partiel)
+                    resultats.append((src, dst, CONFLIT, ""))
+                    continue
+                os.rename(partiel, dst)
+            except OSError as err:
+                try:
+                    if os.path.exists(partiel):
+                        os.remove(partiel)
+                except OSError:
+                    pass
+                resultats.append((src, dst, ERREUR, str(err)))
+                continue
+            try:
+                shutil.copystat(src, dst)     # date d'origine ; facultatif (certains NAS refusent)
+            except OSError:
+                pass
+            etat = COPIE
+        detail = ""
+        if deplacer:
+            try:
+                os.remove(src)
+                detail = "supprime"
+            except OSError as err:
+                detail = str(err)
+        resultats.append((src, dst, etat, detail))
+    return resultats
+
+
+# -- Interface ---------------------------------------------------------------------------------
+def _en_fond(racine_tk, travail, ensuite, intervalle=150):
+    """Exécute travail() dans un fil séparé (un NAS éteint peut bloquer plusieurs secondes), puis
+    ensuite(résultat, erreur) dans l'interface."""
+    import threading
+    boite = {}
+
+    def fil():
+        try:
+            boite["r"] = travail()
+        except Exception as err:          # remonté à l'interface, qui l'explique
+            boite["e"] = err
+        boite["fini"] = True
+    threading.Thread(target=fil, daemon=True).start()
+
+    def attendre():
+        if boite.get("fini"):
+            ensuite(boite.get("r"), boite.get("e"))
+        else:
+            racine_tk.after(intervalle, attendre)
+    racine_tk.after(intervalle, attendre)
+
+
+class RangementMixin:
+    """« Ranger dans ma collection » après une lecture (voir interface.Application)."""
+
+    def _fichiers_a_ranger(self):
+        ctx = getattr(self, "_ctx_suite", None) or {}
+        fichiers = [f for f in (ctx.get("image"), ctx.get("scp"), ctx.get("rapport")) if f and os.path.isfile(f)]
+        base = os.path.splitext(os.path.basename(ctx.get("scp") or ctx.get("image") or ""))[0]
+        return fichiers, base
+
+    def ranger_disquette(self):
+        from .interface import info
+        from .langue import _
+        fichiers, base = self._fichiers_a_ranger()
+        if not fichiers:
+            return info(self.racine, _("Ranger cette disquette"),
+                        _("Les fichiers de cette lecture n'existent plus à leur emplacement d'origine (déjà rangés "
+                          "ou déplacés ?)."))
+        racine = self.config.get("collection_racine")
+        if not racine:
+            return self._choisir_racine_collection(lambda: self.ranger_disquette())
+        self.var_statut.set(_("Lecture de la liste des plateformes de votre collection…"))
+        _en_fond(self.racine, lambda: dossiers(racine),
+                 lambda liste, err: self._fenetre_rangement(racine, liste, err, fichiers, base))
+
+    def _choisir_racine_collection(self, ensuite):
+        from tkinter import filedialog
+        from .interface import Dialogue
+        from .langue import _
+        if Dialogue(self.racine, _("Dossier de votre collection"), _(
+                "Choisissez le dossier qui contient un sous-dossier par plateforme (Apple II, Amiga, "
+                "Amstrad CPC…), par exemple sur votre NAS.\n\n"
+                "GreasED rangera chaque disquette lue dans :\n"
+                "    <ce dossier>\\<plateforme>\\Image\\Originaux\\<titre>\n\n"
+                "Il ne renomme, ne déplace ni n'écrase jamais les fichiers déjà présents. Ce choix est "
+                "mémorisé ; vous pourrez le changer à chaque rangement."),
+                boutons=((_("Annuler"), False), (_("Choisir le dossier…"), True))).resultat:
+            d = filedialog.askdirectory(parent=self.racine, title=_("Dossier de votre collection"),
+                                        initialdir=self.config.get("collection_racine") or os.path.expanduser("~"))
+            if d:
+                self.config["collection_racine"] = os.path.normpath(d)
+                from . import execution
+                execution.enregistrer_config(self.config)
+                ensuite()
+
+    def _fenetre_rangement(self, racine, liste, err, fichiers, base):
+        import tkinter as tk
+        from tkinter import ttk
+        from .interface import Dialogue, CARTE
+        from .langue import _, _f
+        self.var_statut.set("")
+        if err is not None:
+            choix = Dialogue(self.racine, _("Collection inaccessible"), _f(
+                "Impossible d'ouvrir le dossier de la collection :\n{0}\n\n({1})\n\nLe NAS est-il allumé et le "
+                "partage accessible depuis l'Explorateur Windows ?", racine, err),
+                boutons=((_("Annuler"), None), (_("Choisir un autre dossier…"), "autre"),
+                         (_("Réessayer"), "encore"))).resultat
+            if choix == "encore":
+                self.ranger_disquette()
+            elif choix == "autre":
+                self._choisir_racine_collection(lambda: self.ranger_disquette())
+            return
+        if not liste:
+            choix = Dialogue(self.racine, _("Aucune plateforme"), _f(
+                "Le dossier de la collection ne contient aucun sous-dossier :\n{0}\n\nGreasED range les "
+                "disquettes dans des dossiers de plateforme existants (il n'en crée pas). Créez-en un, ou "
+                "choisissez un autre dossier.", racine),
+                boutons=((_("Annuler"), None), (_("Choisir un autre dossier…"), "autre"))).resultat
+            if choix == "autre":
+                self._choisir_racine_collection(lambda: self.ranger_disquette())
+            return
+
+        fen = tk.Toplevel(self.racine, background=CARTE)
+        fen.title(_("Ranger cette disquette dans ma collection"))
+        fen.transient(self.racine)
+        c = ttk.Frame(fen, padding=16)
+        c.pack(fill="both", expand=True)
+        c.columnconfigure(1, weight=1)
+        ttk.Label(c, text=_("Les fichiers de cette lecture sont copiés dans votre collection, puis vérifiés "
+                            "(empreinte SHA-256). Rien n'est jamais écrasé."), wraplength=620,
+                  justify="left").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 12))
+
+        ttk.Label(c, text=_("Collection :")).grid(row=1, column=0, sticky="w", padx=(0, 8))
+        ttk.Label(c, text=racine).grid(row=1, column=1, sticky="w")
+        ttk.Button(c, text=_("Changer…"), command=lambda: (fen.destroy(), self._choisir_racine_collection(
+            lambda: self.ranger_disquette()))).grid(row=1, column=2, sticky="e")
+
+        ttk.Label(c, text=_("Plateforme :")).grid(row=2, column=0, sticky="w", padx=(0, 8), pady=(8, 0))
+        machine = ""
+        if hasattr(self, "l_profil_cb"):
+            machine = self.l_profil_cb.cb_famille.get() or ""
+        propose = proposer(liste, machine)
+        v_plat = tk.StringVar(value=propose or "")
+        cb = ttk.Combobox(c, textvariable=v_plat, values=liste, state="readonly", width=40)
+        cb.grid(row=2, column=1, sticky="w", pady=(8, 0))
+        aide = (_f("Proposé d'après la machine choisie ({0}) : vérifiez avant de ranger.", machine) if propose
+                else _("Choisissez le dossier de la machine d'origine dans la liste."))
+        ttk.Label(c, text=aide, foreground="#64748b", wraplength=620, justify="left").grid(
+            row=3, column=1, columnspan=2, sticky="w")
+
+        ttk.Label(c, text=_("Sous-dossier :")).grid(row=4, column=0, sticky="w", padx=(0, 8), pady=(8, 0))
+        v_sous = tk.StringVar(value=self.config.get("collection_sous_dossier") or SOUS_DOSSIER)
+        ttk.Entry(c, textvariable=v_sous, width=30).grid(row=4, column=1, sticky="w", pady=(8, 0))
+        ttk.Label(c, text=_("Sépare vos lectures d'originaux des images téléchargées."), foreground="#64748b").grid(
+            row=5, column=1, columnspan=2, sticky="w")
+
+        ttk.Label(c, text=_("Titre :")).grid(row=6, column=0, sticky="w", padx=(0, 8), pady=(8, 0))
+        v_titre = tk.StringVar(value=base)
+        e = ttk.Entry(c, textvariable=v_titre, width=50)
+        e.grid(row=6, column=1, columnspan=2, sticky="we", pady=(8, 0))
+        ttk.Label(c, text=_("Nom du dossier de la disquette, et des fichiers (ex. « AppleWorks - Amorçage »)."),
+                  foreground="#64748b").grid(row=7, column=1, columnspan=2, sticky="w")
+
+        v_dep = tk.BooleanVar(value=bool(self.config.get("collection_deplacer")))
+        ttk.Checkbutton(c, text=_("Déplacer : supprimer les fichiers de cet ordinateur une fois la copie vérifiée"),
+                        variable=v_dep).grid(row=8, column=0, columnspan=3, sticky="w", pady=(10, 0))
+
+        apercu = tk.Text(c, height=6, width=90, wrap="none", relief="flat", background="#f8fafc",
+                         font=(getattr(self, "police_mono", "TkFixedFont"), 9))
+        apercu.grid(row=9, column=0, columnspan=3, sticky="we", pady=(10, 0))
+
+        def etapes():
+            t = nettoyer_titre(v_titre.get())
+            if not v_plat.get() or not t:
+                return None, None
+            dest = destination(racine, v_plat.get(), t, v_sous.get().strip().strip("\\/") or SOUS_DOSSIER)
+            return dest, plan(fichiers, base, t, dest)
+
+        def maj(*_a):
+            dest, et = etapes()
+            apercu.configure(state="normal")
+            apercu.delete("1.0", "end")
+            if not dest:
+                apercu.insert("1.0", _("Choisissez une plateforme et un titre."))
+            else:
+                lignes = [_f("Dossier : {0}", dest)] + [f"  {os.path.basename(s)}  →  {os.path.basename(d)}"
+                                                        for s, d in et]
+                apercu.insert("1.0", "\n".join(lignes))
+            apercu.configure(state="disabled")
+            b_ok.state(["!disabled"] if dest else ["disabled"])
+
+        barre = ttk.Frame(c)
+        barre.grid(row=10, column=0, columnspan=3, sticky="e", pady=(12, 0))
+
+        def lancer():
+            dest, et = etapes()
+            if not dest:
+                return
+            self.config.update(collection_sous_dossier=v_sous.get().strip(), collection_deplacer=v_dep.get())
+            fen.destroy()
+            self._executer_rangement(dest, et, v_dep.get())
+        b_ok = ttk.Button(barre, text=_("Ranger"), style="Primaire.TButton", command=lancer)
+        b_ok.pack(side="right")
+        ttk.Button(barre, text=_("Annuler"), command=fen.destroy).pack(side="right", padx=(0, 6))
+        for v in (v_plat, v_sous, v_titre):
+            v.trace_add("write", maj)
+        maj()
+        fen.bind("<Escape>", lambda ev: fen.destroy())
+        fen.update_idletasks()
+        x = self.racine.winfo_rootx() + max((self.racine.winfo_width() - fen.winfo_width()) // 2, 0)
+        y = self.racine.winfo_rooty() + max((self.racine.winfo_height() - fen.winfo_height()) // 3, 0)
+        fen.geometry(f"+{x}+{y}")
+        fen.grab_set()
+        e.focus_set()
+        e.select_range(0, "end")
+
+    def _executer_rangement(self, dest, etapes, deplacer):
+        from .langue import _, _f
+        self.journaliser(_f("Rangement dans {0}", dest), "titre")
+        self.var_statut.set(_("Rangement : copie et vérification en cours…"))
+        etat = {"i": 0, "n": len(etapes), "nom": ""}
+
+        def signaler(i, n, nom):
+            etat.update(i=i, n=n, nom=nom)
+
+        def suivre():
+            if etat.get("fini"):
+                return
+            self.var_statut.set(_f("Rangement : fichier {0} sur {1} ({2})…", etat["i"] + 1, etat["n"], etat["nom"]))
+            self.racine.after(300, suivre)
+        self.racine.after(300, suivre)
+
+        def fin(resultats, err):
+            etat["fini"] = True
+            self._fin_rangement(dest, resultats or [], err, deplacer)
+        _en_fond(self.racine, lambda: ranger(etapes, deplacer, signaler), fin)
+
+    def _fin_rangement(self, dest, resultats, err, deplacer):
+        from .interface import Dialogue, ouvrir_dossier
+        from .langue import _, _f
+        if err is not None:
+            self.var_statut.set(_("Rangement : échec."))
+            self.journaliser(_f("Rangement impossible : {0}", err), "erreur")
+            return Dialogue(self.racine, _("Rangement impossible"), str(err))
+        lignes, ok = [], True
+        for src, dst, res, detail in resultats:
+            nom = os.path.basename(dst)
+            if res == COPIE:
+                t, niv = _f("Copié et vérifié : {0}", nom), "ok"
+            elif res == DEJA:
+                t, niv = _f("Déjà présent et identique : {0}", nom), "ok"
+            elif res == CONFLIT:
+                t, niv, ok = _f("Non copié : un fichier DIFFÉRENT nommé {0} existe déjà (rien n'est écrasé).", nom), "erreur", False
+            else:
+                t, niv, ok = (_f("Échec pour {0} : la copie ne correspond pas à l'original, elle a été retirée.", nom)
+                              if detail == "SHA-256" else _f("Échec pour {0} : {1}", nom, detail)), "erreur", False
+            if res in (COPIE, DEJA) and deplacer:
+                t += "  " + (_("— original supprimé") if detail == "supprime" else _f("— original conservé ({0})", detail))
+            lignes.append(t)
+            self.journaliser(t, niv)
+        tous_ranges = all(r[2] in (COPIE, DEJA) for r in resultats)
+        if tous_ranges and deplacer:
+            # les fichiers sont désormais dans la collection : « Ouvrir le dossier », « Convertir »… les y suivent
+            nouveaux = {s: d for s, d, _r, _x in resultats}
+            ctx = getattr(self, "_ctx_suite", {}) or {}
+            for k in ("image", "scp", "rapport"):
+                if ctx.get(k) in nouveaux:
+                    ctx[k] = nouveaux[ctx[k]]
+            if getattr(self, "_fichier_lu", "") in nouveaux:
+                self._fichier_lu = nouveaux[self._fichier_lu]
+        self.var_statut.set(_("Rangement terminé.") if ok else _("Rangement terminé avec des problèmes : voir le journal."))
+        titre = _("Disquette rangée") if ok else _("Rangement incomplet")
+        if Dialogue(self.racine, titre, _f("Dossier : {0}\n\n", dest) + "\n".join(lignes),
+                    boutons=((_("Fermer"), False), (_("Ouvrir le dossier"), True))).resultat:
+            ouvrir_dossier(dest)
