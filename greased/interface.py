@@ -1072,6 +1072,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         execution.enregistrer_config(self.config)
         self._afficher_lecteurs()
 
+    def _noter_vitesse_mesuree(self, code, rpm):
+        """Vitesse remesurée (recherche du lecteur) : si elle a nettement changé, c'est un autre lecteur ;
+        on oublie alors ce qu'on savait de l'ancien (densité, faces, protection…) avant de noter la nouvelle."""
+        ancien = self.lecteurs.get(code, {}).get("rpm")
+        if ancien and abs(ancien - rpm) > 0.05 * rpm:
+            self.lecteurs.pop(code, None)
+        self._noter_lecteur(code, "disquette", rpm=rpm)
+
     def _description_lecteur(self, l):
         if l["etat"] == "absent":
             return _("ne répond pas")
@@ -4035,6 +4043,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             detail.append(_f("  {0} : pas de lecteur à cette adresse (normal)", liste(absents)))
         if indispo:
             detail.append(_f("  {0} : adresse non gérée par votre appareil (normal)", liste(indispo)))
+        # La vitesse mesurée ici remplace celle d'avant : sinon le bandeau, la colonne de gauche et la mémoire
+        # « 40 ou 80 pistes » gardaient l'ancien lecteur (cas réel, 6/12/2026 : Tandon à 298 tr/min branché en B
+        # à la place du Teac, encore affiché à 360 tr/min, et lu avec un pas de tête de 2).
+        for c in lecteurs:
+            if res.get(c):
+                self._noter_vitesse_mesuree(c, res[c])
         meilleur = lecteurs[0] if lecteurs else (repondent[0] if repondent else None)
         texte = verdict + "\n\n" + conseil + "\n\n" + "\n".join(detail)
         self.var_statut.set(verdict)
