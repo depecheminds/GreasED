@@ -1072,3 +1072,17 @@ class TestExtractionUnique(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestFace1Muette(unittest.TestCase):
+    def grille(self, f1):
+        return ("Cyl-> 0         1\nH. S: 0123456789012\n"
+                + "".join(f"0. {s}: .............\n" for s in range(9))
+                + "".join(f"1. {s}: {f1}\n" for s in range(9)))
+
+    def test_face_1_illisible(self):
+        self.assertTrue(analyse.face_1_muette(self.grille("XXXXXXXXXXXXX")))
+
+    def test_deux_faces_lues(self):
+        self.assertFalse(analyse.face_1_muette(self.grille(".............")))
+        self.assertFalse(analyse.face_1_muette(self.grille("XXXXXX.XXXXXX")))
+        self.assertFalse(analyse.face_1_muette(""))

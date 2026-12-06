@@ -1012,6 +1012,16 @@ def secteurs_illisibles(texte):
     return (n, None) if n else None
 
 
+def face_1_muette(texte):
+    """Vrai si la face 0 est lue (au moins 90 % des secteurs) et la face 1 entièrement illisible, sur
+    toutes les pistes : signe d'un lecteur simple face (une seule tête), d'une tête du haut sale ou
+    défectueuse, ou d'une disquette enregistrée sur une seule face (cas réel : Tandon TM100, 6/12/2026)."""
+    g = grille_secteurs(texte)
+    f0 = [ok for (c, h), secs in g.items() if h == 0 for ok in secs]
+    f1 = [ok for (c, h), secs in g.items() if h == 1 for ok in secs]
+    return bool(f0 and f1) and not any(f1) and sum(f0) >= 0.9 * len(f0)
+
+
 def grille_secteurs(texte):
     """Lit la grille que gw affiche à la fin d'une lecture ou d'une conversion décodée :
 

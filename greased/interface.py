@@ -2030,6 +2030,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if sup:
             ctx["support"] = analyse.texte_support(sup) + f" ({sup['raison']})"
             self.journaliser(_("Disquette : ") + analyse.texte_support(sup) + ".", "info")
+        if analyse.face_1_muette(ctx.get("sortie", "")):
+            self.journaliser(_("Toute la face 1 est illisible, alors que la face 0 se lit bien. Trois "
+                               "explications possibles : la disquette n'a été enregistrée que sur une face ; "
+                               "le lecteur est simple face (une seule tête) ; ou sa tête du haut est sale ou "
+                               "défectueuse. Pour trancher, lisez la même disquette dans un autre lecteur."),
+                             "alerte")
         if ident:
             ctx["identification"] = ident.resume() + (_f('. Fichiers : {0}', ident.liste_fichiers(30))
                                                        if ident.fichiers else "")
