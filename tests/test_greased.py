@@ -822,6 +822,12 @@ class TestCylindresImage(unittest.TestCase):
         d = b"IMD 1.18: test\x1a" + b"".join(piste(c) for c in range(40))
         self.assertEqual(formats.cylindres_image(self._fichier("a.imd", d)), 40)
 
+    def test_archive_profil_trois_tours(self):
+        args = commandes.lire(["gw"], "/tmp/a.scp", "B", "apple2.appledos.140")
+        self.assertIn("--revs", args)
+        self.assertEqual(args[args.index("--revs") + 1], "3")
+        self.assertNotIn("--revs", commandes.lire(["gw"], "/tmp/a.do", "B", "apple2.appledos.140"))
+
     def test_d88(self):
         tete = bytearray(0x2B0)
         tete[0x1B] = 0x00                                    # 2D : deux faces

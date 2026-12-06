@@ -196,6 +196,11 @@ def lire(prefixe, fichier, drive, profil="", revs=None, retries=None,
     args = list(prefixe) + ["read"] + _device(device) + ["--drive", _drive(drive)]
     args += _profil(profil, obligatoire=formats.profil_requis(ext))
     n = _entier(revs, _("Nombre de rotations"), 1, 20)
+    if n is None and profil and formats.categorie(formats.extension(fichier)) == formats.FLUX:
+        # Archive flux avec un profil : le profil impose ~1,1 tour par piste. L'archive ne garde alors que deux
+        # tours environ, et l'image fabriquée ensuite depuis l'archive perd le bénéfice des relectures
+        # (constaté sur du vrai matériel : 547/560 dans le .do contre 556/560 à la lecture). 3 tours suffisent.
+        n = 3
     if n is not None:
         args += ["--revs", str(n)]
     n = _entier(retries, _("Nouvelles tentatives"), 0, 30)
