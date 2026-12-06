@@ -3577,8 +3577,6 @@ EN = {
         'A single drive seems to answer at every address ({0}).',
     "Le disque y tourne à {0} tours par minute. Ses réglages de sélection (cavaliers DS0 à DS3, ou « shunt » sur les lecteurs anciens) sont sans doute tous fermés : c'est normal pour un lecteur récupéré dans un ordinateur qui le voulait ainsi.\n\n  • Seul sur la nappe, il fonctionne : utilisez {1}.\n  • Pour le brancher avec un autre lecteur, il ne faut laisser fermée qu'une seule sélection (en général DS1 sur une nappe de PC torsadée), sinon les deux lecteurs répondraient en même temps.":
         'The disk spins at {0} rpm. Its drive-select settings (DS0 to DS3 jumpers, or a “shunt” on older drives) are probably all closed: that is normal for a drive taken from a computer that wanted it that way.\n\n  • Alone on the cable, it works: use {1}.\n  • To connect it together with another drive, leave only one select closed (usually DS1 on a twisted PC cable), otherwise both drives would answer at the same time.',
-    'Lecteur pas trouvé ? Essayer toutes les adresses':
-        'Drive not found? Try every address',
     'Lecteur {0} absent ?':
         'Drive {0} missing?',
     "À la dernière vérification, aucun lecteur n'a répondu en {0}, mais un lecteur répond en {1}.\n\nSi vous n'avez qu'un lecteur sur la nappe, choisissez {1}. Gardez {0} seulement si vous venez de brancher un lecteur à cette adresse.":
@@ -3601,4 +3599,14 @@ EN = {
         'Macintosh format: 3½" disk',
     'format Apple II ou Commodore : disquette 5¼"':
         'Apple II or Commodore format: 5¼" disk',
+    'Lecteur pas trouvé ?':
+        'Drive not found?',
+    "A et B tournent exactement à la même vitesse ({0} tours/min) : c'est peut-être un seul lecteur qui répond aux deux adresses. Le bouton « Lecteur pas trouvé ? » (colonne de gauche) permet de le savoir.":
+        'A and B spin at exactly the same speed ({0} rpm): it may be a single drive answering at both addresses. The “Drive not found?” button (left column) will tell.',
+    'GreasED essaie toutes les adresses (A, B, 0, 1, 2).':
+        'GreasED tries every address (A, B, 0, 1, 2).',
+    '✔  Tout fonctionne : GreasED utilise le lecteur {0}, le seul branché.':
+        '✔  Everything works: GreasED uses drive {0}, the only one connected.',
+    '{0} : pas de lecteur à cette adresse.':
+        '{0}: no drive at this address.',
 }

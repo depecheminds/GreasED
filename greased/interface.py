@@ -1128,11 +1128,16 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     def _lien_lecteur_pas_trouve(self, parent):
         """Le bouton « Trouver mon lecteur » est tout en bas de la page Appareil et outils : on ne le trouvait pas
         (constaté le 6/12/2026). Ce lien le lance depuis la colonne des lecteurs."""
-        lien = tk.Label(parent, text="⌕ " + _("Lecteur pas trouvé ? Essayer toutes les adresses"),
-                        font=(self.police, 9, "bold"), fg=ACCENT, bg=LATERAL, anchor="w", justify="left", padx=18,
-                        wraplength=190, cursor="hand2")
-        lien.pack(fill="x", pady=(6, 0))
-        lien.bind("<Button-1>", lambda e: self.racine.after_idle(self.trouver_lecteur))
+        # Un vrai bouton (un lien gris puis orange passait inaperçu, constaté le 6/12/2026).
+        bouton = tk.Label(parent, text=_("Lecteur pas trouvé ?"), font=(self.police, 9, "bold"), fg="white",
+                          bg=ACCENT, activebackground=ACCENT, padx=10, pady=5, cursor="hand2")
+        bouton.pack(fill="x", padx=12, pady=(8, 0))
+        bouton.bind("<Button-1>", lambda e: self.racine.after_idle(self.trouver_lecteur))
+        bouton.bind("<Enter>", lambda e: bouton.configure(bg="#c2410c"))
+        bouton.bind("<Leave>", lambda e: bouton.configure(bg=ACCENT))
+        tk.Label(parent, text=_("GreasED essaie toutes les adresses (A, B, 0, 1, 2)."), font=(self.police, 8),
+                 fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL, anchor="w", justify="left", padx=18,
+                 wraplength=190).pack(fill="x", pady=(2, 0))
 
     def _ligne_protection(self, parent, code, protegee, fond):
         """Cadenas sous la description : fermé = protégée, ouvert = écriture possible.
@@ -3835,6 +3840,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if not self._gw_pret():
             return
         self._recherche = {"reste": list(self.ADRESSES), "resultats": {}}
+        self._adresses_essayees = True
         # les adresses vides échouent normalement : ni fenêtre d'échec ni fiche de dépannage
         self._silencieux = self._recherche_active = True
         self._afficher_details(True)
@@ -3845,7 +3851,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         r = self._recherche
         if (self._dernier_arret and r["resultats"]) or not r["reste"]:
             self.carte.fin_test()
-            self._silencieux = self._recherche_active = False
+            self._silencieux = self._recherche_active = self._adresses_essayees = False
             return None if self._dernier_arret else self._bilan_recherche()
         code = r["reste"].pop(0)
         r["code"] = code
@@ -3920,6 +3926,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 return _f("{0} : disque à {1} tours/min, sans doute un lecteur 5¼\" haute densité (1,2 Mo)", c, v)
             return _f("{0} : disque à {1} tours/min", c, v)
         if partout:
+            courant = self.config.get("drive")
+            garde = courant if courant in lettres else lettres[0]
             verdict = _f("Un seul lecteur semble répondre à toutes les adresses ({0}).", liste(repondent))
             conseil = _f("Le disque y tourne à {0} tours par minute. Ses réglages de sélection (cavaliers DS0 à DS3, "
                          "ou « shunt » sur les lecteurs anciens) sont sans doute tous fermés : c'est normal pour un "
@@ -3927,8 +3935,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                          "  • Seul sur la nappe, il fonctionne : utilisez {1}.\n"
                          "  • Pour le brancher avec un autre lecteur, il ne faut laisser fermée qu'une seule "
                          "sélection (en général DS1 sur une nappe de PC torsadée), sinon les deux lecteurs "
-                         "répondraient en même temps.", langue.nombre(res[lettres[0]], 0), lettres[0])
-            lecteurs, alias, immobiles = [lettres[0]], {}, []
+                         "répondraient en même temps.", langue.nombre(res[garde], 0), garde)
+            lecteurs, alias, immobiles = [garde], {}, []
+            for c in list(self.lecteurs):
+                if c != garde:
+                    del self.lecteurs[c]      # même lecteur vu à une autre adresse : ne pas l'afficher deux fois
+            self.config["lecteurs"] = self.lecteurs
+            execution.enregistrer_config(self.config)
+            self._afficher_lecteurs()
         elif not repondent:
             verdict = _("Aucun lecteur trouvé.")
             conseil = _("Vérifiez dans cet ordre :\n"
@@ -4407,6 +4421,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return info(self.racine, _("Opération en cours"), _("Attendez la fin de l'opération en cours."))
         self._verif_etats = {}
         self._verif_autre_lecteur = None
+        self._verif_bascule = None
         self._verif_firmware_dispo = None
         self._verif_lent = None
         self._verif_support = None
@@ -4610,6 +4625,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             if c not in bus:
                 del self.lecteurs[c]       # autre type de câble : anciennes mesures sans objet
         self._sondes = a_tester
+        self._adresses_essayees = bool(a_tester)
         if a_tester:
             self.journaliser(_("Recherche d'autres lecteurs sur le même câble…"), "info")
         if self.lecteurs.get(lecteur, {}).get("etat") == "disquette":
@@ -4665,12 +4681,23 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     def _fin_verif_affichage(self):
         self._silencieux = False
         self._sonde = False
+        self._adresses_essayees = False
         choisi = self.config.get("drive") or self.l_drive.get()
         autre = self._lecteur_unique_ailleurs(choisi)
         if autre:
             self.journaliser(_f("Aucun lecteur en {0}, un seul lecteur trouvé, en {1} : GreasED l'utilise "
                                 "désormais dans toutes les pages.", choisi, autre), "alerte")
             self.utiliser_lecteur(autre)
+            if getattr(self, "_verif_autre_lecteur", None) == autre:
+                self._verif_autre_lecteur = None      # c'est réglé : ni carte « Utiliser… », ni bandeau orange
+                self._verif_bascule = autre
+        # A et B à la même vitesse : peut-être un seul lecteur qui répond aux deux adresses (Tandon, 6/12/2026)
+        a, b = self.lecteurs.get("A", {}), self.lecteurs.get("B", {})
+        if a.get("etat") not in (None, "absent") and b.get("etat") not in (None, "absent") \
+                and a.get("rpm") and b.get("rpm") and abs(a["rpm"] - b["rpm"]) <= 0.005 * b["rpm"]:
+            self.journaliser(_f("A et B tournent exactement à la même vitesse ({0} tours/min) : c'est peut-être "
+                                "un seul lecteur qui répond aux deux adresses. Le bouton « Lecteur pas trouvé ? » "
+                                "(colonne de gauche) permet de le savoir.", langue.nombre(b["rpm"], 0)), "alerte")
         n = sum(1 for l in self.lecteurs.values() if l["etat"] != "absent")
         self.var_statut.set(_f('Vérification terminée — {0} lecteur(s) détecté(s).', n) if n else _("Vérification terminée."))
         self._afficher_solutions()
@@ -4685,6 +4712,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self.journaliser(_("Vérification : problème détecté."), "erreur")
             if self.prefixe is not None:
                 self._etat_gw(_f('Greaseweazle {0} — problème détecté', self.version_gw or ''), "attente")
+        elif getattr(self, "_verif_bascule", None):
+            self.verif_bilan.configure(text=_f("✔  Tout fonctionne : GreasED utilise le lecteur {0}, le seul "
+                                               "branché.", self._verif_bascule), fg="#15803d")
         elif getattr(self, "_verif_autre_lecteur", None):
             self.verif_bilan.configure(text=_f('!  Tout fonctionne, mais votre lecteur répond en « {0} ». Cliquez ici pour voir les solutions.', self._verif_autre_lecteur),
                                        fg="#b45309")
@@ -4778,6 +4808,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     def journaliser(self, texte, niveau="info"):
         if getattr(self, "_muet", False):
             return
+        if niveau == "erreur" and (getattr(self, "_adresses_essayees", False)):
+            niveau = "info"   # recherche de lecteurs : une adresse vide qui échoue est normale
         self._ecrire(self.journal, texte, niveau)
         self._ecrire(self.mini_journal, texte, niveau)
         self._fichier_journal(texte)
@@ -5240,7 +5272,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self.journaliser(_("■ Opération interrompue."), "alerte")
         elif echec:
             self.barre["value"] = 0
-            self.var_statut.set(_f('{0} : ÉCHEC (code {1}). Voir Journal et aide.', self._titre, code))
+            if getattr(self, "_adresses_essayees", False):
+                self.var_statut.set(_f('{0} : pas de lecteur à cette adresse.', self._titre))
+            else:
+                self.var_statut.set(_f('{0} : ÉCHEC (code {1}). Voir Journal et aide.', self._titre, code))
             self.journaliser(_f('✖ Échec (code de retour {0}).', code), "erreur")
             cause = execution.expliquer_code(code)
             if cause:
