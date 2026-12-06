@@ -236,7 +236,12 @@ def support(sortie, rpm=None, famille=None, profil=None):
     taille, raison = None, _("la taille (3½\", 5¼\" ou 3\") ne peut pas être déduite de ces mesures")
     probable = False
     trois_pouces = famille == "cpc" or (profil or "").startswith("zx.3dos.ss")
-    if rpm and abs(rpm - 360) <= 9:
+    if codage == "GCR":
+        # Apple II et Commodore 1541/1571 n'existent qu'en 5¼", Macintosh 400/800 Ko qu'en 3½".
+        mac = (profil or "").startswith("mac.")
+        taille = "3½" if mac else "5¼"
+        raison = _("format Macintosh : disquette 3½\"") if mac else _("format Apple II ou Commodore : disquette 5¼\"")
+    elif rpm and abs(rpm - 360) <= 9:
         taille, raison = "5¼", _("le disque tourne à 360 tours/min (lecteur 5¼\" haute densité)")
     elif rpm and abs(rpm - 300) <= 8 and densite == "HD":
         taille, raison = "3½", _("haute densité à 300 tours/min : disquette 3½\"")

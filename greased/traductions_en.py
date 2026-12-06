@@ -3573,10 +3573,10 @@ EN = {
         'Check that a disk is inserted and, on a 5¼" drive, that the lever is closed. If the disk does not spin, check the 12 V supply and the belt.',
     'Le lecteur {0} tourne maintenant à {1} tours/min ; quand vous aviez répondu « {2} pistes », il tournait à {3} : il a sans doute été changé.\n\n':
         'Drive {0} now spins at {1} rpm; when you answered “{2} tracks”, it spun at {3}: it has probably been replaced.\n\n',
-    'Un seul lecteur semble répondre à toutes les adresses (A, B, 0, 1 et 2).':
-        'A single drive seems to answer at every address (A, B, 0, 1 and 2).',
-    "Le disque y tourne à {0} tours par minute. Ses réglages de sélection (cavaliers DS0 à DS3, ou « shunt » sur les lecteurs anciens) sont sans doute tous fermés : c'est normal pour un lecteur récupéré dans un ordinateur qui le voulait ainsi.\n\n  • Seul sur la nappe, il fonctionne : utilisez A.\n  • Pour le brancher avec un autre lecteur, il ne faut laisser fermée qu'une seule sélection (en général DS1 sur une nappe de PC torsadée), sinon les deux lecteurs répondraient en même temps.":
-        'The disk spins at {0} rpm. Its drive-select settings (DS0 to DS3 jumpers, or a “shunt” on older drives) are probably all closed: that is normal for a drive taken from a computer that wanted it that way.\n\n  • Alone on the cable, it works: use A.\n  • To connect it together with another drive, leave only one select closed (usually DS1 on a twisted PC cable), otherwise both drives would answer at the same time.',
+    'Un seul lecteur semble répondre à toutes les adresses ({0}).':
+        'A single drive seems to answer at every address ({0}).',
+    "Le disque y tourne à {0} tours par minute. Ses réglages de sélection (cavaliers DS0 à DS3, ou « shunt » sur les lecteurs anciens) sont sans doute tous fermés : c'est normal pour un lecteur récupéré dans un ordinateur qui le voulait ainsi.\n\n  • Seul sur la nappe, il fonctionne : utilisez {1}.\n  • Pour le brancher avec un autre lecteur, il ne faut laisser fermée qu'une seule sélection (en général DS1 sur une nappe de PC torsadée), sinon les deux lecteurs répondraient en même temps.":
+        'The disk spins at {0} rpm. Its drive-select settings (DS0 to DS3 jumpers, or a “shunt” on older drives) are probably all closed: that is normal for a drive taken from a computer that wanted it that way.\n\n  • Alone on the cable, it works: use {1}.\n  • To connect it together with another drive, leave only one select closed (usually DS1 on a twisted PC cable), otherwise both drives would answer at the same time.',
     'Lecteur pas trouvé ? Essayer toutes les adresses':
         'Drive not found? Try every address',
     'Lecteur {0} absent ?':
@@ -3597,4 +3597,8 @@ EN = {
         'Most often there is simply no disk, or the 5¼" drive lever is open: insert a disk, close the lever and run the test again. If the disk was in place, check whether it spins: if not, on a 5¼" drive, check the 12 V supply and the belt.',
     'Garder {0}':
         'Keep {0}',
+    'format Macintosh : disquette 3½"':
+        'Macintosh format: 3½" disk',
+    'format Apple II ou Commodore : disquette 5¼"':
+        'Apple II or Commodore format: 5¼" disk',
 }

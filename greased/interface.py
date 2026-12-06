@@ -1128,10 +1128,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     def _lien_lecteur_pas_trouve(self, parent):
         """Le bouton « Trouver mon lecteur » est tout en bas de la page Appareil et outils : on ne le trouvait pas
         (constaté le 6/12/2026). Ce lien le lance depuis la colonne des lecteurs."""
-        lien = tk.Label(parent, text=_("Lecteur pas trouvé ? Essayer toutes les adresses"), font=(self.police, 8, "underline"),
-                        fg=T.COQUE_TEXTE_PALE, bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190,
-                        cursor="hand2")
-        lien.pack(fill="x", pady=(3, 0))
+        lien = tk.Label(parent, text="⌕ " + _("Lecteur pas trouvé ? Essayer toutes les adresses"),
+                        font=(self.police, 9, "bold"), fg=ACCENT, bg=LATERAL, anchor="w", justify="left", padx=18,
+                        wraplength=190, cursor="hand2")
+        lien.pack(fill="x", pady=(6, 0))
         lien.bind("<Button-1>", lambda e: self.racine.after_idle(self.trouver_lecteur))
 
     def _ligne_protection(self, parent, code, protegee, fond):
@@ -3909,8 +3909,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         # lecteurs anciens) répond à toutes les adresses : A, B et les numéros 0, 1, 2. Deux lecteurs de PC
         # normaux ne font jamais répondre les trois numéros (cas réel : Tandon du TRS-80 Model 4P, 6/12/2026).
         numeros = [c for c in repondent if c in ("0", "1", "2")]
-        partout = (len(lettres) == 2 and meme_vitesse("A", "B") and len(numeros) == 3
-                   and all(not res.get(c) or meme_vitesse(c, "A") for c in numeros))
+        # A, sur le Tandon, ne répond pas toujours (constaté : B, 0, 1, 2 seulement lors d'un 2e essai) : on se
+        # fonde donc sur les trois numéros, qui ne répondent jamais ensemble avec des lecteurs de PC normaux.
+        partout = (bool(lettres) and len(numeros) == 3
+                   and all(meme_vitesse(c, lettres[0]) for c in lettres + numeros if res.get(c)))
 
         def decrire(c):
             v = langue.nombre(res[c], 0)
@@ -3918,15 +3920,15 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 return _f("{0} : disque à {1} tours/min, sans doute un lecteur 5¼\" haute densité (1,2 Mo)", c, v)
             return _f("{0} : disque à {1} tours/min", c, v)
         if partout:
-            verdict = _("Un seul lecteur semble répondre à toutes les adresses (A, B, 0, 1 et 2).")
+            verdict = _f("Un seul lecteur semble répondre à toutes les adresses ({0}).", liste(repondent))
             conseil = _f("Le disque y tourne à {0} tours par minute. Ses réglages de sélection (cavaliers DS0 à DS3, "
                          "ou « shunt » sur les lecteurs anciens) sont sans doute tous fermés : c'est normal pour un "
                          "lecteur récupéré dans un ordinateur qui le voulait ainsi.\n\n"
-                         "  • Seul sur la nappe, il fonctionne : utilisez A.\n"
+                         "  • Seul sur la nappe, il fonctionne : utilisez {1}.\n"
                          "  • Pour le brancher avec un autre lecteur, il ne faut laisser fermée qu'une seule "
                          "sélection (en général DS1 sur une nappe de PC torsadée), sinon les deux lecteurs "
-                         "répondraient en même temps.", langue.nombre(res["A"], 0))
-            lecteurs, alias, immobiles = ["A"], {}, []
+                         "répondraient en même temps.", langue.nombre(res[lettres[0]], 0), lettres[0])
+            lecteurs, alias, immobiles = [lettres[0]], {}, []
         elif not repondent:
             verdict = _("Aucun lecteur trouvé.")
             conseil = _("Vérifiez dans cet ordre :\n"
