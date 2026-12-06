@@ -3791,4 +3791,24 @@ EN = {
         'TRS-80 (.dsk JV1 / JV3): convert to .dmk first',
     "Apple II : ni catalogue DOS 3.3 ni volume ProDOS reconnu dans l'image (souvent un jeu protégé ou une disquette de démarrage particulière). GreasED a choisi l'ordre le plus courant ; si la disquette ne démarre pas, réécrivez-la avec l'autre format Apple II (DOS 3.3 ↔ ProDOS).":
         'Apple II: neither a DOS 3.3 catalog nor a ProDOS volume was found in the image (often a protected game or a special boot disk). GreasED chose the most common order; if the disk does not boot, write it again with the other Apple II format (DOS 3.3 ↔ ProDOS).',
+    'NOUVEAU':
+        'NEW',
+    'Toutes les images de votre collection (NAS compris), rangées par plateforme : cherchez un titre, puis écrivez-le sur une disquette en quelques clics. Les formats que Greaseweazle ne sait pas écrire apparaissent en gris, avec la raison.':
+        'All the images in your collection (NAS included), sorted by platform: search for a title, then write it to a disk in a few clicks. Formats Greaseweazle cannot write are greyed out, with the reason.',
+    'Ranger dans ma collection':
+        'File in my collection',
+    "Après une lecture, un clic range l'archive, l'image et le rapport dans le dossier de la plateforme, avec une copie vérifiée. Rien n'est jamais écrasé.":
+        'After a read, one click files the archive, the image and the report in the platform folder, with a verified copy. Nothing is ever overwritten.',
+    'Apple II : le bon format choisi tout seul':
+        'Apple II: the right format chosen automatically',
+    "Un .dsk peut être rangé dans l'ordre DOS 3.3 ou ProDOS : GreasED le lit dans l'image, pour que la disquette écrite démarre.":
+        'A .dsk can be stored in DOS 3.3 or ProDOS order: GreasED reads it from the image, so the written disk boots.',
+    'Lecteurs mieux reconnus':
+        'Better drive detection',
+    'Bascule automatique vers le seul lecteur branché, bouton « Lecteur pas trouvé ? », question 40 ou 80 pistes reposée quand on change de lecteur.':
+        'Automatic switch to the only connected drive, “Drive not found?” button, 40 or 80 tracks question asked again when the drive changes.',
+    'Disquette effacée avant une écriture en double pas':
+        'Disk erased before a double-step write',
+    "Avec un lecteur 80 pistes, les anciennes pistes intermédiaires sont effacées pour ne pas gêner la machine d'origine.":
+        'With an 80-track drive, the old in-between tracks are erased so they do not confuse the original machine.',
 }

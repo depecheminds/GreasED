@@ -52,6 +52,7 @@ PAGES = [
 ORDRE_NAVIGATION = [6, 5, 0, 1, 2, 7, 3, 4]
 PAGE_VERIFICATION = 5
 PAGE_ACCUEIL = 6
+PAGE_COLLECTION = 7
 
 
 # --- Petits composants réutilisables ---------------------------------------------
@@ -864,6 +865,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
 
     def _maj_navigation(self, _evt=None):
         actif = self.onglets.index("current")
+        if actif == PAGE_COLLECTION and getattr(self, "_pastille_collection", None):
+            self._pastille_collection.destroy()
+            self._pastille_collection = None
+            self.config["collection_vue"] = True
+            execution.enregistrer_config(self.config)
         if actif == 1 and hasattr(self, "e_drive") and self.execution is None:
             # en arrivant sur « Écrire » : l'état affiché correspond à la disquette insérée maintenant
             self.racine.after(200, lambda: self._verifier_protection(self.e_drive.get()))
@@ -921,6 +927,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 w.bind("<Enter>", lambda e, n=i: self._survol(n, True))
                 w.bind("<Leave>", lambda e, n=i: self._survol(n, False))
             self.navigation[i] = (ligne, barre, lab)
+            if i == PAGE_COLLECTION and not self.config.get("collection_vue"):
+                # pastille « Nouveau » jusqu'à la première visite de la page
+                self._pastille_collection = tk.Label(ligne, text=_("NOUVEAU"), font=(P, 7, "bold"), fg=T.SUR_ORANGE,
+                                                     bg=T.ORANGE, padx=5, pady=1)
+                self._pastille_collection.pack(side="right", padx=(0, 10))
+                self._pastille_collection.bind("<Button-1>", lambda e: self._choisir_page(PAGE_COLLECTION))
             if i == PAGE_VERIFICATION:
                 tk.Frame(lateral, background=T.COQUE_LIGNE, height=1).pack(fill="x", padx=18, pady=6)
         self._selecteur_langue(lateral)

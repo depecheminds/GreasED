@@ -9,6 +9,25 @@ from .langue import _
 
 def liste(version):
     """Nouveautés d'une version : liste de (symbole, titre, explication) ; vide si rien à signaler."""
+    if mises_a_jour.numeros(version) == (0, 23):
+        return [
+            ("•", _("Ma collection"),
+             _("Toutes les images de votre collection (NAS compris), rangées par plateforme : cherchez un titre, "
+               "puis écrivez-le sur une disquette en quelques clics. Les formats que Greaseweazle ne sait pas "
+               "écrire apparaissent en gris, avec la raison.")),
+            ("•", _("Ranger dans ma collection"),
+             _("Après une lecture, un clic range l'archive, l'image et le rapport dans le dossier de la plateforme, "
+               "avec une copie vérifiée. Rien n'est jamais écrasé.")),
+            ("•", _("Apple II : le bon format choisi tout seul"),
+             _("Un .dsk peut être rangé dans l'ordre DOS 3.3 ou ProDOS : GreasED le lit dans l'image, pour que la "
+               "disquette écrite démarre.")),
+            ("•", _("Lecteurs mieux reconnus"),
+             _("Bascule automatique vers le seul lecteur branché, bouton « Lecteur pas trouvé ? », question 40 ou "
+               "80 pistes reposée quand on change de lecteur.")),
+            ("•", _("Disquette effacée avant une écriture en double pas"),
+             _("Avec un lecteur 80 pistes, les anciennes pistes intermédiaires sont effacées pour ne pas gêner "
+               "la machine d'origine.")),
+        ]
     if mises_a_jour.numeros(version) == (0, 22):
         return [
             ("•", _("Écran d'accueil"),
