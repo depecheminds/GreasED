@@ -569,7 +569,14 @@ class CollectionMixin:
         self.e_fichier.set(f)
         self.onglets.select(1)
         if self.e_profil_cb.get() is not None:
-            self.racine.after(300, self.lancer_ecriture)
+            # La page Écrire lit d'abord l'onglet de protection de la disquette (commande gw) : attendre la fin
+            # de cette lecture, sinon « Une opération est déjà en cours » (constaté le 6/12/2026).
+            def lancer(essais=40):
+                if self.execution is None:
+                    self.lancer_ecriture()
+                elif essais:
+                    self.racine.after(250, lambda: lancer(essais - 1))
+            self.racine.after(600, lancer)
 
     def _col_convertir(self):
         f = self._col_image()
