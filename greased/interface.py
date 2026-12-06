@@ -434,7 +434,8 @@ class FenetreBilan(tk.Toplevel):
 class ChoixDansListe(tk.Toplevel):
     """Choisir un élément dans une liste (ex. : une disquette parmi celles d'une archive)."""
 
-    def __init__(self, parent, titre, texte, elements):
+    def __init__(self, parent, titre, texte, elements, en_plus=None):
+        """en_plus : (libellé, valeur) d'un bouton supplémentaire ; s'il est choisi, resultat = valeur."""
         super().__init__(parent, background=CARTE)
         self.title(titre)
         self.transient(parent)
@@ -455,6 +456,9 @@ class ChoixDansListe(tk.Toplevel):
         ttk.Button(barre, text=_("Choisir"), style="Primaire.TButton",
                    command=lambda: self._valider(elements)).pack(side="right", padx=(6, 0))
         ttk.Button(barre, text=_("Annuler"), command=self.destroy).pack(side="right")
+        if en_plus:
+            ttk.Button(barre, text=en_plus[0], command=lambda: (setattr(self, "resultat", en_plus[1]),
+                                                                self.destroy())).pack(side="left")
         self.bind("<Escape>", lambda e: self.destroy())
         self.update_idletasks()
         x = parent.winfo_rootx() + max((parent.winfo_width() - self.winfo_width()) // 2, 0)

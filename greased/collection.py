@@ -562,11 +562,28 @@ class CollectionMixin:
     def _col_ecrire(self):
         """Le plus court chemin vers une disquette qui démarre : image choisie → page Écrire préremplie
         (format deviné, lecteur actuel) → récapitulatif tout de suite, il ne reste qu'à confirmer."""
-        f = self._col_image()
-        if not f:
+        l = self._col_choisie()
+        choix = self._col_serie_zip(l) if l and l["etat"] in (OK, ZIP) and l["ext"] == ".zip" else None
+        if choix is False:
             return
-        self._annuler_serie()
-        self.e_fichier.set(f)
+        serie = choix[1] if choix and choix[0] == "serie" else None
+        if choix and choix[0] == "une":
+            self._annuler_serie()
+            self.e_fichier.set(choix[1])
+        elif serie:
+            # jeu en plusieurs disquettes : la série de la page Écrire (une disquette après l'autre)
+            from . import serie as serie_ecr
+            self.serie = serie_ecr.SerieEcriture(serie)
+            self.e_fichier.set(self.serie.courant())
+            self._maj_cadre_serie()
+            self.journaliser(_f("Série de {0} disquettes préparée depuis l'archive « {1} ».", len(serie),
+                                os.path.basename(l["chemin"])), "info")
+        else:
+            f = self._col_image()
+            if not f:
+                return
+            self._annuler_serie()
+            self.e_fichier.set(f)
         self.onglets.select(1)
         if self.e_profil_cb.get() is not None:
             # La page Écrire lit d'abord l'onglet de protection de la disquette (commande gw) : attendre la fin
@@ -587,6 +604,34 @@ class CollectionMixin:
             self.c_nom.set(os.path.splitext(os.path.basename(f))[0])
             self._maj_conversion()
             self.onglets.select(2)
+
+    def _col_serie_zip(self, l):
+        """Zip contenant plusieurs disquettes : liste à choisir, avec « Écrire les N disquettes à la suite ».
+        Renvoie ("serie", [images extraites]), ("une", image extraite), None (zip à une seule image : chemin
+        habituel) ou False (annulé)."""
+        from . import archives
+        from .interface import ChoixDansListe, info
+        if not os.path.exists(l["chemin"]):
+            return None                 # le chemin habituel affichera « fichier introuvable »
+        try:
+            noms = archives.images(l["chemin"])
+        except (OSError, zipfile.BadZipFile):
+            return None
+        if len(noms) < 2:
+            return None
+        choix = ChoixDansListe(self.racine, _("Plusieurs disquettes dans l'archive"), _f(
+            "L'archive « {0} » contient {1} images. Choisissez celle à écrire, ou écrivez-les toutes à la "
+            "suite : GreasED demandera de changer de disquette entre chacune.", os.path.basename(l["chemin"]),
+            len(noms)), noms, en_plus=(_f("Écrire les {0} disquettes à la suite", len(noms)), "__toutes__")).resultat
+        if not choix:
+            return False
+        try:
+            if choix == "__toutes__":
+                return "serie", [archives.extraire(l["chemin"], n) for n in noms]
+            return "une", archives.extraire(l["chemin"], choix)
+        except (OSError, zipfile.BadZipFile) as err:
+            info(self.racine, _("Archive illisible"), _f("Impossible d'extraire l'image :\n{0}", err))
+            return False
 
     def _col_ouvrir(self):
         from .interface import ouvrir_dossier

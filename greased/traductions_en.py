@@ -3835,4 +3835,10 @@ EN = {
         'To tell the drive from the disk: write the same image to the same disk with another drive. If it succeeds, the disk is fine and the first drive is not writing.',
     "Si la disquette n'a pas changé du tout : mauvais lecteur sélectionné (le signal part vers une autre adresse), onglet de protection, ou lecteur qui n'écrit pas (essayez un autre lecteur).":
         'If the disk did not change at all: wrong drive selected (the signal goes to another address), write-protect tab, or a drive that does not write (try another drive).',
+    "Série de {0} disquettes préparée depuis l'archive « {1} ».":
+        'Series of {0} disks prepared from the archive “{1}”.',
+    "L'archive « {0} » contient {1} images. Choisissez celle à écrire, ou écrivez-les toutes à la suite : GreasED demandera de changer de disquette entre chacune.":
+        'The archive “{0}” contains {1} images. Choose the one to write, or write them all in a row: GreasED will ask you to change disks between each one.',
+    'Écrire les {0} disquettes à la suite':
+        'Write the {0} disks in a row',
 }

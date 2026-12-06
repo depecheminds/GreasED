@@ -1064,6 +1064,11 @@ class TestExtractionUnique(unittest.TestCase):
         a = archives.extraire(z, "jeu.dsk")
         self.assertEqual(archives.extraire(z, "jeu.dsk"), a)
 
+    def test_ordre_naturel(self):
+        from greased import archives
+        self.assertEqual(sorted(["Disk10.dsk", "Disk2.dsk", "disk1.dsk"], key=archives.ordre_naturel),
+                         ["disk1.dsk", "Disk2.dsk", "Disk10.dsk"])
+
 
 if __name__ == "__main__":
     unittest.main()

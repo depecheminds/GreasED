@@ -34,7 +34,13 @@ def images(chemin):
                 if not i.is_dir() and "__MACOSX/" not in i.filename
                 and not os.path.basename(i.filename).startswith(".")
                 and formats.extension(i.filename).lower() in formats.EXTENSIONS]
-    return sorted(noms, key=lambda n: n.lower())
+    return sorted(noms, key=ordre_naturel)
+
+
+def ordre_naturel(nom):
+    """Disk1, Disk2… Disk10 (et non Disk1, Disk10, Disk2)."""
+    import re
+    return [int(m) if m.isdigit() else m for m in re.split(r"(\d+)", nom.lower())]
 
 
 _DEJA = {}
