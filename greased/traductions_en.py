@@ -3719,8 +3719,6 @@ EN = {
         'Zip containing {0}: format not supported by Greaseweazle',
     'Index du {0} : {1} images utilisables, {2} non gérées par Greaseweazle (en gris).':
         'Index of {0}: {1} usable images, {2} not supported by Greaseweazle (greyed out).',
-    'Lecture du sommaire des .zip : {0} sur {1}':
-        'Reading .zip contents: {0} of {1}',
     '{0} — {1}':
         '{0} — {1}',
     'Ma collection':
@@ -3745,8 +3743,6 @@ EN = {
         '⤒  Write to a disk…',
     '⇄  Convertir…':
         '⇄  Convert…',
-    'Parcours de la collection : {0} fichiers vus':
-        'Scanning the collection: {0} files seen',
     'Ma collection : parcours impossible ({0}).':
         'My collection: scan failed ({0}).',
     'Contenu du zip : {0}':
@@ -3811,4 +3807,32 @@ EN = {
         'Disk erased before a double-step write',
     "Avec un lecteur 80 pistes, les anciennes pistes intermédiaires sont effacées pour ne pas gêner la machine d'origine.":
         'With an 80-track drive, the old in-between tracks are erased so they do not confuse the original machine.',
+    '{0} h {1:02d} min':
+        '{0} h {1:02d} min',
+    '{0} s':
+        '{0} s',
+    'Durée : {0}.':
+        'Duration: {0}.',
+    'Étape 1 sur 2 — parcours des dossiers : {0} fichiers vus, {1} images trouvées':
+        'Step 1 of 2 — scanning folders: {0} files seen, {1} images found',
+    'Étape 2 sur 2 — sommaire des .zip : {0} sur {1}':
+        'Step 2 of 2 — .zip contents: {0} of {1}',
+    "Vous pouvez continuer à utiliser GreasED. « Arrêter » ici : l'index précédent est gardé, le parcours sera à refaire.":
+        'You can keep using GreasED. “Stop” now: the previous index is kept, the scan will have to be redone.',
+    "Vous pouvez continuer à utiliser GreasED. « Arrêter » ici : l'index est enregistré, les .zip restants seront examinés à la prochaine mise à jour.":
+        'You can keep using GreasED. “Stop” now: the index is saved, the remaining .zip files will be examined at the next update.',
+    'Temps écoulé : {0}':
+        'Elapsed: {0}',
+    'Ma collection : ':
+        'My collection: ',
+    'Plateforme {0} sur {1} : {2}':
+        'Platform {0} of {1}: {2}',
+    'reste environ {0}':
+        'about {0} left',
+    "Créer l'index de la collection":
+        'Create the collection index',
+    "GreasED va parcourir tout le dossier :\n{0}\n\nÉtape 1 — parcours des dossiers : chaque fichier est listé (sans être ouvert) pour repérer les images de disquettes.\nÉtape 2 — sommaire des .zip : GreasED lit la liste des fichiers de chaque .zip (seulement la fin du fichier) pour savoir s'il contient une image de disquette.\n\nDurée : selon la taille de la collection et la vitesse du réseau, cela peut prendre plusieurs minutes, voire davantage (repère : environ 8 minutes pour 65 000 fichiers sur un NAS en Wi-Fi ou en réseau domestique). La progression s'affiche en continu, avec une estimation du temps restant dès que possible.\n\nC'est fait une seule fois : ensuite, la recherche est instantanée. Les mises à jour suivantes reparcourent les dossiers mais ne relisent pas les .zip déjà examinés.\n\nPendant ce temps, vous pouvez continuer à utiliser GreasED (lire, écrire une disquette…). Vous pouvez aussi arrêter à tout moment avec le même bouton : les .zip déjà examinés restent acquis ; un parcours arrêté à l'étape 1 est à recommencer.\n\nRien n'est modifié dans votre collection.":
+        'GreasED will scan the whole folder:\n{0}\n\nStep 1 — scanning folders: each file is listed (without being opened) to spot disk images.\nStep 2 — .zip contents: GreasED reads the file list of each .zip (only the end of the file) to know whether it contains a disk image.\n\nDuration: depending on the size of the collection and the network speed, this can take several minutes or more (for reference: about 8 minutes for 65,000 files on a home NAS). Progress is shown continuously, with a remaining-time estimate as soon as possible.\n\nThis is done once: afterwards, searching is instant. Later updates scan the folders again but do not re-read .zip files already examined.\n\nMeanwhile, you can keep using GreasED (read, write a disk…). You can also stop at any time with the same button: .zip files already examined are kept; a scan stopped during step 1 has to be started again.\n\nNothing in your collection is modified.',
+    'estimation du temps restant au prochain parcours (nombre total de fichiers encore inconnu)':
+        'remaining-time estimate from the next scan on (total number of files not known yet)',
 }

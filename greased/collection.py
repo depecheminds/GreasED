@@ -99,8 +99,8 @@ class Index:
 
     # -- Parcours ---------------------------------------------------------------------------
     def parcourir(self, racine, signaler=None, arret=lambda: False):
-        """Parcourt tout le dossier de collection et remplace l'index. signaler(fichiers vus, plateforme)
-        est appelé de temps en temps. Le sommaire déjà lu des .zip inchangés (même taille, même date)
+        """Parcourt tout le dossier de collection et remplace l'index. signaler(infos) est appelé de temps en
+        temps avec un dict : vus (fichiers vus), trouves (images indexées), plateforme, rang, nb (plateformes). Le sommaire déjà lu des .zip inchangés (même taille, même date)
         est conservé. Renvoie le nombre d'entrées indexées, ou None si interrompu."""
         anciens = {c: (t, m, e, r, ct, z) for c, t, m, e, r, ct, z in self.con.execute(
             "SELECT chemin, taille, mtime, etat, raison, contenu, zip_vu FROM fichiers WHERE ext='.zip'")}
@@ -108,8 +108,11 @@ class Index:
         with os.scandir(racine) as it:
             plateformes = sorted((e.name for e in it if e.is_dir() and not e.name.startswith((".", "_"))),
                                  key=str.lower)
-        for plat in plateformes:
+        for rang, plat in enumerate(plateformes, 1):
             pile = [os.path.join(racine, plat)]
+            if signaler:
+                signaler({"vus": vus, "trouves": len(lignes), "plateforme": plat, "rang": rang,
+                          "nb": len(plateformes)})
             while pile:
                 if arret():
                     return None
@@ -128,7 +131,8 @@ class Index:
                         continue
                     vus += 1
                     if signaler and vus % 250 == 0:
-                        signaler(vus, plat)
+                        signaler({"vus": vus, "trouves": len(lignes), "plateforme": plat, "rang": rang,
+                                  "nb": len(plateformes)})
                     c = classer(e.name, plat)
                     if c is None:
                         continue
@@ -151,7 +155,8 @@ class Index:
             self._ecrire_meta("date", time.time())
             self._ecrire_meta("vus", vus)
         if signaler:
-            signaler(vus, "")
+            signaler({"vus": vus, "trouves": len(lignes), "plateforme": "", "rang": len(plateformes),
+                      "nb": len(plateformes)})
         return len(lignes)
 
     def zips_a_examiner(self):
@@ -225,6 +230,19 @@ def taille_lisible(n):
             from .langue import nombre
             return f"{nombre(n / d, 1)} {unite}"
     return f"{n} o"
+
+
+def langue_nombre(n):
+    return f"{int(n):,}".replace(",", "\u00a0")    # 65 163 : espace insécable entre les milliers
+
+
+def duree(secondes):
+    s = int(round(secondes))
+    if s < 60:
+        return _f("{0} s", s)
+    if s < 3600:
+        return _f("{0} min {1:02d} s", s // 60, s % 60)
+    return _f("{0} h {1:02d} min", s // 3600, s % 3600 // 60)
 
 
 def chemin_index():
@@ -363,9 +381,29 @@ class CollectionMixin:
         if getattr(self, "_col_travail", None):
             self._col_travail["arret"] = True       # deuxième clic : arrêter
             return
-        travail = self._col_travail = {"arret": False, "vus": 0, "plat": "", "phase": "parcours",
-                                       "zips": (0, 0), "fini": False, "erreur": None}
         prec = int(self._col_index.meta("vus", 0) or 0) if self._col_index else 0
+        from .interface import Dialogue
+        if not prec and not Dialogue(self.racine, _("Créer l'index de la collection"), _f(
+                "GreasED va parcourir tout le dossier :\n{0}\n\n"
+                "Étape 1 — parcours des dossiers : chaque fichier est listé (sans être ouvert) pour repérer les "
+                "images de disquettes.\n"
+                "Étape 2 — sommaire des .zip : GreasED lit la liste des fichiers de chaque .zip (seulement la fin "
+                "du fichier) pour savoir s'il contient une image de disquette.\n\n"
+                "Durée : selon la taille de la collection et la vitesse du réseau, cela peut prendre plusieurs "
+                "minutes, voire davantage (repère : environ 8 minutes pour 65 000 fichiers sur un NAS en Wi-Fi ou "
+                "en réseau domestique). La progression s'affiche en continu, avec une estimation du temps restant "
+                "dès que possible.\n\n"
+                "C'est fait une seule fois : ensuite, la recherche est instantanée. Les mises à jour suivantes "
+                "reparcourent les dossiers mais ne relisent pas les .zip déjà examinés.\n\n"
+                "Pendant ce temps, vous pouvez continuer à utiliser GreasED (lire, écrire une disquette…). Vous "
+                "pouvez aussi arrêter à tout moment avec le même bouton : les .zip déjà examinés restent acquis ; "
+                "un parcours arrêté à l'étape 1 est à recommencer.\n\n"
+                "Rien n'est modifié dans votre collection.", racine),
+                boutons=((_("Annuler"), False), (_("Commencer"), True))).resultat:
+            return
+        travail = self._col_travail = {"arret": False, "infos": {}, "phase": "parcours", "zips": (0, 0),
+                                       "fini": False, "erreur": None, "debut": time.monotonic(),
+                                       "debut_zips": None}
         self.col_bouton_maj.configure(text=_("■  Arrêter"))
         self.col_barre.pack(fill="x", pady=(6, 0), after=self.col_etat)
         self.col_barre.configure(mode="determinate" if prec else "indeterminate", value=0)
@@ -377,9 +415,9 @@ class CollectionMixin:
             try:
                 ix = Index(chemin_index())       # connexion propre au fil
                 arret = lambda: travail["arret"]
-                r = ix.parcourir(racine, lambda v, p: travail.update(vus=v, plat=p), arret)
+                r = ix.parcourir(racine, lambda infos: travail.update(infos=infos), arret)
                 if r is not None and not arret():
-                    travail["phase"] = "zips"
+                    travail.update(phase="zips", debut_zips=time.monotonic())
                     ix.examiner_zips(lambda f, t: travail.update(zips=(f, t)), arret)
             except Exception as err:          # NAS absent, droits… : expliqué dans l'interface
                 travail["erreur"] = err
@@ -393,16 +431,49 @@ class CollectionMixin:
 
     def _col_suivre(self, prec):
         t = self._col_travail
+        ecoule = time.monotonic() - t["debut"]
         if t["phase"] == "parcours":
-            texte = _f("Parcours de la collection : {0} fichiers vus", t["vus"]) + (f" — {t['plat']}" if t["plat"] else "")
-            if prec:
-                self.col_barre.configure(value=min(99, t["vus"] * 100 / prec))
+            i = t["infos"]
+            vus = i.get("vus", 0)
+            texte = _f("Étape 1 sur 2 — parcours des dossiers : {0} fichiers vus, {1} images trouvées",
+                       langue_nombre(vus), langue_nombre(i.get("trouves", 0)))
+            if i.get("plateforme"):
+                texte += "\n" + _f("Plateforme {0} sur {1} : {2}", i["rang"], i["nb"], i["plateforme"])
+            texte += "\n" + _f("Temps écoulé : {0}", duree(ecoule))
+            if prec and vus > 500:
+                self.col_barre.configure(value=min(99, vus * 100 / prec))
+                texte += " · " + _f("reste environ {0}", duree(max(0, (prec - vus) * ecoule / vus)))
+            elif not prec:
+                texte += " · " + _("estimation du temps restant au prochain parcours (nombre total de fichiers "
+                                   "encore inconnu)")
         else:
+            if not t.get("liste_rechargee"):
+                # l'étape 1 est enregistrée : la recherche marche déjà pendant la lecture des .zip
+                # (constaté le 6/12/2026 : liste vide pendant les longues minutes de l'étape 2)
+                t["liste_rechargee"] = True
+                if self._col_index:
+                    self._col_index.fermer()
+                self._col_index = None
+                try:
+                    self._col_index = Index(chemin_index())
+                    self._col_chercher()
+                    plats = self._col_index.plateformes()
+                    self.col_plat_cb.configure(values=[_("Toutes")] + plats)
+                except sqlite3.Error:
+                    pass
             f, n = t["zips"]
             self.col_barre.stop()
             self.col_barre.configure(mode="determinate", value=f * 100 / n if n else 100)
-            texte = _f("Lecture du sommaire des .zip : {0} sur {1}", f, n)
-        self.col_etat.configure(text=texte + "…")
+            texte = _f("Étape 2 sur 2 — sommaire des .zip : {0} sur {1}", langue_nombre(f), langue_nombre(n))
+            dz = time.monotonic() - (t["debut_zips"] or time.monotonic())
+            texte += "\n" + _f("Temps écoulé : {0}", duree(ecoule))
+            if f >= 25 and n:
+                texte += " · " + _f("reste environ {0}", duree((n - f) * dz / f))
+        texte += "\n" + (_("Vous pouvez continuer à utiliser GreasED. « Arrêter » ici : l'index précédent est gardé, le parcours "
+                     "sera à refaire.") if t["phase"] == "parcours" else
+                   _("Vous pouvez continuer à utiliser GreasED. « Arrêter » ici : l'index est enregistré, les .zip "
+                     "restants seront examinés à la prochaine mise à jour."))
+        self.col_etat.configure(text=texte)
         if not t["fini"]:
             self.racine.after(300, lambda: self._col_suivre(prec))
             return
@@ -418,8 +489,11 @@ class CollectionMixin:
         if self._col_index:
             self._col_index.fermer()
         self._col_ouvrir_index()
+        fin = _f("Durée : {0}.", duree(time.monotonic() - t["debut"]))
         if t["arret"]:
-            self.col_etat.configure(text=self.col_etat.cget("text") + " " + _("(mise à jour interrompue)"))
+            fin = _("(mise à jour interrompue)") + " " + fin
+        self.col_etat.configure(text=self.col_etat.cget("text") + " " + fin)
+        self.journaliser(_("Ma collection : ") + self.col_etat.cget("text"), "ok")
 
     # -- Recherche et fiche ----------------------------------------------------------------
     def _col_chercher_bientot(self):
