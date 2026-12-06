@@ -1015,5 +1015,42 @@ class TestCollection(unittest.TestCase):
         self.assertIsNone(ix.parcourir(self.racine, arret=lambda: True))
 
 
+class TestOrdreApple(unittest.TestCase):
+    """Un .dsk Apple II peut être en ordre DOS ou ProDOS : le bon profil se lit dans le contenu."""
+
+    D = [0, 13, 11, 9, 7, 5, 3, 1, 14, 12, 10, 8, 6, 4, 2, 15]
+    P = [0, 2, 4, 6, 8, 10, 12, 14, 1, 3, 5, 7, 9, 11, 13, 15]
+
+    def reordonner(self, src, a, b):
+        out = bytearray(len(src))
+        for t in range(35):
+            for i in range(16):
+                j = b.index(a[i])
+                out[t * 4096 + j * 256: t * 4096 + j * 256 + 256] = src[t * 4096 + i * 256: t * 4096 + i * 256 + 256]
+        return bytes(out)
+
+    def test_dos33(self):
+        from greased import formats
+        d = bytearray(143360)
+        t = 17 * 4096
+        d[t + 1], d[t + 0x27], d[t + 0x34], d[t + 0x35] = 17, 122, 35, 16
+        d[t + 14 * 256 + 1], d[t + 14 * 256 + 2] = 17, 13
+        self.assertEqual(formats.ordre_apple(bytes(d)), "do")
+        self.assertEqual(formats.ordre_apple(self.reordonner(d, self.D, self.P)), "po")
+
+    def test_prodos(self):
+        from greased import formats
+        p = bytearray(143360)
+        p[1024 + 4], p[1024 + 0x23], p[1024 + 0x24] = 0xF5, 0x27, 0x0D
+        self.assertEqual(formats.ordre_apple(bytes(p)), "po")
+        self.assertEqual(formats.ordre_apple(self.reordonner(p, self.P, self.D)), "do")
+        self.assertIsNone(formats.ordre_apple(bytes(143360)))
+
+    def test_trs80_dsk_grise(self):
+        from greased import collection
+        self.assertEqual(collection.classer("VisiCalc.dsk", "TRS-80-Model-4")[0], collection.GRIS)
+        self.assertEqual(collection.classer("Choplifter.dsk", "Apple-II-Commun")[0], collection.OK)
+
+
 if __name__ == "__main__":
     unittest.main()

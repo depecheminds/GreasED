@@ -306,3 +306,52 @@ def cylindres_image(chemin):
     except (OSError, IndexError):
         return None
     return None
+
+
+# -- Apple II 140 Ko : ordre des secteurs dans le fichier ------------------------------------------
+TAILLE_APPLE_140 = 143360
+
+
+def ordre_apple(donnees):
+    """« do » (ordre DOS 3.3), « po » (ordre ProDOS) ou None d'après le contenu d'une image Apple II de
+    140 Ko. L'extension ne suffit pas : beaucoup de .dsk (et quelques .do / .po mal nommés) existent dans
+    les deux ordres ; écrit avec le mauvais profil, le disque ne démarre pas.
+
+    Indices : le catalogue DOS 3.3 (VTOC piste 17, puis secteur 14 qui pointe vers 17/13) et l'en-tête de
+    volume ProDOS (bloc 2), cherchés aux deux emplacements possibles."""
+    if len(donnees) != TAILLE_APPLE_140:
+        return None
+    t17 = 17 * 4096
+    v = donnees[t17:t17 + 256]
+    if v[1] == 17 and v[0x27] == 122 and v[0x34] == 35 and v[0x35] == 16:
+        # secteur logique DOS 14 : position 14 en ordre DOS, position 1 en ordre ProDOS
+        for ordre, pos in (("do", 14), ("po", 1)):
+            s = donnees[t17 + pos * 256: t17 + pos * 256 + 3]
+            if s[1] == 17 and s[2] == 13:
+                return ordre
+
+    def entete_prodos(off):
+        b = donnees[off:off + 0x28]
+        return b[4] >> 4 == 0xF and b[0x23] == 0x27 and b[0x24] == 0x0D
+    # bloc 2 (secteurs ProDOS 4-5 de la piste 0) : octet 1024 en ordre ProDOS, secteur DOS 11 en ordre DOS
+    if entete_prodos(1024):
+        return "po"
+    if entete_prodos(11 * 256):
+        return "do"
+    return None
+
+
+def profil_apple(chemin):
+    """Profil gw d'une image Apple II 140 Ko d'après son contenu : (profil, certain). Sans indice, ordre
+    DOS (le plus courant pour .dsk et .do) ou ProDOS pour un .po, avec certain=False."""
+    try:
+        with open(chemin, "rb") as f:
+            d = f.read(TAILLE_APPLE_140 + 1)
+    except OSError:
+        return None, False
+    if len(d) != TAILLE_APPLE_140:
+        return None, False
+    o = ordre_apple(d)
+    if o:
+        return ("apple2.appledos.140" if o == "do" else "apple2.prodos.140"), True
+    return ("apple2.prodos.140" if extension(chemin).lower() == ".po" else "apple2.appledos.140"), False

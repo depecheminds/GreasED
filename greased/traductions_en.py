@@ -3787,4 +3787,8 @@ EN = {
         '(update interrupted)',
     "Zip pas encore examiné : son contenu sera vérifié à l'ouverture.":
         'Zip not examined yet: its contents will be checked when opened.',
+    'TRS-80 (.dsk JV1 / JV3) : à convertir en .dmk':
+        'TRS-80 (.dsk JV1 / JV3): convert to .dmk first',
+    "Apple II : ni catalogue DOS 3.3 ni volume ProDOS reconnu dans l'image (souvent un jeu protégé ou une disquette de démarrage particulière). GreasED a choisi l'ordre le plus courant ; si la disquette ne démarre pas, réécrivez-la avec l'autre format Apple II (DOS 3.3 ↔ ProDOS).":
+        'Apple II: neither a DOS 3.3 catalog nor a ProDOS volume was found in the image (often a protected game or a special boot disk). GreasED chose the most common order; if the disk does not boot, write it again with the other Apple II format (DOS 3.3 ↔ ProDOS).',
 }

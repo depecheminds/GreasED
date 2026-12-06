@@ -2804,6 +2804,21 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         taille = self._taille(chemin)
         if formats.categorie(ext) in (formats.FLUX, formats.PISTES) or ext.lower() in formats.ECRITURE_SANS_PROFIL:
             return ""
+        if ext.lower() in (".do", ".po", ".dsk") and taille == formats.TAILLE_APPLE_140:
+            # Apple II : l'ordre des secteurs se lit dans le contenu (un .dsk peut être dans les deux ordres,
+            # et un mauvais profil donne une disquette qui ne démarre pas)
+            profil, certain = formats.profil_apple(chemin)
+            self._ordre_apple_incertain = not certain
+            if profil:
+                return profil
+        if ext.lower() == ".dsk":
+            try:
+                with open(chemin, "rb") as f:
+                    sig = f.read(16)
+            except OSError:
+                sig = b""
+            if sig[:8] == b"MV - CPC" or sig[:16] == b"EXTENDED CPC DSK":
+                return ""          # Amstrad CPC (DSK / EDSK) : le fichier décrit lui-même ses pistes
         if ext in formats.PROFIL_PAR_DEFAUT:
             return formats.PROFIL_PAR_DEFAUT[ext]
         if ext in (".st", ".msa"):
@@ -2817,6 +2832,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
 
     def _fichier_ecriture_change(self):
         self._profil_devine = None
+        self._ordre_apple_incertain = None
         serie_en_cours = getattr(self, "serie", None) is not None and self.serie.rang > 0
         if os.path.isfile(self.e_fichier.get()) and not serie_en_cours:  # en série, le profil reste celui choisi
             p = self._deviner_profil(self.e_fichier.get())
@@ -2918,6 +2934,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                          and self.serie is None)
         alertes = self._alertes_lecteur(self.e_drive.get(), nom, self.e_pas.get(), self.e_profil_cb._entree_courante(nom),
                                         ecriture=True)
+        if getattr(self, "_ordre_apple_incertain", None) and nom == self._profil_devine:
+            alertes.append(_("Apple II : ni catalogue DOS 3.3 ni volume ProDOS reconnu dans l'image (souvent un jeu "
+                             "protégé ou une disquette de démarrage particulière). GreasED a choisi l'ordre le plus "
+                             "courant ; si la disquette ne démarre pas, réécrivez-la avec l'autre format Apple II "
+                             "(DOS 3.3 ↔ ProDOS)."))
         recap = "\n".join([
             _("Vous allez ÉCRIRE sur une disquette."),
             "",

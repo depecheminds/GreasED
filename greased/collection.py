@@ -47,9 +47,12 @@ def _extension(nom):
     return os.path.splitext(bas)[1]
 
 
-def classer(nom):
-    """(état, raison) d'un fichier d'après son nom, ou None s'il n'est pas une disquette."""
+def classer(nom, plateforme=""):
+    """(état, raison) d'un fichier d'après son nom (et sa plateforme), ou None s'il n'est pas une disquette."""
     ext = _extension(nom)
+    if ext == ".dsk" and re.search(r"trs.?80", plateforme, re.I):
+        # TRS-80 : les .dsk sont des JV1 / JV3 (en-tête propre), que Greaseweazle n'écrit pas
+        return GRIS, _("TRS-80 (.dsk JV1 / JV3) : à convertir en .dmk")
     if ext in formats.EXTENSIONS:
         return OK, ""
     if ext == ".zip":
@@ -126,7 +129,7 @@ class Index:
                     vus += 1
                     if signaler and vus % 250 == 0:
                         signaler(vus, plat)
-                    c = classer(e.name)
+                    c = classer(e.name, plat)
                     if c is None:
                         continue
                     try:
@@ -483,11 +486,16 @@ class CollectionMixin:
         return self._depuis_archive(l["chemin"])
 
     def _col_ecrire(self):
+        """Le plus court chemin vers une disquette qui démarre : image choisie → page Écrire préremplie
+        (format deviné, lecteur actuel) → récapitulatif tout de suite, il ne reste qu'à confirmer."""
         f = self._col_image()
-        if f:
-            self._annuler_serie()
-            self.e_fichier.set(f)
-            self.onglets.select(1)
+        if not f:
+            return
+        self._annuler_serie()
+        self.e_fichier.set(f)
+        self.onglets.select(1)
+        if self.e_profil_cb.get() is not None:
+            self.racine.after(300, self.lancer_ecriture)
 
     def _col_convertir(self):
         f = self._col_image()
