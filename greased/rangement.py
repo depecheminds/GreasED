@@ -60,6 +60,17 @@ def proposer(plateformes, *noms):
     return meilleur
 
 
+def style_titre(titre, racine=None, plateformes=(), machine=""):
+    """Si les noms de la collection n'ont pas d'espaces (« DOS-3.3-System-Master », « Apple-II-Commun »),
+    le titre proposé suit la même règle : « AppleWorks Amorcage » → « AppleWorks-Amorcage »."""
+    noms = list(plateformes)
+    if not noms or " " not in titre:
+        return titre
+    if all(" " not in n for n in noms):
+        return re.sub(r"\s+", "-", titre.strip())
+    return titre
+
+
 def destination(racine, plateforme, titre, sous_dossier=SOUS_DOSSIER):
     return os.path.join(racine, plateforme, sous_dossier, nettoyer_titre(titre))
 
@@ -274,7 +285,10 @@ class RangementMixin:
             row=5, column=1, columnspan=2, sticky="w")
 
         ttk.Label(c, text=_("Titre :")).grid(row=6, column=0, sticky="w", padx=(0, 8), pady=(8, 0))
-        v_titre = tk.StringVar(value=base)
+        # Titre : celui du rangement précédent de cette même lecture, sinon le nom du fichier (constaté le
+        # 6/12/2026 : sans cela, un second rangement repartait du nom du fichier et créait un 2e dossier).
+        ctx = getattr(self, "_ctx_suite", None) or {}
+        v_titre = tk.StringVar(value=ctx.get("titre_range") or style_titre(base, racine, liste, machine))
         e = ttk.Entry(c, textvariable=v_titre, width=50)
         e.grid(row=6, column=1, columnspan=2, sticky="we", pady=(8, 0))
         ttk.Label(c, text=_("Nom du dossier de la disquette, et des fichiers (ex. « AppleWorks - Amorçage »)."),
@@ -316,6 +330,7 @@ class RangementMixin:
             if not dest:
                 return
             self.config.update(collection_sous_dossier=v_sous.get().strip(), collection_deplacer=v_dep.get())
+            ctx["titre_range"] = v_titre.get()
             fen.destroy()
             self._executer_rangement(dest, et, v_dep.get())
         b_ok = ttk.Button(barre, text=_("Ranger"), style="Primaire.TButton", command=lancer)

@@ -907,6 +907,13 @@ class TestRangement(unittest.TestCase):
         self.assertEqual(rangement.proposer(p, "Amstrad CPC / PCW"), "Amstrad-CPC")
         self.assertIsNone(rangement.proposer(p, "Thomson MO5"))
 
+    def test_style_titre(self):
+        from greased import rangement
+        self.assertEqual(rangement.style_titre("AppleWorks Amorcage", None, ["Apple-II-Commun", "Amiga"]),
+                         "AppleWorks-Amorcage")
+        self.assertEqual(rangement.style_titre("AppleWorks Amorcage", None, ["Apple II", "Amiga"]),
+                         "AppleWorks Amorcage")
+
     def test_dossiers(self):
         from greased import rangement
         for n in ("Apple-II-Commun", "_Docker", "Amiga"):
