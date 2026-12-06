@@ -1768,6 +1768,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             change = _f("Le lecteur {0} tourne maintenant à {1} tours/min ; quand vous aviez répondu « {2} pistes », "
                         "il tournait à {3} : il a sans doute été changé.\n\n", code, classe, choix, classe_memo)
             choix = None
+        elif choix in ("40", "80") and not classe_memo and classe:
+            # Réponse enregistrée par une version précédente, sans vitesse : on la complète avec la vitesse
+            # mesurée aujourd'hui, pour pouvoir reposer la question si le lecteur change ensuite.
+            types[code] = choix + "@" + classe
+            execution.enregistrer_config(self.config)
         if choix not in ("40", "80"):
             choix = Dialogue(self.racine, _("Lecteur 40 ou 80 pistes ?"), change + _f(
                 "Ce format n'a que {0} pistes. Pour le lire ou l'écrire correctement, GreasED doit savoir quel type de lecteur "
