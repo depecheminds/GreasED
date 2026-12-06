@@ -3517,8 +3517,6 @@ EN = {
         'Detected format kept on the Convert page: just click “Convert” there to create the image.',
     '✔ Format trouvé : {0}. Le formulaire est rempli : il reste à cliquer sur « Convertir ».':
         '✔ Format found: {0}. The form is filled in: just click “Convert”.',
-    "Format absent de Greaseweazle, fourni avec GreasED : 10 secteurs de 512 octets par face, numérotés 1 à 10 sur la face 0 et 11 à 20 sur la face 1. Établi à partir de la disquette de démarrage d'un Zorba GC-200 restauré par Jim Farley III (club de Miami) — merci à lui. Décodage vérifié sur sa vraie disquette de démarrage, lue sur son matériel (800 secteurs sur 800). Pas encore vérifiés : la lecture avec GreasED et l'écriture : l'archive .scp est cochée d'office. Avec un lecteur 80 pistes, la lecture se fait en double pas (pas de tête 2).":
-        'Format missing from Greaseweazle, supplied with GreasED: 10 sectors of 512 bytes per side, numbered 1 to 10 on side 0 and 11 to 20 on side 1. Worked out from the boot disk of a Zorba GC-200 restored by Jim Farley III (Miami club) — thanks to him. Decoding verified on his real boot disk, read on his hardware (800 sectors out of 800). Not yet verified: reading with GreasED, and writing — the .scp archive is ticked by default. With an 80-track drive, the disk is read with double stepping (head step 2).',
     "⚠ Un fichier « {0} » existe déjà dans ce dossier : celui-ci s'appellera « {1} ». Si c'est une autre disquette, annulez et changez le nom à l'étape 3.":
         '⚠ A file “{0}” already exists in this folder: this one will be called “{1}”. If this is a different disk, cancel and change the name in step 3.',
     'Écriture non vérifiée (image de flux ou de pistes)':
@@ -3841,4 +3839,6 @@ EN = {
         'The archive “{0}” contains {1} images. Choose the one to write, or write them all in a row: GreasED will ask you to change disks between each one.',
     'Écrire les {0} disquettes à la suite':
         'Write the {0} disks in a row',
+    "Format absent de Greaseweazle, fourni avec GreasED : 10 secteurs de 512 octets par face, numérotés 1 à 10 sur la face 0 et 11 à 20 sur la face 1. Établi à partir de la disquette de démarrage d'un Zorba GC-200 restauré par David, un ami installé aux États-Unis — merci à lui. Décodage vérifié sur sa vraie disquette de démarrage, lue sur son matériel (800 secteurs sur 800). Pas encore vérifiés : la lecture avec GreasED et l'écriture : l'archive .scp est cochée d'office. Avec un lecteur 80 pistes, la lecture se fait en double pas (pas de tête 2).":
+        'Format missing from Greaseweazle, supplied with GreasED: 10 sectors of 512 bytes per side, numbered 1 to 10 on side 0 and 11 to 20 on side 1. Worked out from the boot disk of a Zorba GC-200 restored by David, a friend living in the United States — thanks to him. Decoding verified on his real boot disk, read on his hardware (800 sectors out of 800). Not yet verified: reading with GreasED, and writing — the .scp archive is ticked by default. With an 80-track drive, the disk is read with double stepping (head step 2).',
 }
