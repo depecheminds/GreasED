@@ -16,7 +16,7 @@ observations: not all of it has been checked here.
 | Drive | Type | Reading | Writing | Notes |
 |---|---|---|---|---|
 | **Teac FD-55GFR** (7193-U) | 5¼", 80 tracks, high density, 360 rpm measured | ✅ Very good. Reads 560 of 560 sectors on an Apple II disk the Tandon struggled with. | ✅ Apple II images written and read back without errors (35 of 35 tracks, several disks, Dec. 2026). | 40-track disks read and written with double stepping, automatically. Booting the written disks on a real Apple II **is still to be confirmed**. |
-| **Tandon** (original drive of a TRS-80 Model 4P) | 5¼", 40 tracks, 300 rpm | ⚠️ Works, but marginal. On an AppleWorks disk, image identical to the Teac's; on others, errors the Teac does not have. | ❌ Fails every time: "Verify Failure" from track 0. The same disk writes fine on the Teac. | Answers at several addresses (B, 0, 1, 2; A not always): drive-select setting (jumper or shunt) to check. Cause of the write failure **not established** (write circuit or setting). |
+| **Tandon TM100**, 40-track (TM100-1 or -2; logic board 210440, servo board 210437), from a TRS-80 Model 4P | 5¼", 40 tracks, 300 rpm | ⚠️ Works, but marginal. On an AppleWorks disk, image identical to the Teac's; on others, errors the Teac does not have. | ❌ Fails every time: "Verify Failure" from track 0. The same disk writes fine on the Teac. | Answers at several addresses (B, 0, 1, 2; A not always): drive-select setting (jumper or shunt) to check. Cause of the write failure **not established** (write circuit or setting). |
 | **Sony MPF920** | 3½", 80 tracks, high density | Used as drive A on the bench. | — | No detailed report yet. |
 
 ## What we take from it
