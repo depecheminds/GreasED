@@ -258,7 +258,7 @@ def disquette_auto(profil):
 
 
 def cylindres_image(chemin):
-    """Nombre de cylindres d'une image qui porte sa propre géométrie (.dmk, .hfe, .imd), lu dans
+    """Nombre de cylindres d'une image qui porte sa propre géométrie (.dmk, .hfe, .imd, .d88), lu dans
     l'en-tête du fichier ; None si inconnu. Sert à régler seul le pas de tête quand on écrit,
     sans profil, une image 40 pistes avec un lecteur 80 pistes."""
     ext = extension(chemin)
@@ -272,6 +272,17 @@ def cylindres_image(chemin):
                 if tete[:8] in (b"HXCPICFE", b"HXCHFEV3") and 0 < tete[9] <= 99:
                     return tete[9]
                 return None
+            if ext == ".d88":
+                # En-tête D88 : support en 0x1B, table de 164 positions de pistes (piste = cylindre × 2 + face)
+                tete = f.read(0x20 + 164 * 4)
+                if len(tete) < 0x2B0:
+                    return None
+                positions = [int.from_bytes(tete[0x20 + 4 * i:0x24 + 4 * i], "little") for i in range(164)]
+                pleines = [i for i, v in enumerate(positions) if v]
+                if not pleines:
+                    return None
+                simple_face = tete[0x1B] == 0x30
+                return pleines[-1] + 1 if simple_face else pleines[-1] // 2 + 1
             if ext == ".imd":
                 d = f.read()
                 i = d.find(b"\x1a")

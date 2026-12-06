@@ -822,6 +822,20 @@ class TestCylindresImage(unittest.TestCase):
         d = b"IMD 1.18: test\x1a" + b"".join(piste(c) for c in range(40))
         self.assertEqual(formats.cylindres_image(self._fichier("a.imd", d)), 40)
 
+    def test_d88(self):
+        tete = bytearray(0x2B0)
+        tete[0x1B] = 0x00                                    # 2D : deux faces
+        for piste in range(80):                              # 40 cylindres × 2 faces
+            tete[0x20 + 4 * piste:0x24 + 4 * piste] = (0x2B0 + piste).to_bytes(4, "little")
+        self.assertEqual(formats.cylindres_image(self._fichier("a.d88", bytes(tete))), 40)
+
+    def test_d88(self):
+        tete = bytearray(0x2B0)
+        tete[0x1B] = 0x00                                    # 2D : deux faces
+        for piste in range(80):                              # 40 cylindres × 2 faces
+            tete[0x20 + 4 * piste:0x24 + 4 * piste] = (0x2B0 + piste).to_bytes(4, "little")
+        self.assertEqual(formats.cylindres_image(self._fichier("a.d88", bytes(tete))), 40)
+
     def test_inconnu(self):
         self.assertIsNone(formats.cylindres_image(self._fichier("a.dmk", b"x")))
         self.assertIsNone(formats.cylindres_image(self._fichier("a.adf", bytes(100))))

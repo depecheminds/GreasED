@@ -1908,6 +1908,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             ctx["identification"] = ident.resume() + (_f('. Fichiers : {0}', ident.liste_fichiers(30))
                                                        if ident.fichiers else "")
             self.journaliser(_("Contenu : ") + ident.resume() + ".", "ok")
+        if not ctx["echec"] and str(ctx.get("profil") or "").startswith("apple2"):
+            # Constaté sur des originaux Activision et Hayden : 560/560 et pourtant écran noir au démarrage.
+            self.journaliser(_("Apple II : les jeux du commerce étaient souvent protégés contre la copie. Même "
+                               "complète, l'image .do peut ne pas démarrer : seule l'archive flux .scp garde "
+                               "la protection.") + " " + (
+                _("Gardez-la précieusement.") if ctx["scp"] else
+                _("Pour un original du commerce, refaites une lecture en mode archivage (.scp).")), "info")
         if ctx["rapport"] and not ctx["echec"]:
             self._ecrire_rapport(ctx)
         self._proposer_suite(ctx["image"] if os.path.exists(ctx["image"]) or not ctx["scp"] else ctx["scp"],
@@ -2664,6 +2671,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                    "automatiquement quand vous choisissez un tel format."))
         self.e_fake = tk.StringVar()
         self._champ_index_fictif(a, 10, self.e_fake, ecriture=True)
+        self.e_effacer_double = tk.BooleanVar(value=True)
+        self._case(a, 11, _("Double pas : effacer toute la disquette avant d'écrire (recommandé)"),
+                   self.e_effacer_double,
+                   _("Avec un lecteur 80 pistes, l'écriture d'un format 40 pistes ne passe que sur une piste "
+                     "sur deux : les anciennes pistes intermédiaires restent et peuvent gêner le lecteur "
+                     "d'origine, dont la tête est plus large. L'effacement complet ajoute environ une minute."))
 
         c = etape(p, 4, _("Avant d'écrire"))
         self.e_compris = tk.BooleanVar(value=False)     # conservé pour compatibilité ; la confirmation
@@ -2805,6 +2818,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         chemin = args[-1]
+        # Double pas avec un lecteur 80 pistes : effacer d'abord les 80 pistes (les pistes intermédiaires
+        # gardent sinon l'ancien contenu). Pas pour une série : chaque disquette demanderait son effacement.
+        effacer_avant = (self.e_pas.get().strip() not in ("", "1") and self.e_effacer_double.get()
+                         and self.serie is None)
         alertes = self._alertes_lecteur(self.e_drive.get(), nom, self.e_pas.get(), self.e_profil_cb._entree_courante(nom),
                                         ecriture=True)
         recap = "\n".join([
@@ -2820,6 +2837,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             _f('Lecteur : {0}', self.e_drive.get()),
             _f('Profil : {0}', nom or _('aucun (celui de l’image ou par défaut)')),
             _f('Vérification après écriture : {0}', _('NON') if self.e_noverify.get() else _('oui')),
+        ] + ([_("Avant l'écriture : effacement complet de la disquette (80 pistes, les deux faces), car "
+                "l'écriture se fait en double pas.")] if effacer_avant else []) + [
             "",
             _("Résultat attendu : la disquette contiendra une copie de l'image. Chaque piste est relue "
             "pour vérification ; le journal signale les pistes en échec."),
@@ -2835,6 +2854,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self._taille_carte(self.e_profil_cb, nom)
         if self.serie is not None:
             return self._ecrire_serie(nom)
+        if effacer_avant:
+            effacement = commandes.effacer(self.prefixe, self.e_drive.get(), self.var_device.get(), True, "0-79", "0-1")
+            return self.executer(effacement, _("Effacement de la disquette avant écriture"),
+                                 apres=lambda code, _s: self.executer(args, _("Écriture de la disquette"))
+                                 if code == 0 else None)
         self.executer(args, _("Écriture de la disquette"))
 
     def _commande_ecriture(self, nom):

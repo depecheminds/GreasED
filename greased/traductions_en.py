@@ -3565,4 +3565,18 @@ EN = {
         'Apple II DOS 3.3 validated end to end: reading, .do image, booting in an emulator.',
     'disquette':
         'disk',
+    "Double pas : effacer toute la disquette avant d'écrire (recommandé)":
+        'Double step: erase the whole disk before writing (recommended)',
+    "Avec un lecteur 80 pistes, l'écriture d'un format 40 pistes ne passe que sur une piste sur deux : les anciennes pistes intermédiaires restent et peuvent gêner le lecteur d'origine, dont la tête est plus large. L'effacement complet ajoute environ une minute.":
+        'With an 80-track drive, writing a 40-track format only covers every other track: the old in-between tracks remain and can confuse the original drive, whose head is wider. Erasing the whole disk adds about a minute.',
+    "Avant l'écriture : effacement complet de la disquette (80 pistes, les deux faces), car l'écriture se fait en double pas.":
+        'Before writing: the whole disk is erased (80 tracks, both sides), because the write uses double stepping.',
+    'Effacement de la disquette avant écriture':
+        'Erasing the disk before writing',
+    "Apple II : les jeux du commerce étaient souvent protégés contre la copie. Même complète, l'image .do peut ne pas démarrer : seule l'archive flux .scp garde la protection.":
+        'Apple II: commercial games were often copy-protected. Even when complete, the .do image may not boot: only the .scp flux archive keeps the protection.',
+    'Gardez-la précieusement.':
+        'Keep it safe.',
+    'Pour un original du commerce, refaites une lecture en mode archivage (.scp).':
+        'For a commercial original, read it again in archive mode (.scp).',
 }
