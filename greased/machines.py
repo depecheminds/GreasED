@@ -303,7 +303,7 @@ FAMILLES = [
          _("Telcon Zorba (portable CP/M, Z80)"), _f('{0} double face, 40 pistes', _5),
          _("Format absent de Greaseweazle, fourni avec GreasED : 10 secteurs de 512 octets par face, numérotés "
            "1 à 10 sur la face 0 et 11 à 20 sur la face 1. Établi à partir de la disquette de démarrage d'un "
-           "Zorba GC-200 restauré par David, un ami installé aux États-Unis — merci à lui. Décodage vérifié sur sa "
+           "Zorba GC-200 restauré par David, du South Florida Retrocomputer Club — merci à lui. Décodage vérifié sur sa "
            "vraie disquette de démarrage, lue sur son matériel (800 secteurs sur 800). Pas encore vérifiés : "
            "la lecture avec GreasED et l'écriture : l'archive .scp est cochée d'office. Avec un lecteur "
            "80 pistes, la lecture se fait en double pas (pas de tête 2)."), ".img"),
