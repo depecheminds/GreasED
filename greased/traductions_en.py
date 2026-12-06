@@ -757,8 +757,6 @@ EN = {
         'Not tested: no disk was marked as inserted.',
     "Non testé : l'appareil ne répond pas.":
         'Not tested: the device does not respond.',
-    'Non testé : le disque ne tourne pas.':
-        'Not tested: the disk does not spin.',
     "Non testé : sans retour en piste 0, aucune lecture n'est possible.":
         'Not tested: without returning to track 0, no read is possible.',
     "Non, en général : laissez vide et Greaseweazle trouve l'appareil seul. Renseignez-le seulement si plusieurs appareils sont branchés (ex. COM3 sous Windows, visible dans le Gestionnaire de périphériques ; /dev/ttyACM0 sous Linux). Ce port est utilisé par toutes les pages.":
@@ -2895,16 +2893,10 @@ EN = {
         'The disk spins normally there ({0} revolutions per minute).',
     '  {0} : le lecteur répond et le disque tourne':
         '  {0}: the drive responds and the disk spins',
-    '  {0} : le lecteur répond, le disque ne tourne pas':
-        '  {0}: the drive responds, the disk does not spin',
     '  {0} : pas de lecteur à cette adresse (normal)':
         '  {0}: no drive at this address (normal)',
     'Trouver mon lecteur : ':
         'Find my drive: ',
-    'Un lecteur répond en {0}, mais le disque ne tourne pas.':
-        'A drive responds at {0}, but the disk does not spin.',
-    "Insérez une disquette et relancez le test. Si une disquette était déjà insérée, le moteur ne démarre pas : sur un 5¼, vérifiez l'alimentation 12 V et la courroie.":
-        'Insert a disk and run the test again. If a disk was already inserted, the motor does not start: on a 5¼, check the 12 V supply and the belt.',
     "Ce lecteur est réglé « à l'ancienne » (on dit adressage Shugart), comme sur Amiga, Atari ou PC-98 : cela fonctionne très bien, il suffit d'utiliser ce numéro.":
         'This drive is set up “the old way” (called Shugart addressing), as on Amiga, Atari or PC-98: it works perfectly well, just use this number.',
     'Utiliser {0} dans toutes les pages de GreasED ?':
@@ -3057,8 +3049,6 @@ EN = {
         'Read heads',
     'Protection de la disquette':
         'Disk write protection',
-    'Non testé : le disque ne tourne pas (disquette insérée ?).':
-        'Not tested: the disk does not spin (disk inserted?).',
     'Lecteur {0} — bilan de santé du {1}':
         'Drive {0} — health check of {1}',
     'Vert : bon. Orange : à surveiller. Rouge : problème. Gris : non testé. Bleu : information. Ce sont des indices, pas un diagnostic certain.':
@@ -3097,10 +3087,6 @@ EN = {
         'These results are clues, not a certain diagnosis.',
     'Le lecteur obéit aux ordres et sa tête retrouve la piste 0.':
         'The drive follows commands and its head finds track 0.',
-    "Le disque ne tourne pas, ou sa rotation n'est pas détectée.":
-        'The disk does not spin, or its rotation is not detected.',
-    'Vérifiez qu\'une disquette est bien insérée. Sur un 5¼", vérifiez aussi l\'alimentation 12 V et la courroie.':
-        'Check that a disk is properly inserted. On a 5¼", also check the 12 V supply and the belt.',
     'excellente':
         'excellent',
     'La tête parcourt toute la disquette, du bord au centre, et revient.':
@@ -3579,4 +3565,36 @@ EN = {
         'Keep it safe.',
     'Pour un original du commerce, refaites une lecture en mode archivage (.scp).':
         'For a commercial original, read it again in archive mode (.scp).',
+    'double densité, codage GCR':
+        'double density, GCR encoding',
+    "Aucun trou d'index détecté : pas de disquette, levier ouvert, ou disque qui ne tourne pas.":
+        'No index hole detected: no disk, lever open, or the disk is not spinning.',
+    'Vérifiez qu\'une disquette est bien insérée et, sur un 5¼", que le levier est fermé. Si le disque ne tourne pas, vérifiez l\'alimentation 12 V et la courroie.':
+        'Check that a disk is inserted and, on a 5¼" drive, that the lever is closed. If the disk does not spin, check the 12 V supply and the belt.',
+    'Le lecteur {0} tourne maintenant à {1} tours/min ; quand vous aviez répondu « {2} pistes », il tournait à {3} : il a sans doute été changé.\n\n':
+        'Drive {0} now spins at {1} rpm; when you answered “{2} tracks”, it spun at {3}: it has probably been replaced.\n\n',
+    'Un seul lecteur semble répondre à toutes les adresses (A, B, 0, 1 et 2).':
+        'A single drive seems to answer at every address (A, B, 0, 1 and 2).',
+    "Le disque y tourne à {0} tours par minute. Ses réglages de sélection (cavaliers DS0 à DS3, ou « shunt » sur les lecteurs anciens) sont sans doute tous fermés : c'est normal pour un lecteur récupéré dans un ordinateur qui le voulait ainsi.\n\n  • Seul sur la nappe, il fonctionne : utilisez A.\n  • Pour le brancher avec un autre lecteur, il ne faut laisser fermée qu'une seule sélection (en général DS1 sur une nappe de PC torsadée), sinon les deux lecteurs répondraient en même temps.":
+        'The disk spins at {0} rpm. Its drive-select settings (DS0 to DS3 jumpers, or a “shunt” on older drives) are probably all closed: that is normal for a drive taken from a computer that wanted it that way.\n\n  • Alone on the cable, it works: use A.\n  • To connect it together with another drive, leave only one select closed (usually DS1 on a twisted PC cable), otherwise both drives would answer at the same time.',
+    'Lecteur pas trouvé ? Essayer toutes les adresses':
+        'Drive not found? Try every address',
+    'Lecteur {0} absent ?':
+        'Drive {0} missing?',
+    "À la dernière vérification, aucun lecteur n'a répondu en {0}, mais un lecteur répond en {1}.\n\nSi vous n'avez qu'un lecteur sur la nappe, choisissez {1}. Gardez {0} seulement si vous venez de brancher un lecteur à cette adresse.":
+        'At the last check, no drive answered at {0}, but a drive answers at {1}.\n\nIf you have only one drive on the cable, choose {1}. Keep {0} only if you have just connected a drive at that address.',
+    "Les secteurs illisibles ({0} Ko) sont remplis dans l'image par la marque « -=[BAD SECTOR]=- » : un émulateur ou un logiciel qui les lit verra des données abîmées. Pour les récupérer, relisez la disquette avec un autre lecteur ou après nettoyage de la tête.":
+        'The unreadable sectors ({0} KB) are filled in the image with the “-=[BAD SECTOR]=-” marker: an emulator or program reading them will see damaged data. To recover them, read the disk again with another drive or after cleaning the head.',
+    "  {0} : le lecteur répond, aucun trou d'index détecté (pas de disquette ?)":
+        '  {0}: the drive answers, no index hole detected (no disk?)',
+    "Non testé : aucun trou d'index détecté (disquette insérée, levier fermé ?).":
+        'Not tested: no index hole detected (disk inserted, lever closed?).',
+    "Aucun lecteur en {0}, un seul lecteur trouvé, en {1} : GreasED l'utilise désormais dans toutes les pages.":
+        'No drive at {0}, a single drive found, at {1}: GreasED now uses it on every page.',
+    "Un lecteur répond en {0}, mais aucun trou d'index n'est détecté.":
+        'A drive answers at {0}, but no index hole is detected.',
+    'Le plus souvent, il n\'y a simplement pas de disquette, ou le levier du lecteur 5¼" est ouvert : insérez une disquette, fermez le levier et relancez le test. Si la disquette était bien en place, regardez si le disque tourne : sinon, sur un 5¼", vérifiez l\'alimentation 12 V et la courroie.':
+        'Most often there is simply no disk, or the 5¼" drive lever is open: insert a disk, close the lever and run the test again. If the disk was in place, check whether it spins: if not, on a 5¼" drive, check the 12 V supply and the belt.',
+    'Garder {0}':
+        'Keep {0}',
 }

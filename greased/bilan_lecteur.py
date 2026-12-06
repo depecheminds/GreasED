@@ -28,9 +28,9 @@ def point_reponse(reussi, sortie):
 def point_vitesse(sortie):
     titre = _("Vitesse de rotation")
     if "No Index" in sortie or not analyse.stabilite_vitesse(sortie):
-        return point("vitesse", titre, ERREUR, _("Le disque ne tourne pas, ou sa rotation n'est pas détectée."),
-                     _("Vérifiez qu'une disquette est bien insérée. Sur un 5¼\", vérifiez aussi l'alimentation "
-                       "12 V et la courroie."))
+        return point("vitesse", titre, ERREUR, _("Aucun trou d'index détecté : pas de disquette, levier ouvert, ou disque qui ne tourne pas."),
+                     _("Vérifiez qu'une disquette est bien insérée et, sur un 5¼\", que le levier est fermé. Si "
+                       "le disque ne tourne pas, vérifiez l'alimentation 12 V et la courroie."))
     mediane = analyse.vitesse_mediane(sortie)
     lent, rapide, ecart = analyse.stabilite_vitesse(sortie)
     attendue = 360 if mediane >= 330 else 300

@@ -179,6 +179,9 @@ class SuiviPistes:
         return {e: v.count(e) for e in ("ok", "relue", "partiel", "incomplet", "echec", "fait")}
 
 
+PROFILS_GCR = ("apple2.", "commodore.1541", "commodore.1571", "mac.")
+
+
 def support(sortie, rpm=None, famille=None, profil=None):
     """Caractéristiques de la disquette déduites des mesures de Greaseweazle.
 
@@ -201,13 +204,20 @@ def support(sortie, rpm=None, famille=None, profil=None):
         if ms <= 0 or c > 20 or "Retry" in reste:
             continue
         debits.append(n / ms)
-        if revs:
+        if revs and revs < 2:
+            # Au-delà d'un tour, gw capture davantage que « revs » tours (amorce avant l'index) : 3 tours du Teac
+            # à 360 tr/min durent 560 ms et non 500, d'où « 320 tr/min » affiché (constaté le 6/12/2026).
             periodes.append(ms / revs)
     if not debits:
         return None
     debits.sort()
     flux_ms = debits[len(debits) // 2]
     densite = "SD" if flux_ms < 150 else "DD" if flux_ms < 300 else "HD" if flux_ms < 600 else "ED"
+    codage = None
+    if (profil or "").startswith(PROFILS_GCR):
+        # Apple II, Commodore, Macintosh : codage GCR, ni FM ni MFM. Son débit de transitions ressemble à de la
+        # simple densité, mais ce sont des disquettes double densité (constaté : « SD » affiché pour l'Apple II).
+        codage, densite = "GCR", "DD"
     if rpm is None and periodes:
         periodes.sort()
         p = periodes[len(periodes) // 2]
@@ -241,13 +251,15 @@ def support(sortie, rpm=None, famille=None, profil=None):
                                 "les 5¼\" 80 pistes en double densité étant rares"))
         probable = True
     return {"densite": densite, "flux_ms": flux_ms, "rpm": rpm, "faces": faces, "pistes": pistes,
-            "taille": taille, "raison": raison, "probable": probable}
+            "taille": taille, "raison": raison, "probable": probable, "codage": codage}
 
 
 def texte_support(sup):
     noms = {"SD": _("simple densité (SD)"), "DD": _("double densité (DD)"), "HD": _("haute densité (HD)"),
             "ED": _("extra-haute densité (ED)")}
     morceaux = [noms[sup["densite"]]]
+    if sup.get("codage") == "GCR":
+        morceaux = [_("double densité, codage GCR")]
     if sup["faces"]:
         morceaux.append(_("double face") if sup["faces"] == "double" else _("une seule face utilisée"))
     if sup["pistes"] is not None:

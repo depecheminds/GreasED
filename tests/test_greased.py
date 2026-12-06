@@ -854,5 +854,38 @@ class TestCylindresImage(unittest.TestCase):
         self.assertIn("c=0-39:step=2", args)
 
 
+class TestSupportLecture(unittest.TestCase):
+    """Constats du 6/12/2026 : Teac à 360 tr/min annoncé à « 320 », Apple II annoncé « simple densité »."""
+
+    LECTURE_3_TOURS = "\n".join(
+        ["Reading c=0-34:h=0:step=2 revs=3"] +
+        [f"T{c}.0 <- Drive {2 * c}.0: Apple2 GCR (16/16 sectors) from Raw Flux (93579 flux in 560.00ms)"
+         for c in range(35)])
+
+    def test_pas_de_vitesse_estimee_sur_plusieurs_tours(self):
+        from greased import analyse
+        sup = analyse.support(self.LECTURE_3_TOURS, profil="apple2.appledos.140")
+        self.assertIsNone(sup["rpm"])
+
+    def test_vitesse_mesuree_conservee(self):
+        from greased import analyse
+        sup = analyse.support(self.LECTURE_3_TOURS, rpm=359.6, profil="apple2.appledos.140")
+        self.assertEqual(sup["taille"], "5¼")
+
+    def test_apple_double_densite_gcr(self):
+        from greased import analyse
+        sup = analyse.support(self.LECTURE_3_TOURS, profil="apple2.appledos.140")
+        self.assertEqual((sup["densite"], sup["codage"]), ("DD", "GCR"))
+        self.assertIn("GCR", analyse.texte_support(sup))
+
+    def test_ibm_inchange(self):
+        from greased import analyse
+        sortie = "Reading c=0-39:h=0-1 revs=2\n" + "\n".join(
+            f"T{c}.0: IBM MFM (9/9 sectors) from Raw Flux (80000 flux in 400.00ms)" for c in range(40))
+        sup = analyse.support(sortie, profil="ibm.360")
+        self.assertEqual(sup["densite"], "DD")
+        self.assertIsNone(sup["codage"])
+
+
 if __name__ == "__main__":
     unittest.main()

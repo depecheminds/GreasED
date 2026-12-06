@@ -1017,7 +1017,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         for code, lib in formats.DRIVES:
             if code == valeur:
                 cb.set(lib)
-        cb.bind("<<ComboboxSelected>>", lambda e: variable.set(cb.get().split(" ")[0]))
+        # Un lecteur choisi dans une page vaut pour toutes (bandeau et colonne « Lecteurs détectés » compris) :
+        # sinon le bandeau restait sur « A : ne répond pas » après le choix de B (constaté le 6/12/2026).
+        cb.bind("<<ComboboxSelected>>", lambda e: self.utiliser_lecteur(cb.get().split(" ")[0]))
         variable.set(cb.get().split(" ")[0] if cb.get() else "A")
         if not hasattr(self, "_selecteurs_lecteur"):
             self._selecteurs_lecteur = []
@@ -1035,7 +1037,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             info_l.update(densite=sup.get("densite"), taille=sup.get("taille"), faces=sup.get("faces"),
                           pistes=sup.get("pistes"), probable=sup.get("probable"))
             if rpm is None:
-                info_l["rpm"] = sup.get("rpm")
+                info_l["rpm"] = sup.get("rpm") or self.lecteurs.get(code, {}).get("rpm")
         elif etat == "disquette" and code in self.lecteurs:
             # même disquette : garder la densité déjà mesurée si on ne fait que remesurer la vitesse
             for k in ("densite", "taille", "faces", "pistes", "probable"):
@@ -1082,6 +1084,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                          cursor="hand2", wraplength=185)
             l.pack(fill="x")
             l.bind("<Button-1>", lambda e: self._choisir_page(PAGE_VERIFICATION))
+            self._lien_lecteur_pas_trouve(p)
             accueil.maj_lecteurs(self)
             return
         courant = self.config.get("drive") or (self.l_drive.get() if hasattr(self, "l_drive") else "A")
@@ -1118,8 +1121,18 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                          font=(self.police, 8), anchor="w").pack(fill="x")
         tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
+        self._lien_lecteur_pas_trouve(p)
         accueil.maj_lecteurs(self)
         self._maj_lcd()
+
+    def _lien_lecteur_pas_trouve(self, parent):
+        """Le bouton « Trouver mon lecteur » est tout en bas de la page Appareil et outils : on ne le trouvait pas
+        (constaté le 6/12/2026). Ce lien le lance depuis la colonne des lecteurs."""
+        lien = tk.Label(parent, text=_("Lecteur pas trouvé ? Essayer toutes les adresses"), font=(self.police, 8, "underline"),
+                        fg=T.COQUE_TEXTE_PALE, bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190,
+                        cursor="hand2")
+        lien.pack(fill="x", pady=(3, 0))
+        lien.bind("<Button-1>", lambda e: self.racine.after_idle(self.trouver_lecteur))
 
     def _ligne_protection(self, parent, code, protegee, fond):
         """Cadenas sous la description : fermé = protégée, ouvert = écriture possible.
@@ -1214,6 +1227,34 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         except OSError as err:
             return info(self.racine, nom, str(err))
         self.racine.destroy()
+
+    def _lecteur_unique_ailleurs(self, code):
+        """Si, à la dernière vérification, aucun lecteur n'a répondu en « code » et un seul a répondu ailleurs,
+        renvoie l'adresse de celui-ci (sinon None)."""
+        if self.lecteurs.get(code, {}).get("etat") != "absent":
+            return None
+        presents = [c for c in self.ORDRE_LECTEURS if c in self.lecteurs and self.lecteurs[c]["etat"] != "absent"]
+        return presents[0] if len(presents) == 1 else None
+
+    def _verifier_adresse(self, variable):
+        """Avant une opération : le lecteur choisi n'a pas répondu, mais un autre oui (cas réel : lecteur A
+        mémorisé d'une séance précédente, seul un lecteur en B sur la nappe → « piste 0 introuvable »).
+        Propose d'utiliser l'autre. Renvoie False si l'utilisateur annule."""
+        code = variable.get()
+        autre = self._lecteur_unique_ailleurs(code)
+        if not autre:
+            return True
+        choix = Dialogue(self.racine, _f("Lecteur {0} absent ?", code), _f(
+            "À la dernière vérification, aucun lecteur n'a répondu en {0}, mais un lecteur répond en {1}.\n\n"
+            "Si vous n'avez qu'un lecteur sur la nappe, choisissez {1}. Gardez {0} seulement si vous venez de "
+            "brancher un lecteur à cette adresse.", code, autre),
+            boutons=((_("Annuler"), None), (_f("Garder {0}", code), "garder"),
+                     (_f("Utiliser {0}", autre), "autre"))).resultat
+        if choix is None:
+            return False
+        if choix == "autre":
+            self.utiliser_lecteur(autre)
+        return True
 
     def utiliser_lecteur(self, code):
         """Choisit le même lecteur dans toutes les pages."""
@@ -1717,9 +1758,18 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if not cyls or cyls > 42 or (cyl_var.get() or "").strip() or (pas_var.get() or "").strip() not in ("", "1"):
             return True
         types = self.config.setdefault("pistes_lecteur", {})
-        choix = types.get(code)
+        # Réponse mémorisée par adresse, avec la vitesse du lecteur à ce moment-là (« 80@360 ») : si un autre
+        # lecteur est branché à la même adresse et tourne à une autre vitesse, la question est reposée (cas réel :
+        # Tandon 40 pistes à 300 tr/min mis en B à la place du Teac 80 pistes à 360, 6/12/2026).
+        choix, _sep, classe_memo = str(types.get(code) or "").partition("@")
+        classe = self._classe_vitesse(code)
+        change = ""
+        if choix in ("40", "80") and classe_memo and classe and classe_memo != classe:
+            change = _f("Le lecteur {0} tourne maintenant à {1} tours/min ; quand vous aviez répondu « {2} pistes », "
+                        "il tournait à {3} : il a sans doute été changé.\n\n", code, classe, choix, classe_memo)
+            choix = None
         if choix not in ("40", "80"):
-            choix = Dialogue(self.racine, _("Lecteur 40 ou 80 pistes ?"), _f(
+            choix = Dialogue(self.racine, _("Lecteur 40 ou 80 pistes ?"), change + _f(
                 "Ce format n'a que {0} pistes. Pour le lire ou l'écrire correctement, GreasED doit savoir quel type de lecteur "
                 "est branché en {1} :\n\n"
                 "• 80 pistes : lecteur 5¼\" 1,2 Mo (haute densité) ou 720 Ko, et tous les lecteurs 3½\". C'est le cas "
@@ -1734,16 +1784,31 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             if choix == "examen":
                 self.racine.after_idle(self.examiner_disquette)
                 return False
-            types[code] = choix
+            types[code] = choix + ("@" + classe if classe else "")
             execution.enregistrer_config(self.config)
         if choix == "80":
             pas_var.set("2")
             self.journaliser(_f("Lecteur {0} : 80 pistes (mémorisé) — pas de tête réglé sur 2 pour ce format de "
                                 "{1} pistes.", code, cyls))
+            # Pour ce lancement seulement : resté écrit dans le champ, ce « 2 » s'appliquait aux disquettes
+            # suivantes et la question n'était plus posée (constaté le 6/12/2026). La commande est construite
+            # avant que la boucle d'événements ne reprenne la main.
+            self.racine.after_idle(lambda: pas_var.get() == "2" and pas_var.set(""))
         return True
+
+    def _classe_vitesse(self, code):
+        """« 300 » ou « 360 » d'après la dernière vitesse mesurée du jour pour ce lecteur, sinon None."""
+        l = self.lecteurs.get(code, {})
+        rpm = l.get("rpm")
+        if not rpm or l.get("etat") == "absent" or \
+                not str(l.get("date", "")).startswith(datetime.date.today().strftime("%d/%m")):
+            return None
+        return "360" if rpm >= 330 else "300"
 
     def lancer_lecture(self, numero_serie=None):
         if not self._gw_pret():
+            return
+        if numero_serie is None and not self._verifier_adresse(self.l_drive):
             return
         nom = self.l_profil_cb.get()
         if nom is None:
@@ -1853,19 +1918,25 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                     return self._fin_lecture(contexte)
                 contexte["commandes"].append(execution.texte_commande(conv))
                 self.executer(conv, _f("Création de l'image {0} à partir de l'archive", ext),
-                              apres=lambda c, s: self._fin_lecture(contexte))
+                              apres=lambda c, s: (contexte.update(sortie_conv=s), self._fin_lecture(contexte)))
             else:
                 self._fin_lecture(contexte)
         self._taille_carte(self.l_profil_cb, nom)
         self.executer(args, titre, apres=apres_lecture)
 
-    def _signaler_secteurs_marques(self, image):
-        """Image de secteurs contenant des secteurs « -=[BAD SECTOR]=- » : on le dit clairement, même si gw a
-        annoncé 100 % (cas d'une archive .scp recodée par une ancienne version de GreasED)."""
+    def _signaler_secteurs_marques(self, image, sortie=""):
+        """Image de secteurs contenant des secteurs « -=[BAD SECTOR]=- ». Si gw vient d'annoncer des secteurs
+        illisibles (sortie), ce sont eux : on explique simplement la marque. Sinon gw a annoncé 100 % alors que
+        l'image est marquée : cas d'une archive .scp recodée par une ancienne version de GreasED."""
         if formats.categorie(formats.extension(image)) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
             return 0
         n = analyse.octets_marques_illisibles(image)
-        if n:
+        if n and analyse.secteurs_illisibles(sortie):
+            self.journaliser(_f("Les secteurs illisibles ({0} Ko) sont remplis dans l'image par la marque "
+                                "« -=[BAD SECTOR]=- » : un émulateur ou un logiciel qui les lit verra des "
+                                "données abîmées. Pour les récupérer, relisez la disquette avec un autre lecteur "
+                                "ou après nettoyage de la tête.", langue.nombre(n / 1024, 1)), "alerte")
+        elif n:
             self.journaliser(_f("⚠ Attention : {0} Ko de l'image ne contiennent que la marque "
                                 "« -=[BAD SECTOR]=- » : ces secteurs n'ont pas été lus, malgré le bilan affiché. "
                                 "L'archive d'origine ne contenait probablement pas le signal brut de la "
@@ -1893,12 +1964,17 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 self.var_statut.set(_f('Lecture terminée ({0}), mais {1} secteur(s) illisible(s).', produits, manque[0]))
             elif ctx["scp"] and produits:
                 self.var_statut.set(_f('Lecture terminée avec succès : {0}.', produits))
-        sup = analyse.support(ctx.get("sortie", ""), famille=ctx.get("fid"), profil=ctx.get("profil"))
+        # Vitesse : celle mesurée par « gw rpm » juste avant la lecture, plus sûre qu'une estimation.
+        # Seulement une mesure du jour : le lecteur a pu être changé depuis.
+        connu = self.lecteurs.get(ctx.get("lecteur"), {})
+        rpm = (connu.get("rpm") if connu.get("etat") in ("disquette", "vide", "defaut")
+               and str(connu.get("date", "")).startswith(datetime.date.today().strftime("%d/%m")) else None)
+        sup = analyse.support(ctx.get("sortie", ""), rpm=rpm, famille=ctx.get("fid"), profil=ctx.get("profil"))
         ident = None
         if not ctx["echec"] and formats.categorie(formats.extension(ctx["image"])) in (
                 formats.SECTEURS, formats.SECTEURS_PLUS):
             ident = identification.identifier(ctx["image"])
-            self._signaler_secteurs_marques(ctx["image"])
+            self._signaler_secteurs_marques(ctx["image"], ctx.get("sortie_conv") or ctx.get("sortie", ""))
         if sup and ctx.get("lecteur"):
             self._noter_lecteur(ctx["lecteur"], "disquette", sup=sup)
         if sup:
@@ -2786,6 +2862,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     def lancer_ecriture(self, protection_lue=False):
         if not self._gw_pret():
             return
+        if not protection_lue and not self._verifier_adresse(self.e_drive):
+            return
         if not protection_lue:
             # relire l'onglet de protection d'abord : prévenir avant les confirmations plutôt qu'après
             self._protection_lue = None
@@ -3110,7 +3188,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             def apres(code, sortie, image=args[-1]):
                 if self._dernier_echec:
                     return
-                self._signaler_secteurs_marques(image)
+                self._signaler_secteurs_marques(image, sortie)
                 ident = identification.identifier(image)
                 if ident:
                     self.journaliser(_("Contenu : ") + ident.resume() + (_f('. Fichiers : {0}', ident.liste_fichiers(10))
@@ -3628,7 +3706,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     # -- Bilan complet du lecteur ------------------------------------------------------------
     def bilan_lecteur(self):
         """Toutes les vérifications sans écriture, à la suite, puis un compte rendu en couleurs."""
-        if not self._gw_pret():
+        if not self._gw_pret() or not self._verifier_adresse(self.t_drive):
             return
         lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
         if not question(self.racine, _("Bilan de santé du lecteur"),
@@ -3702,7 +3780,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self._bilan_ajouter(bilan_lecteur.point_course(ok))
         if not b.get("tourne"):
             self._bilan["points"].append(bilan_lecteur.non_teste(
-                "tetes", _("Têtes de lecture"), _("Non testé : le disque ne tourne pas (disquette insérée ?).")))
+                "tetes", _("Têtes de lecture"), _("Non testé : aucun trou d'index détecté (disquette insérée, levier fermé ?).")))
             return self._bilan_protection()
         self._lire_surface(_("Bilan 4/5 : têtes de lecture"), self._bilan_tetes)
 
@@ -3822,13 +3900,29 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 alias[c] = pareil[0]
             else:
                 lecteurs.append(c)
+        # Un seul lecteur dont toutes les sélections sont fermées (cavaliers DS0 à DS3, ou « shunt » des
+        # lecteurs anciens) répond à toutes les adresses : A, B et les numéros 0, 1, 2. Deux lecteurs de PC
+        # normaux ne font jamais répondre les trois numéros (cas réel : Tandon du TRS-80 Model 4P, 6/12/2026).
+        numeros = [c for c in repondent if c in ("0", "1", "2")]
+        partout = (len(lettres) == 2 and meme_vitesse("A", "B") and len(numeros) == 3
+                   and all(not res.get(c) or meme_vitesse(c, "A") for c in numeros))
 
         def decrire(c):
             v = langue.nombre(res[c], 0)
             if 350 <= res[c] <= 370:
                 return _f("{0} : disque à {1} tours/min, sans doute un lecteur 5¼\" haute densité (1,2 Mo)", c, v)
             return _f("{0} : disque à {1} tours/min", c, v)
-        if not repondent:
+        if partout:
+            verdict = _("Un seul lecteur semble répondre à toutes les adresses (A, B, 0, 1 et 2).")
+            conseil = _f("Le disque y tourne à {0} tours par minute. Ses réglages de sélection (cavaliers DS0 à DS3, "
+                         "ou « shunt » sur les lecteurs anciens) sont sans doute tous fermés : c'est normal pour un "
+                         "lecteur récupéré dans un ordinateur qui le voulait ainsi.\n\n"
+                         "  • Seul sur la nappe, il fonctionne : utilisez A.\n"
+                         "  • Pour le brancher avec un autre lecteur, il ne faut laisser fermée qu'une seule "
+                         "sélection (en général DS1 sur une nappe de PC torsadée), sinon les deux lecteurs "
+                         "répondraient en même temps.", langue.nombre(res["A"], 0))
+            lecteurs, alias, immobiles = ["A"], {}, []
+        elif not repondent:
             verdict = _("Aucun lecteur trouvé.")
             conseil = _("Vérifiez dans cet ordre :\n"
                         "  1. le lecteur est-il alimenté ? (son voyant s'allume-t-il un instant ?)\n"
@@ -3847,9 +3941,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             verdict = _f("{0} lecteurs trouvés : {1}.", len(lecteurs), liste(lecteurs))
             conseil = "\n".join("  • " + decrire(c) for c in lecteurs)
         else:
-            verdict = _f("Un lecteur répond en {0}, mais le disque ne tourne pas.", liste(immobiles))
-            conseil = _("Insérez une disquette et relancez le test. Si une disquette était déjà insérée, le "
-                        "moteur ne démarre pas : sur un 5¼, vérifiez l'alimentation 12 V et la courroie.")
+            verdict = _f("Un lecteur répond en {0}, mais aucun trou d'index n'est détecté.", liste(immobiles))
+            conseil = _("Le plus souvent, il n'y a simplement pas de disquette, ou le levier du lecteur 5¼\" est "
+                        "ouvert : insérez une disquette, fermez le levier et relancez le test. Si la disquette "
+                        "était bien en place, regardez si le disque tourne : sinon, sur un 5¼\", vérifiez "
+                        "l'alimentation 12 V et la courroie.")
         autres = list(alias) + ([c for c in immobiles] if tournent else [])
         if autres:
             conseil += "\n\n" + _f("Les adresses {0} répondent aussi : ce sont les mêmes lecteurs, joints par "
@@ -3859,7 +3955,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         for c in tournent:
             detail.append(_f("  {0} : le lecteur répond et le disque tourne", c))
         for c in immobiles:
-            detail.append(_f("  {0} : le lecteur répond, le disque ne tourne pas", c))
+            detail.append(_f("  {0} : le lecteur répond, aucun trou d'index détecté (pas de disquette ?)", c))
         if absents:
             detail.append(_f("  {0} : pas de lecteur à cette adresse (normal)", liste(absents)))
         if indispo:
@@ -4454,7 +4550,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self._verif("lecture", "saute", _("Non testé : sans retour en piste 0, aucune lecture n'est possible."))
             return self._fin_verif()
         if not getattr(self, "_rotation_ok", False):
-            self._verif("lecture", "saute", _("Non testé : le disque ne tourne pas."))
+            self._verif("lecture", "saute", _("Non testé : aucun trou d'index détecté (disquette insérée, levier fermé ?)."))
             return self._fin_verif()
         import tempfile
         self._verif_temp = tempfile.mkdtemp(prefix="greased-test-")
@@ -4562,6 +4658,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     def _fin_verif_affichage(self):
         self._silencieux = False
         self._sonde = False
+        choisi = self.config.get("drive") or self.l_drive.get()
+        autre = self._lecteur_unique_ailleurs(choisi)
+        if autre:
+            self.journaliser(_f("Aucun lecteur en {0}, un seul lecteur trouvé, en {1} : GreasED l'utilise "
+                                "désormais dans toutes les pages.", choisi, autre), "alerte")
+            self.utiliser_lecteur(autre)
         n = sum(1 for l in self.lecteurs.values() if l["etat"] != "absent")
         self.var_statut.set(_f('Vérification terminée — {0} lecteur(s) détecté(s).', n) if n else _("Vérification terminée."))
         self._afficher_solutions()
