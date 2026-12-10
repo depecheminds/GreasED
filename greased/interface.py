@@ -3662,6 +3662,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         cb.current(0)
         cb.pack(side="left", padx=(8, 0))
         cb.bind("<<ComboboxSelected>>", lambda e: self.d_cylmax.set("79" if cb.current() == 0 else "39"))
+        self.d_cylmax_cb = cb
         explication(c, _("Utilisé par « Balayer » et « Test de surface ». Dans le doute, choisissez 40 pistes : "
                     "un lecteur 40 pistes poussé jusqu'à la piste 79 force contre sa butée.")).grid(
             row=n + 1, column=0, columnspan=3, sticky="we")
@@ -3693,6 +3694,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
     def balayer_tete(self):
         if not self._gw_pret():
             return
+        self._caler_pistes_outils(self.t_drive.get())
         lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
         etapes = [0] + [fin, 0] * 3
         self._balayage = {"etapes": etapes, "n": 0, "lecteur": lecteur}
@@ -3746,6 +3748,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         """Signal brut au bord, au milieu et au centre, sur les deux faces ; suite(sortie) si non arrêté."""
         import tempfile
         import shutil
+        self._caler_pistes_outils(self.t_drive.get())
         fin = int(self.d_cylmax.get())
         dossier = tempfile.mkdtemp(prefix="greased-surface-")
         try:
@@ -3809,11 +3812,25 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                      "compare la force du signal, sans décoder les secteurs."), hauteur=14)
         self._lire_surface(_("Disquette ou lecteur ? (1/2 : disquette à tester)"), temoin)
 
+    def _caler_pistes_outils(self, code):
+        """« Lecteur à 40 / 80 pistes » des outils suit la réponse déjà donnée pour ce lecteur (question
+        « 40 ou 80 pistes ? ») : un bilan de santé était allé jusqu'à la piste 79 sur un lecteur 40 pistes
+        (Tandon, 6/12/2026), contre sa butée."""
+        choix = str(self.config.get("pistes_lecteur", {}).get(code) or "").partition("@")[0]
+        fin = {"40": "39", "80": "79"}.get(choix)
+        if fin and fin != self.d_cylmax.get():
+            self.d_cylmax.set(fin)
+            if getattr(self, "d_cylmax_cb", None) is not None:
+                self.d_cylmax_cb.current(0 if fin == "79" else 1)
+            self.journaliser(_f("Lecteur {0} : {1} pistes (votre réponse mémorisée) — réglage « Lecteur à » "
+                                "des outils ajusté.", code, int(fin) + 1), "info")
+
     # -- Bilan complet du lecteur ------------------------------------------------------------
     def bilan_lecteur(self):
         """Toutes les vérifications sans écriture, à la suite, puis un compte rendu en couleurs."""
         if not self._gw_pret() or not self._verifier_adresse(self.t_drive):
             return
+        self._caler_pistes_outils(self.t_drive.get())
         lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
         if not question(self.racine, _("Bilan de santé du lecteur"),
                         _f("GreasED va vérifier le lecteur {0} en cinq étapes, sans rien écrire sur la disquette "

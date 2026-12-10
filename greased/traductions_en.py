@@ -3853,4 +3853,6 @@ EN = {
         '“Head step” set back to 1: the double step found by the examination only applied to that disk.',
     "La dernière fois, vous aviez répondu « {0} pistes » pour le lecteur {1} (il tournait alors à {2} tours/min). Sa vitesse n'a pas encore été mesurée aujourd'hui : si vous avez changé de lecteur entre-temps, la réponse n'est peut-être plus la bonne. Confirmez, s'il vous plaît.\n\n":
         'Last time, you answered “{0} tracks” for drive {1} (it was spinning at {2} rpm then). Its speed has not been measured yet today: if you have changed drives since, that answer may no longer be right. Please confirm.\n\n',
+    'Lecteur {0} : {1} pistes (votre réponse mémorisée) — réglage « Lecteur à » des outils ajusté.':
+        "Drive {0}: {1} tracks (your remembered answer) — the tools' “Drive type” setting has been adjusted.",
 }
