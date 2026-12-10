@@ -71,7 +71,7 @@ class Pochette(tk.Canvas):
         """Repères du format courant : centre du moyeu, rayon du repère tournant, index, fenêtre de tête,
         protection (rectangle à surligner)."""
         return {
-            "5": {"moyeu": (160, 135), "rayon": 24, "index": (124, 135), "fenetre": (150, 33, 20, 66),
+            "5": {"moyeu": (160, 135), "rayon": 24, "index": (124, 128), "fenetre": (150, 33, 20, 66),
                   "protection": (54, 181, 26, 28)},
             "35": {"moyeu": (160, 150), "rayon": 21, "index": (196, 150), "fenetre": (143, 38, 14, 56),
                    "protection": (75, 180, 24, 38)},
@@ -107,12 +107,12 @@ class Pochette(tk.Canvas):
         # Vue côté étiquette, fenêtre de tête vers le lecteur (en haut) : trou d'index à gauche du moyeu,
         # encoche de protection sur le bord gauche près de l'étiquette, étiquette en bas à droite
         # (disquette tenue étiquette en haut à gauche, fenêtre en bas, puis tournée d'un demi-tour).
-        self.rond(124, 135, 5, fill=NOIR, outline="")
-        self.index = self.rond(124, 135, 3, fill=SUPPORT, outline="")
+        self.rond(124, 128, 5, fill=NOIR, outline="")
+        self.index = self.rond(124, 128, 3, fill=SUPPORT, outline="")
         if self.retournable:
             # disquette retournable (C64, Apple II…) : encoche et trou d'index de l'autre face, symétriques
-            self.rond(196, 135, 5, fill=NOIR, outline="")
-            self.rond(196, 135, 3, fill=SUPPORT, outline="")
+            self.rond(196, 128, 5, fill=NOIR, outline="")
+            self.rond(196, 128, 3, fill=SUPPORT, outline="")
             self.rect(252, 187, 8, 16, fill=self.fond, outline="")
         self.rect(60, 187, 8, 16, fill=self.fond, outline="")
         self.adhesif = self.rect(58, 183, 16, 24, fill=METAL, outline="", state="hidden")
