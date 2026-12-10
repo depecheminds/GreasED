@@ -114,6 +114,29 @@ def conseil_acces(err, racine, connexions=None):
     return "\n".join(lignes)
 
 
+# Dossier qui ne contient que des dossiers de plateforme (« 10_Plateforme », « Plateformes », « Systems »…) :
+# si la collection est choisie un niveau trop haut (\\NAS\Retro au lieu de \\NAS\Retro\10_Plateforme), la
+# plateforme est le dossier suivant, pas ce conteneur (constaté le 10/12/2026 : tout affiché « 10_Plateforme »).
+RE_CONTENEUR = re.compile(r"^(\d+[ _.-]*)?(plate-?formes?|platforms?|syst[eè]mes?|systems?|machines?|"
+                          r"ordinateurs?|computers?|consoles?)$", re.I)
+
+
+def est_conteneur(nom):
+    return bool(RE_CONTENEUR.match(nom.strip()))
+
+
+def racine_plateformes(racine, sous_dossiers=None):
+    """Dossier qui contient vraiment les plateformes : la racine choisie, ou son unique sous-dossier
+    « conteneur » (10_Plateforme…) s'il y en a un."""
+    if sous_dossiers is None:
+        try:
+            sous_dossiers = dossiers(racine)
+        except OSError:
+            return racine
+    conteneurs = [d for d in sous_dossiers if est_conteneur(d)]
+    return os.path.join(racine, conteneurs[0]) if len(conteneurs) == 1 else racine
+
+
 NOMS_TROP_BAS = ("image", "images", "originaux", "originals")
 
 
@@ -288,8 +311,13 @@ class RangementMixin:
         if not racine:
             return self._choisir_racine_collection(lambda: self.ranger_disquette())
         self.var_statut.set(_("Lecture de la liste des plateformes de votre collection…"))
-        _en_fond(self.racine, lambda: dossiers(racine),
-                 lambda liste, err: self._fenetre_rangement(racine, liste, err, fichiers, base))
+
+        def lister():
+            base_plat = racine_plateformes(racine)
+            return base_plat, dossiers(base_plat)
+        _en_fond(self.racine, lister,
+                 lambda res, err: self._fenetre_rangement(res[0] if res else racine, res[1] if res else None,
+                                                          err, fichiers, base))
 
     def _choisir_racine_collection(self, ensuite):
         from tkinter import filedialog

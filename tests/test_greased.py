@@ -985,6 +985,24 @@ class TestCollection(unittest.TestCase):
         self.addCleanup(ix.fermer)
         return ix
 
+    def test_collection_choisie_trop_haut(self):
+        r"""\\NAS\Retro choisi au lieu de \\NAS\Retro\10_Plateforme : la plateforme reste Apple-II-Commun,
+        pas « 10_Plateforme » (constaté le 10/12/2026)."""
+        import shutil
+        from greased import rangement
+        haut = os.path.join(self.d, "Retro")
+        shutil.copytree(self.racine, os.path.join(haut, "10_Plateforme"))
+        os.makedirs(os.path.join(haut, "30_Documentation"))
+        ix = self.index()
+        self.assertEqual(ix.parcourir(haut), 7)
+        self.assertNotIn("10_Plateforme", ix.plateformes())
+        self.assertIn("Apple-II-Commun", ix.plateformes())
+        self.assertEqual(rangement.racine_plateformes(haut), os.path.join(haut, "10_Plateforme"))
+        self.assertEqual(rangement.racine_plateformes(self.racine), self.racine)
+        self.assertTrue(rangement.est_conteneur("10_Plateforme"))
+        self.assertTrue(rangement.est_conteneur("Platforms"))
+        self.assertFalse(rangement.est_conteneur("Apple-II-Commun"))
+
     def test_parcours_et_zips(self):
         from greased import collection
         ix = self.index()
