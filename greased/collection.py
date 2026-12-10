@@ -33,6 +33,7 @@ GRISES = {
     ".dsk.gz": _("Image compressée (.gz) : à décompresser d'abord"),
 }
 OK, GRIS, ZIP = "ok", "gris", "zip"
+INCONNUE = "\0inconnue"           # filtre « machine inconnue »
 
 
 def normaliser(texte):
@@ -100,6 +101,8 @@ class Index:
             chemin TEXT PRIMARY KEY, plateforme TEXT, nom TEXT, texte TEXT, ext TEXT,
             taille INTEGER, mtime REAL, etat TEXT, raison TEXT, contenu TEXT, zip_vu INTEGER DEFAULT 0)""")
         self.con.execute("CREATE TABLE IF NOT EXISTS meta (cle TEXT PRIMARY KEY, valeur TEXT)")
+        # machines corrigées à la main : table à part, gardée quand l'index est reconstruit
+        self.con.execute("CREATE TABLE IF NOT EXISTS corrections (chemin TEXT PRIMARY KEY, machine TEXT)")
         colonnes = {r[1] for r in self.con.execute("PRAGMA table_info(fichiers)")}
         if "machine" not in colonnes:            # index créé par un essai précédent de la 0.23
             # NULL = pas encore examiné : les .zip déjà lus par un essai précédent seront relus une fois
@@ -249,28 +252,59 @@ class Index:
         return [r[0] for r in self.con.execute(
             "SELECT plateforme FROM fichiers GROUP BY plateforme ORDER BY plateforme COLLATE NOCASE")]
 
+    def corriger(self, chemins, machine):
+        """Machine choisie par l'utilisateur pour ces fichiers ; machine=None revient à la machine devinée."""
+        with self.con:
+            if machine:
+                self.con.executemany("INSERT OR REPLACE INTO corrections VALUES (?, ?)",
+                                     [(c, machine) for c in chemins])
+            else:
+                self.con.executemany("DELETE FROM corrections WHERE chemin=?", [(c,) for c in chemins])
+
+    def chemins_du_dossier(self, dossier):
+        """Images indexées directement dans ce dossier (pas dans ses sous-dossiers)."""
+        sep = "\\" if "\\" in dossier else "/"
+        prefixe = dossier.rstrip("\\/") + sep
+        return [c for (c,) in self.con.execute("SELECT chemin FROM fichiers WHERE chemin LIKE ? ESCAPE '!'",
+                                                (prefixe.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%",))
+                if sep not in c[len(prefixe):]]
+
+    def machines(self):
+        """Machines présentes dans l'index (devinées ou corrigées), triées."""
+        return [r[0] for r in self.con.execute(
+            "SELECT DISTINCT COALESCE(c.machine, f.machine) AS m FROM fichiers f LEFT JOIN corrections c "
+            "ON c.chemin = f.chemin WHERE m IS NOT NULL AND m <> '' ORDER BY m COLLATE NOCASE")]
+
     def compter(self):
         """{état: nombre} pour toute la collection."""
         return dict(self.con.execute("SELECT etat, COUNT(*) FROM fichiers GROUP BY etat"))
 
-    def chercher(self, texte="", plateforme="", utilisables=False, limite=500):
-        """(lignes, total) : lignes = dicts triés par plateforme puis nom, au plus « limite »."""
+    def chercher(self, texte="", plateforme="", utilisables=False, limite=500, machine=""):
+        """(lignes, total) : lignes = dicts triés par plateforme puis nom, au plus « limite ». machine_sure vaut
+        2 quand la machine a été corrigée à la main."""
         cond, args = [], []
         for mot in normaliser(texte).split():
-            cond.append("texte LIKE ?")
-            args.append(f"%{mot}%")
+            cond.append("(f.texte LIKE ? OR LOWER(COALESCE(c.machine, '')) LIKE ?)")
+            args += [f"%{mot}%", f"%{mot}%"]
         if plateforme:
-            cond.append("plateforme = ?")
+            cond.append("f.plateforme = ?")
             args.append(plateforme)
         if utilisables:
-            cond.append("etat = ?")
+            cond.append("f.etat = ?")
             args.append(OK)
+        if machine == INCONNUE:
+            cond.append("COALESCE(c.machine, f.machine, '') = ''")
+        elif machine:
+            cond.append("COALESCE(c.machine, f.machine) = ?")
+            args.append(machine)
         where = (" WHERE " + " AND ".join(cond)) if cond else ""
-        total = self.con.execute("SELECT COUNT(*) FROM fichiers" + where, args).fetchone()[0]
+        source = " FROM fichiers f LEFT JOIN corrections c ON c.chemin = f.chemin"
+        total = self.con.execute("SELECT COUNT(*)" + source + where, args).fetchone()[0]
         cur = self.con.execute(
-            "SELECT chemin, plateforme, nom, ext, taille, mtime, etat, raison, contenu, machine, machine_sure "
-            "FROM fichiers" + where +
-            " ORDER BY plateforme COLLATE NOCASE, nom COLLATE NOCASE LIMIT ?", args + [limite])
+            "SELECT f.chemin, f.plateforme, f.nom, f.ext, f.taille, f.mtime, f.etat, f.raison, f.contenu, "
+            "COALESCE(c.machine, f.machine), CASE WHEN c.machine IS NOT NULL THEN 2 ELSE f.machine_sure END" +
+            source + where +
+            " ORDER BY f.plateforme COLLATE NOCASE, f.nom COLLATE NOCASE LIMIT ?", args + [limite])
         cles = ("chemin", "plateforme", "nom", "ext", "taille", "mtime", "etat", "raison", "contenu", "machine",
                 "machine_sure")
         return [dict(zip(cles, r)) for r in cur], total
@@ -333,16 +367,25 @@ class CollectionMixin:
         filtres.pack(fill="x", pady=(10, 6))
         ttk.Label(filtres, text=_("Chercher :")).pack(side="left")
         self.col_texte = tk.StringVar()
-        e = ttk.Entry(filtres, textvariable=self.col_texte, width=34)
+        e = ttk.Entry(filtres, textvariable=self.col_texte, width=28)
         e.pack(side="left", padx=(6, 14))
         ttk.Label(filtres, text=_("Plateforme :")).pack(side="left")
         self.col_plat = tk.StringVar(value=_("Toutes"))
-        self.col_plat_cb = ttk.Combobox(filtres, textvariable=self.col_plat, state="readonly", width=26)
+        self.col_plat_cb = ttk.Combobox(filtres, textvariable=self.col_plat, state="readonly", width=22)
         self.col_plat_cb.pack(side="left", padx=(6, 14))
+        ttk.Label(filtres, text=_("Machine :")).pack(side="left")
+        self.col_mach = tk.StringVar(value=_("Toutes"))
+        self.col_mach_cb = ttk.Combobox(filtres, textvariable=self.col_mach, state="readonly", width=22)
+        self.col_mach_cb.pack(side="left", padx=(6, 14))
+        self.col_mach_cb.bind("<<ComboboxSelected>>", lambda ev: self._col_chercher())
         self.col_utiles = tk.BooleanVar(value=True)
-        ttk.Checkbutton(filtres, text=_("Seulement ce que GreasED peut écrire"), variable=self.col_utiles,
+        filtres2 = ttk.Frame(p)                  # deuxième ligne : la première déborde sur un écran étroit
+        filtres2.pack(fill="x", pady=(0, 6))
+        ttk.Checkbutton(filtres2, text=_("Seulement ce que GreasED peut écrire"), variable=self.col_utiles,
                         command=self._col_chercher).pack(side="left")
-        self.col_nombre = ttk.Label(filtres, text="", style="Aide.TLabel")
+        ttk.Label(filtres2, text=_("Clic droit sur une image : corriger sa machine."),
+                  style="Aide.TLabel").pack(side="left", padx=(18, 0))
+        self.col_nombre = ttk.Label(filtres2, text="", style="Aide.TLabel")
         self.col_nombre.pack(side="right")
 
         zone = ttk.Frame(p)
@@ -364,6 +407,9 @@ class CollectionMixin:
         barre.pack(side="right", fill="y")
         self.col_arbre.bind("<<TreeviewSelect>>", lambda ev: self._col_fiche())
         self.col_arbre.bind("<Double-1>", lambda ev: self._col_ecrire())
+        # clic droit (et Ctrl+clic sur Mac) : corriger la machine
+        self.col_arbre.bind("<Button-3>", self._col_menu_machine)
+        self.col_arbre.bind("<Control-Button-1>", self._col_menu_machine)
 
         fiche = ttk.Frame(p)
         fiche.pack(fill="x", pady=(8, 0))
@@ -424,6 +470,11 @@ class CollectionMixin:
             self.col_etat.configure(text=texte)
         plats = ix.plateformes()
         self.col_plat_cb.configure(values=[_("Toutes")] + plats)
+        self._col_maj_machines()
+
+    def _col_maj_machines(self):
+        if self._col_index is not None:
+            self.col_mach_cb.configure(values=[_("Toutes"), _("(inconnue)")] + self._col_index.machines())
 
     def _col_changer_racine(self):
         self._choisir_racine_collection(lambda: (self._col_maj_etat(), self.col_mettre_a_jour()))
@@ -513,6 +564,7 @@ class CollectionMixin:
                     self._col_chercher()
                     plats = self._col_index.plateformes()
                     self.col_plat_cb.configure(values=[_("Toutes")] + plats)
+                    self._col_maj_machines()
                 except sqlite3.Error:
                     pass
             f, n = t["zips"]
@@ -560,8 +612,10 @@ class CollectionMixin:
         if self._col_index is None:
             return
         plat = self.col_plat.get()
+        m = self.col_mach.get()
         lignes, total = self._col_index.chercher(self.col_texte.get(), "" if plat == _("Toutes") else plat,
-                                                 self.col_utiles.get())
+                                                 self.col_utiles.get(),
+                                                 machine={_("Toutes"): "", _("(inconnue)"): INCONNUE}.get(m, m))
         a = self.col_arbre
         a.delete(*a.get_children())
         self._col_lignes = {}
@@ -615,6 +669,44 @@ class CollectionMixin:
                                                            "NAS inaccessible). Mettez l'index à jour.", l["chemin"]))
             return None
         return self._depuis_archive(l["chemin"])
+
+    def _col_menu_machine(self, ev):
+        """Menu « Corriger la machine » : pour cette image, ou pour toutes les images du même dossier."""
+        import tkinter as tk
+        iid = self.col_arbre.identify_row(ev.y)
+        if not iid or self._col_index is None:
+            return
+        self.col_arbre.selection_set(iid)
+        l = self._col_lignes.get(iid)
+        if not l:
+            return
+        dossier = os.path.dirname(l["chemin"])
+        voisins = self._col_index.chemins_du_dossier(dossier)
+        menu = tk.Menu(self.col_arbre, tearoff=False)
+        un = tk.Menu(menu, tearoff=False)
+        tous = tk.Menu(menu, tearoff=False)
+        for nom in mach.LISTE:
+            libelle = _(nom) if nom == "Instrument de musique" else nom
+            un.add_command(label=libelle, command=lambda n=libelle: self._col_corriger([l["chemin"]], n))
+            tous.add_command(label=libelle, command=lambda n=libelle: self._col_corriger(voisins, n))
+        menu.add_cascade(label=_f("Machine de « {0} »", l["nom"]), menu=un)
+        if len(voisins) > 1:
+            menu.add_cascade(label=_f("Machine de tout ce dossier ({0} images)", len(voisins)), menu=tous)
+        if l.get("machine_sure") == 2:
+            menu.add_separator()
+            menu.add_command(label=_("Revenir à la machine devinée"),
+                             command=lambda: self._col_corriger([l["chemin"]], None))
+        try:
+            menu.tk_popup(ev.x_root, ev.y_root)
+        finally:
+            menu.grab_release()
+
+    def _col_corriger(self, chemins, machine):
+        self._col_index.corriger(chemins, machine)
+        self.journaliser(_f("Ma collection : machine « {0} » pour {1} image(s).", machine, len(chemins)) if machine
+                         else _("Ma collection : retour à la machine devinée."), "info")
+        self._col_maj_machines()
+        self._col_chercher()
 
     def _col_ecrire(self):
         """Le plus court chemin vers une disquette qui démarre : image choisie → page Écrire préremplie

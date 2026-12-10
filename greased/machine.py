@@ -15,7 +15,7 @@ from .langue import _
 
 TAILLE_APPLE_140 = 143360          # 35 pistes × 16 secteurs × 256 octets
 TAILLE_APPLE_13 = 116480           # 35 pistes × 13 secteurs × 256 octets (DOS 3.2)
-OCTETS_ENTETE = 34                 # assez pour « EXTENDED CPC DSK File », « MFM_DISK », etc.
+OCTETS_ENTETE = 1100               # en-têtes (« EXTENDED CPC DSK »…), secteur de démarrage PC, volume HFS du Mac
 
 # Extension → (machine, certain)
 PAR_EXTENSION = {
@@ -56,7 +56,7 @@ def extension(nom):
 def besoin_entete(nom, taille):
     """Faut-il lire les premiers octets du fichier pour décider ?"""
     ext = extension(nom)
-    return ext in (".dsk", ".img") and taille not in (TAILLE_APPLE_140, TAILLE_APPLE_13)
+    return ext in (".dsk", ".img", ".ima", ".image") and taille not in (TAILLE_APPLE_140, TAILLE_APPLE_13)
 
 
 def deviner(nom, taille=0, entete=b""):
@@ -70,11 +70,19 @@ def deviner(nom, taille=0, entete=b""):
         return "Amstrad CPC / Spectrum +3", False
     if tete.startswith(b"MFM_DISK") or tete.startswith(b"ORICDISK"):
         return "Oric", True
+    if len(tete) >= 16 and tete[13:16] == b"DSK" and ext == ".dsk":
+        return "TI-99/4A", True                      # secteur 0 TI (V9T9) : nom du volume puis « DSK »
+    if len(tete) >= 1026 and tete[1024:1026] in (b"BD", b"\xd2\xd7"):
+        return "Macintosh", True                     # volume HFS (« BD ») ou MFS au bloc 2
+    if len(tete) >= 512 and tete[510:512] == b"\x55\xaa" and tete[0] in (0xEB, 0xE9):
+        return "PC", True                            # secteur de démarrage DOS / FAT
     if ext in (".dsk", ".dsk.gz", ".img"):
         if taille == TAILLE_APPLE_140:
             return "Apple II", True
         if taille == TAILLE_APPLE_13:
             return "Apple II (DOS 3.2)", True
+        if taille in (409600, 819200):
+            return "Macintosh", False                # 400 / 800 Ko : disquettes GCR du Mac
         if ext == ".dsk" and taille == 737280:
             return "MSX", False                      # le .dsk de 720 Ko est l'image MSX la plus courante
         if taille in PAR_TAILLE:
@@ -98,6 +106,8 @@ def libelle(machine, certain):
     """Texte de la colonne « Machine » : « Apple II », « MSX (probable) », ou vide."""
     if not machine:
         return ""
+    if certain == 2:
+        return machine + " " + _("(corrigée)")
     return machine if certain else machine + " " + _("(probable)")
 
 
@@ -132,3 +142,10 @@ def mal_rangee(machine, plateforme):
     dossier = _mots(plateforme)
     fichier = _mots(machine)
     return bool(dossier) and bool(fichier) and not (dossier & fichier)
+
+
+# Liste proposée pour corriger la machine à la main (Ma collection, clic droit)
+LISTE = ("Acorn", "Amiga", "Amstrad CPC", "Amstrad PCW", "Apple II", "Apple IIGS", "Atari 8 bits", "Atari ST",
+         "BBC Micro", "Commodore 64", "Commodore 128", "Commodore PET", "Dragon / CoCo", "Fujitsu FM-7",
+         "Instrument de musique", "Macintosh", "MSX", "NEC PC-88 / PC-98", "Oric", "PC", "Sharp X68000",
+         "Spectrum +3", "Thomson", "TI-99/4A", "TRS-80", "ZX Spectrum")

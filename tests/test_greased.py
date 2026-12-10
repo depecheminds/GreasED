@@ -1280,3 +1280,47 @@ class TestIndexAncien(unittest.TestCase):
                 self.assertEqual(ix.chercher("")[0][0]["machine"], "Amiga")
             finally:
                 ix.fermer()
+
+
+class TestCorrectionMachine(unittest.TestCase):
+    """Clic droit dans Ma collection : la machine corrigée à la main l'emporte, survit à la reconstruction de
+    l'index, et sert au filtre Machine (demande du 10/12/2026)."""
+
+    def test_correction_et_filtre(self):
+        from greased import collection, machine as m
+        with tempfile.TemporaryDirectory() as d:
+            jeux = os.path.join(d, "col", "30_Outil", "FinalGROM99", "06-Games")
+            os.makedirs(jeux)
+            for nom in ("atari.dsk", "parsec.dsk"):
+                open(os.path.join(jeux, nom), "wb").write(b"\0" * 184320)    # TI-99 sans en-tête reconnu
+            ix = collection.Index(os.path.join(d, "ix.sqlite"))
+            try:
+                ix.parcourir(os.path.join(d, "col"))
+                chemins = ix.chemins_du_dossier(jeux)
+                self.assertEqual(len(chemins), 2)
+                self.assertEqual(ix.chercher("", machine="PC")[1], 2)            # « PC (probable) » deviné
+                ix.corriger(chemins, "TI-99/4A")
+                lignes, total = ix.chercher("", machine="TI-99/4A")
+                self.assertEqual((total, lignes[0]["machine_sure"]), (2, 2))
+                self.assertEqual(m.libelle("TI-99/4A", 2), "TI-99/4A (corrigée)")
+                self.assertIn("TI-99/4A", ix.machines())
+                self.assertEqual(ix.chercher("ti 99")[1], 2)                    # la correction se cherche aussi
+                ix.parcourir(os.path.join(d, "col"))                              # reconstruction : gardée
+                self.assertEqual(ix.chercher("", machine="TI-99/4A")[1], 2)
+                ix.corriger(chemins[:1], None)
+                self.assertEqual(ix.chercher("", machine="TI-99/4A")[1], 1)
+                self.assertEqual(ix.chercher("", machine=collection.INCONNUE)[1], 0)
+            finally:
+                ix.fermer()
+
+    def test_contenu_reconnu(self):
+        from greased import machine as m
+        ti = b"GAMES".ljust(10) + b"\x00\x00\x00DSK"
+        self.assertEqual(m.deviner("atari.dsk", 184320, ti), ("TI-99/4A", True))
+        mac = bytearray(1100)
+        mac[1024:1026] = b"BD"
+        self.assertEqual(m.deviner("At Ease Installer.img", 1474560, bytes(mac)), ("Macintosh", True))
+        dos = bytearray(1100)
+        dos[0], dos[510:512] = 0xEB, b"\x55\xaa"
+        self.assertEqual(m.deviner("dos.img", 1474560, bytes(dos)), ("PC", True))
+        self.assertEqual(m.deviner("disk.img", 819200), ("Macintosh", False))

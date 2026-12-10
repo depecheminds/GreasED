@@ -3877,4 +3877,24 @@ EN = {
         '(probable)',
     'Machine':
         'Machine',
+    'Machine de « {0} »':
+        'Machine for “{0}”',
+    'Ma collection : machine « {0} » pour {1} image(s).':
+        'My collection: machine “{0}” for {1} image(s).',
+    'Ma collection : retour à la machine devinée.':
+        'My collection: back to the guessed machine.',
+    'Machine de tout ce dossier ({0} images)':
+        'Machine for this whole folder ({0} images)',
+    'Revenir à la machine devinée':
+        'Back to the guessed machine',
+    'Machine :':
+        'Machine:',
+    '(corrigée)':
+        '(corrected)',
+    '(inconnue)':
+        '(unknown)',
+    'Instrument de musique':
+        'Musical instrument',
+    'Clic droit sur une image : corriger sa machine.':
+        'Right-click an image to correct its machine.',
 }
