@@ -70,8 +70,8 @@ class Pochette(tk.Canvas):
         """Repères du format courant : centre du moyeu, rayon du repère tournant, index, fenêtre de tête,
         protection (rectangle à surligner)."""
         return {
-            "5": {"moyeu": (160, 135), "rayon": 24, "index": (120, 118), "fenetre": (150, 38, 20, 64),
-                  "protection": (54, 170, 26, 32)},
+            "5": {"moyeu": (160, 135), "rayon": 24, "index": (124, 135), "fenetre": (150, 33, 20, 66),
+                  "protection": (54, 181, 26, 28)},
             "35": {"moyeu": (160, 150), "rayon": 21, "index": (196, 150), "fenetre": (143, 38, 14, 56),
                    "protection": (75, 180, 24, 38)},
             "3": {"moyeu": (170, 145), "rayon": 16, "index": (170, 186), "fenetre": (158, 36, 24, 72),
@@ -95,8 +95,10 @@ class Pochette(tk.Canvas):
     def _dessiner_cinq(self):
         self.clou = ()
         self.rect(60, 30, 200, 200, fill=COQUE, outline="")
-        self.rect(150, 38, 20, 64, fill=SUPPORT, outline="")
-        self.tete = self.rect(152, 40, 16, 10, fill=METAL_CLAIR, outline="", state="hidden")
+        self.rect(150, 33, 20, 66, fill=SUPPORT, outline="")
+        for x in (128, 186):          # petites entailles du bord d'insertion, de part et d'autre de la fenêtre
+            self.rect(x, 30, 3, 3, fill=self.fond, outline="")
+        self.tete = self.rect(152, 35, 16, 10, fill=METAL_CLAIR, outline="", state="hidden")
         self.rond(160, 135, 28, fill=SUPPORT, outline="")
         self.rond(160, 135, 20, fill=SUPPORT_CLAIR, outline="")
         self.rond(160, 135, 13, fill=self.fond, outline="")
@@ -104,10 +106,10 @@ class Pochette(tk.Canvas):
         # Vue côté étiquette, fenêtre de tête vers le lecteur (en haut) : trou d'index à gauche du moyeu,
         # encoche de protection sur le bord gauche près de l'étiquette, étiquette en bas à droite
         # (disquette tenue étiquette en haut à gauche, fenêtre en bas, puis tournée d'un demi-tour).
-        self.rond(120, 118, 5, fill=NOIR, outline="")
-        self.index = self.rond(120, 118, 3, fill=SUPPORT, outline="")
-        self.rect(60, 178, 8, 16, fill=self.fond, outline="")
-        self.adhesif = self.rect(58, 174, 16, 24, fill=METAL, outline="", state="hidden")
+        self.rond(124, 135, 5, fill=NOIR, outline="")
+        self.index = self.rond(124, 135, 3, fill=SUPPORT, outline="")
+        self.rect(60, 187, 8, 16, fill=self.fond, outline="")
+        self.adhesif = self.rect(58, 183, 16, 24, fill=METAL, outline="", state="hidden")
         self.rect(140, 182, 110, 40, fill=PAPIER, outline="")
         for y in (198, 210):
             self.create_line(*self._c(148, y, 242, y), fill=GRIS)
