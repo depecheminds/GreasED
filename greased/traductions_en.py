@@ -3855,4 +3855,18 @@ EN = {
         'Last time, you answered “{0} tracks” for drive {1} (it was spinning at {2} rpm then). Its speed has not been measured yet today: if you have changed drives since, that answer may no longer be right. Please confirm.\n\n',
     'Lecteur {0} : {1} pistes (votre réponse mémorisée) — réglage « Lecteur à » des outils ajusté.':
         "Drive {0}: {1} tracks (your remembered answer) — the tools' “Drive type” setting has been adjusted.",
+    "Windows n'a pas accepté vos identifiants pour ce partage (ou n'en a pas encore).":
+        'Windows did not accept your credentials for this share (or has none yet).',
+    "Sur un PC relié à un domaine d'entreprise ou d'université, un nom seul ou « \\compte » est cherché dans l'annuaire du domaine, pas sur le NAS : tapez le nom du NAS devant, par exemple « NOMDUNAS\\compte ».":
+        'On a PC joined to a company or university domain, a bare name or “\\account” is looked up in the domain directory, not on the NAS: type the NAS name in front, for example “NASNAME\\account”.',
+    'Ce partage est déjà relié à la lettre {0} sur ce PC : choisissez plutôt le dossier par cette lettre (« Choisir un autre dossier… »), Windows utilisera la connexion déjà ouverte.':
+        'This share is already mapped to drive letter {0} on this PC: choose the folder through that letter instead (“Choose another folder…”), and Windows will use the connection that is already open.',
+    'Le dossier réseau est introuvable : NAS éteint ou en veille, nom mal écrit, ou réseau absent.':
+        'The network folder cannot be found: NAS switched off or asleep, misspelt name, or no network.',
+    "Le dossier choisi ressemble à un dossier de plateforme, ou à l'un de ses sous-dossiers :\n    {0}\n\nLe dossier de la collection est celui qui contient un dossier par plateforme. Sinon, GreasED rangerait dans …\\{1}\\<plateforme>\\Image\\Originaux.\n\nUtiliser plutôt :\n    {2}":
+        'The chosen folder looks like a platform folder, or one of its subfolders:\n    {0}\n\nThe collection folder is the one that contains one folder per platform. Otherwise, GreasED would file disks in …\\{1}\\<platform>\\Image\\Originaux.\n\nUse this one instead:\n    {2}',
+    'Garder ce dossier':
+        'Keep this folder',
+    'Utiliser le dossier proposé':
+        'Use the suggested folder',
 }

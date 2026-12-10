@@ -11,6 +11,7 @@ seulement après une copie vérifiée.
 Module sans interface graphique : testable seul."""
 
 import hashlib
+import ntpath
 import os
 import re
 import shutil
@@ -42,6 +43,93 @@ def dossiers(racine):
     with os.scandir(racine) as it:
         noms = [e.name for e in it if e.is_dir() and not e.name.startswith((".", "_"))]
     return sorted(noms, key=str.lower)
+
+
+# Codes Windows des erreurs d'accès à un partage réseau
+_IDENTIFIANTS = (1326, 1311, 1219, 86, 5)      # mot de passe refusé, pas de serveur d'ouverture de session…
+_INTROUVABLE = (53, 67, 64, 1222, 3, 2)          # chemin réseau introuvable, partage absent, réseau absent…
+
+
+def partage(chemin):
+    """« \\\\serveur\\partage » d'un chemin UNC (en minuscules), sinon None."""
+    p = chemin.replace("/", "\\")
+    if not p.startswith("\\\\"):
+        return None
+    morceaux = [m for m in p[2:].split("\\") if m]
+    if len(morceaux) < 2:
+        return None
+    return ("\\\\" + morceaux[0] + "\\" + morceaux[1]).lower()
+
+
+def lettres_reliees(connexions, chemin):
+    """Lettres de lecteur déjà reliées au même partage que « chemin » : connexions = {"R:": "\\\\NAS\\Retro"}."""
+    cible = partage(chemin)
+    if not cible:
+        return []
+    return sorted(l for l, unc in connexions.items() if partage(unc) == cible)
+
+
+def connexions_windows():
+    """{lettre: chemin UNC} des lecteurs réseau reliés (Windows seulement, sinon {})."""
+    if os.name != "nt":
+        return {}
+    import ctypes
+    from ctypes import wintypes
+    resultat = {}
+    try:
+        fonction = ctypes.windll.mpr.WNetGetConnectionW
+    except (AttributeError, OSError):
+        return {}
+    for code in range(ord("C"), ord("Z") + 1):
+        lettre = chr(code) + ":"
+        tampon = ctypes.create_unicode_buffer(1024)
+        taille = wintypes.DWORD(1024)
+        if fonction(lettre, tampon, ctypes.byref(taille)) == 0:
+            resultat[lettre] = tampon.value
+    return resultat
+
+
+def conseil_acces(err, racine, connexions=None):
+    """Explication en clair d'une erreur d'accès à la collection, avec la solution la plus probable.
+    Cas réel (6/12/2026) : sur un PC du domaine de l'université, l'identifiant « \\admin » du NAS était
+    cherché dans l'annuaire du domaine et refusé, alors que la lettre R: était déjà reliée au partage."""
+    from .langue import _, _f
+    code = getattr(err, "winerror", None)
+    if code is None and isinstance(err, PermissionError):
+        code = 5
+    lettres = lettres_reliees(connexions_windows() if connexions is None else connexions, racine)
+    lignes = []
+    if code in _IDENTIFIANTS:
+        lignes.append(_("Windows n'a pas accepté vos identifiants pour ce partage (ou n'en a pas encore)."))
+        lignes.append(_("Sur un PC relié à un domaine d'entreprise ou d'université, un nom seul ou "
+                        "« \\compte » est cherché dans l'annuaire du domaine, pas sur le NAS : tapez le nom du "
+                        "NAS devant, par exemple « NOMDUNAS\\compte »."))
+    elif code in _INTROUVABLE:
+        lignes.append(_("Le dossier réseau est introuvable : NAS éteint ou en veille, nom mal écrit, ou réseau "
+                        "absent."))
+    if lettres:
+        lignes.append(_f("Ce partage est déjà relié à la lettre {0} sur ce PC : choisissez plutôt le dossier par "
+                         "cette lettre (« Choisir un autre dossier… »), Windows utilisera la connexion déjà "
+                         "ouverte.", " / ".join(lettres)))
+    return "\n".join(lignes)
+
+
+NOMS_TROP_BAS = ("image", "images", "originaux", "originals")
+
+
+def racine_trop_basse(racine, sous_dossiers=None):
+    """Le dossier choisi comme collection ressemble-t-il à un dossier de plateforme ou plus bas ? Renvoie le
+    dossier parent conseillé, sinon None. (« Image » ou « Originaux » choisis par erreur : GreasED aurait rangé
+    dans …\\Originaux\\<plateforme>\\Image\\Originaux.)"""
+    nom = ntpath.basename(racine.rstrip("\\/")).lower()
+    if nom in NOMS_TROP_BAS:
+        parent = ntpath.dirname(racine.rstrip("\\/"))
+        while ntpath.basename(parent).lower() in NOMS_TROP_BAS:
+            parent = ntpath.dirname(parent)
+        return ntpath.dirname(parent) or None      # au-dessus du dossier de plateforme
+    if sous_dossiers and any(d.lower() in NOMS_TROP_BAS for d in sous_dossiers):
+        return ntpath.dirname(racine.rstrip("\\/")) or None   # un dossier de plateforme : sa racine est au-dessus
+    return None
 
 
 def proposer(plateformes, *noms):
@@ -206,7 +294,7 @@ class RangementMixin:
     def _choisir_racine_collection(self, ensuite):
         from tkinter import filedialog
         from .interface import Dialogue
-        from .langue import _
+        from .langue import _, _f
         if Dialogue(self.racine, _("Dossier de votre collection"), _(
                 "Choisissez le dossier qui contient un sous-dossier par plateforme (Apple II, Amiga, "
                 "Amstrad CPC…), par exemple sur votre NAS.\n\n"
@@ -218,6 +306,18 @@ class RangementMixin:
             d = filedialog.askdirectory(parent=self.racine, title=_("Dossier de votre collection"),
                                         initialdir=self.config.get("collection_racine") or os.path.expanduser("~"))
             if d:
+                try:
+                    sous = dossiers(d)
+                except OSError:
+                    sous = []
+                parent = racine_trop_basse(d, sous)
+                if parent and Dialogue(self.racine, _("Dossier de votre collection"), _f(
+                        "Le dossier choisi ressemble à un dossier de plateforme, ou à l'un de ses sous-dossiers :\n"
+                        "    {0}\n\nLe dossier de la collection est celui qui contient un dossier par plateforme. "
+                        "Sinon, GreasED rangerait dans …\\{1}\\<plateforme>\\Image\\Originaux.\n\n"
+                        "Utiliser plutôt :\n    {2}", d, os.path.basename(d.rstrip("\\/")), parent),
+                        boutons=((_("Garder ce dossier"), False), (_("Utiliser le dossier proposé"), True))).resultat:
+                    d = parent
                 self.config["collection_racine"] = os.path.normpath(d)
                 from . import execution
                 execution.enregistrer_config(self.config)
@@ -232,7 +332,8 @@ class RangementMixin:
         if err is not None:
             choix = Dialogue(self.racine, _("Collection inaccessible"), _f(
                 "Impossible d'ouvrir le dossier de la collection :\n{0}\n\n({1})\n\nLe NAS est-il allumé et le "
-                "partage accessible depuis l'Explorateur Windows ?", racine, err),
+                "partage accessible depuis l'Explorateur Windows ?", racine, err)
+                + (("\n\n" + conseil) if (conseil := conseil_acces(err, racine)) else ""),
                 boutons=((_("Annuler"), None), (_("Choisir un autre dossier…"), "autre"),
                          (_("Réessayer"), "encore"))).resultat
             if choix == "encore":

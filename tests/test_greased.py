@@ -1146,3 +1146,29 @@ class TestRegulariteSignal(unittest.TestCase):
         self.assertNotIn("Les deux têtes", texte)
         deux = surface + "\n" + analyse.ligne_regularites({0: 0.97, 1: 0.95})
         self.assertEqual(analyse.verdict_surface(deux)[0], "ok")
+
+
+class TestAccesCollection(unittest.TestCase):
+    def test_lettre_deja_reliee(self):
+        from greased import rangement
+        self.assertEqual(rangement.partage(r"\\SKYLINER\Retro\10_Plateforme"), r"\\skyliner\retro")
+        self.assertIsNone(rangement.partage(r"R:\10_Plateforme"))
+        connexions = {"R:": r"\\skyliner\Retro", "S:": r"\\autre\partage"}
+        self.assertEqual(rangement.lettres_reliees(connexions, r"\\SKYLINER\Retro\10_Plateforme"), ["R:"])
+
+    def test_conseil_identifiants(self):
+        from greased import rangement
+        err = OSError(13, "Mot de passe incorrect")
+        err.winerror = 1326
+        texte = rangement.conseil_acces(err, r"\\SKYLINER\Retro\10_Plateforme", {"R:": r"\\SKYLINER\Retro"})
+        self.assertIn("domaine", texte)
+        self.assertIn("R:", texte)
+        self.assertEqual(rangement.conseil_acces(OSError("x"), "/tmp", {}), "")
+
+    def test_racine_trop_basse(self):
+        from greased import rangement
+        self.assertEqual(rangement.racine_trop_basse(r"R:\10_Plateforme\Apple-II-Commun\Image\Originaux"),
+                         r"R:\10_Plateforme")
+        self.assertEqual(rangement.racine_trop_basse(r"R:\10_Plateforme\Apple-II-Commun", ["Image", "Docs"]),
+                         r"R:\10_Plateforme")
+        self.assertIsNone(rangement.racine_trop_basse(r"R:\10_Plateforme", ["Apple-II-Commun", "Amiga"]))
