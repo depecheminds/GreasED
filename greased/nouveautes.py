@@ -13,8 +13,9 @@ def liste(version):
         return [
             ("•", _("Ma collection"),
              _("Toutes les images de votre collection (NAS compris), rangées par plateforme : cherchez un titre, "
-               "puis écrivez-le sur une disquette en quelques clics. Les formats que Greaseweazle ne sait pas "
-               "écrire apparaissent en gris, avec la raison.")),
+               "puis écrivez-le sur une disquette en quelques clics. La machine est devinée d'après le fichier "
+               "lui-même, et une image rangée dans le dossier d'une autre machine est signalée. Les formats que "
+               "Greaseweazle ne sait pas écrire apparaissent en gris, avec la raison.")),
             ("•", _("Ranger dans ma collection"),
              _("Après une lecture, un clic range l'archive, l'image et le rapport dans le dossier de la plateforme, "
                "avec une copie vérifiée. Rien n'est jamais écrasé.")),

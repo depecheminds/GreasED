@@ -185,6 +185,10 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **All your images in one place**, even on a NAS: GreasED scans your collection folder once (one
   subfolder per platform), also reads what is inside `.zip` files, then search is instant. Formats
   Greaseweazle cannot write are greyed out, with the reason.
+- **The machine guessed from the file itself** (extension, size, header: a 140 KB `.dsk` is Apple II, an
+  “EXTENDED CPC DSK” `.dsk` is Amstrad…), marked “probable” when several machines remain possible, left
+  blank when it cannot be decided. An image filed in another machine's folder is flagged in orange. A
+  “10_Plateforme” or “Platforms” folder is never taken for a platform: its subfolders are.
 - **Write to a disk in a few clicks** from the list. For the Apple II, GreasED reads from the image
   whether a `.dsk` is in DOS 3.3 or ProDOS order, so the written disk boots.
 - **File a disk you have read**: one click copies the archive, image and report to

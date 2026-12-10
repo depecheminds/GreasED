@@ -17,7 +17,7 @@ import time
 import unicodedata
 import zipfile
 
-from . import formats
+from . import formats, machine as mach
 from .langue import _, _f
 
 # Formats de disquette que Greaseweazle 1.23 ne sait pas écrire : montrés en grisé, avec la raison.
@@ -74,6 +74,21 @@ def classer_zip(noms):
     return GRIS, _("Zip sans image de disquette"), ""
 
 
+def machine_zip(z):
+    """(machine, certain) d'un .zip ouvert, d'après sa première image (taille, et début du fichier si besoin)."""
+    for info in z.infolist():
+        if info.is_dir() or "__MACOSX/" in info.filename:
+            continue
+        nom = os.path.basename(info.filename)
+        m, c = mach.deviner(nom, info.file_size)
+        if m is None and mach.besoin_entete(nom, info.file_size):
+            with z.open(info) as f:
+                m, c = mach.deviner(nom, info.file_size, f.read(mach.OCTETS_ENTETE))
+        if m:
+            return m, c
+    return None, False
+
+
 class Index:
     """Index des images de la collection, enregistré dans un fichier SQLite."""
 
@@ -85,6 +100,11 @@ class Index:
             chemin TEXT PRIMARY KEY, plateforme TEXT, nom TEXT, texte TEXT, ext TEXT,
             taille INTEGER, mtime REAL, etat TEXT, raison TEXT, contenu TEXT, zip_vu INTEGER DEFAULT 0)""")
         self.con.execute("CREATE TABLE IF NOT EXISTS meta (cle TEXT PRIMARY KEY, valeur TEXT)")
+        colonnes = {r[1] for r in self.con.execute("PRAGMA table_info(fichiers)")}
+        if "machine" not in colonnes:            # index créé par un essai précédent de la 0.23
+            # NULL = pas encore examiné : les .zip déjà lus par un essai précédent seront relus une fois
+            self.con.execute("ALTER TABLE fichiers ADD COLUMN machine TEXT")
+            self.con.execute("ALTER TABLE fichiers ADD COLUMN machine_sure INTEGER DEFAULT 0")
         self.con.commit()
 
     def fermer(self):
@@ -102,8 +122,9 @@ class Index:
         """Parcourt tout le dossier de collection et remplace l'index. signaler(infos) est appelé de temps en
         temps avec un dict : vus (fichiers vus), trouves (images indexées), plateforme, rang, nb (plateformes). Le sommaire déjà lu des .zip inchangés (même taille, même date)
         est conservé. Renvoie le nombre d'entrées indexées, ou None si interrompu."""
-        anciens = {c: (t, m, e, r, ct, z) for c, t, m, e, r, ct, z in self.con.execute(
-            "SELECT chemin, taille, mtime, etat, raison, contenu, zip_vu FROM fichiers WHERE ext='.zip'")}
+        anciens = {c: (t, m, e, r, ct, z, ma, ms) for c, t, m, e, r, ct, z, ma, ms in self.con.execute(
+            "SELECT chemin, taille, mtime, etat, raison, contenu, zip_vu, machine, machine_sure FROM fichiers "
+            "WHERE ext='.zip'")}
         lignes, vus = [], 0
         from .rangement import est_conteneur
 
@@ -157,15 +178,25 @@ class Index:
                         continue
                     etat, raison = c
                     contenu, zip_vu = "", 0
+                    machine, sure = None, False
                     ancien = anciens.get(e.path)
-                    if etat == ZIP and ancien and ancien[0] == st.st_size and ancien[1] == st.st_mtime and ancien[5]:
-                        etat, raison, contenu, zip_vu = ancien[2], ancien[3], ancien[4], 1
+                    if (etat == ZIP and ancien and ancien[0] == st.st_size and ancien[1] == st.st_mtime and ancien[5]
+                            and ancien[6] is not None):
+                        etat, raison, contenu, zip_vu, machine, sure = (ancien[2], ancien[3], ancien[4], 1,
+                                                                        ancien[6], bool(ancien[7]))
+                    elif etat != ZIP:
+                        # la machine d'après le fichier lui-même (le plus souvent sans l'ouvrir)
+                        tete = mach.lire_entete(e.path) if mach.besoin_entete(e.name, st.st_size) else b""
+                        machine, sure = mach.deviner(e.name, st.st_size, tete)
                     rel = os.path.relpath(e.path, dossier_plat)
-                    lignes.append((e.path, plat, e.name, normaliser(plat + " " + rel), _extension(e.name),
-                                   st.st_size, st.st_mtime, etat, raison, contenu, zip_vu))
+                    lignes.append((e.path, plat, e.name, normaliser(" ".join((plat, rel, machine or ""))),
+                                   _extension(e.name), st.st_size, st.st_mtime, etat, raison, contenu, zip_vu,
+                                   machine or "", int(bool(sure))))
         with self.con:
             self.con.execute("DELETE FROM fichiers")
-            self.con.executemany("INSERT OR REPLACE INTO fichiers VALUES (?,?,?,?,?,?,?,?,?,?,?)", lignes)
+            self.con.executemany(
+                "INSERT OR REPLACE INTO fichiers (chemin, plateforme, nom, texte, ext, taille, mtime, etat, raison, "
+                "contenu, zip_vu, machine, machine_sure) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", lignes)
             self._ecrire_meta("racine", racine)
             self._ecrire_meta("date", time.time())
             self._ecrire_meta("vus", vus)
@@ -187,12 +218,14 @@ class Index:
         for chemin in a_faire:
             if arret():
                 break
+            machine, sure = None, False
             try:
                 with zipfile.ZipFile(chemin) as z:
                     etat, raison, contenu = classer_zip(z.namelist())
-            except (OSError, zipfile.BadZipFile, ValueError) as err:
+                    machine, sure = machine_zip(z)
+            except (OSError, zipfile.BadZipFile, ValueError, RuntimeError) as err:
                 etat, raison, contenu = GRIS, _f("Zip illisible : {0}", err), ""
-            maj.append((etat, raison, contenu, chemin))
+            maj.append((etat, raison, contenu, machine or "", int(bool(sure)), machine or "", chemin))
             fait += 1
             if len(maj) >= lot:
                 self._maj_zips(maj)
@@ -207,7 +240,9 @@ class Index:
     def _maj_zips(self, maj):
         if maj:
             with self.con:
-                self.con.executemany("UPDATE fichiers SET etat=?, raison=?, contenu=?, zip_vu=1 WHERE chemin=?", maj)
+                self.con.executemany("UPDATE fichiers SET etat=?, raison=?, contenu=?, machine=?, machine_sure=?, "
+                                     "texte = texte || ' ' || ?, zip_vu=1 WHERE chemin=?",
+                                     [(e, r, c, m, s, normaliser(t), ch) for e, r, c, m, s, t, ch in maj])
 
     # -- Consultation -----------------------------------------------------------------------
     def plateformes(self):
@@ -233,9 +268,11 @@ class Index:
         where = (" WHERE " + " AND ".join(cond)) if cond else ""
         total = self.con.execute("SELECT COUNT(*) FROM fichiers" + where, args).fetchone()[0]
         cur = self.con.execute(
-            "SELECT chemin, plateforme, nom, ext, taille, mtime, etat, raison, contenu FROM fichiers" + where +
+            "SELECT chemin, plateforme, nom, ext, taille, mtime, etat, raison, contenu, machine, machine_sure "
+            "FROM fichiers" + where +
             " ORDER BY plateforme COLLATE NOCASE, nom COLLATE NOCASE LIMIT ?", args + [limite])
-        cles = ("chemin", "plateforme", "nom", "ext", "taille", "mtime", "etat", "raison", "contenu")
+        cles = ("chemin", "plateforme", "nom", "ext", "taille", "mtime", "etat", "raison", "contenu", "machine",
+                "machine_sure")
         return [dict(zip(cles, r)) for r in cur], total
 
 
@@ -310,15 +347,17 @@ class CollectionMixin:
 
         zone = ttk.Frame(p)
         zone.pack(fill="both", expand=True)
-        colonnes = ("plateforme", "type", "taille", "dossier")
+        colonnes = ("plateforme", "machine", "type", "taille", "dossier")
         self.col_arbre = ttk.Treeview(zone, columns=colonnes, selectmode="browse")
         self.col_arbre.heading("#0", text=_("Nom"), anchor="w")
-        for c, t, l in (("plateforme", _("Plateforme"), 170), ("type", _("Type"), 70),
+        for c, t, l in (("plateforme", _("Plateforme"), 150), ("machine", _("Machine"), 220),
+                        ("type", _("Type"), 70),
                         ("taille", _("Taille"), 80), ("dossier", _("Dossier"), 320)):
             self.col_arbre.heading(c, text=t, anchor="w")
             self.col_arbre.column(c, width=l, stretch=c == "dossier", anchor="w")
         self.col_arbre.column("#0", width=300, stretch=True)
         self.col_arbre.tag_configure("gris", foreground="#a8a196")
+        self.col_arbre.tag_configure("ailleurs", foreground="#c2540a")
         barre = ttk.Scrollbar(zone, orient="vertical", command=self.col_arbre.yview)
         self.col_arbre.configure(yscrollcommand=barre.set)
         self.col_arbre.pack(side="left", fill="both", expand=True)
@@ -528,9 +567,12 @@ class CollectionMixin:
         self._col_lignes = {}
         for l in lignes:
             dossier = os.path.dirname(l["chemin"])
-            iid = a.insert("", "end", text=l["nom"], tags=("gris",) if l["etat"] != OK else (),
-                           values=(l["plateforme"], l["ext"].lstrip(".").upper(), taille_lisible(l["taille"]),
-                                   dossier))
+            ailleurs = mach.mal_rangee(l.get("machine"), l["plateforme"])
+            etiquette = mach.libelle(l.get("machine"), l.get("machine_sure"))
+            iid = a.insert("", "end", text=l["nom"],
+                           tags=(("gris",) if l["etat"] != OK else ()) + (("ailleurs",) if ailleurs else ()),
+                           values=(l["plateforme"], ("⚠ " + etiquette) if ailleurs else etiquette,
+                                   l["ext"].lstrip(".").upper(), taille_lisible(l["taille"]), dossier))
             self._col_lignes[iid] = l
         self.col_nombre.configure(text=_f("{0} image(s)", total) if total <= len(lignes) else
                                   _f("{0} images — {1} affichées : précisez la recherche", total, len(lignes)))
