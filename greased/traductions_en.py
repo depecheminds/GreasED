@@ -3895,14 +3895,10 @@ EN = {
         'Head: from edge to centre',
     "Protection contre l'écriture":
         'Write protection',
-    "Le moyeu entraîne le disque. Un petit trou du disque passe une fois par tour derrière le trou de la pochette, à droite du moyeu : chaque passage donne un « top » d'index, d'où GreasED déduit la vitesse.":
-        "The hub drives the disk. A small hole in the disk passes behind the jacket's hole, right of the hub, once per turn: each pass gives an index “pulse”, from which GreasED works out the speed.",
     "Il n'y a pas de trou d'index sur une 3½ : c'est le moteur du lecteur qui donne le « top », une fois par tour, quand le repère du moyeu passe devant son capteur. GreasED en déduit la vitesse.":
         'A 3½" disk has no index hole: the drive\'s motor gives the “pulse”, once per turn, when the mark on the hub passes its sensor. GreasED works out the speed from it.',
     "Un petit trou du disque passe une fois par tour sous la fenêtre d'index, juste sous le moyeu : chaque passage donne un « top », d'où GreasED déduit la vitesse.":
         'A small hole in the disk passes under the index window, just below the hub, once per turn: each pass gives a “pulse”, from which GreasED works out the speed.',
-    'Encoche sur le bord droit. Encoche libre : écriture autorisée. Encoche couverte par un adhésif : protégée. Un capteur du lecteur la surveille.':
-        'Notch on the right edge. Notch open: writing allowed. Notch covered with a sticker: protected. A sensor in the drive watches it.',
     'Glissière en bas à gauche (vue de dos). Trou fermé : écriture autorisée. Trou ouvert : protégée.':
         'Slider at the bottom left (seen from the back). Hole closed: writing allowed. Hole open: protected.',
     "Un loquet par face, sous un petit « clou » du lecteur. Trou bouché : écriture autorisée. Trou ouvert : face protégée. Pour l'autre face, il faut retourner la disquette.":
@@ -3941,4 +3937,8 @@ EN = {
         'Disk type:',
     'Forme du signal lu (durée entre deux transitions magnétiques)':
         'Shape of the signal read (time between two magnetic transitions)',
+    "Le moyeu entraîne le disque. Un petit trou du disque passe une fois par tour derrière le petit trou de la pochette, à côté du moyeu : chaque passage donne un « top » d'index, d'où GreasED déduit la vitesse.":
+        "The hub drives the disk. A small hole in the disk passes behind the jacket's small hole, next to the hub, once per turn: each pass gives an index “pulse”, from which GreasED works out the speed.",
+    "Encoche sur le bord, près de l'étiquette. Encoche libre : écriture autorisée. Encoche couverte par un adhésif : protégée. Un capteur du lecteur la surveille.":
+        'Notch on the edge, near the label. Notch open: writing allowed. Notch covered with a sticker: protected. A sensor in the drive watches it.',
 }

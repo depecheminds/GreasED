@@ -70,8 +70,8 @@ class Pochette(tk.Canvas):
         """Repères du format courant : centre du moyeu, rayon du repère tournant, index, fenêtre de tête,
         protection (rectangle à surligner)."""
         return {
-            "5": {"moyeu": (160, 135), "rayon": 24, "index": (200, 152), "fenetre": (150, 38, 20, 64),
-                  "protection": (240, 52, 26, 32)},
+            "5": {"moyeu": (160, 135), "rayon": 24, "index": (120, 118), "fenetre": (150, 38, 20, 64),
+                  "protection": (54, 170, 26, 32)},
             "35": {"moyeu": (160, 150), "rayon": 21, "index": (196, 150), "fenetre": (143, 38, 14, 56),
                    "protection": (75, 180, 24, 38)},
             "3": {"moyeu": (170, 145), "rayon": 16, "index": (170, 186), "fenetre": (158, 36, 24, 72),
@@ -101,13 +101,16 @@ class Pochette(tk.Canvas):
         self.rond(160, 135, 20, fill=SUPPORT_CLAIR, outline="")
         self.rond(160, 135, 13, fill=self.fond, outline="")
         self.repere = self.create_polygon(0, 0, 0, 0, 0, 0, fill="#5f5e5a")
-        self.rond(200, 152, 5, fill=NOIR, outline="")
-        self.index = self.rond(200, 152, 3, fill=SUPPORT, outline="")
-        self.rect(252, 60, 8, 16, fill=self.fond, outline="")
-        self.adhesif = self.rect(246, 56, 16, 24, fill=METAL, outline="", state="hidden")
-        self.rect(70, 182, 110, 40, fill=PAPIER, outline="")
+        # Vue côté étiquette, fenêtre de tête vers le lecteur (en haut) : trou d'index à gauche du moyeu,
+        # encoche de protection sur le bord gauche près de l'étiquette, étiquette en bas à droite
+        # (disquette tenue étiquette en haut à gauche, fenêtre en bas, puis tournée d'un demi-tour).
+        self.rond(120, 118, 5, fill=NOIR, outline="")
+        self.index = self.rond(120, 118, 3, fill=SUPPORT, outline="")
+        self.rect(60, 178, 8, 16, fill=self.fond, outline="")
+        self.adhesif = self.rect(58, 174, 16, 24, fill=METAL, outline="", state="hidden")
+        self.rect(140, 182, 110, 40, fill=PAPIER, outline="")
         for y in (198, 210):
-            self.create_line(*self._c(78, y, 172, y), fill=GRIS)
+            self.create_line(*self._c(148, y, 242, y), fill=GRIS)
         self.volet = None
 
     def _dessiner_trois_demi(self):

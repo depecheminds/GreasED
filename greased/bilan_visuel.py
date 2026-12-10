@@ -24,8 +24,8 @@ def titres():
 def explications(f):
     """(ce qu'on fait, pourquoi ce test) pour chaque étape, selon le format de disquette."""
     index = {
-        "5": _("Le moyeu entraîne le disque. Un petit trou du disque passe une fois par tour derrière le trou de "
-               "la pochette, à droite du moyeu : chaque passage donne un « top » d'index, d'où GreasED déduit la "
+        "5": _("Le moyeu entraîne le disque. Un petit trou du disque passe une fois par tour derrière le petit trou "
+               "de la pochette, à côté du moyeu : chaque passage donne un « top » d'index, d'où GreasED déduit la "
                "vitesse."),
         "35": _("Il n'y a pas de trou d'index sur une 3½ : c'est le moteur du lecteur qui donne le « top », une "
                 "fois par tour, quand le repère du moyeu passe devant son capteur. GreasED en déduit la vitesse."),
@@ -33,8 +33,8 @@ def explications(f):
                "chaque passage donne un « top », d'où GreasED déduit la vitesse."),
     }[f]
     protection = {
-        "5": _("Encoche sur le bord droit. Encoche libre : écriture autorisée. Encoche couverte par un "
-               "adhésif : protégée. Un capteur du lecteur la surveille."),
+        "5": _("Encoche sur le bord, près de l'étiquette. Encoche libre : écriture autorisée. Encoche couverte "
+               "par un adhésif : protégée. Un capteur du lecteur la surveille."),
         "35": _("Glissière en bas à gauche (vue de dos). Trou fermé : écriture autorisée. Trou ouvert : "
                 "protégée."),
         "3": _("Un loquet par face, sous un petit « clou » du lecteur. Trou bouché : écriture autorisée. Trou "
