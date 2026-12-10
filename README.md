@@ -208,6 +208,11 @@ vérifier que le fichier téléchargé est intact :
 - **Toutes vos images au même endroit**, même sur un NAS : GreasED parcourt une fois le dossier de
   votre collection (un sous-dossier par plateforme), lit aussi le contenu des `.zip`, puis la recherche
   est instantanée. Les formats que Greaseweazle ne sait pas écrire apparaissent en gris, avec la raison.
+- **La machine devinée d'après le fichier lui-même** (extension, taille, en-tête : un `.dsk` de
+  140 Ko est de l'Apple II, un `.dsk` « EXTENDED CPC DSK » de l'Amstrad…), « probable » quand plusieurs
+  machines restent possibles, rien quand on ne peut pas trancher. Une image rangée dans le dossier d'une
+  autre machine est signalée en orange. Un dossier « 10_Plateforme » ou « Plateformes » n'est jamais pris
+  pour une plateforme : ce sont ses sous-dossiers qui comptent.
 - **Écrire sur une disquette en quelques clics** depuis la liste. Pour l'Apple II, GreasED lit dans
   l'image si un `.dsk` est rangé dans l'ordre DOS 3.3 ou ProDOS, pour que la disquette écrite démarre.
 - **Ranger une disquette lue** : un clic copie l'archive, l'image et le rapport dans

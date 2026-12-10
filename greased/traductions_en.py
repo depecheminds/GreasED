@@ -3775,8 +3775,8 @@ EN = {
         'Apple II: neither a DOS 3.3 catalog nor a ProDOS volume was found in the image (often a protected game or a special boot disk). GreasED chose the most common order; if the disk does not boot, write it again with the other Apple II format (DOS 3.3 ↔ ProDOS).',
     'NOUVEAU':
         'NEW',
-    'Toutes les images de votre collection (NAS compris), rangées par plateforme : cherchez un titre, puis écrivez-le sur une disquette en quelques clics. Les formats que Greaseweazle ne sait pas écrire apparaissent en gris, avec la raison.':
-        'All the images in your collection (NAS included), sorted by platform: search for a title, then write it to a disk in a few clicks. Formats Greaseweazle cannot write are greyed out, with the reason.',
+    "Toutes les images de votre collection (NAS compris), rangées par plateforme : cherchez un titre, puis écrivez-le sur une disquette en quelques clics. La machine est devinée d'après le fichier lui-même, et une image rangée dans le dossier d'une autre machine est signalée. Les formats que Greaseweazle ne sait pas écrire apparaissent en gris, avec la raison.":
+        "All the images in your collection (NAS included), sorted by platform: search for a title, then write it to a disk in a few clicks. The machine is guessed from the file itself, and an image filed in another machine's folder is flagged. Formats Greaseweazle cannot write are greyed out, with the reason.",
     'Ranger dans ma collection':
         'File in my collection',
     "Après une lecture, un clic range l'archive, l'image et le rapport dans le dossier de la plateforme, avec une copie vérifiée. Rien n'est jamais écrasé.":
@@ -3947,4 +3947,28 @@ EN = {
         'A more accurate health check',
     "Une tête qui ne lit que du bruit (lecteur simple face, tête usée) n'est plus comptée comme bonne, et le bilan suit votre réponse « 40 ou 80 pistes ».":
         'A head that reads only noise (single-sided drive, worn head) is no longer counted as good, and the check follows your “40 or 80 tracks” answer.',
+    '(probable)':
+        '(probable)',
+    'Machine':
+        'Machine',
+    'Machine de « {0} »':
+        'Machine for “{0}”',
+    'Ma collection : machine « {0} » pour {1} image(s).':
+        'My collection: machine “{0}” for {1} image(s).',
+    'Ma collection : retour à la machine devinée.':
+        'My collection: back to the guessed machine.',
+    'Machine de tout ce dossier ({0} images)':
+        'Machine for this whole folder ({0} images)',
+    'Revenir à la machine devinée':
+        'Back to the guessed machine',
+    'Machine :':
+        'Machine:',
+    '(corrigée)':
+        '(corrected)',
+    '(inconnue)':
+        '(unknown)',
+    'Instrument de musique':
+        'Musical instrument',
+    'Clic droit sur une image : corriger sa machine.':
+        'Right-click an image to correct its machine.',
 }

@@ -17,7 +17,7 @@ import time
 import unicodedata
 import zipfile
 
-from . import formats
+from . import formats, machine as mach
 from .langue import _, _f
 
 # Formats de disquette que Greaseweazle 1.23 ne sait pas écrire : montrés en grisé, avec la raison.
@@ -33,6 +33,7 @@ GRISES = {
     ".dsk.gz": _("Image compressée (.gz) : à décompresser d'abord"),
 }
 OK, GRIS, ZIP = "ok", "gris", "zip"
+INCONNUE = "\0inconnue"           # filtre « machine inconnue »
 
 
 def normaliser(texte):
@@ -74,6 +75,21 @@ def classer_zip(noms):
     return GRIS, _("Zip sans image de disquette"), ""
 
 
+def machine_zip(z):
+    """(machine, certain) d'un .zip ouvert, d'après sa première image (taille, et début du fichier si besoin)."""
+    for info in z.infolist():
+        if info.is_dir() or "__MACOSX/" in info.filename:
+            continue
+        nom = os.path.basename(info.filename)
+        m, c = mach.deviner(nom, info.file_size)
+        if m is None and mach.besoin_entete(nom, info.file_size):
+            with z.open(info) as f:
+                m, c = mach.deviner(nom, info.file_size, f.read(mach.OCTETS_ENTETE))
+        if m:
+            return m, c
+    return None, False
+
+
 class Index:
     """Index des images de la collection, enregistré dans un fichier SQLite."""
 
@@ -85,6 +101,13 @@ class Index:
             chemin TEXT PRIMARY KEY, plateforme TEXT, nom TEXT, texte TEXT, ext TEXT,
             taille INTEGER, mtime REAL, etat TEXT, raison TEXT, contenu TEXT, zip_vu INTEGER DEFAULT 0)""")
         self.con.execute("CREATE TABLE IF NOT EXISTS meta (cle TEXT PRIMARY KEY, valeur TEXT)")
+        # machines corrigées à la main : table à part, gardée quand l'index est reconstruit
+        self.con.execute("CREATE TABLE IF NOT EXISTS corrections (chemin TEXT PRIMARY KEY, machine TEXT)")
+        colonnes = {r[1] for r in self.con.execute("PRAGMA table_info(fichiers)")}
+        if "machine" not in colonnes:            # index créé par un essai précédent de la 0.23
+            # NULL = pas encore examiné : les .zip déjà lus par un essai précédent seront relus une fois
+            self.con.execute("ALTER TABLE fichiers ADD COLUMN machine TEXT")
+            self.con.execute("ALTER TABLE fichiers ADD COLUMN machine_sure INTEGER DEFAULT 0")
         self.con.commit()
 
     def fermer(self):
@@ -102,8 +125,9 @@ class Index:
         """Parcourt tout le dossier de collection et remplace l'index. signaler(infos) est appelé de temps en
         temps avec un dict : vus (fichiers vus), trouves (images indexées), plateforme, rang, nb (plateformes). Le sommaire déjà lu des .zip inchangés (même taille, même date)
         est conservé. Renvoie le nombre d'entrées indexées, ou None si interrompu."""
-        anciens = {c: (t, m, e, r, ct, z) for c, t, m, e, r, ct, z in self.con.execute(
-            "SELECT chemin, taille, mtime, etat, raison, contenu, zip_vu FROM fichiers WHERE ext='.zip'")}
+        anciens = {c: (t, m, e, r, ct, z, ma, ms) for c, t, m, e, r, ct, z, ma, ms in self.con.execute(
+            "SELECT chemin, taille, mtime, etat, raison, contenu, zip_vu, machine, machine_sure FROM fichiers "
+            "WHERE ext='.zip'")}
         lignes, vus = [], 0
         from .rangement import est_conteneur
 
@@ -157,15 +181,25 @@ class Index:
                         continue
                     etat, raison = c
                     contenu, zip_vu = "", 0
+                    machine, sure = None, False
                     ancien = anciens.get(e.path)
-                    if etat == ZIP and ancien and ancien[0] == st.st_size and ancien[1] == st.st_mtime and ancien[5]:
-                        etat, raison, contenu, zip_vu = ancien[2], ancien[3], ancien[4], 1
+                    if (etat == ZIP and ancien and ancien[0] == st.st_size and ancien[1] == st.st_mtime and ancien[5]
+                            and ancien[6] is not None):
+                        etat, raison, contenu, zip_vu, machine, sure = (ancien[2], ancien[3], ancien[4], 1,
+                                                                        ancien[6], bool(ancien[7]))
+                    elif etat != ZIP:
+                        # la machine d'après le fichier lui-même (le plus souvent sans l'ouvrir)
+                        tete = mach.lire_entete(e.path) if mach.besoin_entete(e.name, st.st_size) else b""
+                        machine, sure = mach.deviner(e.name, st.st_size, tete)
                     rel = os.path.relpath(e.path, dossier_plat)
-                    lignes.append((e.path, plat, e.name, normaliser(plat + " " + rel), _extension(e.name),
-                                   st.st_size, st.st_mtime, etat, raison, contenu, zip_vu))
+                    lignes.append((e.path, plat, e.name, normaliser(" ".join((plat, rel, machine or ""))),
+                                   _extension(e.name), st.st_size, st.st_mtime, etat, raison, contenu, zip_vu,
+                                   machine or "", int(bool(sure))))
         with self.con:
             self.con.execute("DELETE FROM fichiers")
-            self.con.executemany("INSERT OR REPLACE INTO fichiers VALUES (?,?,?,?,?,?,?,?,?,?,?)", lignes)
+            self.con.executemany(
+                "INSERT OR REPLACE INTO fichiers (chemin, plateforme, nom, texte, ext, taille, mtime, etat, raison, "
+                "contenu, zip_vu, machine, machine_sure) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", lignes)
             self._ecrire_meta("racine", racine)
             self._ecrire_meta("date", time.time())
             self._ecrire_meta("vus", vus)
@@ -187,12 +221,14 @@ class Index:
         for chemin in a_faire:
             if arret():
                 break
+            machine, sure = None, False
             try:
                 with zipfile.ZipFile(chemin) as z:
                     etat, raison, contenu = classer_zip(z.namelist())
-            except (OSError, zipfile.BadZipFile, ValueError) as err:
+                    machine, sure = machine_zip(z)
+            except (OSError, zipfile.BadZipFile, ValueError, RuntimeError) as err:
                 etat, raison, contenu = GRIS, _f("Zip illisible : {0}", err), ""
-            maj.append((etat, raison, contenu, chemin))
+            maj.append((etat, raison, contenu, machine or "", int(bool(sure)), machine or "", chemin))
             fait += 1
             if len(maj) >= lot:
                 self._maj_zips(maj)
@@ -207,35 +243,70 @@ class Index:
     def _maj_zips(self, maj):
         if maj:
             with self.con:
-                self.con.executemany("UPDATE fichiers SET etat=?, raison=?, contenu=?, zip_vu=1 WHERE chemin=?", maj)
+                self.con.executemany("UPDATE fichiers SET etat=?, raison=?, contenu=?, machine=?, machine_sure=?, "
+                                     "texte = texte || ' ' || ?, zip_vu=1 WHERE chemin=?",
+                                     [(e, r, c, m, s, normaliser(t), ch) for e, r, c, m, s, t, ch in maj])
 
     # -- Consultation -----------------------------------------------------------------------
     def plateformes(self):
         return [r[0] for r in self.con.execute(
             "SELECT plateforme FROM fichiers GROUP BY plateforme ORDER BY plateforme COLLATE NOCASE")]
 
+    def corriger(self, chemins, machine):
+        """Machine choisie par l'utilisateur pour ces fichiers ; machine=None revient à la machine devinée."""
+        with self.con:
+            if machine:
+                self.con.executemany("INSERT OR REPLACE INTO corrections VALUES (?, ?)",
+                                     [(c, machine) for c in chemins])
+            else:
+                self.con.executemany("DELETE FROM corrections WHERE chemin=?", [(c,) for c in chemins])
+
+    def chemins_du_dossier(self, dossier):
+        """Images indexées directement dans ce dossier (pas dans ses sous-dossiers)."""
+        sep = "\\" if "\\" in dossier else "/"
+        prefixe = dossier.rstrip("\\/") + sep
+        return [c for (c,) in self.con.execute("SELECT chemin FROM fichiers WHERE chemin LIKE ? ESCAPE '!'",
+                                                (prefixe.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%",))
+                if sep not in c[len(prefixe):]]
+
+    def machines(self):
+        """Machines présentes dans l'index (devinées ou corrigées), triées."""
+        return [r[0] for r in self.con.execute(
+            "SELECT DISTINCT COALESCE(c.machine, f.machine) AS m FROM fichiers f LEFT JOIN corrections c "
+            "ON c.chemin = f.chemin WHERE m IS NOT NULL AND m <> '' ORDER BY m COLLATE NOCASE")]
+
     def compter(self):
         """{état: nombre} pour toute la collection."""
         return dict(self.con.execute("SELECT etat, COUNT(*) FROM fichiers GROUP BY etat"))
 
-    def chercher(self, texte="", plateforme="", utilisables=False, limite=500):
-        """(lignes, total) : lignes = dicts triés par plateforme puis nom, au plus « limite »."""
+    def chercher(self, texte="", plateforme="", utilisables=False, limite=500, machine=""):
+        """(lignes, total) : lignes = dicts triés par plateforme puis nom, au plus « limite ». machine_sure vaut
+        2 quand la machine a été corrigée à la main."""
         cond, args = [], []
         for mot in normaliser(texte).split():
-            cond.append("texte LIKE ?")
-            args.append(f"%{mot}%")
+            cond.append("(f.texte LIKE ? OR LOWER(COALESCE(c.machine, '')) LIKE ?)")
+            args += [f"%{mot}%", f"%{mot}%"]
         if plateforme:
-            cond.append("plateforme = ?")
+            cond.append("f.plateforme = ?")
             args.append(plateforme)
         if utilisables:
-            cond.append("etat = ?")
+            cond.append("f.etat = ?")
             args.append(OK)
+        if machine == INCONNUE:
+            cond.append("COALESCE(c.machine, f.machine, '') = ''")
+        elif machine:
+            cond.append("COALESCE(c.machine, f.machine) = ?")
+            args.append(machine)
         where = (" WHERE " + " AND ".join(cond)) if cond else ""
-        total = self.con.execute("SELECT COUNT(*) FROM fichiers" + where, args).fetchone()[0]
+        source = " FROM fichiers f LEFT JOIN corrections c ON c.chemin = f.chemin"
+        total = self.con.execute("SELECT COUNT(*)" + source + where, args).fetchone()[0]
         cur = self.con.execute(
-            "SELECT chemin, plateforme, nom, ext, taille, mtime, etat, raison, contenu FROM fichiers" + where +
-            " ORDER BY plateforme COLLATE NOCASE, nom COLLATE NOCASE LIMIT ?", args + [limite])
-        cles = ("chemin", "plateforme", "nom", "ext", "taille", "mtime", "etat", "raison", "contenu")
+            "SELECT f.chemin, f.plateforme, f.nom, f.ext, f.taille, f.mtime, f.etat, f.raison, f.contenu, "
+            "COALESCE(c.machine, f.machine), CASE WHEN c.machine IS NOT NULL THEN 2 ELSE f.machine_sure END" +
+            source + where +
+            " ORDER BY f.plateforme COLLATE NOCASE, f.nom COLLATE NOCASE LIMIT ?", args + [limite])
+        cles = ("chemin", "plateforme", "nom", "ext", "taille", "mtime", "etat", "raison", "contenu", "machine",
+                "machine_sure")
         return [dict(zip(cles, r)) for r in cur], total
 
 
@@ -296,35 +367,49 @@ class CollectionMixin:
         filtres.pack(fill="x", pady=(10, 6))
         ttk.Label(filtres, text=_("Chercher :")).pack(side="left")
         self.col_texte = tk.StringVar()
-        e = ttk.Entry(filtres, textvariable=self.col_texte, width=34)
+        e = ttk.Entry(filtres, textvariable=self.col_texte, width=28)
         e.pack(side="left", padx=(6, 14))
         ttk.Label(filtres, text=_("Plateforme :")).pack(side="left")
         self.col_plat = tk.StringVar(value=_("Toutes"))
-        self.col_plat_cb = ttk.Combobox(filtres, textvariable=self.col_plat, state="readonly", width=26)
+        self.col_plat_cb = ttk.Combobox(filtres, textvariable=self.col_plat, state="readonly", width=22)
         self.col_plat_cb.pack(side="left", padx=(6, 14))
+        ttk.Label(filtres, text=_("Machine :")).pack(side="left")
+        self.col_mach = tk.StringVar(value=_("Toutes"))
+        self.col_mach_cb = ttk.Combobox(filtres, textvariable=self.col_mach, state="readonly", width=22)
+        self.col_mach_cb.pack(side="left", padx=(6, 14))
+        self.col_mach_cb.bind("<<ComboboxSelected>>", lambda ev: self._col_chercher())
         self.col_utiles = tk.BooleanVar(value=True)
-        ttk.Checkbutton(filtres, text=_("Seulement ce que GreasED peut écrire"), variable=self.col_utiles,
+        filtres2 = ttk.Frame(p)                  # deuxième ligne : la première déborde sur un écran étroit
+        filtres2.pack(fill="x", pady=(0, 6))
+        ttk.Checkbutton(filtres2, text=_("Seulement ce que GreasED peut écrire"), variable=self.col_utiles,
                         command=self._col_chercher).pack(side="left")
-        self.col_nombre = ttk.Label(filtres, text="", style="Aide.TLabel")
+        ttk.Label(filtres2, text=_("Clic droit sur une image : corriger sa machine."),
+                  style="Aide.TLabel").pack(side="left", padx=(18, 0))
+        self.col_nombre = ttk.Label(filtres2, text="", style="Aide.TLabel")
         self.col_nombre.pack(side="right")
 
         zone = ttk.Frame(p)
         zone.pack(fill="both", expand=True)
-        colonnes = ("plateforme", "type", "taille", "dossier")
+        colonnes = ("plateforme", "machine", "type", "taille", "dossier")
         self.col_arbre = ttk.Treeview(zone, columns=colonnes, selectmode="browse")
         self.col_arbre.heading("#0", text=_("Nom"), anchor="w")
-        for c, t, l in (("plateforme", _("Plateforme"), 170), ("type", _("Type"), 70),
+        for c, t, l in (("plateforme", _("Plateforme"), 150), ("machine", _("Machine"), 220),
+                        ("type", _("Type"), 70),
                         ("taille", _("Taille"), 80), ("dossier", _("Dossier"), 320)):
             self.col_arbre.heading(c, text=t, anchor="w")
             self.col_arbre.column(c, width=l, stretch=c == "dossier", anchor="w")
         self.col_arbre.column("#0", width=300, stretch=True)
         self.col_arbre.tag_configure("gris", foreground="#a8a196")
+        self.col_arbre.tag_configure("ailleurs", foreground="#c2540a")
         barre = ttk.Scrollbar(zone, orient="vertical", command=self.col_arbre.yview)
         self.col_arbre.configure(yscrollcommand=barre.set)
         self.col_arbre.pack(side="left", fill="both", expand=True)
         barre.pack(side="right", fill="y")
         self.col_arbre.bind("<<TreeviewSelect>>", lambda ev: self._col_fiche())
         self.col_arbre.bind("<Double-1>", lambda ev: self._col_ecrire())
+        # clic droit (et Ctrl+clic sur Mac) : corriger la machine
+        self.col_arbre.bind("<Button-3>", self._col_menu_machine)
+        self.col_arbre.bind("<Control-Button-1>", self._col_menu_machine)
 
         fiche = ttk.Frame(p)
         fiche.pack(fill="x", pady=(8, 0))
@@ -385,6 +470,11 @@ class CollectionMixin:
             self.col_etat.configure(text=texte)
         plats = ix.plateformes()
         self.col_plat_cb.configure(values=[_("Toutes")] + plats)
+        self._col_maj_machines()
+
+    def _col_maj_machines(self):
+        if self._col_index is not None:
+            self.col_mach_cb.configure(values=[_("Toutes"), _("(inconnue)")] + self._col_index.machines())
 
     def _col_changer_racine(self):
         self._choisir_racine_collection(lambda: (self._col_maj_etat(), self.col_mettre_a_jour()))
@@ -474,6 +564,7 @@ class CollectionMixin:
                     self._col_chercher()
                     plats = self._col_index.plateformes()
                     self.col_plat_cb.configure(values=[_("Toutes")] + plats)
+                    self._col_maj_machines()
                 except sqlite3.Error:
                     pass
             f, n = t["zips"]
@@ -521,16 +612,21 @@ class CollectionMixin:
         if self._col_index is None:
             return
         plat = self.col_plat.get()
+        m = self.col_mach.get()
         lignes, total = self._col_index.chercher(self.col_texte.get(), "" if plat == _("Toutes") else plat,
-                                                 self.col_utiles.get())
+                                                 self.col_utiles.get(),
+                                                 machine={_("Toutes"): "", _("(inconnue)"): INCONNUE}.get(m, m))
         a = self.col_arbre
         a.delete(*a.get_children())
         self._col_lignes = {}
         for l in lignes:
             dossier = os.path.dirname(l["chemin"])
-            iid = a.insert("", "end", text=l["nom"], tags=("gris",) if l["etat"] != OK else (),
-                           values=(l["plateforme"], l["ext"].lstrip(".").upper(), taille_lisible(l["taille"]),
-                                   dossier))
+            ailleurs = mach.mal_rangee(l.get("machine"), l["plateforme"])
+            etiquette = mach.libelle(l.get("machine"), l.get("machine_sure"))
+            iid = a.insert("", "end", text=l["nom"],
+                           tags=(("gris",) if l["etat"] != OK else ()) + (("ailleurs",) if ailleurs else ()),
+                           values=(l["plateforme"], ("⚠ " + etiquette) if ailleurs else etiquette,
+                                   l["ext"].lstrip(".").upper(), taille_lisible(l["taille"]), dossier))
             self._col_lignes[iid] = l
         self.col_nombre.configure(text=_f("{0} image(s)", total) if total <= len(lignes) else
                                   _f("{0} images — {1} affichées : précisez la recherche", total, len(lignes)))
@@ -573,6 +669,44 @@ class CollectionMixin:
                                                            "NAS inaccessible). Mettez l'index à jour.", l["chemin"]))
             return None
         return self._depuis_archive(l["chemin"])
+
+    def _col_menu_machine(self, ev):
+        """Menu « Corriger la machine » : pour cette image, ou pour toutes les images du même dossier."""
+        import tkinter as tk
+        iid = self.col_arbre.identify_row(ev.y)
+        if not iid or self._col_index is None:
+            return
+        self.col_arbre.selection_set(iid)
+        l = self._col_lignes.get(iid)
+        if not l:
+            return
+        dossier = os.path.dirname(l["chemin"])
+        voisins = self._col_index.chemins_du_dossier(dossier)
+        menu = tk.Menu(self.col_arbre, tearoff=False)
+        un = tk.Menu(menu, tearoff=False)
+        tous = tk.Menu(menu, tearoff=False)
+        for nom in mach.LISTE:
+            libelle = _(nom) if nom == "Instrument de musique" else nom
+            un.add_command(label=libelle, command=lambda n=libelle: self._col_corriger([l["chemin"]], n))
+            tous.add_command(label=libelle, command=lambda n=libelle: self._col_corriger(voisins, n))
+        menu.add_cascade(label=_f("Machine de « {0} »", l["nom"]), menu=un)
+        if len(voisins) > 1:
+            menu.add_cascade(label=_f("Machine de tout ce dossier ({0} images)", len(voisins)), menu=tous)
+        if l.get("machine_sure") == 2:
+            menu.add_separator()
+            menu.add_command(label=_("Revenir à la machine devinée"),
+                             command=lambda: self._col_corriger([l["chemin"]], None))
+        try:
+            menu.tk_popup(ev.x_root, ev.y_root)
+        finally:
+            menu.grab_release()
+
+    def _col_corriger(self, chemins, machine):
+        self._col_index.corriger(chemins, machine)
+        self.journaliser(_f("Ma collection : machine « {0} » pour {1} image(s).", machine, len(chemins)) if machine
+                         else _("Ma collection : retour à la machine devinée."), "info")
+        self._col_maj_machines()
+        self._col_chercher()
 
     def _col_ecrire(self):
         """Le plus court chemin vers une disquette qui démarre : image choisie → page Écrire préremplie

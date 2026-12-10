@@ -757,7 +757,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel", "machine")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
@@ -1190,3 +1190,137 @@ class TestAccesCollection(unittest.TestCase):
         self.assertEqual(rangement.racine_trop_basse(r"R:\10_Plateforme\Apple-II-Commun", ["Image", "Docs"]),
                          r"R:\10_Plateforme")
         self.assertIsNone(rangement.racine_trop_basse(r"R:\10_Plateforme", ["Apple-II-Commun", "Amiga"]))
+
+
+class TestMachineDuFichier(unittest.TestCase):
+    """Ma collection : la machine devinée d'après le fichier, pas d'après le dossier (demande du 10/12/2026)."""
+
+    def test_deviner(self):
+        from greased import machine as m
+        self.assertEqual(m.deviner("Lemmings.adf", 901120), ("Amiga", True))
+        self.assertEqual(m.deviner("x.D64"), ("Commodore 64", True))
+        self.assertEqual(m.deviner("Choplifter.dsk", 143360), ("Apple II", True))
+        self.assertEqual(m.deviner("Golf.dsk", 116480)[0], "Apple II (DOS 3.2)")
+        self.assertEqual(m.deviner("Gryzor.dsk", 194816, b"EXTENDED CPC DSK File\r\nDisk-Info\r\n"),
+                         ("Amstrad CPC / Spectrum +3", False))
+        self.assertEqual(m.deviner("jeu.dsk", 205056, b"MV - CPCEMU Disk-File\r\n"), ("Amstrad CPC / Spectrum +3", False))
+        self.assertEqual(m.deviner("oric.dsk", 1000, b"MFM_DISK"), ("Oric", True))
+        self.assertEqual(m.deviner("VisiCalc.dsk", 102400), ("TRS-80", False))
+        self.assertEqual(m.deviner("dos.img", 1474560), ("PC", False))
+        self.assertEqual(m.deviner("inconnu.img", 737280), (None, False))     # PC, MSX ou Atari ST : on ne tranche pas
+        self.assertEqual(m.deviner("flux.scp", 5000000), (None, False))
+        self.assertTrue(m.besoin_entete("Gryzor.dsk", 194816))
+        self.assertFalse(m.besoin_entete("Choplifter.dsk", 143360))
+        self.assertEqual(m.libelle("MSX", False), "MSX (probable)")
+        self.assertEqual(m.libelle(None, False), "")
+
+    def test_index_et_zip(self):
+        import zipfile
+        from greased import collection
+        with tempfile.TemporaryDirectory() as d:
+            racine = os.path.join(d, "Retro", "10_Plateforme")
+            divers = os.path.join(racine, "Divers")
+            os.makedirs(divers)
+            open(os.path.join(divers, "Choplifter.dsk"), "wb").write(b"\0" * 143360)
+            open(os.path.join(divers, "Gryzor.dsk"), "wb").write(b"EXTENDED CPC DSK File\r\n" + b"\0" * 4000)
+            with zipfile.ZipFile(os.path.join(divers, "lot.zip"), "w") as z:
+                z.writestr("Lemmings.adf", b"\0" * 901120)
+            ix = collection.Index(os.path.join(d, "ix.sqlite"))
+            try:                    # fermé avant la suppression du dossier (Windows refuse un fichier ouvert)
+                ix.parcourir(os.path.join(d, "Retro"))
+                ix.examiner_zips()
+                par_nom = {l["nom"]: l for l in ix.chercher("")[0]}
+                trouves_amiga = ix.chercher("amiga")[1]
+            finally:
+                ix.fermer()
+            self.assertEqual(par_nom["Choplifter.dsk"]["machine"], "Apple II")
+            self.assertEqual(par_nom["Gryzor.dsk"]["machine"], "Amstrad CPC / Spectrum +3")
+            self.assertEqual(par_nom["lot.zip"]["machine"], "Amiga")
+            self.assertEqual(par_nom["Choplifter.dsk"]["plateforme"], "Divers")
+            self.assertEqual(trouves_amiga, 1)          # la machine se cherche comme un mot du nom
+
+
+class TestImageMalRangee(unittest.TestCase):
+    def test_mal_rangee(self):
+        from greased import machine as m
+        self.assertTrue(m.mal_rangee("Amstrad CPC / Spectrum +3", "Apple-II-Commun"))
+        self.assertFalse(m.mal_rangee("Apple II", "Apple-II-Commun"))
+        self.assertFalse(m.mal_rangee("Amstrad CPC / Spectrum +3", "Amstrad-6128"))
+        self.assertFalse(m.mal_rangee("MSX", "Divers"))                  # dossier neutre : rien à signaler
+        self.assertFalse(m.mal_rangee("Commodore 64", "C64"))
+        self.assertFalse(m.mal_rangee(None, "Apple-II-Commun"))
+
+
+class TestIndexAncien(unittest.TestCase):
+    def test_zip_deja_lu_relu_pour_la_machine(self):
+        """Index d'un essai précédent (sans colonne machine) : les .zip déjà examinés sont relus une fois."""
+        import sqlite3
+        import zipfile
+        from greased import collection
+        with tempfile.TemporaryDirectory() as d:
+            plat = os.path.join(d, "col", "Amiga")
+            os.makedirs(plat)
+            zp = os.path.join(plat, "lot.zip")
+            with zipfile.ZipFile(zp, "w") as z:
+                z.writestr("Lemmings.adf", b"\0" * 10)
+            st = os.stat(zp)
+            p = os.path.join(d, "ix.sqlite")
+            c = sqlite3.connect(p)
+            c.execute("CREATE TABLE fichiers (chemin TEXT PRIMARY KEY, plateforme TEXT, nom TEXT, texte TEXT, ext TEXT, "
+                      "taille INTEGER, mtime REAL, etat TEXT, raison TEXT, contenu TEXT, zip_vu INTEGER DEFAULT 0)")
+            c.execute("INSERT INTO fichiers VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                      (zp, "Amiga", "lot.zip", "lot", ".zip", st.st_size, st.st_mtime, "ok", "", "Lemmings.adf", 1))
+            c.commit()
+            c.close()
+            ix = collection.Index(p)
+            try:                    # fermé avant la suppression du dossier (Windows refuse un fichier ouvert)
+                ix.parcourir(os.path.join(d, "col"))
+                self.assertEqual(ix.zips_a_examiner(), 1)
+                ix.examiner_zips()
+                self.assertEqual(ix.chercher("")[0][0]["machine"], "Amiga")
+            finally:
+                ix.fermer()
+
+
+class TestCorrectionMachine(unittest.TestCase):
+    """Clic droit dans Ma collection : la machine corrigée à la main l'emporte, survit à la reconstruction de
+    l'index, et sert au filtre Machine (demande du 10/12/2026)."""
+
+    def test_correction_et_filtre(self):
+        from greased import collection, machine as m
+        with tempfile.TemporaryDirectory() as d:
+            jeux = os.path.join(d, "col", "30_Outil", "FinalGROM99", "06-Games")
+            os.makedirs(jeux)
+            for nom in ("atari.dsk", "parsec.dsk"):
+                open(os.path.join(jeux, nom), "wb").write(b"\0" * 184320)    # TI-99 sans en-tête reconnu
+            ix = collection.Index(os.path.join(d, "ix.sqlite"))
+            try:
+                ix.parcourir(os.path.join(d, "col"))
+                chemins = ix.chemins_du_dossier(jeux)
+                self.assertEqual(len(chemins), 2)
+                self.assertEqual(ix.chercher("", machine="PC")[1], 2)            # « PC (probable) » deviné
+                ix.corriger(chemins, "TI-99/4A")
+                lignes, total = ix.chercher("", machine="TI-99/4A")
+                self.assertEqual((total, lignes[0]["machine_sure"]), (2, 2))
+                self.assertEqual(m.libelle("TI-99/4A", 2), "TI-99/4A (corrigée)")
+                self.assertIn("TI-99/4A", ix.machines())
+                self.assertEqual(ix.chercher("ti 99")[1], 2)                    # la correction se cherche aussi
+                ix.parcourir(os.path.join(d, "col"))                              # reconstruction : gardée
+                self.assertEqual(ix.chercher("", machine="TI-99/4A")[1], 2)
+                ix.corriger(chemins[:1], None)
+                self.assertEqual(ix.chercher("", machine="TI-99/4A")[1], 1)
+                self.assertEqual(ix.chercher("", machine=collection.INCONNUE)[1], 0)
+            finally:
+                ix.fermer()
+
+    def test_contenu_reconnu(self):
+        from greased import machine as m
+        ti = b"GAMES".ljust(10) + b"\x00\x00\x00DSK"
+        self.assertEqual(m.deviner("atari.dsk", 184320, ti), ("TI-99/4A", True))
+        mac = bytearray(1100)
+        mac[1024:1026] = b"BD"
+        self.assertEqual(m.deviner("At Ease Installer.img", 1474560, bytes(mac)), ("Macintosh", True))
+        dos = bytearray(1100)
+        dos[0], dos[510:512] = 0xEB, b"\x55\xaa"
+        self.assertEqual(m.deviner("dos.img", 1474560, bytes(dos)), ("PC", True))
+        self.assertEqual(m.deviner("disk.img", 819200), ("Macintosh", False))
