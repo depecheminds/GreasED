@@ -314,6 +314,24 @@ def bilan_surface(sortie):
     return faces
 
 
+SEUIL_BRUIT = 0.45      # en dessous : du bruit (mesuré sur du bruit simulé : 25 à 36 %)
+SEUIL_SIGNAL = 0.60     # au-dessus : un enregistrement (archives réelles : 54 à 100 %, Apple II à 360 tr/min le plus bas)
+MARQUE_REGULARITE = "GreasED-regularite"
+
+
+def ligne_regularites(regs):
+    """Ligne ajoutée à la sortie de gw après un test de surface, lue ensuite par regularites()."""
+    return MARQUE_REGULARITE + " " + " ".join(f"{h}={v:.3f}" for h, v in sorted(regs.items()))
+
+
+def regularites(sortie):
+    """{face: régularité} si la ligne de mesure est présente dans la sortie, sinon {}."""
+    m = re.search(r"^" + MARQUE_REGULARITE + r"((?: \d+=[\d.]+)+)\s*$", sortie or "", re.M)
+    if not m:
+        return {}
+    return {int(h): float(v) for h, v in re.findall(r"(\d+)=([\d.]+)", m.group(1))}
+
+
 def verdict_surface(sortie):
     """Résultat du test de surface pour un débutant : la conclusion d'abord, les chiffres ensuite.
     Renvoie (niveau, texte)."""
@@ -329,11 +347,24 @@ def verdict_surface(sortie):
                           "disquette double face bien remplie. L'outil « Disquette ou lecteur ? » aide à savoir "
                           "si c'est la disquette ou le lecteur.")
     lignes = []
-    muettes = [h for h in sorted(faces) if etats[h] == "erreur"]
-    faibles = [h for h in sorted(faces) if etats[h] == "alerte"]
-    desequilibre = (len(moyennes) == 2 and not muettes and not faibles
+    regs = regularites(sortie)
+    # du bruit compte autant de transitions qu'un enregistrement : la régularité les départage
+    bruit = [h for h in sorted(faces) if h in regs and regs[h] < SEUIL_BRUIT
+             and any(regs.get(k, 0) >= SEUIL_SIGNAL for k in faces if k != h)]
+    muettes = [h for h in sorted(faces) if etats[h] == "erreur" and h not in bruit]
+    faibles = [h for h in sorted(faces) if etats[h] == "alerte" and h not in bruit]
+    desequilibre = (len(moyennes) == 2 and not muettes and not faibles and not bruit
                     and min(moyennes.values()) < 0.5 * max(moyennes.values()))
-    if muettes:
+    if bruit:
+        niveau = "erreur"
+        for h in bruit:
+            lignes.append(_f("✖ {0} ne lit que du bruit : aucun enregistrement reconnaissable.",
+                             nom[h].capitalize()))
+        lignes.append(_("Causes possibles : lecteur simple face (une seule tête utilisable), tête encrassée "
+                        "ou abîmée, ou cette face de la disquette n'a jamais été formatée. Refaites le test "
+                        "avec une disquette double face bien remplie ; si le résultat est le même, utilisez "
+                        "ce lecteur pour les disquettes simple face seulement."))
+    elif muettes:
         niveau = "erreur"
         for h in muettes:
             lignes.append(_f("✖ {0} ne capte presque rien.", nom[h].capitalize()))
@@ -365,6 +396,10 @@ def verdict_surface(sortie):
                    else [_f("piste {0}", c) for c in cyls])
         lignes.append("  " + nom[h].capitalize() + " : " + ", ".join(
             f"{r} {round(faces[h][c])}" for r, c in zip(reperes, cyls)))
+    if regs:
+        lignes.append(_("Régularité du signal (un enregistrement donne plus de 60 %, du bruit moins de 45 %) :"))
+        for h in sorted(regs):
+            lignes.append(f"  {nom.get(h, h)} : {round(100 * regs[h])} %")
     return niveau, "\n".join(lignes)
 
 

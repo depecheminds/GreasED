@@ -3843,4 +3843,10 @@ EN = {
         'Side 1 is entirely unreadable, while side 0 reads fine. Three possible explanations: the disk was only recorded on one side; the drive is single-sided (one head only); or its upper head is dirty or faulty. To find out, read the same disk in another drive.',
     "Échec dès la première piste, à chaque tentative : le lecteur n'écrit pas, ou écrit trop faiblement, même s'il lit correctement (circuit d'écriture, tête fatiguée, mauvais contact de la disquette contre la tête, ou, sur un lecteur ancien, réglage de ses cavaliers ou de son « shunt »). Pour trancher : relisez la piste 0 avec un autre lecteur. Ancien contenu intact = rien n'a été écrit ; quelques secteurs seulement = écriture trop faible (cas réel : Tandon TM100-1).":
         'Failure from the very first track, on every attempt: the drive does not write, or writes too weakly, even if it reads correctly (write circuit, worn head, poor disk-to-head contact, or, on an old drive, its jumper or “shunt” settings). To find out: read track 0 back with another drive. Old content intact = nothing was written; only a few sectors = writing too weak (real case: Tandon TM100-1).',
+    '✖ {0} ne lit que du bruit : aucun enregistrement reconnaissable.':
+        '✖ {0} reads only noise: no recognisable recording.',
+    "Causes possibles : lecteur simple face (une seule tête utilisable), tête encrassée ou abîmée, ou cette face de la disquette n'a jamais été formatée. Refaites le test avec une disquette double face bien remplie ; si le résultat est le même, utilisez ce lecteur pour les disquettes simple face seulement.":
+        'Possible causes: single-sided drive (only one usable head), dirty or damaged head, or this side of the disk was never formatted. Repeat the test with a well-filled double-sided disk; if the result is the same, use this drive for single-sided disks only.',
+    'Régularité du signal (un enregistrement donne plus de 60 %, du bruit moins de 45 %) :':
+        'Signal regularity (a recording gives over 60%, noise under 45%):',
 }

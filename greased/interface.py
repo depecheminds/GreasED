@@ -12,7 +12,7 @@ import zipfile
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import accueil, archives, bilan_lecteur, collection, duplication, mises_a_jour, nouveautes, rangement
+from . import accueil, archives, bilan_lecteur, collection, duplication, flux, mises_a_jour, nouveautes, rangement
 from . import theme as T
 from . import (VERSION, VERSION_GW_REFERENCE, BUILD, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
@@ -3733,7 +3733,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return info(self.racine, _("Réglage à corriger"), str(err))
 
         def apres(code, sortie):
+            # régularité du signal par face : distingue un enregistrement du bruit d'une tête qui ne lit rien
+            regs = flux.regularite_par_face(os.path.join(dossier, "surface.scp")) if code == 0 else {}
             shutil.rmtree(dossier, ignore_errors=True)
+            if regs:
+                sortie = (sortie or "") + "\n" + analyse.ligne_regularites(regs) + "\n"
             if not self._dernier_arret:
                 suite(sortie)
         self.executer(args, titre, apres=apres)

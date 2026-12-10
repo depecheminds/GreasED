@@ -1086,3 +1086,63 @@ class TestFace1Muette(unittest.TestCase):
         self.assertFalse(analyse.face_1_muette(self.grille(".............")))
         self.assertFalse(analyse.face_1_muette(self.grille("XXXXXX.XXXXXX")))
         self.assertFalse(analyse.face_1_muette(""))
+
+
+def _ecrire_scp(chemin, pistes):
+    """Archive .scp minimale : pistes = {(cyl, face): [intervalles en µs]}, un tour, résolution 25 ns."""
+    import struct
+    fin = max(2 * c + h for c, h in pistes)
+    entete = bytearray(b"SCP" + bytes([0x19, 0x80, 1, 0, fin, 0, 0, 0, 0]) + b"\0\0\0\0")
+    table = bytearray(4 * 168)
+    corps = bytearray()
+    base = len(entete) + len(table)
+    for (c, h), ivs in sorted(pistes.items()):
+        t = 2 * c + h
+        valeurs = [max(1, round(i * 1000 / 25)) for i in ivs]
+        donnees = struct.pack(">%dH" % len(valeurs), *valeurs)
+        piste = b"TRK" + bytes([t]) + struct.pack("<III", 8000000, len(valeurs), 16) + donnees
+        struct.pack_into("<I", table, 4 * t, base + len(corps))
+        corps += piste
+    with open(chemin, "wb") as f:
+        f.write(entete + table + corps)
+
+
+class TestRegulariteSignal(unittest.TestCase):
+    """Tandon TM100-1 simple face (6/12/2026) : la face 1 donnait autant de transitions que la face 0
+    (du bruit), et le bilan concluait « les deux têtes fonctionnent »."""
+
+    def setUp(self):
+        import random
+        random.seed(3)
+        self.mfm = [random.choice((4.0, 6.0, 8.0)) + random.gauss(0, 0.15) for _ in range(20000)]
+        self.bruit = [0.5 + random.expovariate(1 / 2.5) for _ in range(20000)]
+
+    def test_regularite(self):
+        from greased import flux
+        self.assertGreater(flux.regularite(self.mfm), 0.9)
+        self.assertLess(flux.regularite(self.bruit), analyse.SEUIL_BRUIT)
+        self.assertIsNone(flux.regularite([4.0] * 10))
+
+    def test_archive_scp(self):
+        from greased import flux
+        with tempfile.TemporaryDirectory() as d:
+            chemin = os.path.join(d, "surface.scp")
+            _ecrire_scp(chemin, {(0, 0): self.mfm, (0, 1): self.bruit, (40, 0): self.mfm, (40, 1): self.bruit})
+            regs = flux.regularite_par_face(chemin)
+            self.assertGreater(regs[0], 0.9)
+            self.assertLess(regs[1], analyse.SEUIL_BRUIT)
+            self.assertEqual(flux.regularite_par_face(os.path.join(d, "absent.scp")), {})
+
+    def test_verdict_bruit(self):
+        surface = "\n".join(f"T{c}.{h}: Raw Flux ({n} flux in 600.00ms)"
+                            for c in (0, 20, 39) for h, n in ((0, 111000), (1, 123000)))
+        self.assertEqual(analyse.verdict_surface(surface)[0], "ok")       # sans régularité : l'ancien piège
+        avec = surface + "\n" + analyse.ligne_regularites({0: 0.97, 1: 0.31})
+        self.assertEqual(analyse.regularites(avec), {0: 0.97, 1: 0.31})
+        niveau, texte = analyse.verdict_surface(avec)
+        self.assertEqual(niveau, "erreur")
+        self.assertIn("ne lit que du bruit", texte)
+        self.assertIn("simple face", texte)
+        self.assertNotIn("Les deux têtes", texte)
+        deux = surface + "\n" + analyse.ligne_regularites({0: 0.97, 1: 0.95})
+        self.assertEqual(analyse.verdict_surface(deux)[0], "ok")
