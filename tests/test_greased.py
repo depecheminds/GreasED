@@ -1202,8 +1202,8 @@ class TestMachineDuFichier(unittest.TestCase):
         self.assertEqual(m.deviner("Choplifter.dsk", 143360), ("Apple II", True))
         self.assertEqual(m.deviner("Golf.dsk", 116480)[0], "Apple II (DOS 3.2)")
         self.assertEqual(m.deviner("Gryzor.dsk", 194816, b"EXTENDED CPC DSK File\r\nDisk-Info\r\n"),
-                         ("Amstrad CPC / Spectrum +3", False))
-        self.assertEqual(m.deviner("jeu.dsk", 205056, b"MV - CPCEMU Disk-File\r\n"), ("Amstrad CPC / Spectrum +3", False))
+                         ("Amstrad CPC / +3", False))
+        self.assertEqual(m.deviner("jeu.dsk", 205056, b"MV - CPCEMU Disk-File\r\n"), ("Amstrad CPC / +3", False))
         self.assertEqual(m.deviner("oric.dsk", 1000, b"MFM_DISK"), ("Oric", True))
         self.assertEqual(m.deviner("VisiCalc.dsk", 102400), ("TRS-80", False))
         self.assertEqual(m.deviner("dos.img", 1474560), ("PC", False))
@@ -1234,7 +1234,7 @@ class TestMachineDuFichier(unittest.TestCase):
             finally:
                 ix.fermer()
             self.assertEqual(par_nom["Choplifter.dsk"]["machine"], "Apple II")
-            self.assertEqual(par_nom["Gryzor.dsk"]["machine"], "Amstrad CPC / Spectrum +3")
+            self.assertEqual(par_nom["Gryzor.dsk"]["machine"], "Amstrad CPC / +3")
             self.assertEqual(par_nom["lot.zip"]["machine"], "Amiga")
             self.assertEqual(par_nom["Choplifter.dsk"]["plateforme"], "Divers")
             self.assertEqual(trouves_amiga, 1)          # la machine se cherche comme un mot du nom
@@ -1243,9 +1243,9 @@ class TestMachineDuFichier(unittest.TestCase):
 class TestImageMalRangee(unittest.TestCase):
     def test_mal_rangee(self):
         from greased import machine as m
-        self.assertTrue(m.mal_rangee("Amstrad CPC / Spectrum +3", "Apple-II-Commun"))
+        self.assertTrue(m.mal_rangee("Amstrad CPC / +3", "Apple-II-Commun"))
         self.assertFalse(m.mal_rangee("Apple II", "Apple-II-Commun"))
-        self.assertFalse(m.mal_rangee("Amstrad CPC / Spectrum +3", "Amstrad-6128"))
+        self.assertFalse(m.mal_rangee("Amstrad CPC / +3", "Amstrad-6128"))
         self.assertFalse(m.mal_rangee("MSX", "Divers"))                  # dossier neutre : rien à signaler
         self.assertFalse(m.mal_rangee("Commodore 64", "C64"))
         self.assertFalse(m.mal_rangee(None, "Apple-II-Commun"))
