@@ -757,7 +757,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}

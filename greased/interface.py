@@ -3761,7 +3761,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
 
         def apres(code, sortie):
             # régularité du signal par face : distingue un enregistrement du bruit d'une tête qui ne lit rien
-            regs = flux.regularite_par_face(os.path.join(dossier, "surface.scp")) if code == 0 else {}
+            regs, histos = flux.analyser(os.path.join(dossier, "surface.scp")) if code == 0 else ({}, {})
+            self._dernier_signal = (regs, histos)          # pour le dessin du signal (bilan visuel)
             shutil.rmtree(dossier, ignore_errors=True)
             if regs:
                 sortie = (sortie or "") + "\n" + analyse.ligne_regularites(regs) + "\n"
@@ -3845,6 +3846,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                            lecteur), oui=_("Commencer")):
             return
         self._bilan = {"lecteur": lecteur, "fin": fin, "points": []}
+        from . import bilan_visuel
+        memo = str(self.config.get("pistes_lecteur", {}).get(lecteur) or "")
+        self._bilan_vue = bilan_visuel.FenetreBilanDirect(
+            self.racine, lecteur, bilan_visuel.format_probable(self.lecteurs.get(lecteur), memo))
+        self._bilan_vue.debut("reponse")
         self._silencieux = self._recherche_active = True
         self._afficher_details(True)
         self.carte.mode_test(fin, (0,), _("Bilan de santé"))
@@ -3854,8 +3860,18 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self.executer(commandes.seek(self.prefixe, lecteur, 0, self.var_device.get()),
                       _("Bilan 1/5 : le lecteur répond-il ?"), apres=self._bilan_reponse)
 
+    def _vue_bilan(self):
+        """Fenêtre du bilan en direct, si elle est encore ouverte."""
+        v = getattr(self, "_bilan_vue", None)
+        try:
+            return v if v is not None and v.winfo_exists() else None
+        except tk.TclError:
+            return None
+
     def _bilan_ajouter(self, p):
         self._bilan["points"].append(p)
+        if self._vue_bilan():
+            self._bilan_vue.resultat(p)
         self.journaliser(f"{p['titre']} : {p['resume']}",
                          {"ok": "ok", "alerte": "alerte", "erreur": "erreur"}.get(p["niveau"], "info"))
 
@@ -3869,8 +3885,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             for cle, titre in (("vitesse", _("Vitesse de rotation")), ("course", _("Déplacement de la tête")),
                                ("tetes", _("Têtes de lecture")), ("protection", _("Protection de la disquette"))):
                 self._bilan["points"].append(bilan_lecteur.non_teste(cle, titre, _("Non testé : le lecteur ne répond pas.")))
+                if self._vue_bilan():
+                    self._bilan_vue.resultat(self._bilan["points"][-1])
             return self._bilan_fin()
         b = self._bilan
+        if self._vue_bilan():
+            self._bilan_vue.debut("vitesse")
         self.executer(commandes.rpm(self.prefixe, b["lecteur"], 10, self.var_device.get()),
                       _("Bilan 2/5 : vitesse de rotation"), apres=self._bilan_vitesse)
 
@@ -3881,6 +3901,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._bilan_ajouter(p)
         self._bilan["tourne"] = p["niveau"] != "erreur"
         b = self._bilan
+        if self._vue_bilan():
+            self._bilan_vue.vitesse(analyse.vitesse_mediane(sortie) if b["tourne"] else None)
+            self._bilan_vue.debut("course")
+            self._bilan_vue.tete(1)
         self._aller_tete(b["fin"])
         self.executer(commandes.seek(self.prefixe, b["lecteur"], b["fin"], self.var_device.get()),
                       _("Bilan 3/5 : déplacement de la tête (aller)"), apres=self._bilan_aller)
@@ -3891,6 +3915,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         b = self._bilan
         b["aller"] = code == 0 and not analyse.echec_detecte(sortie)
         self._aller_tete(0)
+        if self._vue_bilan():
+            self._bilan_vue.tete(0)
         self.executer(commandes.seek(self.prefixe, b["lecteur"], 0, self.var_device.get()),
                       _("Bilan 3/5 : déplacement de la tête (retour)"), apres=self._bilan_retour)
 
@@ -3904,15 +3930,25 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if not b.get("tourne"):
             self._bilan["points"].append(bilan_lecteur.non_teste(
                 "tetes", _("Têtes de lecture"), _("Non testé : aucun trou d'index détecté (disquette insérée, levier fermé ?).")))
+            if self._vue_bilan():
+                self._bilan_vue.resultat(self._bilan["points"][-1])
             return self._bilan_protection()
+        if self._vue_bilan():
+            self._bilan_vue.debut("tetes")
+        self._dernier_signal = ({}, {})
         self._lire_surface(_("Bilan 4/5 : têtes de lecture"), self._bilan_tetes)
 
     def _bilan_tetes(self, sortie):
         self._bilan_ajouter(bilan_lecteur.point_tetes(sortie))
+        if self._vue_bilan():
+            regs, histos = getattr(self, "_dernier_signal", ({}, {}))
+            self._bilan_vue.montrer_signal(histos, regs)
         self._bilan_protection()
 
     def _bilan_protection(self):
         b = self._bilan
+        if self._vue_bilan():
+            self._bilan_vue.debut("protection")
         self.executer(commandes.broche(self.prefixe, b["lecteur"], 28, self.var_device.get()),
                       _("Bilan 5/5 : protection de la disquette"),
                       apres=self._bilan_protection_lue)
@@ -3923,6 +3959,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         l = self.lecteurs.get(self._bilan["lecteur"])
         if l is not None and haut is not None:
             l["protegee"] = not haut          # le cadenas de la colonne de gauche suit le bilan
+        if self._vue_bilan() and haut is not None:
+            self._bilan_vue.protection(not haut)
         self._bilan_fin()
 
     def _bilan_fin(self, arrete=False):
@@ -3931,6 +3969,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._silencieux = self._recherche_active = False
         if arrete:
             self.journaliser(_("Bilan de santé interrompu."), "alerte")
+            if self._vue_bilan():
+                self._bilan_vue.interrompu()
             return
         b = self._bilan
         date = langue.date_lisible(datetime.date.today().isoformat())
@@ -3943,7 +3983,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             self.config["lecteurs"] = self.lecteurs
             execution.enregistrer_config(self.config)
             self._afficher_lecteurs()
-        FenetreBilan(self.racine, b["lecteur"], date, b["points"])
+        if self._vue_bilan():
+            # le dessin reste à l'écran ; le compte rendu détaillé (copiable) s'ouvre d'un clic
+            self._bilan_vue.rapport = lambda: FenetreBilan(self.racine, b["lecteur"], date, b["points"])
+            self._bilan_vue.fin(niveau, phrase)
+        else:
+            FenetreBilan(self.racine, b["lecteur"], date, b["points"])
 
     # -- Trouver mon lecteur ---------------------------------------------------------------
     ADRESSES = ["A", "B", "0", "1", "2", "3"]

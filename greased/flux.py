@@ -71,13 +71,34 @@ def regularite(liste):
 
 def regularite_par_face(chemin):
     """{face: régularité moyenne des pistes lues} — vide si l'archive est illisible."""
+    return analyser(chemin)[0]
+
+
+def histogramme(liste, largeur=0.1, maximum=MAX_US):
+    """Nombre d'intervalles par case de « largeur » µs, de 0 à « maximum » µs (pour le dessiner)."""
+    nb = int(maximum / largeur)
+    cases = [0] * nb
+    for i in liste:
+        k = int(i / largeur)
+        if k < nb:
+            cases[k] += 1
+    return cases
+
+
+def analyser(chemin):
+    """(régularité par face, histogramme par face) en une seule lecture de l'archive ; ({}, {}) si illisible."""
     try:
         pistes = intervalles(chemin)
     except (OSError, ValueError, struct.error):
-        return {}
-    faces = {}
-    for (_c, h), liste in pistes.items():
+        return {}, {}
+    regs, histos = {}, {}
+    for (_c, h), liste in sorted(pistes.items()):
         r = regularite(liste)
         if r is not None:
-            faces.setdefault(h, []).append(r)
-    return {h: sum(v) / len(v) for h, v in faces.items() if v}
+            regs.setdefault(h, []).append(r)
+        cases = histogramme(liste)
+        if h in histos:
+            histos[h] = [a + b for a, b in zip(histos[h], cases)]
+        else:
+            histos[h] = cases
+    return {h: sum(v) / len(v) for h, v in regs.items() if v}, histos

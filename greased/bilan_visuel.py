@@ -1,0 +1,235 @@
+"""Fenêtre du bilan de santé en direct : la disquette dessinée selon son type, le test en cours entouré,
+et à chaque étape ce qu'on vérifie, pourquoi, et le résultat. Les commandes gw restent celles du bilan
+(interface.bilan_lecteur) ; cette fenêtre ne fait que les montrer."""
+import tkinter as tk
+from tkinter import ttk
+
+from .langue import _, _f
+from .pochette import FORMATS, NOMS, Pochette, SignalFaces
+
+FOND = "#ffffff"
+COULEURS = {"ok": "#3b6d11", "alerte": "#854f0b", "erreur": "#a32d2d", "non_teste": "#5f5e5a", "info": "#185fa5"}
+FONDS = {"ok": "#eaf3de", "alerte": "#faeeda", "erreur": "#fcebeb", "non_teste": "#f1efe8", "info": "#e6f1fb"}
+SYMBOLES = {"attente": "○", "cours": "◔", "ok": "●", "alerte": "●", "erreur": "●", "non_teste": "○", "info": "●"}
+
+ETAPES = ("reponse", "vitesse", "course", "tetes", "protection")
+
+
+def titres():
+    return {"reponse": _("Le lecteur répond"), "vitesse": _("Moteur et index"),
+            "course": _("Tête : du bord au centre"), "tetes": _("Têtes de lecture"),
+            "protection": _("Protection contre l'écriture")}
+
+
+def explications(f):
+    """(ce qu'on fait, pourquoi ce test) pour chaque étape, selon le format de disquette."""
+    index = {
+        "5": _("Le moyeu entraîne le disque. Un petit trou du disque passe une fois par tour derrière le trou de "
+               "la pochette, à droite du moyeu : chaque passage donne un « top » d'index, d'où GreasED déduit la "
+               "vitesse."),
+        "35": _("Il n'y a pas de trou d'index sur une 3½ : c'est le moteur du lecteur qui donne le « top », une "
+                "fois par tour, quand le repère du moyeu passe devant son capteur. GreasED en déduit la vitesse."),
+        "3": _("Un petit trou du disque passe une fois par tour sous la fenêtre d'index, juste sous le moyeu : "
+               "chaque passage donne un « top », d'où GreasED déduit la vitesse."),
+    }[f]
+    protection = {
+        "5": _("Encoche sur le bord droit. Encoche libre : écriture autorisée. Encoche couverte par un "
+               "adhésif : protégée. Un capteur du lecteur la surveille."),
+        "35": _("Glissière en bas à gauche (vue de dos). Trou fermé : écriture autorisée. Trou ouvert : "
+                "protégée."),
+        "3": _("Un loquet par face, sous un petit « clou » du lecteur. Trou bouché : écriture autorisée. Trou "
+               "ouvert : face protégée. Pour l'autre face, il faut retourner la disquette."),
+    }[f]
+    return {
+        "reponse": (_("GreasED envoie la tête au bord du disque (piste 0) : le lecteur doit obéir et son capteur "
+                      "de piste 0 doit le confirmer."),
+                    _("Si rien ne bouge : branchement, alimentation, adresse du lecteur ou capteur de piste 0.")),
+        "vitesse": (index,
+                    _("Une vitesse fausse ou irrégulière (courroie fatiguée, moteur) rend les lectures fragiles ; "
+                      "aucun top : pas de disquette, levier ouvert ou capteur d'index en panne.")),
+        "course": (_("La tête va jusqu'à la dernière piste, vers le centre, puis revient au bord."),
+                   _("Un à-coup ou un retour raté : rails secs ou encrassés, moteur pas à pas fatigué.")),
+        "tetes": (_("Chaque tête lit le bord, le milieu et le centre. GreasED dessine la forme du signal : des pics "
+                    "nets pour un enregistrement, une bosse plate pour du bruit."),
+                  _("Une tête sale, usée ou absente (lecteur simple face) ne lit que du bruit — même si elle "
+                    "compte autant de transitions qu'une bonne tête.")),
+        "protection": (protection,
+                       _("Si le lecteur se trompe, il refuse d'écrire sur une disquette libre… ou, pire, écrit sur "
+                         "une disquette protégée.")),
+    }
+
+
+def format_probable(lecteur_info, pistes_memo=None):
+    """« 5 », « 35 » ou « 3 » d'après ce que GreasED sait du lecteur (taille de la dernière disquette, vitesse,
+    réponse 40 / 80 pistes)."""
+    taille = (lecteur_info or {}).get("taille") or ""
+    if taille.startswith("3½"):
+        return "35"
+    if taille == "3":
+        return "3"
+    if taille.startswith("5"):
+        return "5"
+    rpm = (lecteur_info or {}).get("rpm") or 0
+    if rpm >= 330 or str(pistes_memo or "").startswith("40"):
+        return "5"
+    return "35"
+
+
+class FenetreBilanDirect(tk.Toplevel):
+    def __init__(self, parent, lecteur, format_initial="5", rapport=None):
+        super().__init__(parent, background=FOND)
+        self.title(_f("Bilan de santé du lecteur {0} — en direct", lecteur))
+        self.transient(parent)
+        self.resizable(False, False)
+        self.rapport = rapport            # rappel pour ouvrir le compte rendu détaillé à la fin
+        self.etats = {e: "attente" for e in ETAPES}
+        self.resumes = {}
+        self.courante = None
+        self.signal = None
+
+        haut = tk.Frame(self, background=FOND)
+        haut.pack(fill="x", padx=14, pady=(12, 4))
+        tk.Label(haut, text=_("Type de disquette :"), background=FOND).pack(side="left")
+        self.v_format = tk.StringVar(value=format_initial if format_initial in FORMATS else "5")
+        for f in FORMATS:
+            ttk.Radiobutton(haut, text=NOMS[f], value=f, variable=self.v_format,
+                            command=self._changer_format).pack(side="left", padx=(8, 0))
+
+        corps = tk.Frame(self, background=FOND)
+        corps.pack(fill="both", padx=14, pady=4)
+        self.dessin = Pochette(corps, fond=FOND)
+        self.dessin.grid(row=0, column=0, rowspan=2, sticky="n")
+        self.dessin.dessiner(self.v_format.get())
+
+        droite = tk.Frame(corps, background=FOND)
+        droite.grid(row=0, column=1, sticky="nw", padx=(16, 0))
+        self.lignes = {}
+        for n, e in enumerate(ETAPES, 1):
+            l = tk.Frame(droite, background=FOND)
+            l.pack(fill="x", pady=2)
+            sym = tk.Label(l, text="○", background=FOND, foreground="#888780", font=("TkDefaultFont", 12))
+            sym.pack(side="left")
+            tit = tk.Label(l, text=f"{n}. {titres()[e]}", background=FOND, anchor="w", width=30)
+            tit.pack(side="left", padx=(6, 0))
+            res = tk.Label(l, text="", background=FOND, anchor="w", foreground="#5f5e5a", wraplength=260,
+                           justify="left")
+            res.pack(side="left")
+            self.lignes[e] = (sym, tit, res)
+
+        self.carte = tk.Frame(droite, background="#f8f7f3", highlightbackground="#e2dccd", highlightthickness=1)
+        self.carte.pack(fill="x", pady=(12, 0))
+        self.l_titre = tk.Label(self.carte, text="", background="#f8f7f3", font=("TkDefaultFont", 11, "bold"),
+                                anchor="w")
+        self.l_titre.pack(fill="x", padx=10, pady=(8, 0))
+        self.l_quoi = tk.Label(self.carte, text="", background="#f8f7f3", anchor="w", justify="left",
+                               wraplength=440)
+        self.l_quoi.pack(fill="x", padx=10, pady=(4, 0))
+        self.l_pourquoi = tk.Label(self.carte, text="", background="#f8f7f3", anchor="w", justify="left",
+                                   wraplength=440, foreground="#6b6458")
+        self.l_pourquoi.pack(fill="x", padx=10, pady=(6, 0))
+        self.l_verdict = tk.Label(self.carte, text="", anchor="w", justify="left", wraplength=440, padx=8, pady=3)
+        self.l_verdict.pack(anchor="w", padx=10, pady=(8, 10))
+
+        self.zone_signal = tk.Frame(droite, background=FOND)
+        self.zone_signal.pack(fill="x", pady=(10, 0))
+
+        bas = tk.Frame(self, background=FOND)
+        bas.pack(fill="x", padx=14, pady=(4, 12))
+        self.l_synthese = tk.Label(bas, text=_("Bilan en cours… rien n'est écrit sur la disquette."),
+                                   background=FOND, anchor="w", font=("TkDefaultFont", 10, "bold"))
+        self.l_synthese.pack(side="left", fill="x", expand=True)
+        self.b_rapport = ttk.Button(bas, text=_("Compte rendu détaillé"), command=self._ouvrir_rapport,
+                                    state="disabled")
+        self.b_rapport.pack(side="right")
+        ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right", padx=(0, 8))
+
+    # -- déroulé -------------------------------------------------------------------------------
+    def _changer_format(self):
+        d = self.dessin
+        d.dessiner(self.v_format.get())
+        if self.courante:
+            self._montrer(self.courante)
+
+    def _montrer(self, etape):
+        quoi, pourquoi = explications(self.v_format.get())[etape]
+        self.l_titre.configure(text=titres()[etape])
+        self.l_quoi.configure(text=quoi)
+        self.l_pourquoi.configure(text=_("Pourquoi ce test ? ") + pourquoi)
+        d = self.dessin
+        d.surligner({"reponse": "tete", "vitesse": "index", "course": "tete", "tetes": "tete",
+                     "protection": "protection"}[etape])
+        d.montrer_tete(etape in ("reponse", "course", "tetes"))
+
+    def debut(self, etape):
+        """Une étape commence : symbole « en cours », explication, repère entouré."""
+        self.courante = etape
+        self.etats[etape] = "cours"
+        self._maj_ligne(etape)
+        self._montrer(etape)
+        self.l_verdict.configure(text=_("En cours…"), background="#f1efe8", foreground="#5f5e5a")
+        d = self.dessin
+        if etape == "reponse":
+            d.ouvrir_volet(False)
+            self.after(600, lambda: d.ouvrir_volet(True))
+            d.aller(0)
+        elif etape == "tetes":
+            d.aller(0)
+            self.after(500, lambda: d.aller(0.5))
+            self.after(1100, lambda: d.aller(1))
+
+    def resultat(self, point):
+        """Point du bilan (bilan_lecteur.point_…) : couleur de la ligne et pastille de verdict."""
+        etape = point.get("cle")
+        if etape not in self.etats:
+            return
+        self.etats[etape] = point["niveau"]
+        self.resumes[etape] = point["resume"]
+        self._maj_ligne(etape)
+        if etape == self.courante:
+            n = point["niveau"]
+            self.l_verdict.configure(text=point["resume"], background=FONDS.get(n, "#f1efe8"),
+                                     foreground=COULEURS.get(n, "#5f5e5a"))
+
+    def vitesse(self, rpm):
+        self.dessin.tourner(rpm)
+
+    def tete(self, fraction):
+        self.dessin.aller(fraction)
+
+    def protection(self, protegee):
+        self.dessin.placer_protection(protegee)
+
+    def montrer_signal(self, histos, regs):
+        for w in self.zone_signal.winfo_children():
+            w.destroy()
+        if not histos:
+            return
+        tk.Label(self.zone_signal, text=_("Forme du signal lu (durée entre deux transitions magnétiques)"),
+                 background=FOND, anchor="w", foreground="#6b6458").pack(fill="x")
+        self.signal = SignalFaces(self.zone_signal, fond=FOND, largeur=440, hauteur=75 * max(1, len(histos)))
+        self.signal.pack(anchor="w")
+        self.signal.afficher(histos, regs)
+
+    def fin(self, niveau, phrase):
+        self.dessin.tourner(None)
+        self.dessin.surligner(None)
+        self.courante = None
+        phrase = phrase.replace(_(" ci-dessous"), "")        # ici, les points sont au-dessus
+        self.l_synthese.configure(text=phrase, foreground=COULEURS.get(niveau, "#2c2c2a"))
+        self.b_rapport.configure(state="normal" if self.rapport else "disabled")
+
+    def interrompu(self):
+        self.dessin.tourner(None)
+        self.l_synthese.configure(text=_("Bilan interrompu."), foreground=COULEURS["alerte"])
+
+    def _maj_ligne(self, etape):
+        sym, tit, res = self.lignes[etape]
+        e = self.etats[etape]
+        sym.configure(text=SYMBOLES.get(e, "○"),
+                      foreground={"attente": "#b4b2a9", "cours": "#2c2c2a"}.get(e, COULEURS.get(e, "#888780")))
+        tit.configure(font=("TkDefaultFont", 10, "bold" if e == "cours" else "normal"))
+        res.configure(text=self.resumes.get(etape, ""), foreground=COULEURS.get(e, "#5f5e5a"))
+
+    def _ouvrir_rapport(self):
+        if self.rapport:
+            self.rapport()

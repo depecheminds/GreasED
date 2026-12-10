@@ -3869,4 +3869,76 @@ EN = {
         'Keep this folder',
     'Utiliser le dossier proposé':
         'Use the suggested folder',
+    'vers le lecteur ↑':
+        'into the drive ↑',
+    'capteur':
+        'sensor',
+    'clou du lecteur':
+        "drive's pin",
+    'Tête du bas':
+        'Bottom head',
+    'Tête du haut':
+        'Top head',
+    'Pas de mesure du signal.':
+        'No signal measurement.',
+    'rotation montrée au ralenti ×':
+        'rotation shown in slow motion ×',
+    'enregistrement net':
+        'clean recording',
+    'signal douteux':
+        'doubtful signal',
+    'du bruit':
+        'noise',
+    'Moteur et index':
+        'Motor and index',
+    'Tête : du bord au centre':
+        'Head: from edge to centre',
+    "Protection contre l'écriture":
+        'Write protection',
+    "Le moyeu entraîne le disque. Un petit trou du disque passe une fois par tour derrière le trou de la pochette, à droite du moyeu : chaque passage donne un « top » d'index, d'où GreasED déduit la vitesse.":
+        "The hub drives the disk. A small hole in the disk passes behind the jacket's hole, right of the hub, once per turn: each pass gives an index “pulse”, from which GreasED works out the speed.",
+    "Il n'y a pas de trou d'index sur une 3½ : c'est le moteur du lecteur qui donne le « top », une fois par tour, quand le repère du moyeu passe devant son capteur. GreasED en déduit la vitesse.":
+        'A 3½" disk has no index hole: the drive\'s motor gives the “pulse”, once per turn, when the mark on the hub passes its sensor. GreasED works out the speed from it.',
+    "Un petit trou du disque passe une fois par tour sous la fenêtre d'index, juste sous le moyeu : chaque passage donne un « top », d'où GreasED déduit la vitesse.":
+        'A small hole in the disk passes under the index window, just below the hub, once per turn: each pass gives a “pulse”, from which GreasED works out the speed.',
+    'Encoche sur le bord droit. Encoche libre : écriture autorisée. Encoche couverte par un adhésif : protégée. Un capteur du lecteur la surveille.':
+        'Notch on the right edge. Notch open: writing allowed. Notch covered with a sticker: protected. A sensor in the drive watches it.',
+    'Glissière en bas à gauche (vue de dos). Trou fermé : écriture autorisée. Trou ouvert : protégée.':
+        'Slider at the bottom left (seen from the back). Hole closed: writing allowed. Hole open: protected.',
+    "Un loquet par face, sous un petit « clou » du lecteur. Trou bouché : écriture autorisée. Trou ouvert : face protégée. Pour l'autre face, il faut retourner la disquette.":
+        'One latch per side, under a small “pin” in the drive. Hole blocked: writing allowed. Hole open: side protected. For the other side, the disk must be turned over.',
+    'GreasED envoie la tête au bord du disque (piste 0) : le lecteur doit obéir et son capteur de piste 0 doit le confirmer.':
+        'GreasED sends the head to the edge of the disk (track 0): the drive must obey and its track 0 sensor must confirm it.',
+    'Si rien ne bouge : branchement, alimentation, adresse du lecteur ou capteur de piste 0.':
+        'If nothing moves: cabling, power supply, drive address or track 0 sensor.',
+    "Une vitesse fausse ou irrégulière (courroie fatiguée, moteur) rend les lectures fragiles ; aucun top : pas de disquette, levier ouvert ou capteur d'index en panne.":
+        'A wrong or uneven speed (worn belt, motor) makes reads fragile; no pulse: no disk, lever open or faulty index sensor.',
+    "La tête va jusqu'à la dernière piste, vers le centre, puis revient au bord.":
+        'The head goes to the last track, towards the centre, then back to the edge.',
+    'Un à-coup ou un retour raté : rails secs ou encrassés, moteur pas à pas fatigué.':
+        'A jolt or a failed return: dry or dirty rails, tired stepper motor.',
+    'Chaque tête lit le bord, le milieu et le centre. GreasED dessine la forme du signal : des pics nets pour un enregistrement, une bosse plate pour du bruit.':
+        'Each head reads the edge, the middle and the centre. GreasED draws the shape of the signal: sharp peaks for a recording, a flat hump for noise.',
+    "Une tête sale, usée ou absente (lecteur simple face) ne lit que du bruit — même si elle compte autant de transitions qu'une bonne tête.":
+        'A dirty, worn or missing head (single-sided drive) reads only noise — even if it counts as many transitions as a good head.',
+    "Si le lecteur se trompe, il refuse d'écrire sur une disquette libre… ou, pire, écrit sur une disquette protégée.":
+        'If the drive gets it wrong, it refuses to write to a writable disk… or, worse, writes to a protected one.',
+    'Bilan de santé du lecteur {0} — en direct':
+        'Drive {0} health check — live',
+    ' ci-dessous':
+        ' below',
+    "Bilan en cours… rien n'est écrit sur la disquette.":
+        'Check in progress… nothing is written to the disk.',
+    'Compte rendu détaillé':
+        'Detailed report',
+    'En cours…':
+        'In progress…',
+    'Bilan interrompu.':
+        'Check interrupted.',
+    'Pourquoi ce test ? ':
+        'Why this test? ',
+    'Type de disquette :':
+        'Disk type:',
+    'Forme du signal lu (durée entre deux transitions magnétiques)':
+        'Shape of the signal read (time between two magnetic transitions)',
 }
