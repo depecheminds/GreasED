@@ -1226,15 +1226,18 @@ class TestMachineDuFichier(unittest.TestCase):
             with zipfile.ZipFile(os.path.join(divers, "lot.zip"), "w") as z:
                 z.writestr("Lemmings.adf", b"\0" * 901120)
             ix = collection.Index(os.path.join(d, "ix.sqlite"))
-            self.addCleanup(ix.fermer)
-            ix.parcourir(os.path.join(d, "Retro"))
-            ix.examiner_zips()
-            par_nom = {l["nom"]: l for l in ix.chercher("")[0]}
+            try:                    # fermé avant la suppression du dossier (Windows refuse un fichier ouvert)
+                ix.parcourir(os.path.join(d, "Retro"))
+                ix.examiner_zips()
+                par_nom = {l["nom"]: l for l in ix.chercher("")[0]}
+                trouves_amiga = ix.chercher("amiga")[1]
+            finally:
+                ix.fermer()
             self.assertEqual(par_nom["Choplifter.dsk"]["machine"], "Apple II")
             self.assertEqual(par_nom["Gryzor.dsk"]["machine"], "Amstrad CPC / Spectrum +3")
             self.assertEqual(par_nom["lot.zip"]["machine"], "Amiga")
             self.assertEqual(par_nom["Choplifter.dsk"]["plateforme"], "Divers")
-            self.assertEqual(ix.chercher("amiga")[1], 1)          # la machine se cherche comme un mot du nom
+            self.assertEqual(trouves_amiga, 1)          # la machine se cherche comme un mot du nom
 
 
 class TestImageMalRangee(unittest.TestCase):
@@ -1270,8 +1273,10 @@ class TestIndexAncien(unittest.TestCase):
             c.commit()
             c.close()
             ix = collection.Index(p)
-            self.addCleanup(ix.fermer)
-            ix.parcourir(os.path.join(d, "col"))
-            self.assertEqual(ix.zips_a_examiner(), 1)
-            ix.examiner_zips()
-            self.assertEqual(ix.chercher("")[0][0]["machine"], "Amiga")
+            try:                    # fermé avant la suppression du dossier (Windows refuse un fichier ouvert)
+                ix.parcourir(os.path.join(d, "col"))
+                self.assertEqual(ix.zips_a_examiner(), 1)
+                ix.examiner_zips()
+                self.assertEqual(ix.chercher("")[0][0]["machine"], "Amiga")
+            finally:
+                ix.fermer()
