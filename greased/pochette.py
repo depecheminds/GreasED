@@ -19,7 +19,7 @@ SUPPORT_CLAIR = "#9c8a6e"
 METAL = "#b4b2a9"
 METAL_CLAIR = "#d3d1c7"
 PAPIER = "#f1efe8"
-VOLET_3 = "#d8ccb0"          # volet interne de la 3" : plastique beige, vu à travers la fenêtre (photos du 10/12)
+VOLET_3 = "#a9aaa6"          # volet interne de la 3" : métal gris sur les Amsoft, beige sur d'autres marques (photos du 10/12)
 ECLAIR = "#fac775"
 CUIVRE = "#ba7517"
 VERT, ORANGE, ROUGE, BLEU, GRIS = "#639922", "#ef9f27", "#e24b4a", "#378add", "#b4b2a9"
@@ -139,8 +139,8 @@ class Pochette(tk.Canvas):
         self.rond(170, 145, 22, fill=METAL_CLAIR, outline="")
         self.rond(170, 145, 8, fill=METAL, outline="")
         self.repere = self.create_polygon(0, 0, 0, 0, 0, 0, fill=METAL)
-        self.rond(170, 186, 7, fill=VOLET_3, outline="#888780", width=2)
-        self.index = self.rond(170, 186, 3, fill="#b8a98a", outline="")
+        self.rond(170, 186, 7, fill=NOIR, outline="#888780", width=2)
+        self.index = self.rond(170, 186, 3, fill="#5f5e5a", outline="")
         self.rect(76, 22, 14, 26, fill=NOIR, outline="")
         self.rect(78, 24, 10, 10, fill=self.fond, outline="")
         self.loquet = self.rect(77, 23, 12, 12, fill=PAPIER, outline="")
