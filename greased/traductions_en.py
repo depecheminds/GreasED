@@ -3939,6 +3939,8 @@ EN = {
         'Shape of the signal read (time between two magnetic transitions)',
     "Le moyeu entraîne le disque. Un petit trou du disque passe une fois par tour derrière le petit trou de la pochette, à côté du moyeu : chaque passage donne un « top » d'index, d'où GreasED déduit la vitesse.":
         "The hub drives the disk. A small hole in the disk passes behind the jacket's small hole, next to the hub, once per turn: each pass gives an index “pulse”, from which GreasED works out the speed.",
-    "Encoche sur le bord, près de l'étiquette. Encoche libre : écriture autorisée. Encoche couverte par un adhésif : protégée. Un capteur du lecteur la surveille.":
-        'Notch on the edge, near the label. Notch open: writing allowed. Notch covered with a sticker: protected. A sensor in the drive watches it.',
+    "Encoche sur le bord, près de l'étiquette. Encoche libre : écriture autorisée. Encoche couverte par un adhésif : protégée. Un capteur du lecteur la surveille. Disquette retournable : une encoche par face, seule celle du côté du capteur compte.":
+        'Notch on the edge, near the label. Notch open: writing allowed. Notch covered with a sticker: protected. A sensor in the drive watches it. Flippy disk: one notch per side; only the one on the sensor side counts.',
+    "retournable (2 encoches, 2 trous d'index)":
+        'flippy (2 notches, 2 index holes)',
 }

@@ -46,6 +46,7 @@ class Pochette(tk.Canvas):
         self.protegee = None
         self.face = 1
         self.volet_ouvert = True
+        self.retournable = False     # 5¼" « flippy » : 2 encoches et 2 trous d'index, une face à la fois
         self.tours = 0
         self._apres = None
         self.dessiner("5")
@@ -108,6 +109,11 @@ class Pochette(tk.Canvas):
         # (disquette tenue étiquette en haut à gauche, fenêtre en bas, puis tournée d'un demi-tour).
         self.rond(124, 135, 5, fill=NOIR, outline="")
         self.index = self.rond(124, 135, 3, fill=SUPPORT, outline="")
+        if self.retournable:
+            # disquette retournable (C64, Apple II…) : encoche et trou d'index de l'autre face, symétriques
+            self.rond(196, 135, 5, fill=NOIR, outline="")
+            self.rond(196, 135, 3, fill=SUPPORT, outline="")
+            self.rect(252, 187, 8, 16, fill=self.fond, outline="")
         self.rect(60, 187, 8, 16, fill=self.fond, outline="")
         self.adhesif = self.rect(58, 183, 16, 24, fill=METAL, outline="", state="hidden")
         self.rect(140, 182, 110, 40, fill=PAPIER, outline="")

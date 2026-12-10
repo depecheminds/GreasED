@@ -34,7 +34,8 @@ def explications(f):
     }[f]
     protection = {
         "5": _("Encoche sur le bord, près de l'étiquette. Encoche libre : écriture autorisée. Encoche couverte "
-               "par un adhésif : protégée. Un capteur du lecteur la surveille."),
+               "par un adhésif : protégée. Un capteur du lecteur la surveille. Disquette retournable : une encoche "
+               "par face, seule celle du côté du capteur compte."),
         "35": _("Glissière en bas à gauche (vue de dos). Trou fermé : écriture autorisée. Trou ouvert : "
                 "protégée."),
         "3": _("Un loquet par face, sous un petit « clou » du lecteur. Trou bouché : écriture autorisée. Trou "
@@ -94,12 +95,16 @@ class FenetreBilanDirect(tk.Toplevel):
         for f in FORMATS:
             ttk.Radiobutton(haut, text=NOMS[f], value=f, variable=self.v_format,
                             command=self._changer_format).pack(side="left", padx=(8, 0))
+        self.v_retournable = tk.BooleanVar(value=False)
+        self.c_retournable = ttk.Checkbutton(haut, text=_("retournable (2 encoches, 2 trous d'index)"),
+                                             variable=self.v_retournable, command=self._changer_format)
+        self.c_retournable.pack(side="left", padx=(14, 0))
 
         corps = tk.Frame(self, background=FOND)
         corps.pack(fill="both", padx=14, pady=4)
         self.dessin = Pochette(corps, fond=FOND)
         self.dessin.grid(row=0, column=0, rowspan=2, sticky="n")
-        self.dessin.dessiner(self.v_format.get())
+        self._changer_format()
 
         droite = tk.Frame(corps, background=FOND)
         droite.grid(row=0, column=1, sticky="nw", padx=(16, 0))
@@ -146,6 +151,11 @@ class FenetreBilanDirect(tk.Toplevel):
     # -- déroulé -------------------------------------------------------------------------------
     def _changer_format(self):
         d = self.dessin
+        d.retournable = self.v_retournable.get() and self.v_format.get() == "5"
+        if self.v_format.get() == "5":
+            self.c_retournable.state(["!disabled"])
+        else:
+            self.c_retournable.state(["disabled"])
         d.dessiner(self.v_format.get())
         if self.courante:
             self._montrer(self.courante)
