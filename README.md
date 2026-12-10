@@ -136,6 +136,11 @@ Python n'est pas nécessaire et les outils Greaseweazle 1.23 sont inclus. Window
 avertir au premier lancement (programme non signé) : « Informations complémentaires » →
 « Exécuter quand même ».
 
+**Versions de Windows** : Windows 10 et 11, rien d'autre à installer. Windows 8.1 devrait
+fonctionner, mais n'a pas encore été essayé ; il faut d'abord installer le pilote du Greaseweazle avec
+Zadig (procédure dans la page « Software Installation » du wiki de Greaseweazle). Windows 7 et
+Windows 8 (sans le .1) ne sont pas pris en charge.
+
 Les notes de chaque version donnent l'**empreinte SHA-256** du zip et de `GreasED.exe`, pour
 vérifier que le fichier téléchargé est intact :
 `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SHA256` (PowerShell).
@@ -148,6 +153,9 @@ vérifier que le fichier téléchargé est intact :
   lecteur de A à Z — réponse, vitesse et régularité, déplacement de la tête, les deux têtes de lecture,
   protection — et rend un compte rendu en **vert / orange / rouge** avec, pour chaque point, quoi faire
   en clair. Le compte rendu se copie en un clic, et le dernier résultat reste affiché sous le lecteur.
+  Depuis la 0.23, le bilan distingue un vrai enregistrement du **bruit** d'une tête qui ne lit rien
+  (lecteur simple face, tête usée ou encrassée), et il suit votre réponse « 40 ou 80 pistes » pour ne
+  jamais pousser la tête d'un lecteur 40 pistes contre sa butée.
 - **Vérifier l'installation** : en un clic, six contrôles avec voyant vert / orange / rouge —
   outils `gw`, appareil branché, firmware, rotation du lecteur (vitesse comparée à 300 et
   360 tours/min), déplacement de la tête, lecture d'une piste (rien n'est écrit). Accessible
@@ -194,6 +202,19 @@ vérifier que le fichier téléchargé est intact :
   sont des indices, jamais un blocage.
 - **Arrêt sûr** : après un arrêt en cours d'opération, l'appareil est remis au repos
   automatiquement (moteur éteint, lecteur désélectionné).
+
+### 🗂️ Ma collection (nouveau en 0.23)
+
+- **Toutes vos images au même endroit**, même sur un NAS : GreasED parcourt une fois le dossier de
+  votre collection (un sous-dossier par plateforme), lit aussi le contenu des `.zip`, puis la recherche
+  est instantanée. Les formats que Greaseweazle ne sait pas écrire apparaissent en gris, avec la raison.
+- **Écrire sur une disquette en quelques clics** depuis la liste. Pour l'Apple II, GreasED lit dans
+  l'image si un `.dsk` est rangé dans l'ordre DOS 3.3 ou ProDOS, pour que la disquette écrite démarre.
+- **Ranger une disquette lue** : un clic copie l'archive, l'image et le rapport dans
+  `<collection>\<plateforme>\Image\Originaux\<titre>`, avec une copie vérifiée (SHA-256). Rien n'est
+  jamais renommé, déplacé ni écrasé dans votre collection.
+- Si le NAS refuse vos identifiants (par exemple sur un PC relié au domaine d'une entreprise ou d'une
+  université), GreasED explique pourquoi et propose la lettre de lecteur déjà reliée au partage.
 
 ### 💾 Sauvegarder ses disquettes
 

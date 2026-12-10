@@ -129,6 +129,10 @@ When the wiring is the problem, a picture is worth a thousand words:
 Python is not needed and the Greaseweazle 1.23 tools are included. Windows SmartScreen may warn
 on first launch (unsigned program): “More info” → “Run anyway”.
 
+**Windows versions**: Windows 10 and 11, nothing else to install. Windows 8.1 should work but has not
+been tried yet; install the Greaseweazle driver with Zadig first (see the “Software Installation” page
+of the Greaseweazle wiki). Windows 7 and Windows 8 (without the .1) are not supported.
+
 Each release note gives the **SHA-256 checksum** of the zip and of `GreasED.exe`, so you can check
 the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SHA256` (PowerShell).
 
@@ -139,7 +143,9 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Drive health check**: in one minute, without writing anything, GreasED checks the drive
   from A to Z — response, speed and steadiness, head movement, both read heads, write protection —
   and gives a **green / orange / red** report with plain advice for each item. The report copies in
-  one click, and the latest result stays visible under the drive.
+  one click, and the latest result stays visible under the drive. Since 0.23, the check tells a real
+  recording from the **noise** of a head that reads nothing (single-sided drive, worn or dirty head),
+  and follows your “40 or 80 tracks” answer so it never pushes a 40-track drive's head against its stop.
 - **Check the setup**: six checks with green / orange / red lights — `gw` tools, device connected,
   firmware, drive rotation (speed compared with 300 and 360 rpm), head movement, reading one track
   (nothing is written). If the head does not find track 0, the check tries again with a slower head.
@@ -173,6 +179,19 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
   GreasED knows about the drive — a 40-track format in a 1.2 MB drive (set head step to 2), a 5¼"
   disk chosen on a drive measured as 3½" (or the reverse). Hints only, never a block.
 - **Safe stop**: after a stop, the device is returned to idle automatically.
+
+### 🗂️ My collection (new in 0.23)
+
+- **All your images in one place**, even on a NAS: GreasED scans your collection folder once (one
+  subfolder per platform), also reads what is inside `.zip` files, then search is instant. Formats
+  Greaseweazle cannot write are greyed out, with the reason.
+- **Write to a disk in a few clicks** from the list. For the Apple II, GreasED reads from the image
+  whether a `.dsk` is in DOS 3.3 or ProDOS order, so the written disk boots.
+- **File a disk you have read**: one click copies the archive, image and report to
+  `<collection>\<platform>\Image\Originaux\<title>`, with a verified copy (SHA-256). Nothing in your
+  collection is ever renamed, moved or overwritten.
+- If the NAS refuses your credentials (for example on a PC joined to a company or university domain),
+  GreasED explains why and suggests the drive letter already mapped to the share.
 
 ### 💾 Back up your disks
 

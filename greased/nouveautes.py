@@ -24,6 +24,9 @@ def liste(version):
             ("•", _("Lecteurs mieux reconnus"),
              _("Bascule automatique vers le seul lecteur branché, bouton « Lecteur pas trouvé ? », question 40 ou "
                "80 pistes reposée quand on change de lecteur.")),
+            ("•", _("Bilan de santé plus juste"),
+             _("Une tête qui ne lit que du bruit (lecteur simple face, tête usée) n'est plus comptée comme bonne, "
+               "et le bilan suit votre réponse « 40 ou 80 pistes ».")),
             ("•", _("Disquette effacée avant une écriture en double pas"),
              _("Avec un lecteur 80 pistes, les anciennes pistes intermédiaires sont effacées pour ne pas gêner "
                "la machine d'origine.")),

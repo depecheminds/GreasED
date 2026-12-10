@@ -3943,4 +3943,8 @@ EN = {
         'Notch on the edge, near the label. Notch open: writing allowed. Notch covered with a sticker: protected. A sensor in the drive watches it. Flippy disk: one notch per side; only the one on the sensor side counts.',
     "retournable (2 encoches, 2 trous d'index)":
         'flippy (2 notches, 2 index holes)',
+    'Bilan de santé plus juste':
+        'A more accurate health check',
+    "Une tête qui ne lit que du bruit (lecteur simple face, tête usée) n'est plus comptée comme bonne, et le bilan suit votre réponse « 40 ou 80 pistes ».":
+        'A head that reads only noise (single-sided drive, worn head) is no longer counted as good, and the check follows your “40 or 80 tracks” answer.',
 }

@@ -105,11 +105,26 @@ class Index:
         anciens = {c: (t, m, e, r, ct, z) for c, t, m, e, r, ct, z in self.con.execute(
             "SELECT chemin, taille, mtime, etat, raison, contenu, zip_vu FROM fichiers WHERE ext='.zip'")}
         lignes, vus = [], 0
-        with os.scandir(racine) as it:
-            plateformes = sorted((e.name for e in it if e.is_dir() and not e.name.startswith((".", "_"))),
-                                 key=str.lower)
-        for rang, plat in enumerate(plateformes, 1):
-            pile = [os.path.join(racine, plat)]
+        from .rangement import est_conteneur
+
+        def sous_dossiers(d):
+            with os.scandir(d) as it:
+                return sorted((e.name for e in it if e.is_dir() and not e.name.startswith((".", "_"))),
+                              key=str.lower)
+        # (nom de plateforme, dossier) : un dossier « conteneur » (10_Plateforme…) est remplacé par ses
+        # sous-dossiers, qui sont les vraies plateformes (collection choisie un niveau trop haut)
+        plateformes = []
+        for nom in sous_dossiers(racine):
+            chemin = os.path.join(racine, nom)
+            if est_conteneur(nom):
+                try:
+                    plateformes += [(n, os.path.join(chemin, n)) for n in sous_dossiers(chemin)]
+                    continue
+                except OSError:
+                    pass
+            plateformes.append((nom, chemin))
+        for rang, (plat, dossier_plat) in enumerate(plateformes, 1):
+            pile = [dossier_plat]
             if signaler:
                 signaler({"vus": vus, "trouves": len(lignes), "plateforme": plat, "rang": rang,
                           "nb": len(plateformes)})
@@ -145,7 +160,7 @@ class Index:
                     ancien = anciens.get(e.path)
                     if etat == ZIP and ancien and ancien[0] == st.st_size and ancien[1] == st.st_mtime and ancien[5]:
                         etat, raison, contenu, zip_vu = ancien[2], ancien[3], ancien[4], 1
-                    rel = os.path.relpath(e.path, os.path.join(racine, plat))
+                    rel = os.path.relpath(e.path, dossier_plat)
                     lignes.append((e.path, plat, e.name, normaliser(plat + " " + rel), _extension(e.name),
                                    st.st_size, st.st_mtime, etat, raison, contenu, zip_vu))
         with self.con:
