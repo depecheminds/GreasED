@@ -3869,4 +3869,8 @@ EN = {
         'Keep this folder',
     'Utiliser le dossier proposé':
         'Use the suggested folder',
+    'Bilan de santé plus juste':
+        'A more accurate health check',
+    "Une tête qui ne lit que du bruit (lecteur simple face, tête usée) n'est plus comptée comme bonne, et le bilan suit votre réponse « 40 ou 80 pistes ».":
+        'A head that reads only noise (single-sided drive, worn head) is no longer counted as good, and the check follows your “40 or 80 tracks” answer.',
 }

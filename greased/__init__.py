@@ -1,6 +1,6 @@
 """GreasED — interface graphique en français pour les outils Greaseweazle."""
 
-VERSION = "0.22.0"
+VERSION = "0.23.0"
 VERSION_GW_REFERENCE = "1.23"
 
 # Remplie par la construction GitHub Actions pour les exécutables de test (branche ≠ main) :
