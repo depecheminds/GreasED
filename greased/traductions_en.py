@@ -3849,4 +3849,8 @@ EN = {
         'Possible causes: single-sided drive (only one usable head), dirty or damaged head, or this side of the disk was never formatted. Repeat the test with a well-filled double-sided disk; if the result is the same, use this drive for single-sided disks only.',
     'Régularité du signal (un enregistrement donne plus de 60 %, du bruit moins de 45 %) :':
         'Signal regularity (a recording gives over 60%, noise under 45%):',
+    "« Pas de tête » remis à 1 : le double pas trouvé par l'examen ne valait que pour cette disquette.":
+        '“Head step” set back to 1: the double step found by the examination only applied to that disk.',
+    "La dernière fois, vous aviez répondu « {0} pistes » pour le lecteur {1} (il tournait alors à {2} tours/min). Sa vitesse n'a pas encore été mesurée aujourd'hui : si vous avez changé de lecteur entre-temps, la réponse n'est peut-être plus la bonne. Confirmez, s'il vous plaît.\n\n":
+        'Last time, you answered “{0} tracks” for drive {1} (it was spinning at {2} rpm then). Its speed has not been measured yet today: if you have changed drives since, that answer may no longer be right. Please confirm.\n\n',
 }

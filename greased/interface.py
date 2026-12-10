@@ -1813,6 +1813,15 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             change = _f("Le lecteur {0} tourne maintenant à {1} tours/min ; quand vous aviez répondu « {2} pistes », "
                         "il tournait à {3} : il a sans doute été changé.\n\n", code, classe, choix, classe_memo)
             choix = None
+        elif choix in ("40", "80") and classe_memo and not classe \
+                and code not in getattr(self, "_pistes_confirmees", set()):
+            # Vitesse pas encore mesurée aujourd'hui : impossible de savoir si c'est le même lecteur. On redemande
+            # (une fois par séance) plutôt que d'appliquer l'ancienne réponse sans contrôle.
+            change = _f("La dernière fois, vous aviez répondu « {0} pistes » pour le lecteur {1} (il tournait alors à "
+                        "{2} tours/min). Sa vitesse n'a pas encore été mesurée aujourd'hui : si vous avez changé de "
+                        "lecteur entre-temps, la réponse n'est peut-être plus la bonne. Confirmez, s'il vous plaît.\n\n",
+                        choix, code, classe_memo)
+            choix = None
         elif choix in ("40", "80") and not classe_memo and classe:
             # Réponse enregistrée par une version précédente, sans vitesse : on la complète avec la vitesse
             # mesurée aujourd'hui, pour pouvoir reposer la question si le lecteur change ensuite.
@@ -1834,8 +1843,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             if choix == "examen":
                 self.racine.after_idle(self.examiner_disquette)
                 return False
-            types[code] = choix + ("@" + classe if classe else "")
+            ancienne = str(types.get(code) or "").partition("@")
+            types[code] = choix + ("@" + classe if classe else
+                                   "@" + ancienne[2] if ancienne[2] and ancienne[0] == choix else "")
             execution.enregistrer_config(self.config)
+            if not hasattr(self, "_pistes_confirmees"):
+                self._pistes_confirmees = set()
+            self._pistes_confirmees.add(code)
         if choix == "80":
             pas_var.set("2")
             self.journaliser(_f("Lecteur {0} : 80 pistes (mémorisé) — pas de tête réglé sur 2 pour ce format de "
@@ -1997,6 +2011,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         """Dernière étape d'une lecture : rapport, « Et maintenant ? », disquette suivante."""
         if ctx.get("arret"):
             return
+        if getattr(self, "_pas_pour_cette_disquette", False) and not ctx.get("numero"):
+            # double pas trouvé par l'examen : valable pour cette disquette seulement (sinon la suivante,
+            # souvent 80 pistes, serait lue une piste sur deux sans que personne ne pense à le remettre à 1)
+            self._pas_pour_cette_disquette = False
+            if self.l_pas.get() == "2":
+                self.l_pas.set("1")
+                self.journaliser(_("« Pas de tête » remis à 1 : le double pas trouvé par l'examen ne valait que "
+                                   "pour cette disquette."), "info")
         if ctx["scp"] and ctx.get("plage"):
             # La carte doit montrer le résultat de la LECTURE, pas celui de la conversion.
             self.carte.preparer(*ctx["plage"])
@@ -2370,6 +2392,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                                "disquette 40 pistes dans un lecteur 80 pistes. Nouvel examen en « double pas » "
                                "(pas de tête 2, réglage gardé pour la lecture)."), "alerte")
             self.l_pas.set("2")
+            self._pas_pour_cette_disquette = True     # remis à 1 après la lecture de cette disquette
             self._suite_examen_prochaine = suite
             self._double_pas_auto = True
             return self.racine.after(200, self.examiner_disquette)
@@ -2589,6 +2612,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                      ", ".join(proches)) if proches else ".")
         if not d.get("examen") and any(self._double_pas_probable(d, p) for t, _i, p, _e in scores[:3] if t > 0):
             self.l_pas.set("2")
+            self._pas_pour_cette_disquette = True
             texte += "\n\n" + _("Indice : la piste 0 se décode mais la piste 1 relit la même piste. C'est le signe "
                                  "d'une disquette 40 pistes lue dans un lecteur 80 pistes. Relisez-la avec « Pas de "
                                  "tête » sur 2 (GreasED vient de le régler dans les options avancées de la page Lire), "
