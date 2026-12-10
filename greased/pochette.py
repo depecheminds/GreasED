@@ -19,6 +19,7 @@ SUPPORT_CLAIR = "#9c8a6e"
 METAL = "#b4b2a9"
 METAL_CLAIR = "#d3d1c7"
 PAPIER = "#f1efe8"
+VOLET_3 = "#d8ccb0"          # volet interne de la 3" : plastique beige, vu à travers la fenêtre (photos du 10/12)
 ECLAIR = "#fac775"
 CUIVRE = "#ba7517"
 VERT, ORANGE, ROUGE, BLEU, GRIS = "#639922", "#ef9f27", "#e24b4a", "#378add", "#b4b2a9"
@@ -132,18 +133,20 @@ class Pochette(tk.Canvas):
         self.rect(104, 20, 10, 5, fill=self.fond, outline="")
         self.rect(158, 36, 24, 72, fill=NOIR, outline="")
         self.tete = self.rect(161, 40, 18, 12, fill=METAL_CLAIR, outline="", state="hidden")
-        self.volet = self.rect(158, 36, 24, 72, fill=METAL, outline="")
+        self.volet = self.rect(158, 36, 24, 72, fill=VOLET_3, outline="")
         for x in (122, 218):
             self.rond(x, 52, 8, fill=NOIR, outline="#888780", width=2)
         self.rond(170, 145, 22, fill=METAL_CLAIR, outline="")
         self.rond(170, 145, 8, fill=METAL, outline="")
         self.repere = self.create_polygon(0, 0, 0, 0, 0, 0, fill=METAL)
-        self.rond(170, 186, 7, fill=NOIR, outline="#888780", width=2)
-        self.index = self.rond(170, 186, 3, fill=NOIR, outline="")
+        self.rond(170, 186, 7, fill=VOLET_3, outline="#888780", width=2)
+        self.index = self.rond(170, 186, 3, fill="#b8a98a", outline="")
         self.rect(76, 22, 14, 26, fill=NOIR, outline="")
         self.rect(78, 24, 10, 10, fill=self.fond, outline="")
         self.loquet = self.rect(77, 23, 12, 12, fill=PAPIER, outline="")
-        self.rect(254, 24, 10, 9, fill=self.fond, outline="")
+        # trou de protection de l'autre face : on y voit le loquet blanc de l'autre face (photos du 10/12)
+        self.rond(259, 28, 4, fill=NOIR, outline="")
+        self.rond(259, 28, 2.5, fill=PAPIER, outline="")
         self.rect(78, 204, 184, 60, fill=PAPIER, outline="")
         self.rect(78, 204, 184, 18, fill="#d85a30", outline="")
         self.num_face = self.texte(246, 213, "↑ 1", fill="#faece7", font=("TkDefaultFont", 9, "bold"))
