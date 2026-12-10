@@ -29,6 +29,27 @@ New “floppy disk” look since version 0.22: charcoal shell, cream label, oran
 LCD-style **status display** that always shows the selected drive, the device state and the
 progress of the current operation.
 
+## Coming soon: version 0.23 (in testing)
+
+Version 0.23 is being tested on real hardware; it will be published on the Releases page once all the
+tests are done. What's coming:
+
+- 🗂️ **My collection**: all your disk images in one place, even on a NAS (one folder per platform,
+  contents of `.zip` files included), instant search, and writing to a disk in a few clicks. For the
+  Apple II, GreasED reads from the image whether a `.dsk` is in DOS 3.3 or ProDOS order.
+- 🔎 **The machine guessed from the file itself**: extension, size, header, contents (a 140 KB `.dsk` is
+  Apple II, an “EXTENDED CPC DSK” `.dsk` is Amstrad, an HFS volume is Macintosh, a TI-99/4A disk…).
+  “Probable” when several machines remain possible, blank when it cannot be decided. Machine filter, an
+  image filed in another machine's folder flagged in orange, and **right-click to correct** the machine
+  of an image or of a whole folder.
+- 📥 **File a disk you have read** in your collection: verified copy (SHA-256), never overwritten.
+- 🩺 **A more accurate health check**: a real recording is told apart from the **noise** of a head that
+  reads nothing (single-sided drive, worn head), and the check follows your “40 or 80 tracks” answer.
+- Better drive detection (automatic switch to the only connected drive, “Drive not found?”), disk erased
+  before a double-step write, clear messages when a NAS refuses access.
+
+<p align="center"><img src="docs/captures/en/12-collection.jpg" width="720" alt="My collection (0.23, in testing): Machine column, misfiled image in orange, right-click to correct the machine"></p>
+
 ## Who is it for?
 
 - **Vintage computer enthusiasts**: back up Amiga, Atari ST, Commodore 64, Apple II, Amstrad,
@@ -128,6 +149,10 @@ When the wiring is the problem, a picture is worth a thousand words:
 
 Python is not needed and the Greaseweazle 1.23 tools are included. Windows SmartScreen may warn
 on first launch (unsigned program): “More info” → “Run anyway”.
+
+**Windows versions**: Windows 10 and 11, nothing else to install. Windows 8.1 should work but has not
+been tried yet; install the Greaseweazle driver with Zadig first (see the “Software Installation” page
+of the Greaseweazle wiki). Windows 7 and Windows 8 (without the .1) are not supported.
 
 Each release note gives the **SHA-256 checksum** of the zip and of `GreasED.exe`, so you can check
 the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SHA256` (PowerShell).
@@ -290,6 +315,9 @@ writing TRS-80 `.dmk` images. The **health check**
 needs your results to fine-tune its green, orange and red thresholds: the “Copy the report” button
 is made for that.
 
+**Which drive should I use?** Drive-by-drive field reports are collected in
+[docs/drives.md](docs/drives.md). Add yours!
+
 Good to know: Greaseweazle measures the drive's actual speed and compensates when reading and
 writing. A Japanese 2HD disk (360 rpm) can therefore be read in a 300 rpm drive, as long as the
 drive is in high-density mode.
@@ -308,8 +336,8 @@ drive is in high-density mode.
 | **Guided format choice** and “Examine the disk” | **Live troubleshooting**: measured speed, write-protect padlock |
 | ![Drive health check](docs/captures/en/9-bilan-sante.jpg) | ![Duplicate a disk](docs/captures/en/11-duplication.jpg) |
 | **Drive health check**: green, orange, red | **Duplicate a disk**: copy report |
-| ![Home screen](docs/captures/en/10-accueil.jpg) | |
-| **Home screen** and status display | |
+| ![Home screen](docs/captures/en/10-accueil.jpg) | ![My collection](docs/captures/en/12-collection.jpg) |
+| **Home screen** and status display | **My collection** (0.23, in testing): machine guessed from the file |
 
 ## Run from source
 

@@ -30,6 +30,27 @@ Nouveau look « disquette » depuis la version 0.22 : coque anthracite, étiquet
 et un **afficheur d'état** façon écran à cristaux liquides qui indique en permanence le lecteur choisi,
 l'état de l'appareil et la progression de l'opération en cours.
 
+## Bientôt : la version 0.23 (en test)
+
+La 0.23 est en cours d'essai sur du vrai matériel ; elle sera publiée sur la page Releases une fois
+tous les essais faits. Au programme :
+
+- 🗂️ **Ma collection** : toutes vos images de disquettes au même endroit, même sur un NAS (un dossier
+  par plateforme, contenu des `.zip` compris), recherche instantanée, et écriture sur disquette en
+  quelques clics. Pour l'Apple II, GreasED lit dans l'image si un `.dsk` est en ordre DOS 3.3 ou ProDOS.
+- 🔎 **La machine devinée d'après le fichier lui-même** : extension, taille, en-tête, contenu (un `.dsk`
+  de 140 Ko est de l'Apple II, un `.dsk` « EXTENDED CPC DSK » de l'Amstrad, un volume HFS du Macintosh,
+  une disquette TI-99/4A…). « Probable » quand plusieurs machines restent possibles, rien quand on ne peut
+  pas trancher. Filtre par machine, image rangée dans le dossier d'une autre machine signalée en orange,
+  et **clic droit pour corriger** la machine d'une image ou de tout un dossier.
+- 📥 **Ranger une disquette lue** dans votre collection : copie vérifiée (SHA-256), jamais d'écrasement.
+- 🩺 **Bilan de santé plus juste** : un vrai enregistrement est distingué du **bruit** d'une tête qui ne
+  lit rien (lecteur simple face, tête usée), et le bilan suit votre réponse « 40 ou 80 pistes ».
+- Lecteurs mieux reconnus (bascule automatique vers le seul lecteur branché, « Lecteur pas trouvé ? »),
+  disquette effacée avant une écriture en double pas, messages clairs quand un NAS refuse l'accès.
+
+<p align="center"><img src="docs/captures/12-collection.jpg" width="720" alt="Ma collection (0.23, en test) : colonne Machine, image mal rangée en orange, clic droit pour corriger la machine"></p>
+
 ## Pour qui ?
 
 - **Les amateurs d'informatique ancienne** : sauvegarder les disquettes d'Amiga, Atari ST,
@@ -135,6 +156,11 @@ Page **[Releases](../../releases)** du dépôt → fichier `GreasED-vX.Y.Z-windo
 Python n'est pas nécessaire et les outils Greaseweazle 1.23 sont inclus. Windows SmartScreen peut
 avertir au premier lancement (programme non signé) : « Informations complémentaires » →
 « Exécuter quand même ».
+
+**Versions de Windows** : Windows 10 et 11, rien d'autre à installer. Windows 8.1 devrait
+fonctionner, mais n'a pas encore été essayé ; il faut d'abord installer le pilote du Greaseweazle avec
+Zadig (procédure dans la page « Software Installation » du wiki de Greaseweazle). Windows 7 et
+Windows 8 (sans le .1) ne sont pas pris en charge.
 
 Les notes de chaque version donnent l'**empreinte SHA-256** du zip et de `GreasED.exe`, pour
 vérifier que le fichier téléchargé est intact :
@@ -337,6 +363,9 @@ est le bienvenu), la lecture et l'écriture du **Telcon Zorba**, et l'écriture 
 Le **bilan de santé** a besoin de vos résultats pour affiner ses seuils de vert, d'orange et de rouge :
 le bouton « Copier le compte rendu » est fait pour ça.
 
+**Quel lecteur choisir ?** Les retours d'expérience, lecteur par lecteur, sont rassemblés dans
+[docs/lecteurs.md](docs/lecteurs.md). Ajoutez-y le vôtre !
+
 Bon à savoir : Greaseweazle mesure la vitesse réelle du lecteur et compense à la lecture comme à
 l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur un lecteur à
 300 tours/min, du moment qu'il est en mode haute densité.
@@ -357,6 +386,8 @@ l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur u
 | **Bilan de santé du lecteur** : vert, orange, rouge | **Schéma de branchement** et ordre de branchement |
 | ![Écran d'accueil](docs/captures/10-accueil.jpg) | ![Dupliquer une disquette](docs/captures/11-duplication.jpg) |
 | **Écran d'accueil** et afficheur d'état | **Dupliquer une disquette** : compte rendu de la copie |
+| ![Ma collection](docs/captures/12-collection.jpg) | |
+| **Ma collection** (0.23, en test) : machine devinée d'après le fichier | |
 
 ## Lancer depuis les sources
 
