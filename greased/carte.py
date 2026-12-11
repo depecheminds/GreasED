@@ -58,6 +58,34 @@ class CarteDisque(tk.Canvas):
         self.bind("<Leave>", lambda e: self._effacer_bulle())
         self.dessiner_vide(_("La vue disquette s'anime pendant les opérations."))
 
+    # -- largeur suivant la fenêtre -------------------------------------------------------
+    def redimensionner(self, largeur):
+        """Élargit (ou rétrécit) la vue : la grille pistes × secteurs prend la place gagnée.
+        L'état de l'opération en cours est redessiné à l'identique."""
+        largeur = max(int(largeur), CarteDisque.LARGEUR)
+        if largeur == self.LARGEUR:
+            return
+        self.LARGEUR = largeur
+        self.configure(width=largeur)
+        if self.test is not None:
+            return      # outil en cours : la nouvelle largeur servira au prochain dessin
+        if not self.anneaux:
+            self.dessiner_vide(self._texte_vide)
+            return
+        etats, details, grille = dict(self.etats), dict(self.details), dict(self.grille)
+        courante, animee = self.courante, self._anime is not None
+        self.preparer(self.cyl_max, self.faces)
+        for (c, h), e in etats.items():
+            self.marquer(c, h, e, details.get((c, h)))
+        if grille:
+            self.afficher_secteurs(grille)
+        if not animee:
+            self.terminer()
+        elif courante:
+            self.courante = courante
+            for h in self.centres:
+                self._placer_tete(h, courante[0])
+
     # -- géométrie ---------------------------------------------------------------
     def _pas(self):
         return (self.r_ext - self.r_int) / (self.cyl_max + 1)
@@ -71,6 +99,7 @@ class CarteDisque(tk.Canvas):
         self.delete("all")
         self.anneaux, self.renforts, self.details, self.etats, self.centres = {}, {}, {}, {}, {}
         self.courante = None
+        self._texte_vide = texte
         self.create_text(self.LARGEUR // 2, self.HAUTEUR // 2, text=texte, fill="#64748b",
                          font=("TkDefaultFont", 9))
 
