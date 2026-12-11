@@ -4047,4 +4047,12 @@ EN = {
         '20 revolutions of speed measurement, three head round trips, five tracks read per side. For a drive that has just arrived or makes random errors.',
     "Rien n'est écrit sur la disquette. Insérez une disquette qui contient des données, de préférence double face (n'importe laquelle).":
         'Nothing is written to the disk. Insert a disk that contains data, preferably double-sided (any disk).',
+    'Pas encore testé.':
+        'Not tested yet.',
+    'Que faire ? ':
+        'What to do? ',
+    'Cliquez sur une étape pour revoir son détail.':
+        'Click a step to see its details again.',
+    "Vitesse impossible ({0} tr/min) : le signal d'index est parasité.":
+        'Impossible speed ({0} rpm): the index signal is disturbed.',
 }

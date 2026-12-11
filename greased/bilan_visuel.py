@@ -276,6 +276,8 @@ class FenetreBilanDirect(tk.Toplevel):
                            justify="left")
             res.pack(side="left")
             self.lignes[e] = (sym, tit, res)
+            for w in (l, sym, tit, res):         # une étape terminée se rouvre d'un clic
+                w.bind("<Button-1>", lambda ev, e=e: self._revoir(e))
 
         self.carte = tk.Frame(droite, background="#f8f7f3", highlightbackground="#e2dccd", highlightthickness=1)
         self.carte.pack(fill="x", pady=(12, 0))
@@ -290,6 +292,10 @@ class FenetreBilanDirect(tk.Toplevel):
         self.l_pourquoi.pack(fill="x", padx=10, pady=(6, 0))
         self.l_verdict = tk.Label(self.carte, text="", anchor="w", justify="left", wraplength=440, padx=8, pady=3)
         self.l_verdict.pack(anchor="w", padx=10, pady=(8, 10))
+        # « Et si ça échoue ? » : les actions concrètes, seulement pour une étape orange ou rouge
+        self.l_conseil = tk.Label(self.carte, text="", background="#fffaf2", anchor="w", justify="left",
+                                  wraplength=440, foreground="#3d3a35", padx=8, pady=6)
+        self.conseils = {}
 
         self.zone_signal = tk.Frame(droite, background=FOND)
         self.zone_signal.pack(fill="x", pady=(10, 0))
@@ -366,11 +372,36 @@ class FenetreBilanDirect(tk.Toplevel):
             return
         self.etats[etape] = point["niveau"]
         self.resumes[etape] = point["resume"]
+        self.conseils[etape] = point.get("conseil") or ""
         self._maj_ligne(etape)
-        if etape == self.courante:
-            n = point["niveau"]
-            self.l_verdict.configure(text=point["resume"], background=FONDS.get(n, "#f1efe8"),
+        if etape in (self.courante, getattr(self, "_vue", None)):
+            self._afficher_verdict(etape)
+
+    def _afficher_verdict(self, etape):
+        n = self.etats.get(etape)
+        if n in (None, "attente"):
+            self.l_verdict.configure(text=_("Pas encore testé."), background="#f1efe8", foreground="#5f5e5a")
+        elif n == "cours":
+            self.l_verdict.configure(text=_("En cours…"), background="#f1efe8", foreground="#5f5e5a")
+        else:
+            self.l_verdict.configure(text=self.resumes.get(etape, ""), background=FONDS.get(n, "#f1efe8"),
                                      foreground=COULEURS.get(n, "#5f5e5a"))
+        conseil = self.conseils.get(etape) if n in ("alerte", "erreur") else ""
+        if conseil:
+            self.l_conseil.configure(text=_("Que faire ? ") + conseil)
+            self.l_conseil.pack(fill="x", padx=10, pady=(0, 10))
+        else:
+            self.l_conseil.pack_forget()
+
+    def _revoir(self, etape):
+        """Clic sur une étape : son explication, son résultat et, si besoin, quoi faire."""
+        if self.courante is not None and self.etats.get(self.courante) == "cours":
+            return                                  # pendant le test en cours, on ne le cache pas
+        self._vue = etape
+        self._montrer(etape)
+        self._afficher_verdict(etape)
+        for e, (sym, tit, res) in self.lignes.items():
+            tit.configure(font=("TkDefaultFont", 10, "underline" if e == etape else "normal"))
 
     def vitesse(self, rpm):
         self.dessin.tourner(rpm)
@@ -396,6 +427,12 @@ class FenetreBilanDirect(tk.Toplevel):
         self.dessin.tourner(None)
         self.dessin.surligner(None)
         self.courante = None
+        # Et si ça échoue ? La première étape en défaut s'ouvre d'elle-même, avec quoi faire.
+        defaut = next((e for e in ETAPES if self.etats.get(e) == "erreur"), None) or \
+            next((e for e in ETAPES if self.etats.get(e) == "alerte"), None)
+        if defaut:
+            self._revoir(defaut)
+            phrase += " " + _("Cliquez sur une étape pour revoir son détail.")
         phrase = phrase.replace(_(" ci-dessous"), "")        # ici, les points sont au-dessus
         self.l_synthese.configure(text=phrase, foreground=COULEURS.get(niveau, "#2c2c2a"))
         self.b_rapport.configure(state="normal" if self.rapport else "disabled")

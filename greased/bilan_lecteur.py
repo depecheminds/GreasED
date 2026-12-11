@@ -33,7 +33,9 @@ def point_vitesse(sortie):
                        "le disque ne tourne pas, vérifiez l'alimentation 12 V et la courroie."))
     mediane = analyse.vitesse_mediane(sortie)
     if not analyse.vitesse_plausible(mediane):
-        return point("vitesse", titre, ERREUR, analyse.texte_index_parasite(mediane))
+        return point("vitesse", titre, ERREUR,
+                     _f("Vitesse impossible ({0} tr/min) : le signal d'index est parasité.", nombre(mediane, 0)),
+                     analyse.texte_index_parasite(mediane))
     lent, rapide, ecart = analyse.stabilite_vitesse(sortie)
     attendue = 360 if mediane >= 330 else 300
     derive = abs(mediane - attendue) / attendue * 100
@@ -69,10 +71,13 @@ def point_tetes(sortie, simple_face=False):
     premiere = texte.split("\n", 1)[0].lstrip("✔⚠✖ ").strip()
     if niveau == "ok":
         return point("tetes", titre, OK, premiere + " " + _("Elles captent bien le signal, du bord au centre."))
+    # Le verdict détaillé (lecteur simple face, disquette écrite d'un côté…) vaut mieux qu'un conseil générique.
+    explication = " ".join(l.strip() for l in texte.split("\n\n", 1)[0].split("\n")[1:]
+                           if l.strip() and not l.lstrip().startswith(("✔", "⚠", "✖")))
     return point("tetes", titre, ALERTE if niveau == "alerte" else ERREUR, premiere,
-                 _("Nettoyez les têtes (coton-tige et alcool isopropylique) et refaites le bilan avec une "
-                   "disquette double face bien remplie. « Disquette ou lecteur ? » aide à savoir si c'est la "
-                   "disquette qui est en cause."))
+                 explication or _("Nettoyez les têtes (coton-tige et alcool isopropylique) et refaites le bilan "
+                                  "avec une disquette double face bien remplie. « Disquette ou lecteur ? » aide à "
+                                  "savoir si c'est la disquette qui est en cause."))
 
 
 def point_protection(sortie):
