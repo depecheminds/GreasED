@@ -1111,7 +1111,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             self.lecteurs.pop(code, None)
         self._noter_lecteur(code, "disquette", rpm=rpm)
 
-    def _description_lecteur(self, l):
+    def _description_lecteur(self, l, code=None):
         if l["etat"] == "absent":
             return _("ne répond pas")
         if l["etat"] == "vide":
@@ -1121,7 +1121,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if l["etat"] == "index":
             return _f("⚠ signal d'index anormal ({0} tr/min mesurés)", round(l.get("rpm_brut") or 0))
         morceaux = []
-        if l.get("taille"):
+        taille = self._taille_lecteur(code, l) if code else None
+        if taille and taille != l.get("taille"):
+            morceaux.append(_(taille) + '"')                    # type indiqué par l'utilisateur
+        elif l.get("taille"):
             morceaux.append(_(l["taille"]) + '"' + (" ?" if l.get("probable") else ""))
         if l.get("densite"):
             morceaux.append(l["densite"])
@@ -1157,17 +1160,20 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                              highlightbackground=T.COQUE_CADRE if actif else LATERAL)
             ligne.pack(fill="x", padx=12, pady=2)
             if l["etat"] == "disquette" and l.get("densite"):
-                badge = schemas.BadgeDisquette(ligne, l.get("taille"), l["densite"], fond=fond, cote=40,
-                                               protegee=l.get("protegee"))
+                badge = schemas.BadgeDisquette(ligne, self._taille_lecteur(code, l), l["densite"], fond=fond,
+                                               cote=40, protegee=l.get("protegee"))
             else:
                 badge = tk.Label(ligne, text="▭", font=(P, 18), fg=T.COQUE_TEXTE_DISCRET, bg=fond, width=2)
             badge.pack(side="left", padx=(6, 8), pady=5)
+            for w in (badge, ligne):
+                w.bind("<Button-3>", lambda e, c=code: self._menu_taille_lecteur(e, c))
+                w.bind("<Control-Button-1>", lambda e, c=code: self._menu_taille_lecteur(e, c))
             col = tk.Frame(ligne, background=fond)
             col.pack(side="left", fill="x", expand=True)
             t = tk.Label(col, text=_f('Lecteur {0}', code) + ("  ✓" if actif else ""), font=(P, 10, "bold"),
                          fg="white", bg=fond, anchor="w")
             t.pack(fill="x")
-            d = tk.Label(col, text=self._description_lecteur(l), font=(P, 8), fg=T.COQUE_TEXTE_PALE, bg=fond,
+            d = tk.Label(col, text=self._description_lecteur(l, code), font=(P, 8), fg=T.COQUE_TEXTE_PALE, bg=fond,
                          anchor="w", justify="left", wraplength=140)
             d.pack(fill="x")
             for w in (ligne, badge, col, t, d):
@@ -1180,11 +1186,50 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 etat_b = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b["niveau"], _("problème"))
                 tk.Label(col, text="● " + _f("Santé : {0} ({1})", etat_b, langue.date_lisible(b["date"], courte=True)), fg=coul, bg=fond,
                          font=(self.police, 8), anchor="w").pack(fill="x")
-        tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
+        tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout. Clic droit : indiquer s'il est 3½\", "
+                           "5¼\" ou 3\"."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
         self._lien_lecteur_pas_trouve(p)
         accueil.maj_lecteurs(self)
         self._maj_lcd()
+
+    TAILLES_FORMAT = {"5": "5¼", "35": "3½", "3": "3"}
+
+    def _taille_lecteur(self, code, l):
+        """Taille à dessiner pour ce lecteur : mesure sûre d'abord (360 tr/min = 5¼", HD à 300 = 3½"), sinon
+        le type indiqué par l'utilisateur (bilan ou clic droit), sinon la supposition. Un 3½" double densité
+        à 300 tr/min ne se distingue pas d'un 5¼" ou d'un 3" (Sony en A, 11/12/2026 : icône indéterminée)."""
+        mesure = l.get("taille") if l.get("taille") in ("3½", "5¼", "3") else None
+        if mesure and not l.get("probable"):
+            return mesure
+        choix = str(self.config.get("format_lecteur", {}).get(code) or "").rstrip("r")
+        return self.TAILLES_FORMAT.get(choix) or mesure
+
+    def _menu_taille_lecteur(self, e, code):
+        """Clic droit sur un lecteur : dire à GreasED quel type de disquette il accepte (retenu)."""
+        menu = tk.Menu(self.racine, tearoff=0)
+        menu.add_command(label=_f("Lecteur {0} : type de disquette", code), state="disabled")
+        actuel = str(self.config.get("format_lecteur", {}).get(code) or "").rstrip("r")
+        for f, nom in (("35", '3½"'), ("5", '5¼"'), ("3", '3"')):
+            menu.add_command(label=("✓ " if f == actuel else "    ") + nom,
+                             command=lambda f=f: self._choisir_taille_lecteur(code, f))
+        if actuel:
+            menu.add_separator()
+            menu.add_command(label=_("Laisser GreasED deviner"), command=lambda: self._choisir_taille_lecteur(code, ""))
+        try:
+            menu.tk_popup(e.x_root, e.y_root)
+        finally:
+            menu.grab_release()
+        return "break"
+
+    def _choisir_taille_lecteur(self, code, f):
+        formats = self.config.setdefault("format_lecteur", {})
+        if f:
+            formats[code] = f
+        else:
+            formats.pop(code, None)
+        execution.enregistrer_config(self.config)
+        self._afficher_lecteurs()
 
     def _lien_lecteur_pas_trouve(self, parent):
         """Le bouton « Trouver mon lecteur » est tout en bas de la page Appareil et outils : on ne le trouvait pas

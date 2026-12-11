@@ -247,8 +247,6 @@ EN = {
         'Choose the input file (step 1).',
     "Choisissez le fichier d'entrée.":
         'Choose the input file.',
-    "Cliquez sur un lecteur pour l'utiliser partout.":
-        'Click a drive to use it everywhere.',
     'Code de retour : {0}':
         'Return code: {0}',
     'Commande exécutée :':
@@ -4021,4 +4019,10 @@ EN = {
         '⚠ abnormal index signal ({0} rpm measured)',
     'Lecteur {0} : ':
         'Drive {0}: ',
+    'Cliquez sur un lecteur pour l\'utiliser partout. Clic droit : indiquer s\'il est 3½", 5¼" ou 3".':
+        'Click a drive to use it everywhere. Right-click: say whether it is 3½", 5¼" or 3".',
+    'Lecteur {0} : type de disquette':
+        'Drive {0}: disk type',
+    'Laisser GreasED deviner':
+        'Let GreasED guess',
 }
