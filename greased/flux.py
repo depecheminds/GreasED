@@ -70,7 +70,10 @@ def regularite(liste):
 
 
 def regularite_par_face(chemin):
-    """{face: régularité moyenne des pistes lues} — vide si l'archive est illisible."""
+    """{face: meilleure régularité parmi les pistes lues} — vide si l'archive est illisible.
+    La meilleure et non la moyenne : une piste jamais écrite (piste 39 d'une disquette Apple II DOS 3.3, qui
+    s'arrête à 34) n'est que du bruit et faisait passer une bonne tête pour « douteuse » (56 %, 11/12/2026).
+    La question est « cette tête sait-elle lire un enregistrement ? »."""
     try:
         pistes = intervalles(chemin)
     except (OSError, ValueError, struct.error):
@@ -80,4 +83,4 @@ def regularite_par_face(chemin):
         r = regularite(liste)
         if r is not None:
             faces.setdefault(h, []).append(r)
-    return {h: sum(v) / len(v) for h, v in faces.items() if v}
+    return {h: max(v) for h, v in faces.items() if v}

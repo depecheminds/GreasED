@@ -1158,7 +1158,7 @@ class TestRegulariteSignal(unittest.TestCase):
         avec = surface + "\n" + analyse.ligne_regularites({0: 0.97, 1: 0.31})
         self.assertEqual(analyse.regularites(avec), {0: 0.97, 1: 0.31})
         niveau, texte = analyse.verdict_surface(avec)
-        self.assertEqual(niveau, "erreur")
+        self.assertEqual(niveau, "alerte")            # lecteur ou disquette simple face : pas une panne d'office
         self.assertIn("ne lit que du bruit", texte)
         self.assertIn("simple face", texte)
         self.assertNotIn("Les deux têtes", texte)
@@ -1170,7 +1170,7 @@ class TestRegulariteSignal(unittest.TestCase):
         surface = "\n".join(f"T{c}.{h}: Raw Flux ({n} flux in 600.00ms)"
                             for c in (0, 40, 79) for h, n in ((0, 111000), (1, 123000)))
         niveau, texte = analyse.verdict_surface(surface + "\n" + analyse.ligne_regularites({0: 0.56, 1: 0.39}))
-        self.assertEqual(niveau, "erreur")
+        self.assertEqual(niveau, "alerte")
         self.assertIn("La tête du haut ne lit que du bruit", texte)
         self.assertIn("La tête du bas lit un signal peu net (56 %)", texte)
         self.assertNotIn("Les deux têtes", texte)
