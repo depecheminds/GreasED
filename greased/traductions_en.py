@@ -3999,4 +3999,8 @@ EN = {
         'The collection folder “{0}” does not respond: NAS off or asleep, or no network.\n\nOpen it in Windows Explorer to wake it up, then try again. No need to update the index: it is still valid.',
     "{0}\n\nLe fichier n'est plus à cet endroit (déplacé ou renommé). Mettez l'index à jour.":
         '{0}\n\nThe file is no longer at this location (moved or renamed). Update the index.',
+    'Type de disquette pour ce lecteur : {0} (votre choix, modifiable dans la fenêtre du bilan).':
+        'Disk type for this drive: {0} (your choice, can be changed in the health check window).',
+    'Quel type de disquette ce lecteur accepte-t-il ? GreasED ne peut pas le mesurer : un lecteur 5¼" double densité tourne à la même vitesse qu\'un 3½". Regardez la fente du lecteur (5¼" : environ 14 cm, avec un levier ou une porte ; 3½" : environ 9 cm, avec un bouton ; 3" : environ 8 cm, Amstrad CPC / PCW ou Spectrum +3). Supposition d\'après les mesures : {0}. Votre réponse est retenue pour le lecteur {1}.':
+        'Which disk type does this drive take? GreasED cannot measure it: a double-density 5¼" drive spins at the same speed as a 3½" one. Look at the drive slot (5¼": about 14 cm, with a lever or a door; 3½": about 9 cm, with a button; 3": about 8 cm, Amstrad CPC / PCW or Spectrum +3). Guess from the measurements: {0}. Your answer is remembered for drive {1}.',
 }

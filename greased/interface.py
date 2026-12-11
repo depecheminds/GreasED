@@ -3861,8 +3861,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return
         self._caler_pistes_outils(self.t_drive.get())
         lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
-        if not question(self.racine, _("Bilan de santé du lecteur"),
-                        _f("GreasED va vérifier le lecteur {0} en cinq étapes, sans rien écrire sur la disquette "
+        from . import bilan_visuel
+        choix = str(self.config.get("format_lecteur", {}).get(lecteur) or "")
+        presentation = _f("GreasED va vérifier le lecteur {0} en cinq étapes, sans rien écrire sur la disquette "
                            "(environ une minute) :\n\n"
                            "  1. le lecteur répond-il ?\n"
                            "  2. la vitesse de rotation et sa régularité ;\n"
@@ -3871,12 +3872,33 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                            "  5. la protection de la disquette.\n\n"
                            "Insérez une disquette qui contient des données, de préférence double face (n'importe "
                            "laquelle : rien n'est écrit). Le résultat s'affiche en vert, orange ou rouge.",
-                           lecteur), oui=_("Commencer")):
-            return
+                           lecteur)
+        if choix:
+            if not question(self.racine, _("Bilan de santé du lecteur"), presentation + "\n\n" + _f(
+                    "Type de disquette pour ce lecteur : {0} (votre choix, modifiable dans la fenêtre du bilan).",
+                    bilan_visuel.NOMS[choix.rstrip("r")]), oui=_("Commencer")):
+                return
+        else:
+            # Le type ne se devine pas : un 5¼" double densité 80 pistes tourne et répond comme un 3½"
+            # (lecteur B, 11/12/2026). On le demande une fois, au démarrage, puis il est retenu.
+            memo = str(self.config.get("pistes_lecteur", {}).get(lecteur) or "")
+            devine = bilan_visuel.format_probable(self.lecteurs.get(lecteur), memo)
+            rep = Dialogue(self.racine, _("Bilan de santé du lecteur"), presentation + "\n\n" + _f(
+                "Quel type de disquette ce lecteur accepte-t-il ? GreasED ne peut pas le mesurer : un lecteur "
+                "5¼\" double densité tourne à la même vitesse qu'un 3½\". Regardez la fente du lecteur "
+                "(5¼\" : environ 14 cm, avec un levier ou une porte ; 3½\" : environ 9 cm, avec un bouton ; 3\" : environ 8 cm, "
+                "Amstrad CPC / PCW ou Spectrum +3). "
+                "Supposition d'après les mesures : {0}. Votre réponse est retenue pour le lecteur {1}.",
+                bilan_visuel.NOMS[devine], lecteur), hauteur=20,
+                boutons=((_("Annuler"), None),) + tuple((bilan_visuel.NOMS[f], f) for f in bilan_visuel.FORMATS)
+            ).resultat
+            if rep not in bilan_visuel.FORMATS:
+                return
+            choix = rep
+            self.config.setdefault("format_lecteur", {})[lecteur] = choix
+            execution.enregistrer_config(self.config)
         self._bilan = {"lecteur": lecteur, "fin": fin, "points": []}
-        from . import bilan_visuel
         memo = str(self.config.get("pistes_lecteur", {}).get(lecteur) or "")
-        choix = str(self.config.get("format_lecteur", {}).get(lecteur) or "")
 
         def memoriser(fmt, retournable):
             self.config.setdefault("format_lecteur", {})[lecteur] = fmt + ("r" if retournable else "")
@@ -3887,6 +3909,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._bilan_vue.debut("reponse")
         self._silencieux = self._recherche_active = True
         self._afficher_details(True)
+        self.carte.definir_taille({"5": "5¼", "35": "3½", "3": "3"}.get(choix.rstrip("r"), "3½"))
         self.carte.mode_test(fin, (0,), _("Bilan de santé"))
         self.journaliser(_f("Bilan de santé du lecteur {0}.", lecteur), "titre")
         self.carte.test["piste"] = 10.0
