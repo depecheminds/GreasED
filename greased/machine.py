@@ -67,7 +67,7 @@ def deviner(nom, taille=0, entete=b""):
         return PAR_EXTENSION[ext]
     tete = entete or b""
     if tete.startswith(b"EXTENDED CPC DSK") or tete.startswith(b"MV - CPC"):
-        return "Amstrad CPC / Spectrum +3", False
+        return "Amstrad CPC / +3", False
     if tete.startswith(b"MFM_DISK") or tete.startswith(b"ORICDISK"):
         return "Oric", True
     if len(tete) >= 16 and tete[13:16] == b"DSK" and ext == ".dsk":
