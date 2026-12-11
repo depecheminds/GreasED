@@ -147,6 +147,16 @@ class FenetreBilanDirect(tk.Toplevel):
                                     state="disabled")
         self.b_rapport.pack(side="right")
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right", padx=(0, 8))
+        self._placer(parent)
+
+    def _placer(self, parent):
+        """Centrée sur GreasED, dans le haut : le journal et la carte du bas restent visibles
+        (elle s'ouvrait au coin supérieur gauche de l'écran — constaté le 11/12/2026)."""
+        fen = parent.winfo_toplevel()
+        self.update_idletasks()
+        x = fen.winfo_rootx() + max((fen.winfo_width() - self.winfo_reqwidth()) // 2, 0)
+        y = fen.winfo_rooty() + max((fen.winfo_height() - self.winfo_reqheight()) // 5, 0)
+        self.geometry(f"+{x}+{y}")
 
     # -- déroulé -------------------------------------------------------------------------------
     def _changer_format(self):
