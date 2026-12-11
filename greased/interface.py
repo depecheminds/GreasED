@@ -4006,7 +4006,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
 
     def _bilan_tetes(self, sortie):
         b = self._bilan
-        simple = self.config.get("faces_lecteur", {}).get(b["lecteur"]) == 1
+        simple = self._simple_face(b["lecteur"])
         self._bilan_ajouter(bilan_lecteur.point_tetes(sortie, simple))
         if self._vue_bilan():
             regs, histos = getattr(self, "_dernier_signal", ({}, {}))
@@ -4020,12 +4020,22 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
 
     def _simple_face(self, code):
         """Lecteur déclaré simple face (une seule tête) par l'utilisateur, pendant un bilan."""
-        return self.config.get("faces_lecteur", {}).get(code) == 1
+        v = self.config.get("faces_lecteur", {}).get(code)
+        if v == 1:
+            return True                     # noté sans vitesse
+        oui, _sep, classe_memo = str(v or "").partition("@")
+        if oui != "1":
+            return False
+        # Un autre lecteur a pu prendre cette adresse (Teac 360 tr/min à la place du Tandon simple face,
+        # 11/12/2026) : la réponse ne vaut que pour la vitesse à laquelle elle a été donnée.
+        classe = self._classe_vitesse(code)
+        return not (classe and classe_memo and classe != classe_memo)
 
     def _bilan_simple_face(self, sortie, histos, regs):
         """L'utilisateur indique que le lecteur n'a qu'une tête : retenu, et l'étape 4 est rejugée."""
         b = self._bilan
-        self.config.setdefault("faces_lecteur", {})[b["lecteur"]] = 1
+        classe = self._classe_vitesse(b["lecteur"])
+        self.config.setdefault("faces_lecteur", {})[b["lecteur"]] = "1" + ("@" + classe if classe else "")
         execution.enregistrer_config(self.config)
         p = bilan_lecteur.point_tetes(sortie, True)
         b["points"] = [p if q.get("cle") == "tetes" else q for q in b["points"]]
