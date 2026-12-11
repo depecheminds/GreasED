@@ -1181,6 +1181,20 @@ class TestRegulariteSignal(unittest.TestCase):
         self.assertIn("Aucune tête", texte)
 
 
+class TestVitesseImpossible(unittest.TestCase):
+    def test_4297_tr_min(self):
+        """11/12/2026 : Tandon + Sony 3½ sur le même câble, « HD · 4297 tr/min » affiché comme si de rien n'était."""
+        from greased import bilan_lecteur
+        self.assertFalse(analyse.vitesse_plausible(4297.0))
+        self.assertTrue(analyse.vitesse_plausible(297.6))
+        self.assertTrue(analyse.vitesse_plausible(360.2))
+        niveau, texte = analyse.verdict_vitesse(4696.0)
+        self.assertEqual(niveau, "erreur")
+        self.assertIn("parasité", texte)
+        sortie = "\n".join(f"Rate: {v} rpm ; Period: {60000 / v:.3f} ms" for v in (4296.0, 4297.0, 4298.0))
+        self.assertEqual(bilan_lecteur.point_vitesse(sortie)["niveau"], "erreur")
+
+
 class TestAccesCollection(unittest.TestCase):
     def test_nas_qui_ne_repond_pas_ne_fige_pas(self):
         """11/12/2026 : NAS injoignable, os.path.exists bloquait l'interface (appli impossible à fermer)."""

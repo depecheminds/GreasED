@@ -32,6 +32,8 @@ def point_vitesse(sortie):
                      _("Vérifiez qu'une disquette est bien insérée et, sur un 5¼\", que le levier est fermé. Si "
                        "le disque ne tourne pas, vérifiez l'alimentation 12 V et la courroie."))
     mediane = analyse.vitesse_mediane(sortie)
+    if not analyse.vitesse_plausible(mediane):
+        return point("vitesse", titre, ERREUR, analyse.texte_index_parasite(mediane))
     lent, rapide, ecart = analyse.stabilite_vitesse(sortie)
     attendue = 360 if mediane >= 330 else 300
     derive = abs(mediane - attendue) / attendue * 100

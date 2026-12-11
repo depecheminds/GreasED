@@ -3917,4 +3917,10 @@ EN = {
         '⚠ {0} reads only noise: no recognisable recording.',
     "C'est normal si le lecteur est simple face (Tandon TM100-1, lecteurs Apple II ou Commodore 1541…) ou si la disquette n'est écrite que d'un côté (Apple II, Commodore 64, Atari 8 bits…). Sinon, la tête est encrassée ou abîmée : nettoyez-la et refaites le test avec une disquette PC double face bien remplie.":
         'This is normal if the drive is single-sided (Tandon TM100-1, Apple II or Commodore 1541 drives…) or if the disk is written on one side only (Apple II, Commodore 64, Atari 8-bit…). Otherwise the head is dirty or damaged: clean it and repeat the test with a well-filled double-sided PC disk.',
+    "{0} tours/min mesurés : impossible pour un lecteur de disquettes (300 ou 360 attendus). Le signal d'index est parasité, ce n'est pas la vraie rotation. Causes habituelles avec deux lecteurs sur le même câble : les deux lecteurs sélectionnés en même temps (cavaliers DS0 à DS3, câble avec ou sans croisement), ou un lecteur qui répond aux deux adresses. Sinon : capteur d'index défaillant ou faux contact. Essayez chaque lecteur seul sur le câble.":
+        '{0} rpm measured: impossible for a floppy drive (300 or 360 expected). The index signal is disturbed; this is not the real rotation. Usual causes with two drives on the same cable: both drives selected at once (DS0 to DS3 jumpers, cable with or without twist), or one drive answering both addresses. Otherwise: faulty index sensor or bad contact. Try each drive alone on the cable.',
+    "⚠ signal d'index anormal ({0} tr/min mesurés)":
+        '⚠ abnormal index signal ({0} rpm measured)',
+    'Lecteur {0} : ':
+        'Drive {0}: ',
 }

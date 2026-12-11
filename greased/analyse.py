@@ -709,8 +709,28 @@ def vitesse_mediane(sortie):
     return sum(valeurs) / len(valeurs) if valeurs else None
 
 
+VITESSE_MIN, VITESSE_MAX = 150, 450
+
+
+def vitesse_plausible(rpm):
+    """Un lecteur de disquettes tourne à 300 ou 360 tours/min. Hors de 150–450, la « vitesse » vient d'un signal
+    d'index parasité, pas de la rotation (4297 et 4696 tr/min affichés tels quels le 11/12/2026, après
+    l'ajout d'un second lecteur sur le câble)."""
+    return rpm is not None and VITESSE_MIN <= rpm <= VITESSE_MAX
+
+
+def texte_index_parasite(rpm):
+    return _f("{0} tours/min mesurés : impossible pour un lecteur de disquettes (300 ou 360 attendus). Le signal "
+              "d'index est parasité, ce n'est pas la vraie rotation. Causes habituelles avec deux lecteurs sur le "
+              "même câble : les deux lecteurs sélectionnés en même temps (cavaliers DS0 à DS3, câble avec ou sans "
+              "croisement), ou un lecteur qui répond aux deux adresses. Sinon : capteur d'index défaillant ou "
+              "faux contact. Essayez chaque lecteur seul sur le câble.", langue.nombre(rpm, 0))
+
+
 def verdict_vitesse(rpm):
     """(niveau, texte) : comparaison avec les vitesses nominales 300 et 360 tours/min."""
+    if not vitesse_plausible(rpm):
+        return "erreur", texte_index_parasite(rpm)
     def fr(x, fmt):
         t = format(x, fmt)
         return t if langue.LANGUE == "en" else t.replace(".", ",")
