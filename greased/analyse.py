@@ -732,6 +732,30 @@ def texte_index_parasite(rpm):
               "faux contact. Essayez chaque lecteur seul sur le câble.", langue.nombre(rpm, 0))
 
 
+def index_double_probable(sortie):
+    """Vitesse plausible mais fausse : loin de 300 et de 360, et qui glisse dans un seul sens d'une mesure à
+    l'autre. C'est ce que donnent deux lecteurs qui envoient leur index en même temps (deux disques au même
+    régime, décalés : le décalage dérive lentement) — 409 → 418 et 394 → 399 tr/min le 11/12/2026."""
+    vites = [float(x) for x in re.findall(r"^Rate: ([\d.]+) rpm", sortie, re.M)]
+    if len(vites) < 2:
+        return False
+    med = sorted(vites)[len(vites) // 2]
+    attendue = 360 if med >= 330 else 300
+    if abs(med - attendue) / attendue < 0.05:
+        return False
+    ecarts = [b - a for a, b in zip(vites, vites[1:])]
+    monotone = all(e > 0 for e in ecarts) or all(e < 0 for e in ecarts)
+    return monotone and (max(vites) - min(vites)) / med > 0.008
+
+
+def texte_index_double(rpm):
+    return _f("{0} tours/min, loin des 300 ou 360 attendus, et la mesure glisse régulièrement d'un tour à "
+              "l'autre : c'est la signature de deux lecteurs qui envoient leur signal d'index en même temps "
+              "(deux disques qui tournent, décalés). Le plus souvent, un lecteur reste actif sans être "
+              "sélectionné : cavaliers DS0 à DS3 ou MX, ou câble. Essayez chaque lecteur seul sur le câble. "
+              "Plus rarement : une courroie qui patine.", langue.nombre(rpm, 0))
+
+
 def verdict_vitesse(rpm):
     """(niveau, texte) : comparaison avec les vitesses nominales 300 et 360 tours/min."""
     if not vitesse_plausible(rpm):

@@ -4055,4 +4055,8 @@ EN = {
         'Click a step to see its details again.',
     "Vitesse impossible ({0} tr/min) : le signal d'index est parasité.":
         'Impossible speed ({0} rpm): the index signal is disturbed.',
+    "{0} tours/min, loin des 300 ou 360 attendus, et la mesure glisse régulièrement d'un tour à l'autre : c'est la signature de deux lecteurs qui envoient leur signal d'index en même temps (deux disques qui tournent, décalés). Le plus souvent, un lecteur reste actif sans être sélectionné : cavaliers DS0 à DS3 ou MX, ou câble. Essayez chaque lecteur seul sur le câble. Plus rarement : une courroie qui patine.":
+        '{0} rpm, far from the expected 300 or 360, and the measurement drifts steadily from one turn to the next: the signature of two drives sending their index signal at the same time (two spinning disks, offset). Most often one drive stays active without being selected: DS0 to DS3 or MX jumpers, or the cable. Try each drive alone on the cable. More rarely: a slipping belt.',
+    '{0} tr/min, et la mesure glisse : deux lecteurs envoient sans doute leur index en même temps.':
+        '{0} rpm, and the measurement drifts: two drives are probably sending their index at the same time.',
 }

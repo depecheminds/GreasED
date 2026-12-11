@@ -1213,6 +1213,20 @@ class TestVitesseImpossible(unittest.TestCase):
         self.assertEqual(bilan_lecteur.point_vitesse(sortie)["niveau"], "erreur")
 
 
+class TestDeuxIndex(unittest.TestCase):
+    def test_vitesse_qui_glisse(self):
+        """Tandon + Sony, 2e essai du 11/12/2026 : 409 → 418 et 394 → 399, plausibles mais fausses."""
+        def sortie(*v):
+            return "\n".join(f"Rate: {x} rpm ; Period: {60000 / x:.3f} ms" for x in v)
+        self.assertTrue(analyse.index_double_probable(sortie(398.993, 394.502)))
+        self.assertTrue(analyse.index_double_probable(sortie(469.661, 463.701, 457.947)))
+        self.assertFalse(analyse.index_double_probable(sortie(297.6, 297.7, 297.5)))      # lecteur sain
+        self.assertFalse(analyse.index_double_probable(sortie(359.6, 359.7)))
+        self.assertFalse(analyse.index_double_probable(sortie(285.0, 291.0, 284.0)))      # irrégulier, pas glissant
+        from greased import bilan_lecteur
+        self.assertEqual(bilan_lecteur.point_vitesse(sortie(398.993, 394.502))["niveau"], "erreur")
+
+
 class TestAccesCollection(unittest.TestCase):
     def test_nas_qui_ne_repond_pas_ne_fige_pas(self):
         """11/12/2026 : NAS injoignable, os.path.exists bloquait l'interface (appli impossible à fermer)."""
