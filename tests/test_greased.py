@@ -1165,6 +1165,21 @@ class TestRegulariteSignal(unittest.TestCase):
         deux = surface + "\n" + analyse.ligne_regularites({0: 0.97, 1: 0.95})
         self.assertEqual(analyse.verdict_surface(deux)[0], "ok")
 
+    def test_bilan_reel_du_11_12(self):
+        """Lecteur B, 11/12/2026 : 56 % en bas, 39 % en haut. Le bilan disait « les deux têtes fonctionnent »."""
+        surface = "\n".join(f"T{c}.{h}: Raw Flux ({n} flux in 600.00ms)"
+                            for c in (0, 40, 79) for h, n in ((0, 111000), (1, 123000)))
+        niveau, texte = analyse.verdict_surface(surface + "\n" + analyse.ligne_regularites({0: 0.56, 1: 0.39}))
+        self.assertEqual(niveau, "erreur")
+        self.assertIn("La tête du haut ne lit que du bruit", texte)
+        self.assertIn("La tête du bas lit un signal peu net (56 %)", texte)
+        self.assertNotIn("Les deux têtes", texte)
+        niveau, texte = analyse.verdict_surface(surface + "\n" + analyse.ligne_regularites({0: 0.56, 1: 0.97}))
+        self.assertEqual(niveau, "alerte")
+        niveau, texte = analyse.verdict_surface(surface + "\n" + analyse.ligne_regularites({0: 0.30, 1: 0.39}))
+        self.assertEqual(niveau, "erreur")
+        self.assertIn("Aucune tête", texte)
+
 
 class TestAccesCollection(unittest.TestCase):
     def test_lettre_deja_reliee(self):
