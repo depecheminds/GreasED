@@ -974,6 +974,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         zone = self.zone_details
         self.carte = CarteDisque(zone)
         self.carte.pack(side="right", fill="y", padx=(0, 6), pady=4)
+        zone.bind("<Configure>", self._largeur_carte)
         tk.Frame(zone, background=T.COQUE_SURVOL, width=1).pack(side="right", fill="y", pady=8)
         self.mini_journal = tk.Text(zone, height=5, wrap="word", state="disabled", font="TkFixedFont",
                                     background=CONSOLE, foreground=COULEURS["info"], relief="flat",
@@ -1071,6 +1072,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self.config["lecteurs"] = self.lecteurs
         execution.enregistrer_config(self.config)
         self._afficher_lecteurs()
+
+    def _largeur_carte(self, e):
+        """La carte prend toute la place que le journal n'utilise pas : le journal garde environ
+        90 caractères (ses lignes les plus longues), la grille des pistes s'élargit d'autant."""
+        if getattr(self, "_largeur_carte_id", None):
+            self.racine.after_cancel(self._largeur_carte_id)
+        voulue = max(CarteDisque.LARGEUR, min(e.width - 680, 1100))
+        self._largeur_carte_id = self.racine.after(150, lambda: self.carte.redimensionner(voulue))
 
     def _dossier_de_sortie(self, chemin):
         """Le dossier où l'image sera créée existe-t-il ? Sinon, proposer de le créer (au lieu d'un simple
