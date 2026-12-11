@@ -2857,8 +2857,8 @@ EN = {
         'Start',
     'Première lecture terminée.\n\nRetirez la disquette et insérez la disquette témoin, celle qui se lit bien.':
         'First read finished.\n\nRemove the disk and insert the reference disk, the one that reads well.',
-    "\n\nC'est une piste, pas un diagnostic certain : le test compare la force du signal, sans décoder les secteurs.":
-        '\n\nThis is a lead, not a certain diagnosis: the test compares signal strength without decoding sectors.',
+    "\n\nC'est une piste, pas un diagnostic certain : le test compare la quantité de transitions magnétiques lues, sans décoder les secteurs.":
+        '\n\nThis is a lead, not a certain diagnosis: the test compares the number of magnetic transitions read, without decoding sectors.',
     'Verdict : plutôt la disquette':
         'Verdict: probably the disk',
     'Verdict : plutôt le lecteur':
