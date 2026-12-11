@@ -3981,4 +3981,8 @@ EN = {
         'Cannot create the folder “{0}”: {1}',
     'Dossier créé : {0}':
         'Folder created: {0}',
+    'Bilan de santé en direct':
+        'Live health check',
+    "Le bilan s'affiche étape par étape sur le dessin de votre disquette (5¼, 3½ ou 3 pouces, retournable ou non), avec la raison de chaque test et la régularité du signal lu par chaque tête.":
+        'The check is shown step by step on a drawing of your disk (5¼, 3½ or 3 inch, flippy or not), with the reason for each test and the regularity of the signal read by each head.',
 }

@@ -9,6 +9,12 @@ from .langue import _
 
 def liste(version):
     """Nouveautés d'une version : liste de (symbole, titre, explication) ; vide si rien à signaler."""
+    if mises_a_jour.numeros(version) == (0, 24):
+        return [
+            ("•", _("Bilan de santé en direct"),
+             _("Le bilan s'affiche étape par étape sur le dessin de votre disquette (5¼, 3½ ou 3 pouces, "
+               "retournable ou non), avec la raison de chaque test et la régularité du signal lu par chaque tête.")),
+        ]
     if mises_a_jour.numeros(version) == (0, 23):
         return [
             ("•", _("Ma collection"),
