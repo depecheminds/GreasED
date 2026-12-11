@@ -80,6 +80,125 @@ def format_probable(lecteur_info, pistes_memo=None, choix=None):
     return "35"
 
 
+class FenetreDepartBilan(tk.Toplevel):
+    """Avant le bilan : QUEL lecteur tester (cartes cliquables, en gros) et quel type de disquette il prend
+    (trois disquettes dessinées). Le type suit le lecteur choisi. Remplace la question où le lecteur
+    n'apparaissait qu'au milieu d'une phrase (remarque du 11/12/2026).
+    lecteurs : [(code, description, densité ou None, taille connue ou None)] ; formats : {code: format
+    mémorisé} ; devine : fonction code -> format supposé. Résultat : self.resultat = (code, format) ou None."""
+
+    PAPIER, CADRE, CHOISI, CHOISI_FOND = "#fbf8f3", "#e4ddd2", "#ff7a1a", "#fff1e6"
+    TAILLES = {"5": "5¼", "35": "3½", "3": "3"}
+
+    def __init__(self, parent, lecteurs, courant, formats, devine):
+        from .schemas import BadgeDisquette
+        self.Badge = BadgeDisquette
+        super().__init__(parent, background=FOND)
+        self.title(_("Bilan de santé du lecteur"))
+        self.transient(parent)
+        self.resizable(False, False)
+        self.resultat = None
+        self.formats, self.devine = formats, devine
+        cadre = tk.Frame(self, background=FOND)
+        cadre.pack(fill="both", padx=22, pady=18)
+        tk.Label(cadre, text=_("Quel lecteur voulez-vous tester ?"), background=FOND, anchor="w",
+                 font=("TkDefaultFont", 14, "bold")).pack(fill="x")
+        codes = [l[0] for l in lecteurs]
+        self.choisi = courant if courant in codes else codes[0]
+        rang = tk.Frame(cadre, background=FOND)
+        rang.pack(fill="x", pady=(10, 16))
+        self.cartes = {}
+        for code, desc, densite, taille in lecteurs:
+            carte = tk.Frame(rang, background=self.PAPIER, highlightthickness=2, cursor="hand2",
+                             highlightbackground=self.CADRE)
+            carte.pack(side="left", padx=(0, 12))
+            badge = BadgeDisquette(carte, taille, densite or "?", fond=self.PAPIER, cote=52)
+            badge.pack(side="left", padx=(12, 10), pady=12)
+            col = tk.Frame(carte, background=self.PAPIER)
+            col.pack(side="left", padx=(0, 16))
+            t = tk.Label(col, text=_f("Lecteur {0}", code), background=self.PAPIER, anchor="w",
+                         font=("TkDefaultFont", 13, "bold"))
+            t.pack(fill="x")
+            d = tk.Label(col, text=desc, background=self.PAPIER, foreground="#6b6458", anchor="w")
+            d.pack(fill="x")
+            self.cartes[code] = (carte, [carte, badge, col, t, d])
+            for w in self.cartes[code][1]:
+                w.bind("<Button-1>", lambda e, c=code: self._choisir_lecteur(c))
+        tk.Label(cadre, text=_("Type de disquette de ce lecteur"), background=FOND, anchor="w",
+                 font=("TkDefaultFont", 11, "bold")).pack(fill="x")
+        rang2 = tk.Frame(cadre, background=FOND)
+        rang2.pack(fill="x", pady=(8, 4))
+        self.types = {}
+        for f in FORMATS:
+            carte = tk.Frame(rang2, background=self.PAPIER, highlightthickness=2, cursor="hand2",
+                             highlightbackground=self.CADRE)
+            carte.pack(side="left", padx=(0, 10))
+            badge = BadgeDisquette(carte, self.TAILLES[f], "DD", fond=self.PAPIER, cote=44)
+            badge.pack(padx=18, pady=(10, 2))
+            lib = tk.Label(carte, text=NOMS[f], background=self.PAPIER, font=("TkDefaultFont", 10, "bold"))
+            lib.pack(pady=(0, 8))
+            self.types[f] = (carte, [carte, badge, lib])
+            for w in self.types[f][1]:
+                w.bind("<Button-1>", lambda e, f=f: self._choisir_type(f, par_clic=True))
+        self.l_aide_format = tk.Label(cadre, background=FOND, anchor="w", justify="left", foreground="#8a6d3b",
+                                      wraplength=560, font=("TkDefaultFont", 8))
+        self.l_aide_format.pack(fill="x", pady=(4, 0))
+        tk.Label(cadre, background=FOND, anchor="w", justify="left", wraplength=560, foreground="#3d3a35", text=_(
+            "Cinq étapes, environ une minute, sans rien écrire sur la disquette : le lecteur répond-il, vitesse "
+            "de rotation, déplacement de la tête, têtes de lecture, protection de la disquette.\n\nInsérez une "
+            "disquette qui contient des données, de préférence double face (n'importe laquelle : rien n'est "
+            "écrit).")).pack(fill="x", pady=(14, 0))
+        bas = tk.Frame(cadre, background=FOND)
+        bas.pack(fill="x", pady=(16, 0))
+        self.b_go = ttk.Button(bas, text="", style="Primaire.TButton", command=self._ok)
+        self.b_go.pack(side="right")
+        ttk.Button(bas, text=_("Annuler"), command=self.destroy).pack(side="right", padx=(0, 8))
+        self.bind("<Escape>", lambda e: self.destroy())
+        self.bind("<Return>", lambda e: self._ok())
+        self._choisir_lecteur(self.choisi)
+        self.update_idletasks()
+        fen = parent.winfo_toplevel()
+        x = fen.winfo_rootx() + max((fen.winfo_width() - self.winfo_reqwidth()) // 2, 0)
+        y = fen.winfo_rooty() + max((fen.winfo_height() - self.winfo_reqheight()) // 4, 0)
+        self.geometry(f"+{x}+{y}")
+        self.grab_set()
+
+    def _surligner(self, cartes, choisi):
+        for cle, (carte, widgets) in cartes.items():
+            fond = self.CHOISI_FOND if cle == choisi else self.PAPIER
+            carte.configure(highlightbackground=self.CHOISI if cle == choisi else self.CADRE)
+            for w in widgets:
+                try:
+                    w.configure(background=fond)
+                except tk.TclError:
+                    pass
+
+    def _choisir_lecteur(self, code):
+        self.choisi = code
+        self._surligner(self.cartes, code)
+        self.b_go.configure(text=_f("Tester le lecteur {0}  →", code))
+        memo = (self.formats.get(code) or "").rstrip("r")
+        if memo in FORMATS:
+            self._choisir_type(memo)
+            self.l_aide_format.configure(text=_("Votre choix, retenu pour ce lecteur."))
+        else:
+            self._choisir_type(self.devine(code))
+            self.l_aide_format.configure(text=_(
+                "Supposé d'après les mesures : vérifiez. Un lecteur 5¼\" double densité tourne à la même vitesse "
+                "qu'un 3½\". Regardez la fente du lecteur : 5¼\" environ 14 cm (levier ou porte), 3½\" environ "
+                "9 cm (bouton), 3\" environ 8 cm (Amstrad CPC / PCW, Spectrum +3)."))
+
+    def _choisir_type(self, f, par_clic=False):
+        self.format = f
+        self._surligner(self.types, f)
+        if par_clic:
+            self.l_aide_format.configure(text=_("Votre choix, retenu pour ce lecteur."))
+
+    def _ok(self):
+        self.resultat = (self.choisi, self.format)
+        self.destroy()
+
+
 class FenetreBilanDirect(tk.Toplevel):
     def __init__(self, parent, lecteur, format_initial="5", rapport=None, memoriser=None, retournable=False,
                  deja_choisi=False):

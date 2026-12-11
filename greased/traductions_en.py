@@ -3023,8 +3023,6 @@ EN = {
         '✚  Drive health check',
     'Avec une disquette, sans rien écrire, environ une minute. Vérifie tout à la suite : le lecteur répond, la vitesse et sa régularité, le déplacement de la tête, les deux têtes de lecture et la protection. Résultat en vert, orange ou rouge, avec quoi faire en clair.':
         'With a disk, without writing anything, about one minute. Checks everything in a row: the drive responds, the speed and its steadiness, the head movement, both read heads and the write protection. Result in green, orange or red, with plain advice on what to do.',
-    "GreasED va vérifier le lecteur {0} en cinq étapes, sans rien écrire sur la disquette (environ une minute) :\n\n  1. le lecteur répond-il ?\n  2. la vitesse de rotation et sa régularité ;\n  3. le déplacement de la tête, du bord au centre ;\n  4. les deux têtes de lecture ;\n  5. la protection de la disquette.\n\nInsérez une disquette qui contient des données, de préférence double face (n'importe laquelle : rien n'est écrit). Le résultat s'affiche en vert, orange ou rouge.":
-        "GreasED will check drive {0} in five steps, without writing anything to the disk (about one minute):\n\n  1. does the drive respond?\n  2. the rotation speed and its steadiness;\n  3. the head movement, from the edge to the centre;\n  4. both read heads;\n  5. the disk's write protection.\n\nInsert a disk that holds data, ideally double-sided (any disk: nothing is written). The result is shown in green, orange or red.",
     'Bilan de santé interrompu.':
         'Health check interrupted.',
     'Bilan de santé : ':
@@ -3993,10 +3991,6 @@ EN = {
         'The collection folder “{0}” does not respond: NAS off or asleep, or no network.\n\nOpen it in Windows Explorer to wake it up, then try again. No need to update the index: it is still valid.',
     "{0}\n\nLe fichier n'est plus à cet endroit (déplacé ou renommé). Mettez l'index à jour.":
         '{0}\n\nThe file is no longer at this location (moved or renamed). Update the index.',
-    'Type de disquette pour ce lecteur : {0} (votre choix, modifiable dans la fenêtre du bilan).':
-        'Disk type for this drive: {0} (your choice, can be changed in the health check window).',
-    'Quel type de disquette ce lecteur accepte-t-il ? GreasED ne peut pas le mesurer : un lecteur 5¼" double densité tourne à la même vitesse qu\'un 3½". Regardez la fente du lecteur (5¼" : environ 14 cm, avec un levier ou une porte ; 3½" : environ 9 cm, avec un bouton ; 3" : environ 8 cm, Amstrad CPC / PCW ou Spectrum +3). Supposition d\'après les mesures : {0}. Votre réponse est retenue pour le lecteur {1}.':
-        'Which disk type does this drive take? GreasED cannot measure it: a double-density 5¼" drive spins at the same speed as a 3½" one. Look at the drive slot (5¼": about 14 cm, with a lever or a door; 3½": about 9 cm, with a button; 3": about 8 cm, Amstrad CPC / PCW or Spectrum +3). Guess from the measurements: {0}. Your answer is remembered for drive {1}.',
     'Position de la tête':
         'Head position',
     '← bord':
@@ -4025,4 +4019,18 @@ EN = {
         'Drive {0}: disk type',
     'Laisser GreasED deviner':
         'Let GreasED guess',
+    'pas encore détecté':
+        'not detected yet',
+    'Votre choix, retenu pour ce lecteur.':
+        'Your choice, remembered for this drive.',
+    'Supposé d\'après les mesures : vérifiez. Un lecteur 5¼" double densité tourne à la même vitesse qu\'un 3½". Regardez la fente du lecteur : 5¼" environ 14 cm (levier ou porte), 3½" environ 9 cm (bouton), 3" environ 8 cm (Amstrad CPC / PCW, Spectrum +3).':
+        'Guessed from the measurements: please check. A double-density 5¼" drive spins at the same speed as a 3½" one. Look at the drive slot: 5¼" about 14 cm (lever or door), 3½" about 9 cm (button), 3" about 8 cm (Amstrad CPC / PCW, Spectrum +3).',
+    'Quel lecteur voulez-vous tester ?':
+        'Which drive do you want to test?',
+    'Type de disquette de ce lecteur':
+        'Disk type for this drive',
+    "Cinq étapes, environ une minute, sans rien écrire sur la disquette : le lecteur répond-il, vitesse de rotation, déplacement de la tête, têtes de lecture, protection de la disquette.\n\nInsérez une disquette qui contient des données, de préférence double face (n'importe laquelle : rien n'est écrit).":
+        'Five steps, about one minute, nothing written to the disk: does the drive respond, rotation speed, head movement, read heads, disk write protection.\n\nInsert a disk that contains data, preferably double-sided (any disk: nothing is written).',
+    'Tester le lecteur {0}  →':
+        'Test drive {0}  →',
 }

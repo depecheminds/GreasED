@@ -3910,46 +3910,48 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
     # -- Bilan complet du lecteur ------------------------------------------------------------
     def bilan_lecteur(self):
         """Toutes les vérifications sans écriture, à la suite, puis un compte rendu en couleurs."""
-        if not self._gw_pret() or not self._verifier_adresse(self.t_drive):
+        if not self._gw_pret():
             return
-        self._caler_pistes_outils(self.t_drive.get())
-        lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
         from . import bilan_visuel
-        choix = str(self.config.get("format_lecteur", {}).get(lecteur) or "")
-        presentation = _f("GreasED va vérifier le lecteur {0} en cinq étapes, sans rien écrire sur la disquette "
-                           "(environ une minute) :\n\n"
-                           "  1. le lecteur répond-il ?\n"
-                           "  2. la vitesse de rotation et sa régularité ;\n"
-                           "  3. le déplacement de la tête, du bord au centre ;\n"
-                           "  4. les deux têtes de lecture ;\n"
-                           "  5. la protection de la disquette.\n\n"
-                           "Insérez une disquette qui contient des données, de préférence double face (n'importe "
-                           "laquelle : rien n'est écrit). Le résultat s'affiche en vert, orange ou rouge.",
-                           lecteur)
-        if choix:
-            if not question(self.racine, _("Bilan de santé du lecteur"), presentation + "\n\n" + _f(
-                    "Type de disquette pour ce lecteur : {0} (votre choix, modifiable dans la fenêtre du bilan).",
-                    bilan_visuel.NOMS[choix.rstrip("r")]), oui=_("Commencer")):
-                return
-        else:
-            # Le type ne se devine pas : un 5¼" double densité 80 pistes tourne et répond comme un 3½"
-            # (lecteur B, 11/12/2026). On le demande une fois, au démarrage, puis il est retenu.
-            memo = str(self.config.get("pistes_lecteur", {}).get(lecteur) or "")
-            devine = bilan_visuel.format_probable(self.lecteurs.get(lecteur), memo)
-            rep = Dialogue(self.racine, _("Bilan de santé du lecteur"), presentation + "\n\n" + _f(
-                "Quel type de disquette ce lecteur accepte-t-il ? GreasED ne peut pas le mesurer : un lecteur "
-                "5¼\" double densité tourne à la même vitesse qu'un 3½\". Regardez la fente du lecteur "
-                "(5¼\" : environ 14 cm, avec un levier ou une porte ; 3½\" : environ 9 cm, avec un bouton ; 3\" : environ 8 cm, "
-                "Amstrad CPC / PCW ou Spectrum +3). "
-                "Supposition d'après les mesures : {0}. Votre réponse est retenue pour le lecteur {1}.",
-                bilan_visuel.NOMS[devine], lecteur), hauteur=20,
-                boutons=((_("Annuler"), None),) + tuple((bilan_visuel.NOMS[f], f) for f in bilan_visuel.FORMATS)
-            ).resultat
-            if rep not in bilan_visuel.FORMATS:
-                return
-            choix = rep
-            self.config.setdefault("format_lecteur", {})[lecteur] = choix
+        # Fenêtre de départ : le lecteur à tester se choisit ici, en gros (remarque du 11/12/2026), avec le
+        # type de disquette de ce lecteur (non mesurable : un 5¼" DD tourne comme un 3½").
+        presents = [c for c in self.ORDRE_LECTEURS if self.lecteurs.get(c, {}).get("etat") not in (None, "absent")]
+        courant = self.t_drive.get()
+        codes = presents or ["A", "B"]
+        if courant and courant not in codes:
+            codes.append(courant)
+        lignes = []
+        for c in codes:
+            l = self.lecteurs.get(c)
+            if l:
+                lignes.append((c, self._description_lecteur(l, c), l.get("densite"), self._taille_lecteur(c, l)))
+            else:
+                lignes.append((c, _("pas encore détecté"), None, None))
+
+        def devine(code):
+            taille = self._taille_lecteur(code, self.lecteurs.get(code, {}))
+            if taille:
+                return {"5¼": "5", "3½": "35", "3": "3"}[taille]
+            memo = str(self.config.get("pistes_lecteur", {}).get(code) or "")
+            return bilan_visuel.format_probable(self.lecteurs.get(code), memo)
+        depart = bilan_visuel.FenetreDepartBilan(self.racine, lignes, courant,
+                                                 dict(self.config.get("format_lecteur", {})), devine)
+        self.racine.wait_window(depart)
+        if not depart.resultat:
+            return
+        lecteur, fmt = depart.resultat
+        formats = self.config.setdefault("format_lecteur", {})
+        if formats.get(lecteur, "").rstrip("r") != fmt:
+            formats[lecteur] = fmt
             execution.enregistrer_config(self.config)
+        choix = formats[lecteur]
+        self.t_drive.set(lecteur)
+        if not self._verifier_adresse(self.t_drive):
+            return
+        lecteur = self.t_drive.get()
+        choix = str(formats.get(lecteur) or choix)
+        self._caler_pistes_outils(lecteur)
+        fin = int(self.d_cylmax.get())
         self._bilan = {"lecteur": lecteur, "fin": fin, "points": []}
         memo = str(self.config.get("pistes_lecteur", {}).get(lecteur) or "")
 
