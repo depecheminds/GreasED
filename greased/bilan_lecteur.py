@@ -58,9 +58,12 @@ def point_course(reussi):
                    "Nettoyez et graissez légèrement les rails de la tête."))
 
 
-def point_tetes(sortie):
+def point_tetes(sortie, simple_face=False):
     titre = _("Têtes de lecture")
-    niveau, texte = analyse.verdict_surface(sortie)
+    niveau, texte = analyse.verdict_surface(sortie, simple_face)
+    if simple_face and niveau == "ok":
+        return point("tetes", titre, OK, _("La tête de lecture fonctionne (lecteur simple face : une seule tête). "
+                                           "Elle capte bien le signal, du bord au centre."))
     premiere = texte.split("\n", 1)[0].lstrip("✔⚠✖ ").strip()
     if niveau == "ok":
         return point("tetes", titre, OK, premiere + " " + _("Elles captent bien le signal, du bord au centre."))

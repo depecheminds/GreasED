@@ -3781,7 +3781,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         dossier = tempfile.mkdtemp(prefix="greased-surface-")
         try:
             args = commandes.lire(self.prefixe, os.path.join(dossier, "surface.scp"), self.t_drive.get(), "",
-                                  revs="1", cylindres=f"0,{(fin + 1) // 2},{fin}", faces="0-1",
+                                  revs="1", cylindres=f"0,{(fin + 1) // 2},{fin}",
+                                  faces="0" if self._simple_face(self.t_drive.get()) else "0-1",
                                   device=self.var_device.get())
         except commandes.ErreurParametre as err:
             shutil.rmtree(dossier, ignore_errors=True)
@@ -3803,7 +3804,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return
 
         def suite(sortie):
-            niveau, texte = analyse.verdict_surface(sortie)
+            niveau, texte = analyse.verdict_surface(sortie, self._simple_face(self.t_drive.get()))
             self.journaliser(_("Test de surface : ") + texte.replace("\n", " "), niveau)
             Dialogue(self.racine, _("Test de surface — résultat"),
                      texte + "\n\n" + _("Ce test vérifie le matériel (les têtes de lecture), pas le contenu "
@@ -3997,11 +3998,38 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._lire_surface(_("Bilan 4/5 : têtes de lecture"), self._bilan_tetes)
 
     def _bilan_tetes(self, sortie):
-        self._bilan_ajouter(bilan_lecteur.point_tetes(sortie))
+        b = self._bilan
+        simple = self.config.get("faces_lecteur", {}).get(b["lecteur"]) == 1
+        self._bilan_ajouter(bilan_lecteur.point_tetes(sortie, simple))
         if self._vue_bilan():
             regs, histos = getattr(self, "_dernier_signal", ({}, {}))
+            if simple:
+                regs, histos = {h: v for h, v in regs.items() if h == 0}, {h: v for h, v in histos.items() if h == 0}
             self._bilan_vue.montrer_signal(histos, regs)
+            # tête du haut = bruit, tête du bas lisible : lecteur simple face ? (Tandon TM100-1, 11/12/2026)
+            if not simple and regs.get(1, 1) < analyse.SEUIL_BRUIT and regs.get(0, 0) >= analyse.SEUIL_BRUIT:
+                self._bilan_vue.proposer_simple_face(lambda: self._bilan_simple_face(sortie, histos, regs))
         self._bilan_protection()
+
+    def _simple_face(self, code):
+        """Lecteur déclaré simple face (une seule tête) par l'utilisateur, pendant un bilan."""
+        return self.config.get("faces_lecteur", {}).get(code) == 1
+
+    def _bilan_simple_face(self, sortie, histos, regs):
+        """L'utilisateur indique que le lecteur n'a qu'une tête : retenu, et l'étape 4 est rejugée."""
+        b = self._bilan
+        self.config.setdefault("faces_lecteur", {})[b["lecteur"]] = 1
+        execution.enregistrer_config(self.config)
+        p = bilan_lecteur.point_tetes(sortie, True)
+        b["points"] = [p if q.get("cle") == "tetes" else q for q in b["points"]]
+        self.journaliser(_f("Lecteur {0} : simple face (retenu). Têtes de lecture : {1}", b["lecteur"], p["resume"]),
+                         "info")
+        if self._vue_bilan():
+            self._bilan_vue.resultat(p)
+            self._bilan_vue.montrer_signal({h: v for h, v in histos.items() if h == 0},
+                                           {h: v for h, v in regs.items() if h == 0})
+        if b.get("fini"):
+            self._bilan_fin()
 
     def _bilan_protection(self):
         b = self._bilan
@@ -4031,6 +4059,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 self._bilan_vue.interrompu()
             return
         b = self._bilan
+        b["fini"] = True
         date = langue.date_lisible(datetime.date.today().isoformat())
         niveau, phrase = bilan_lecteur.synthese(b["points"])
         self.var_statut.set(_("Bilan de santé : ") + phrase)

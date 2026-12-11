@@ -159,6 +159,8 @@ class FenetreBilanDirect(tk.Toplevel):
                                     state="disabled")
         self.b_rapport.pack(side="right")
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right", padx=(0, 8))
+        self.b_simple = ttk.Button(bas, text=_("Mon lecteur est simple face"))
+        self.bas = bas
         self._pret = True
         self._placer(parent)
 
@@ -253,6 +255,15 @@ class FenetreBilanDirect(tk.Toplevel):
         phrase = phrase.replace(_(" ci-dessous"), "")        # ici, les points sont au-dessus
         self.l_synthese.configure(text=phrase, foreground=COULEURS.get(niveau, "#2c2c2a"))
         self.b_rapport.configure(state="normal" if self.rapport else "disabled")
+
+    def proposer_simple_face(self, rappel):
+        """Une tête ne lit que du bruit : si le lecteur n'a qu'une tête, un clic le dit à GreasED (retenu
+        pour ce lecteur) et le bilan est corrigé aussitôt."""
+        def clic():
+            self.b_simple.pack_forget()
+            rappel()
+        self.b_simple.configure(command=clic)
+        self.b_simple.pack(side="right", padx=(0, 8))
 
     def interrompu(self):
         self.dessin.tourner(None)

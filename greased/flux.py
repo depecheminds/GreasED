@@ -70,7 +70,10 @@ def regularite(liste):
 
 
 def regularite_par_face(chemin):
-    """{face: régularité moyenne des pistes lues} — vide si l'archive est illisible."""
+    """{face: meilleure régularité parmi les pistes lues} — vide si l'archive est illisible.
+    La meilleure et non la moyenne : une piste jamais écrite (piste 39 d'une disquette Apple II DOS 3.3, qui
+    s'arrête à 34) n'est que du bruit et faisait passer une bonne tête pour « douteuse » (56 %, 11/12/2026).
+    La question est « cette tête sait-elle lire un enregistrement ? »."""
     return analyser(chemin)[0]
 
 
@@ -101,4 +104,4 @@ def analyser(chemin):
             histos[h] = [a + b for a, b in zip(histos[h], cases)]
         else:
             histos[h] = cases
-    return {h: sum(v) / len(v) for h, v in regs.items() if v}, histos
+    return {h: max(v) for h, v in regs.items() if v}, histos

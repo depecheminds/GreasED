@@ -332,10 +332,13 @@ def regularites(sortie):
     return {int(h): float(v) for h, v in re.findall(r"(\d+)=([\d.]+)", m.group(1))}
 
 
-def verdict_surface(sortie):
+def verdict_surface(sortie, simple_face=False):
     """Résultat du test de surface pour un débutant : la conclusion d'abord, les chiffres ensuite.
+    simple_face : lecteur à une seule tête (Tandon TM100-1…) déclaré par l'utilisateur, la face 1 est ignorée.
     Renvoie (niveau, texte)."""
     faces = bilan_surface(sortie)
+    if simple_face:
+        faces = {h: v for h, v in faces.items() if h == 0}
     if not faces:
         return "erreur", _("Aucune piste n'a pu être lue : voir le journal.")
     nom = {0: _("la tête du bas"), 1: _("la tête du haut")}
@@ -348,6 +351,8 @@ def verdict_surface(sortie):
                           "si c'est la disquette ou le lecteur.")
     lignes = []
     regs = regularites(sortie)
+    if simple_face:
+        regs = {h: v for h, v in regs.items() if h == 0}
     # du bruit compte autant de transitions qu'un enregistrement : la régularité les départage
     # Une tête sous le seuil du bruit est signalée même si l'autre n'est pas parfaite : l'ancienne règle
     # exigeait plus de 60 % sur l'autre face, et un bilan réel (11/12/2026 : 56 % et 39 %) concluait
@@ -371,15 +376,18 @@ def verdict_surface(sortie):
                         "disquette abîmée. Refaites le test avec une autre disquette, bien remplie, après "
                         "avoir nettoyé les têtes."))
     elif bruit:
-        niveau = "erreur"
+        # Une tête lit, l'autre ne lit que du bruit : le plus souvent un lecteur simple face (Tandon TM100-1)
+        # ou une disquette écrite d'un seul côté (Apple II, Commodore 1541). Pas « un problème » d'office
+        # (bilan du Tandon, 11/12/2026) : une alerte qui explique.
+        niveau = "alerte"
         for h in bruit:
-            lignes.append(_f("✖ {0} ne lit que du bruit : aucun enregistrement reconnaissable.",
+            lignes.append(_f("⚠ {0} ne lit que du bruit : aucun enregistrement reconnaissable.",
                              nom[h].capitalize()))
         lignes_douteux()
-        lignes.append(_("Causes possibles : lecteur simple face (une seule tête utilisable), tête encrassée "
-                        "ou abîmée, ou cette face de la disquette n'a jamais été formatée. Refaites le test "
-                        "avec une disquette double face bien remplie ; si le résultat est le même, utilisez "
-                        "ce lecteur pour les disquettes simple face seulement."))
+        lignes.append(_("C'est normal si le lecteur est simple face (Tandon TM100-1, lecteurs Apple II ou "
+                        "Commodore 1541…) ou si la disquette n'est écrite que d'un côté (Apple II, Commodore 64, "
+                        "Atari 8 bits…). Sinon, la tête est encrassée ou abîmée : nettoyez-la et refaites le test "
+                        "avec une disquette PC double face bien remplie."))
     elif muettes:
         niveau = "erreur"
         for h in muettes:
