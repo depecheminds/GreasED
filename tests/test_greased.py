@@ -1202,6 +1202,8 @@ class TestVitesseImpossible(unittest.TestCase):
         """11/12/2026 : Tandon + Sony 3½ sur le même câble, « HD · 4297 tr/min » affiché comme si de rien n'était."""
         from greased import bilan_lecteur
         self.assertFalse(analyse.vitesse_plausible(4297.0))
+        self.assertFalse(analyse.vitesse_plausible(407.0))     # deuxième essai, même câble
+        self.assertFalse(analyse.vitesse_plausible(539.0))
         self.assertTrue(analyse.vitesse_plausible(297.6))
         self.assertTrue(analyse.vitesse_plausible(360.2))
         niveau, texte = analyse.verdict_vitesse(4696.0)
