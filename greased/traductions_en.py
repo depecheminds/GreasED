@@ -3913,8 +3913,8 @@ EN = {
         'The head goes to the last track, towards the centre, then back to the edge.',
     'Un à-coup ou un retour raté : rails secs ou encrassés, moteur pas à pas fatigué.':
         'A jolt or a failed return: dry or dirty rails, tired stepper motor.',
-    'Chaque tête lit le bord, le milieu et le centre. GreasED dessine la forme du signal : des pics nets pour un enregistrement, une bosse plate pour du bruit.':
-        'Each head reads the edge, the middle and the centre. GreasED draws the shape of the signal: sharp peaks for a recording, a flat hump for noise.',
+    'Chaque tête lit le bord, le milieu et le centre. GreasED dessine la régularité du signal : des pics nets pour un enregistrement, une bosse plate pour du bruit.':
+        'Each head reads the edge, the middle and the centre. GreasED draws the regularity of the signal: sharp peaks for a recording, a flat hump for noise.',
     "Une tête sale, usée ou absente (lecteur simple face) ne lit que du bruit — même si elle compte autant de transitions qu'une bonne tête.":
         'A dirty, worn or missing head (single-sided drive) reads only noise — even if it counts as many transitions as a good head.',
     "Si le lecteur se trompe, il refuse d'écrire sur une disquette libre… ou, pire, écrit sur une disquette protégée.":
@@ -3935,8 +3935,8 @@ EN = {
         'Why this test? ',
     'Type de disquette :':
         'Disk type:',
-    'Forme du signal lu (durée entre deux transitions magnétiques)':
-        'Shape of the signal read (time between two magnetic transitions)',
+    'Régularité du signal lu (durée entre deux transitions magnétiques)':
+        'Regularity of the signal read (time between two magnetic transitions)',
     "Le moyeu entraîne le disque. Un petit trou du disque passe une fois par tour derrière le petit trou de la pochette, à côté du moyeu : chaque passage donne un « top » d'index, d'où GreasED déduit la vitesse.":
         "The hub drives the disk. A small hole in the disk passes behind the jacket's small hole, next to the hub, once per turn: each pass gives an index “pulse”, from which GreasED works out the speed.",
     "Encoche sur le bord, près de l'étiquette. Encoche libre : écriture autorisée. Encoche couverte par un adhésif : protégée. Un capteur du lecteur la surveille. Disquette retournable : une encoche par face, seule celle du côté du capteur compte.":

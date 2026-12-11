@@ -50,7 +50,7 @@ def explications(f):
                       "aucun top : pas de disquette, levier ouvert ou capteur d'index en panne.")),
         "course": (_("La tête va jusqu'à la dernière piste, vers le centre, puis revient au bord."),
                    _("Un à-coup ou un retour raté : rails secs ou encrassés, moteur pas à pas fatigué.")),
-        "tetes": (_("Chaque tête lit le bord, le milieu et le centre. GreasED dessine la forme du signal : des pics "
+        "tetes": (_("Chaque tête lit le bord, le milieu et le centre. GreasED dessine la régularité du signal : des pics "
                     "nets pour un enregistrement, une bosse plate pour du bruit."),
                   _("Une tête sale, usée ou absente (lecteur simple face) ne lit que du bruit — même si elle "
                     "compte autant de transitions qu'une bonne tête.")),
@@ -214,7 +214,7 @@ class FenetreBilanDirect(tk.Toplevel):
             w.destroy()
         if not histos:
             return
-        tk.Label(self.zone_signal, text=_("Forme du signal lu (durée entre deux transitions magnétiques)"),
+        tk.Label(self.zone_signal, text=_("Régularité du signal lu (durée entre deux transitions magnétiques)"),
                  background=FOND, anchor="w", foreground="#6b6458").pack(fill="x")
         self.signal = SignalFaces(self.zone_signal, fond=FOND, largeur=440, hauteur=75 * max(1, len(histos)))
         self.signal.pack(anchor="w")

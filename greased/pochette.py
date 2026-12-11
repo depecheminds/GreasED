@@ -289,7 +289,7 @@ class Pochette(tk.Canvas):
 
 
 class SignalFaces(tk.Canvas):
-    """Forme du signal lu par chaque tête : des pics nets pour un enregistrement, une bosse plate pour du
+    """Régularité du signal lu par chaque tête : des pics nets pour un enregistrement, une bosse plate pour du
     bruit. Abscisse : durée entre deux transitions magnétiques (0 à 12 µs)."""
 
     def __init__(self, parent, fond="#ffffff", largeur=420, hauteur=150):
