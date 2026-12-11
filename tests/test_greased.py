@@ -757,7 +757,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel", "machine")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel", "machine", "mes_lecteurs")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
@@ -1225,6 +1225,27 @@ class TestDeuxIndex(unittest.TestCase):
         self.assertFalse(analyse.index_double_probable(sortie(285.0, 291.0, 284.0)))      # irrégulier, pas glissant
         from greased import bilan_lecteur
         self.assertEqual(bilan_lecteur.point_vitesse(sortie(398.993, 394.502))["niveau"], "erreur")
+
+
+class TestMesLecteurs(unittest.TestCase):
+    def test_aller_retour(self):
+        from unittest import mock
+        try:
+            from greased import mes_lecteurs as ml
+        except ImportError:
+            self.skipTest("tkinter absent")
+        config = {"format_lecteur": {"B": "5r"}, "pistes_lecteur": {"B": "80@360"}, "faces_lecteur": {"A": 1}}
+        self.assertEqual(ml.lire(config, "B"), ("", "5", "80", ""))
+        self.assertEqual(ml.lire(config, "A"), ("", "", "", "1"))
+        with mock.patch("greased.execution.enregistrer_config"):
+            ml.ecrire(config, "B", " Teac FD-55GFR ", "5", "80", "2", classe="360")
+            ml.ecrire(config, "A", "Sony MPF920", "35", "80", "", classe="300")
+        self.assertEqual(config["format_lecteur"]["B"], "5r")           # « retournable » gardé
+        self.assertEqual(config["pistes_lecteur"]["B"], "80@360")
+        self.assertEqual(config["faces_lecteur"]["B"], "2@360")
+        self.assertNotIn("A", config["faces_lecteur"])
+        self.assertEqual(config["pistes_lecteur"]["A"], "80@300")
+        self.assertEqual(ml.lire(config, "B"), ("Teac FD-55GFR", "5", "80", "2"))
 
 
 class TestAccesCollection(unittest.TestCase):

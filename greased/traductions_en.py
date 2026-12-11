@@ -4013,8 +4013,6 @@ EN = {
         '⚠ abnormal index signal ({0} rpm measured)',
     'Lecteur {0} : ':
         'Drive {0}: ',
-    'Cliquez sur un lecteur pour l\'utiliser partout. Clic droit : indiquer s\'il est 3½", 5¼" ou 3".':
-        'Click a drive to use it everywhere. Right-click: say whether it is 3½", 5¼" or 3".',
     'Lecteur {0} : type de disquette':
         'Drive {0}: disk type',
     'Laisser GreasED deviner':
@@ -4059,4 +4057,34 @@ EN = {
         '{0} rpm, far from the expected 300 or 360, and the measurement drifts steadily from one turn to the next: the signature of two drives sending their index signal at the same time (two spinning disks, offset). Most often one drive stays active without being selected: DS0 to DS3 or MX jumpers, or the cable. Try each drive alone on the cable. More rarely: a slipping belt.',
     '{0} tr/min, et la mesure glisse : deux lecteurs envoient sans doute leur index en même temps.':
         '{0} rpm, and the measurement drifts: two drives are probably sending their index at the same time.',
+    'Mes lecteurs…':
+        'My drives…',
+    'Mes lecteurs':
+        'My drives',
+    'non indiqué':
+        'not specified',
+    'pas détecté lors de la dernière vérification':
+        'not detected at the last check',
+    'Mes lecteurs : réglages enregistrés.':
+        'My drives: settings saved.',
+    'Disquettes :':
+        'Disks:',
+    'Pistes :':
+        'Tracks:',
+    'Ce que GreasED a mesuré, et ce que vous savez de vos lecteurs. Certaines choses ne se mesurent pas : un lecteur 5¼" double densité tourne comme un 3½", et un lecteur simple face ressemble à un double face qui lit une disquette écrite d\'un seul côté. Vos réponses servent partout : bilan de santé, lectures en 40 pistes, icônes.':
+        'What GreasED has measured, and what you know about your drives. Some things cannot be measured: a double-density 5¼" drive spins like a 3½" one, and a single-sided drive looks like a double-sided one reading a disk written on one side only. Your answers are used everywhere: health check, 40-track reads, icons.',
+    'Enregistrer':
+        'Save',
+    'Nom :':
+        'Name:',
+    '(modèle, par exemple « Teac FD-55GFR »)':
+        '(model, for example “Teac FD-55GFR”)',
+    "Aucun lecteur connu pour l'instant : lancez « Vérifier l'installation ».":
+        'No drive known yet: run “Check installation”.',
+    'Mesuré : ':
+        'Measured: ',
+    '⚙  Mes lecteurs…':
+        '⚙  My drives…',
+    'Clic : utiliser ce lecteur partout.':
+        'Click: use this drive everywhere.',
 }

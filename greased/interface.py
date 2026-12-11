@@ -1173,7 +1173,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             t = tk.Label(col, text=_f('Lecteur {0}', code) + ("  ✓" if actif else ""), font=(P, 10, "bold"),
                          fg="white", bg=fond, anchor="w")
             t.pack(fill="x")
-            d = tk.Label(col, text=self._description_lecteur(l, code), font=(P, 8), fg=T.COQUE_TEXTE_PALE, bg=fond,
+            nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+            d = tk.Label(col, text=((nom + "\n") if nom else "") + self._description_lecteur(l, code), font=(P, 8), fg=T.COQUE_TEXTE_PALE, bg=fond,
                          anchor="w", justify="left", wraplength=140)
             d.pack(fill="x")
             for w in (ligne, badge, col, t, d):
@@ -1186,10 +1187,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 etat_b = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b["niveau"], _("problème"))
                 tk.Label(col, text="● " + _f("Santé : {0} ({1})", etat_b, langue.date_lisible(b["date"], courte=True)), fg=coul, bg=fond,
                          font=(self.police, 8), anchor="w").pack(fill="x")
-        tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout. Clic droit : indiquer s'il est 3½\", "
-                           "5¼\" ou 3\"."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
-                 bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
-        self._lien_lecteur_pas_trouve(p)
+        lien = tk.Label(p, text=_("⚙  Mes lecteurs…"), font=(P, 8, "underline"),
+                        fg=T.ORANGE_PALE, bg=LATERAL, cursor="hand2", anchor="w", padx=18)
+        lien.pack(fill="x", pady=(4, 0))
+        lien.bind("<Button-1>", lambda e: self.racine.after_idle(self.mes_lecteurs))
+        tk.Label(p, text=_("Clic : utiliser ce lecteur partout."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
+                 bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(2, 0))
+        self._lien_lecteur_pas_trouve(p, aide=False)     # la colonne déborde sinon (11/12/2026)
         accueil.maj_lecteurs(self)
         self._maj_lcd()
 
@@ -1216,11 +1220,17 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if actuel:
             menu.add_separator()
             menu.add_command(label=_("Laisser GreasED deviner"), command=lambda: self._choisir_taille_lecteur(code, ""))
+        menu.add_separator()
+        menu.add_command(label=_("Mes lecteurs…"), command=self.mes_lecteurs)
         try:
             menu.tk_popup(e.x_root, e.y_root)
         finally:
             menu.grab_release()
         return "break"
+
+    def mes_lecteurs(self):
+        from . import mes_lecteurs
+        mes_lecteurs.FenetreMesLecteurs(self)
 
     def _choisir_taille_lecteur(self, code, f):
         formats = self.config.setdefault("format_lecteur", {})
@@ -1231,7 +1241,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         execution.enregistrer_config(self.config)
         self._afficher_lecteurs()
 
-    def _lien_lecteur_pas_trouve(self, parent):
+    def _lien_lecteur_pas_trouve(self, parent, aide=True):
         """Le bouton « Trouver mon lecteur » est tout en bas de la page Appareil et outils : on ne le trouvait pas
         (constaté le 6/12/2026). Ce lien le lance depuis la colonne des lecteurs."""
         # Un vrai bouton (un lien gris puis orange passait inaperçu, constaté le 6/12/2026).
@@ -1241,9 +1251,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         bouton.bind("<Button-1>", lambda e: self.racine.after_idle(self.trouver_lecteur))
         bouton.bind("<Enter>", lambda e: bouton.configure(bg="#c2410c"))
         bouton.bind("<Leave>", lambda e: bouton.configure(bg=ACCENT))
-        tk.Label(parent, text=_("GreasED essaie toutes les adresses (A, B, 0, 1, 2)."), font=(self.police, 8),
-                 fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL, anchor="w", justify="left", padx=18,
-                 wraplength=190).pack(fill="x", pady=(2, 0))
+        if aide:
+            tk.Label(parent, text=_("GreasED essaie toutes les adresses (A, B, 0, 1, 2)."), font=(self.police, 8),
+                     fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL, anchor="w", justify="left", padx=18,
+                     wraplength=190).pack(fill="x", pady=(2, 0))
 
     def _ligne_protection(self, parent, code, protegee, fond):
         """Cadenas sous la description : fermé = protégée, ouvert = écriture possible.
