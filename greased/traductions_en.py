@@ -4029,8 +4029,22 @@ EN = {
         'Which drive do you want to test?',
     'Type de disquette de ce lecteur':
         'Disk type for this drive',
-    "Cinq étapes, environ une minute, sans rien écrire sur la disquette : le lecteur répond-il, vitesse de rotation, déplacement de la tête, têtes de lecture, protection de la disquette.\n\nInsérez une disquette qui contient des données, de préférence double face (n'importe laquelle : rien n'est écrit).":
-        'Five steps, about one minute, nothing written to the disk: does the drive respond, rotation speed, head movement, read heads, disk write protection.\n\nInsert a disk that contains data, preferably double-sided (any disk: nothing is written).',
     'Tester le lecteur {0}  →':
         'Test drive {0}  →',
+    'Bilan 3/5 : déplacement de la tête (aller-retour {0} sur 3)':
+        'Check 3/5: head movement (round trip {0} of 3)',
+    'Bilan de santé complet du lecteur {0}.':
+        'Full health check of drive {0}.',
+    'Quel bilan ?':
+        'Which check?',
+    'Rapide — environ 1 minute':
+        'Quick — about 1 minute',
+    "Les cinq étapes, une fois chacune. Pour vérifier qu'un lecteur est prêt.":
+        'The five steps, once each. To check that a drive is ready.',
+    'Complet — environ 2 minutes':
+        'Full — about 2 minutes',
+    "20 tours de mesure de vitesse, trois allers-retours de la tête, cinq pistes lues par face. Pour un lecteur qui vient d'arriver ou qui fait des erreurs au hasard.":
+        '20 revolutions of speed measurement, three head round trips, five tracks read per side. For a drive that has just arrived or makes random errors.',
+    "Rien n'est écrit sur la disquette. Insérez une disquette qui contient des données, de préférence double face (n'importe laquelle).":
+        'Nothing is written to the disk. Insert a disk that contains data, preferably double-sided (any disk).',
 }

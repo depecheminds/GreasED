@@ -143,11 +143,31 @@ class FenetreDepartBilan(tk.Toplevel):
         self.l_aide_format = tk.Label(cadre, background=FOND, anchor="w", justify="left", foreground="#8a6d3b",
                                       wraplength=560, font=("TkDefaultFont", 8))
         self.l_aide_format.pack(fill="x", pady=(4, 0))
+        tk.Label(cadre, text=_("Quel bilan ?"), background=FOND, anchor="w",
+                 font=("TkDefaultFont", 11, "bold")).pack(fill="x", pady=(14, 0))
+        rang3 = tk.Frame(cadre, background=FOND)
+        rang3.pack(fill="x", pady=(8, 0))
+        self.niveaux = {}
+        for cle, titre, detail in (
+                ("rapide", _("Rapide — environ 1 minute"),
+                 _("Les cinq étapes, une fois chacune. Pour vérifier qu'un lecteur est prêt.")),
+                ("complet", _("Complet — environ 2 minutes"),
+                 _("20 tours de mesure de vitesse, trois allers-retours de la tête, cinq pistes lues par face. "
+                   "Pour un lecteur qui vient d'arriver ou qui fait des erreurs au hasard."))):
+            carte = tk.Frame(rang3, background=self.PAPIER, highlightthickness=2, cursor="hand2",
+                             highlightbackground=self.CADRE)
+            carte.pack(side="left", padx=(0, 10), fill="y")
+            t = tk.Label(carte, text=titre, background=self.PAPIER, anchor="w", font=("TkDefaultFont", 10, "bold"))
+            t.pack(fill="x", padx=12, pady=(8, 2))
+            d = tk.Label(carte, text=detail, background=self.PAPIER, anchor="w", justify="left", wraplength=250,
+                         foreground="#6b6458", font=("TkDefaultFont", 8))
+            d.pack(fill="x", padx=12, pady=(0, 8))
+            self.niveaux[cle] = (carte, [carte, t, d])
+            for w in self.niveaux[cle][1]:
+                w.bind("<Button-1>", lambda e, c=cle: self._choisir_niveau(c))
         tk.Label(cadre, background=FOND, anchor="w", justify="left", wraplength=560, foreground="#3d3a35", text=_(
-            "Cinq étapes, environ une minute, sans rien écrire sur la disquette : le lecteur répond-il, vitesse "
-            "de rotation, déplacement de la tête, têtes de lecture, protection de la disquette.\n\nInsérez une "
-            "disquette qui contient des données, de préférence double face (n'importe laquelle : rien n'est "
-            "écrit).")).pack(fill="x", pady=(14, 0))
+            "Rien n'est écrit sur la disquette. Insérez une disquette qui contient des données, de préférence "
+            "double face (n'importe laquelle).")).pack(fill="x", pady=(14, 0))
         bas = tk.Frame(cadre, background=FOND)
         bas.pack(fill="x", pady=(16, 0))
         self.b_go = ttk.Button(bas, text="", style="Primaire.TButton", command=self._ok)
@@ -156,6 +176,7 @@ class FenetreDepartBilan(tk.Toplevel):
         self.bind("<Escape>", lambda e: self.destroy())
         self.bind("<Return>", lambda e: self._ok())
         self._choisir_lecteur(self.choisi)
+        self._choisir_niveau("rapide")
         self.update_idletasks()
         fen = parent.winfo_toplevel()
         x = fen.winfo_rootx() + max((fen.winfo_width() - self.winfo_reqwidth()) // 2, 0)
@@ -194,8 +215,12 @@ class FenetreDepartBilan(tk.Toplevel):
         if par_clic:
             self.l_aide_format.configure(text=_("Votre choix, retenu pour ce lecteur."))
 
+    def _choisir_niveau(self, cle):
+        self.niveau = cle
+        self._surligner(self.niveaux, cle)
+
     def _ok(self):
-        self.resultat = (self.choisi, self.format)
+        self.resultat = (self.choisi, self.format, self.niveau)
         self.destroy()
 
 

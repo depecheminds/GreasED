@@ -3824,7 +3824,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self.executer(commandes.rpm(self.prefixe, self.t_drive.get(), 20, self.var_device.get()),
                       _("Mesure longue de la vitesse (20 tours)"), apres=apres)
 
-    def _lire_surface(self, titre, suite):
+    def _lire_surface(self, titre, suite, points=3):
         """Signal brut au bord, au milieu et au centre, sur les deux faces ; suite(sortie) si non arrêté."""
         import tempfile
         import shutil
@@ -3833,7 +3833,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         dossier = tempfile.mkdtemp(prefix="greased-surface-")
         try:
             args = commandes.lire(self.prefixe, os.path.join(dossier, "surface.scp"), self.t_drive.get(), "",
-                                  revs="1", cylindres=f"0,{(fin + 1) // 2},{fin}",
+                                  revs="1", cylindres=",".join(str(round(fin * k / (points - 1)))
+                                                               for k in range(points)),
                                   faces="0" if self._simple_face(self.t_drive.get()) else "0-1",
                                   device=self.var_device.get())
         except commandes.ErreurParametre as err:
@@ -3939,7 +3940,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self.racine.wait_window(depart)
         if not depart.resultat:
             return
-        lecteur, fmt = depart.resultat
+        lecteur, fmt, niveau = depart.resultat
         formats = self.config.setdefault("format_lecteur", {})
         if formats.get(lecteur, "").rstrip("r") != fmt:
             formats[lecteur] = fmt
@@ -3952,7 +3953,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         choix = str(formats.get(lecteur) or choix)
         self._caler_pistes_outils(lecteur)
         fin = int(self.d_cylmax.get())
-        self._bilan = {"lecteur": lecteur, "fin": fin, "points": []}
+        self._bilan = {"lecteur": lecteur, "fin": fin, "points": [], "complet": niveau == "complet"}
         memo = str(self.config.get("pistes_lecteur", {}).get(lecteur) or "")
 
         def memoriser(fmt, retournable):
@@ -3966,7 +3967,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._afficher_details(True)
         self.carte.definir_taille({"5": "5¼", "35": "3½", "3": "3"}.get(choix.rstrip("r"), "3½"))
         self.carte.mode_test(fin, (0,), _("Bilan de santé"))
-        self.journaliser(_f("Bilan de santé du lecteur {0}.", lecteur), "titre")
+        self.journaliser(_f("Bilan de santé complet du lecteur {0}.", lecteur) if niveau == "complet"
+                         else _f("Bilan de santé du lecteur {0}.", lecteur), "titre")
         self._bilan_vue.dessin.synchro = self.carte.etat_tete
         self.carte.test["piste"] = 10.0
         self._aller_tete(0)
@@ -4004,7 +4006,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         b = self._bilan
         if self._vue_bilan():
             self._bilan_vue.debut("vitesse")
-        self.executer(commandes.rpm(self.prefixe, b["lecteur"], 10, self.var_device.get()),
+        self.executer(commandes.rpm(self.prefixe, b["lecteur"], 20 if b.get("complet") else 10,
+                                    self.var_device.get()),
                       _("Bilan 2/5 : vitesse de rotation"), apres=self._bilan_vitesse)
 
     def _bilan_vitesse(self, code, sortie):
@@ -4038,6 +4041,16 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return self._bilan_fin(arrete=True)
         b = self._bilan
         ok = b["aller"] and code == 0 and not analyse.echec_detecte(sortie)
+        if ok and b.get("complet") and b.get("passes", 1) < 3:
+            # bilan complet : trois allers-retours, un point dur ou une vis encrassée se révèle à la répétition
+            b["passes"] = b.get("passes", 1) + 1
+            self.carte.resultat_tete(True)
+            if self._vue_bilan():
+                self._bilan_vue.tete(1)
+            self._aller_tete(b["fin"])
+            return self.executer(commandes.seek(self.prefixe, b["lecteur"], b["fin"], self.var_device.get()),
+                                 _f("Bilan 3/5 : déplacement de la tête (aller-retour {0} sur 3)", b["passes"]),
+                                 apres=self._bilan_aller)
         self.carte.resultat_tete(ok)
         self._bilan_ajouter(bilan_lecteur.point_course(ok))
         if not b.get("tourne"):
@@ -4049,7 +4062,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if self._vue_bilan():
             self._bilan_vue.debut("tetes")
         self._dernier_signal = ({}, {})
-        self._lire_surface(_("Bilan 4/5 : têtes de lecture"), self._bilan_tetes)
+        self._lire_surface(_("Bilan 4/5 : têtes de lecture"), self._bilan_tetes, points=5 if b.get("complet") else 3)
 
     def _bilan_tetes(self, sortie):
         b = self._bilan
