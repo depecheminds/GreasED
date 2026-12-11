@@ -1214,7 +1214,16 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if mesure and not l.get("probable"):
             return mesure
         choix = str(self.config.get("format_lecteur", {}).get(code) or "").rstrip("r")
-        return self.TAILLES_FORMAT.get(choix) or mesure
+        if choix in self.TAILLES_FORMAT:
+            return self.TAILLES_FORMAT[choix]
+        # sinon, le modèle indiqué dans « Mes lecteurs » (fiche constructeur ou description de l'utilisateur)
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+        if nom:
+            from . import base_lecteurs
+            fiche = base_lecteurs.chercher(nom, self.config.get("modeles_perso"))
+            if fiche and fiche.get("format") in self.TAILLES_FORMAT:
+                return self.TAILLES_FORMAT[fiche["format"]]
+        return mesure
 
     def _menu_taille_lecteur(self, e, code):
         """Clic droit sur un lecteur : dire à GreasED quel type de disquette il accepte (retenu)."""

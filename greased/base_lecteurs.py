@@ -1,0 +1,128 @@
+"""Base de lecteurs de disquettes : caractéristiques constructeur, avec leur source.
+
+Règle : rien d'inventé. Chaque valeur vient de la fiche technique, du manuel ou d'une brochure du fabricant
+(source indiquée) ; une valeur inconnue reste à None et s'affiche « non documenté ». Les remarques
+« d'expérience » (retours de tests réels) sont signalées comme telles.
+
+Champs : format « 5 » (5¼"), « 35 » (3½"), « 3 » (3") ; pistes par face ; faces ; densites ; rpm (texte, la
+vitesse dépend parfois des cavaliers) ; pas_ms = temps piste à piste (track-to-track) du constructeur, utile
+pour régler la vitesse de déplacement de la tête (gw delays --step) ; stabilisation_ms ; tpi.
+"""
+import re
+
+from .langue import _, _f
+
+BROCHURE_TEAC_FD55 = "https://minuszerodegrees.net/manuals/TEAC/TEAC%20FD-55%20Series.pdf"
+SPEC_TEAC_FD55 = ("https://minuszerodegrees.net/manuals/TEAC/"
+                  "TEAC%20FD-55A%20FD-55B%20FD-55E%20FD-55F%20FD-55G%20-%20Specification.pdf")
+SPEC_TANDON_TM100 = ("https://minuszerodegrees.net/manuals/Tandon/Tandon%20TM100%20Series%20-%20Product%20"
+                     "Specification%20-%20Manual%20part%20number%20179037-001%200682.pdf")
+
+
+def _fiche(modele, cles, fabricant, fmt, pistes, faces, densites, rpm, pas_ms, source, stabilisation_ms=None,
+           tpi=None, notes=()):
+    return {"modele": modele, "cles": cles, "fabricant": fabricant, "format": fmt, "pistes": pistes,
+            "faces": faces, "densites": densites, "rpm": rpm, "pas_ms": pas_ms,
+            "stabilisation_ms": stabilisation_ms, "tpi": tpi, "notes": list(notes), "source": source}
+
+
+def fiches():
+    """Les fiches, traduites dans la langue en cours (les notes sont des phrases)."""
+    return [
+        _fiche("TEAC FD-55GFR", ["FD55GFR"], "TEAC", "5", 80, 2, "DD / HD", _("300 ou 360 (double vitesse)"), 3,
+               BROCHURE_TEAC_FD55, 15, 96, [
+                   _("Lecteur 1,2 Mo des PC AT. Double vitesse : 360 tr/min en haute densité, 300 en double "
+                     "densité selon les cavaliers ; certains exemplaires sont réglés en 360 fixe."),
+                   _("80 pistes : les disquettes 40 pistes se lisent en double pas (GreasED le règle seul)."),
+                   _("D'expérience (banc GreasED, déc. 2026) : très bon en lecture et en écriture Apple II.")]),
+        _fiche("TEAC FD-55GF", ["FD55GF"], "TEAC", "5", 80, 2, "DD / HD", _("300 ou 360 (double vitesse)"), 3,
+               BROCHURE_TEAC_FD55, 15, 96),
+        _fiche("TEAC FD-55G / GR", ["FD55GR", "FD55G"], "TEAC", "5", 77, 2, "HD", "360", 3, SPEC_TEAC_FD55, 15, 96,
+               [_("Équivalent d'un lecteur 8\" : 77 pistes, 360 tr/min fixe, pas de double densité PC.")]),
+        _fiche("TEAC FD-55F / FR", ["FD55FR", "FD55F"], "TEAC", "5", 80, 2, "DD", "300", 3, BROCHURE_TEAC_FD55, 15,
+               96, [_("720 Ko : 80 pistes en double densité.")]),
+        _fiche("TEAC FD-55E", ["FD55E"], "TEAC", "5", 80, 1, "DD", "300", 3, BROCHURE_TEAC_FD55, 15, 96),
+        _fiche("TEAC FD-55B / BR", ["FD55BR", "FD55BV", "FD55B"], "TEAC", "5", 40, 2, "DD", "300", 6,
+               BROCHURE_TEAC_FD55, 15, 48, [_("Lecteur 360 Ko des PC XT.")]),
+        _fiche("TEAC FD-55A", ["FD55A"], "TEAC", "5", 40, 1, "DD", "300", 6, BROCHURE_TEAC_FD55, 15, 48),
+        _fiche("TEAC FD-235HF", ["FD235HF"], "TEAC", "35", 80, 2, "DD / HD", "300", None,
+               "https://nfggames.com/X68000/Documentation/Floppy%20Drives/Teac/Teac%20FD-235HG%20Floppy%20spec.pdf",
+               tpi=135),
+        _fiche("TEAC FD-235HG", ["FD235HG"], "TEAC", "35", 80, 2, "DD / HD (+1,2 Mo)", _("300 ou 360 (mode 1,6 Mo)"),
+               None, "https://nfggames.com/X68000/Documentation/Floppy%20Drives/Teac/Teac%20FD-235HG%20Floppy%20spec.pdf",
+               tpi=135, notes=[_("Sait tourner à 360 tr/min pour les disquettes 1,2 Mo des machines japonaises.")]),
+        _fiche("Sony MPF920", ["MPF920"], "Sony", "35", 80, 2, "DD / HD", "300", 3,
+               "https://www.manualsdir.com/manuals/442150/sony-mpf920-z.html", notes=[
+                   _("Sélection fixe sur DRIVE SELECT 1 (broche 12) : sur une nappe PC à torsade, il devient A "
+                     "après la torsade, B avant."),
+                   _("Broche 34 = changement de disquette (DISK CHANGE).")]),
+        _fiche("Mitsumi D359M3", ["D359M3", "D359T"], "Mitsumi", "35", 80, 2, "DD / HD", "300", 3,
+               "https://www.datasheetarchive.com/datasheet/1601800974ff3fed"),
+        _fiche("Panasonic JU-256A", ["JU256A", "JU257A"], "Panasonic (Matsushita)", "35", 80, 2, "DD / HD", "300",
+               None, "https://www.computinghistory.org.uk/det/39874/Panasonic%20JU-257A%203.5-inch%20Floppy%20Disk%20Drive",
+               notes=[_("Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.")]),
+        _fiche("Tandon TM100-1", ["TM1001"], "Tandon", "5", 40, 1, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48, [
+            _("Une seule tête : la face 1 ne se lit pas (ce n'est pas une panne)."),
+            _("D'expérience (banc GreasED, déc. 2026) : avec un second lecteur sur la nappe, un exemplaire a "
+              "faussé toutes les mesures de vitesse (signal d'index envoyé sans être sélectionné, très "
+              "probablement) ; tout est rentré dans l'ordre sans lui. À utiliser seul sur la nappe.")]),
+        _fiche("Tandon TM100-2", ["TM1002"], "Tandon", "5", 40, 2, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48),
+        _fiche("Tandon TM100-3", ["TM1003"], "Tandon", "5", 80, 1, "DD", "300", 3, SPEC_TANDON_TM100, 15, 96),
+        _fiche("Tandon TM100-4", ["TM1004"], "Tandon", "5", 80, 2, "DD", "300", 3, SPEC_TANDON_TM100, 15, 96),
+        _fiche("Tandon TM50-1", ["TM501"], "Tandon", "5", 40, 1, "DD", "300", None,
+               "https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/Tandon/TM-50%205%20inch%20half%20height/"
+               "TM50_OEM_Operating_and_Service_Manual_1983.pdf", tpi=48,
+               notes=[_("Demi-hauteur, 48 tpi. Temps piste à piste non relevé ici : voir le manuel.")]),
+        _fiche("Tandon TM50-2", ["TM502"], "Tandon", "5", 40, 2, "DD", "300", None,
+               "https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/Tandon/TM-50%205%20inch%20half%20height/"
+               "TM50_OEM_Operating_and_Service_Manual_1983.pdf", tpi=48,
+               notes=[_("Demi-hauteur, 48 tpi. Temps piste à piste non relevé ici : voir le manuel.")]),
+        _fiche("Y-E Data YD-380 / YD-380B", ["YD380"], "Y-E Data", "5", 80, 2, "DD / HD",
+               _("360, ou 300/360 selon les cavaliers"), None,
+               "https://www.mirrorservice.org/sites/www.bitsavers.org/pdf/yeData/FDL-523006_RevC_YD-380_Service_Manual_Feb1985.pdf",
+               tpi=96, notes=[
+                   _("Lecteur 1,2 Mo de l'IBM PC/AT. Selon les cavaliers : 360 tr/min fixe ou double vitesse ; "
+                     "un exemplaire en 360 fixe ne lit pas les disquettes 360 Ko à 300 tr/min."),
+                   _("Cavalier 2ST : double pas fait par le lecteur lui-même (à laisser ouvert avec GreasED).")]),
+        _fiche("Texas Peripherals 10-5355", ["105355"], "Texas Peripherals", "5", 40, None, "DD", "300", None,
+               "", notes=[_("Lecteur du TRS-80 Model III. Fiche constructeur introuvable pour l'instant : "
+                             "faces et temps de pas non documentés.")]),
+    ]
+
+
+def _norme(texte):
+    return re.sub(r"[^A-Z0-9]", "", (texte or "").upper())
+
+
+def chercher(nom, perso=None):
+    """Fiche du modèle dont le nom contient une clé connue (la plus longue l'emporte), ou None.
+    perso : {nom: fiche} des modèles décrits par l'utilisateur, consultés en premier."""
+    n = _norme(nom)
+    if len(n) < 3:
+        return None
+    for modele, fiche in (perso or {}).items():
+        if _norme(modele) and _norme(modele) in n:
+            return dict(fiche, modele=modele, perso=True)
+    meilleure, longueur = None, 0
+    for f in fiches():
+        for cle in f["cles"]:
+            if cle in n and len(cle) > longueur:
+                meilleure, longueur = f, len(cle)
+    return meilleure
+
+
+def resume(f):
+    """Une ligne lisible : « 5¼" · 80 pistes · double face · DD / HD · 300 ou 360 tr/min · pas 3 ms »."""
+    taille = {"5": '5¼"', "35": '3½"', "3": '3"'}.get(f.get("format"), "?")
+    morceaux = [taille]
+    if f.get("pistes"):
+        morceaux.append(_f("{0} pistes", f["pistes"]))
+    if f.get("faces"):
+        morceaux.append(_("double face") if f["faces"] == 2 else _("simple face"))
+    if f.get("densites"):
+        morceaux.append(f["densites"])
+    if f.get("rpm"):
+        morceaux.append(f["rpm"] + " " + _("tr/min"))
+    morceaux.append(_f("pas de tête {0} ms", f["pas_ms"]) if f.get("pas_ms")
+                    else _("pas de tête non documenté"))
+    return " · ".join(morceaux)

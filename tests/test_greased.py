@@ -757,7 +757,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel", "machine", "mes_lecteurs")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel", "machine", "mes_lecteurs", "base_lecteurs")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
@@ -1246,6 +1246,30 @@ class TestMesLecteurs(unittest.TestCase):
         self.assertNotIn("A", config["faces_lecteur"])
         self.assertEqual(config["pistes_lecteur"]["A"], "80@300")
         self.assertEqual(ml.lire(config, "B"), ("Teac FD-55GFR", "5", "80", "2"))
+
+
+class TestBaseLecteurs(unittest.TestCase):
+    def test_recherche(self):
+        from greased import base_lecteurs as bl
+        self.assertEqual(bl.chercher("Teac FD-55GFR-149-U")["modele"], "TEAC FD-55GFR")
+        self.assertEqual(bl.chercher("fd 55 gfr")["modele"], "TEAC FD-55GFR")       # espaces, minuscules
+        self.assertEqual(bl.chercher("FD-55GF")["modele"], "TEAC FD-55GF")
+        self.assertEqual(bl.chercher("Sony MPF920-Z")["pas_ms"], 3)
+        self.assertEqual(bl.chercher("Tandon TM100-1")["faces"], 1)
+        self.assertEqual(bl.chercher("TM100-2")["faces"], 2)
+        self.assertIsNone(bl.chercher("Lecteur inconnu XYZ"))
+        self.assertIsNone(bl.chercher("FD"))
+        perso = {"Chinon FZ-502": {"format": "5", "pistes": 80, "faces": 2, "notes": [], "source": ""}}
+        self.assertTrue(bl.chercher("chinon fz-502", perso)["perso"])
+
+    def test_aucune_fiche_sans_source_documentee(self):
+        """Règle de la base : chaque valeur chiffrée vient d'une source ; sans source, pas de pas de tête."""
+        from greased import base_lecteurs as bl
+        for f in bl.fiches():
+            if not f["source"]:
+                self.assertIsNone(f["pas_ms"], f["modele"])
+            self.assertIn(f["format"], ("5", "35", "3"), f["modele"])
+            self.assertTrue(bl.resume(f))
 
 
 class TestAccesCollection(unittest.TestCase):

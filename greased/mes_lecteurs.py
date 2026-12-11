@@ -7,7 +7,10 @@ Rien ne se mesure ici : c'est ce que l'utilisateur sait de son matériel, qui co
 import tkinter as tk
 from tkinter import ttk
 
-from . import execution, langue
+import webbrowser
+import urllib.parse
+
+from . import base_lecteurs, execution, langue
 from .langue import _, _f
 from .schemas import BadgeDisquette
 
@@ -78,7 +81,7 @@ class FenetreMesLecteurs(tk.Toplevel):
             "un lecteur 5¼\" double densité tourne comme un 3½\", et un lecteur simple face ressemble à un "
             "double face qui lit une disquette écrite d'un seul côté. Vos réponses servent partout : bilan de "
             "santé, lectures en 40 pistes, icônes.")).pack(fill="x", pady=(4, 12))
-        self.champs = {}
+        self.champs, self.fiches = {}, {}
         codes = [c for c in app.ORDRE_LECTEURS
                  if app.lecteurs.get(c, {}).get("etat") not in (None, "absent") or any(lire(app.config, c))]
         if not codes:
@@ -121,8 +124,11 @@ class FenetreMesLecteurs(tk.Toplevel):
         ligne.grid(row=2, column=1, columnspan=4, sticky="w", pady=(8, 0))
         tk.Label(ligne, text=_("Nom :"), background=PAPIER).pack(side="left")
         ttk.Entry(ligne, textvariable=v_nom, width=34).pack(side="left", padx=(6, 0))
-        tk.Label(ligne, text=_("(modèle, par exemple « Teac FD-55GFR »)"), background=PAPIER, foreground="#8a8378",
-                 font=("TkDefaultFont", 8)).pack(side="left", padx=(8, 0))
+        ttk.Button(ligne, text=_("Chercher la fiche technique"),
+                   command=lambda: self._chercher_web(v_nom.get())).pack(side="left", padx=(8, 0))
+        # Fiche du modèle : base livrée avec GreasED (sources constructeur) ou modèle déjà décrit par l'utilisateur
+        fiche = tk.Frame(carte, background=PAPIER)
+        fiche.grid(row=4, column=1, columnspan=4, sticky="we", pady=(0, 10))
         choix = tk.Frame(carte, background=PAPIER)
         choix.grid(row=3, column=1, columnspan=4, sticky="w", pady=(8, 12))
         variables = []
@@ -135,6 +141,57 @@ class FenetreMesLecteurs(tk.Toplevel):
             cb.pack(side="left", padx=(0, 14))
             variables.append((cb, options))
         self.champs[code] = (v_nom, variables)
+        maj = lambda *a, c=code: self._maj_fiche(c)
+        v_nom.trace_add("write", maj)
+        self.fiches[code] = (fiche, None)
+        self._maj_fiche(code)
+
+    def _maj_fiche(self, code):
+        cadre, _ancienne = self.fiches[code]
+        for w in cadre.winfo_children():
+            w.destroy()
+        v_nom, variables = self.champs[code]
+        f = base_lecteurs.chercher(v_nom.get(), self.app.config.get("modeles_perso"))
+        self.fiches[code] = (cadre, f)
+        if not v_nom.get().strip():
+            return
+        if not f:
+            tk.Label(cadre, background=PAPIER, anchor="w", justify="left", wraplength=560, foreground="#8a8378",
+                     font=("TkDefaultFont", 8), text=_(
+                         "Modèle absent de la base de GreasED. Indiquez ce que vous savez ci-dessus : ce sera "
+                         "retenu pour ce modèle, et « Chercher la fiche technique » ouvre une recherche sur le web."
+                     )).pack(fill="x")
+            return
+        origine = _("votre description") if f.get("perso") else _("fiche constructeur")
+        tk.Label(cadre, background=PAPIER, anchor="w", justify="left", wraplength=560, foreground="#3b6d11",
+                 font=("TkDefaultFont", 9, "bold"),
+                 text=_f("{0} ({1}) : ", f["modele"], origine) + base_lecteurs.resume(f)).pack(fill="x")
+        for n in f.get("notes", []):
+            tk.Label(cadre, background=PAPIER, anchor="w", justify="left", wraplength=560, foreground="#5f5e5a",
+                     font=("TkDefaultFont", 8), text="• " + n).pack(fill="x")
+        bas = tk.Frame(cadre, background=PAPIER)
+        bas.pack(fill="x", pady=(4, 0))
+        ttk.Button(bas, text=_("Appliquer cette fiche"), command=lambda: self._appliquer(code, f)).pack(side="left")
+        if f.get("source"):
+            lien = tk.Label(bas, text=_("Source"), background=PAPIER, foreground="#c2540a", cursor="hand2",
+                            font=("TkDefaultFont", 8, "underline"))
+            lien.pack(side="left", padx=(10, 0))
+            lien.bind("<Button-1>", lambda e, u=f["source"]: webbrowser.open(u))
+
+    def _appliquer(self, code, f):
+        """Remplit type, pistes et faces d'après la fiche (l'utilisateur garde la main avant d'enregistrer)."""
+        _v_nom, variables = self.champs[code]
+        valeurs = (f.get("format") or "", str(f.get("pistes") or "") if f.get("pistes") in (40, 80) else "",
+                   str(f.get("faces") or ""))
+        for (cb, options), v in zip(variables, valeurs):
+            if v:
+                cb.set(dict(options).get(v, cb.get()))
+
+    @staticmethod
+    def _chercher_web(nom):
+        nom = (nom or "").strip()
+        if nom:
+            webbrowser.open("https://duckduckgo.com/?q=" + urllib.parse.quote(f'"{nom}" floppy drive specification'))
 
     def _enregistrer(self):
         app = self.app
@@ -144,6 +201,14 @@ class FenetreMesLecteurs(tk.Toplevel):
                 inverse = {lib: v for v, lib in options}
                 valeurs.append(inverse.get(cb.get(), ""))
             ecrire(app.config, code, v_nom.get(), *valeurs, classe=app._classe_vitesse(code))
+            nom = v_nom.get().strip()
+            if nom and not base_lecteurs.chercher(nom) and any(valeurs):
+                # modèle inconnu de la base : ce que l'utilisateur en sait est gardé, pour ce modèle
+                fmt, pistes, faces = valeurs
+                app.config.setdefault("modeles_perso", {})[nom] = {
+                    "format": fmt or None, "pistes": int(pistes) if pistes else None,
+                    "faces": int(faces) if faces else None, "notes": [], "source": ""}
+                execution.enregistrer_config(app.config)
         app.journaliser(_("Mes lecteurs : réglages enregistrés."), "info")
         self.destroy()
         app._afficher_lecteurs()

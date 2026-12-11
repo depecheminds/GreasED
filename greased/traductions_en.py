@@ -4073,8 +4073,6 @@ EN = {
         'Save',
     'Nom :':
         'Name:',
-    '(modèle, par exemple « Teac FD-55GFR »)':
-        '(model, for example “Teac FD-55GFR”)',
     "Aucun lecteur connu pour l'instant : lancez « Vérifier l'installation ».":
         'No drive known yet: run “Check installation”.',
     'Mesuré : ':
@@ -4093,4 +4091,60 @@ EN = {
         'Redesigned tools view',
     'Pendant le bilan et les outils : la vitesse et sa courbe, la tête qui se déplace sur son rail, une règle des pistes ; la fenêtre du bilan suit exactement le même mouvement.':
         'During the health check and the tools: the speed and its curve, the head moving on its rail, a track ruler; the health check window follows exactly the same movement.',
+    'votre description':
+        'your description',
+    'fiche constructeur':
+        'manufacturer data',
+    'Source':
+        'Source',
+    'Chercher la fiche technique':
+        'Search for the datasheet',
+    'Appliquer cette fiche':
+        'Apply this data',
+    'Modèle absent de la base de GreasED. Indiquez ce que vous savez ci-dessus : ce sera retenu pour ce modèle, et « Chercher la fiche technique » ouvre une recherche sur le web.':
+        "Model not in GreasED's database. Enter what you know above: it will be remembered for this model, and “Search for the datasheet” opens a web search.",
+    '{0} ({1}) : ':
+        '{0} ({1}): ',
+    '300 ou 360 (double vitesse)':
+        '300 or 360 (dual speed)',
+    '300 ou 360 (mode 1,6 Mo)':
+        '300 or 360 (1.6 MB mode)',
+    '360, ou 300/360 selon les cavaliers':
+        '360, or 300/360 depending on jumpers',
+    'pas de tête {0} ms':
+        'head step {0} ms',
+    'pas de tête non documenté':
+        'head step not documented',
+    'Lecteur 1,2 Mo des PC AT. Double vitesse : 360 tr/min en haute densité, 300 en double densité selon les cavaliers ; certains exemplaires sont réglés en 360 fixe.':
+        '1.2 MB drive of PC AT machines. Dual speed: 360 rpm in high density, 300 in double density depending on jumpers; some units are set to a fixed 360.',
+    '80 pistes : les disquettes 40 pistes se lisent en double pas (GreasED le règle seul).':
+        '80 tracks: 40-track disks are read with double stepping (GreasED sets it automatically).',
+    "D'expérience (banc GreasED, déc. 2026) : très bon en lecture et en écriture Apple II.":
+        'From experience (GreasED test bench, Dec 2026): very good at reading and writing Apple II disks.',
+    'Équivalent d\'un lecteur 8" : 77 pistes, 360 tr/min fixe, pas de double densité PC.':
+        'Equivalent of an 8" drive: 77 tracks, fixed 360 rpm, no PC double density.',
+    '720 Ko : 80 pistes en double densité.':
+        '720 KB: 80 tracks in double density.',
+    'Lecteur 360 Ko des PC XT.':
+        '360 KB drive of PC XT machines.',
+    "Une seule tête : la face 1 ne se lit pas (ce n'est pas une panne).":
+        'One head only: side 1 cannot be read (this is not a fault).',
+    "D'expérience (banc GreasED, déc. 2026) : avec un second lecteur sur la nappe, un exemplaire a faussé toutes les mesures de vitesse (signal d'index envoyé sans être sélectionné, très probablement) ; tout est rentré dans l'ordre sans lui. À utiliser seul sur la nappe.":
+        'From experience (GreasED test bench, Dec 2026): with a second drive on the cable, one unit skewed every speed measurement (index signal sent while not selected, most likely); everything went back to normal without it. Use it alone on the cable.',
+    'Sait tourner à 360 tr/min pour les disquettes 1,2 Mo des machines japonaises.':
+        'Can spin at 360 rpm for the 1.2 MB disks of Japanese machines.',
+    'Sélection fixe sur DRIVE SELECT 1 (broche 12) : sur une nappe PC à torsade, il devient A après la torsade, B avant.':
+        'Fixed selection on DRIVE SELECT 1 (pin 12): on a twisted PC cable it becomes A after the twist, B before it.',
+    'Broche 34 = changement de disquette (DISK CHANGE).':
+        'Pin 34 = disk change (DISK CHANGE).',
+    'Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.':
+        'Detailed manufacturer datasheet not found: track-to-track time not documented here.',
+    'Demi-hauteur, 48 tpi. Temps piste à piste non relevé ici : voir le manuel.':
+        'Half-height, 48 tpi. Track-to-track time not recorded here: see the manual.',
+    "Lecteur 1,2 Mo de l'IBM PC/AT. Selon les cavaliers : 360 tr/min fixe ou double vitesse ; un exemplaire en 360 fixe ne lit pas les disquettes 360 Ko à 300 tr/min.":
+        '1.2 MB drive of the IBM PC/AT. Depending on jumpers: fixed 360 rpm or dual speed; a unit set to fixed 360 does not read 360 KB disks at 300 rpm.',
+    'Cavalier 2ST : double pas fait par le lecteur lui-même (à laisser ouvert avec GreasED).':
+        '2ST jumper: double stepping done by the drive itself (leave it open with GreasED).',
+    "Lecteur du TRS-80 Model III. Fiche constructeur introuvable pour l'instant : faces et temps de pas non documentés.":
+        'TRS-80 Model III drive. Manufacturer datasheet not found yet: sides and step time not documented.',
 }
