@@ -837,13 +837,6 @@ class TestCylindresImage(unittest.TestCase):
             tete[0x20 + 4 * piste:0x24 + 4 * piste] = (0x2B0 + piste).to_bytes(4, "little")
         self.assertEqual(formats.cylindres_image(self._fichier("a.d88", bytes(tete))), 40)
 
-    def test_d88(self):
-        tete = bytearray(0x2B0)
-        tete[0x1B] = 0x00                                    # 2D : deux faces
-        for piste in range(80):                              # 40 cylindres × 2 faces
-            tete[0x20 + 4 * piste:0x24 + 4 * piste] = (0x2B0 + piste).to_bytes(4, "little")
-        self.assertEqual(formats.cylindres_image(self._fichier("a.d88", bytes(tete))), 40)
-
     def test_inconnu(self):
         self.assertIsNone(formats.cylindres_image(self._fichier("a.dmk", b"x")))
         self.assertIsNone(formats.cylindres_image(self._fichier("a.adf", bytes(100))))
@@ -1204,6 +1197,18 @@ class TestFormatDuBilan(unittest.TestCase):
         self.assertEqual(bv.format_probable(lecteur_b, "80@300"), "35")
         self.assertEqual(bv.format_probable(lecteur_b, "80@300", "5"), "5")
         self.assertEqual(bv.format_probable(lecteur_b, "80@300", ""), "35")
+class TestVitesseImpossible(unittest.TestCase):
+    def test_4297_tr_min(self):
+        """11/12/2026 : Tandon + Sony 3½ sur le même câble, « HD · 4297 tr/min » affiché comme si de rien n'était."""
+        from greased import bilan_lecteur
+        self.assertFalse(analyse.vitesse_plausible(4297.0))
+        self.assertTrue(analyse.vitesse_plausible(297.6))
+        self.assertTrue(analyse.vitesse_plausible(360.2))
+        niveau, texte = analyse.verdict_vitesse(4696.0)
+        self.assertEqual(niveau, "erreur")
+        self.assertIn("parasité", texte)
+        sortie = "\n".join(f"Rate: {v} rpm ; Period: {60000 / v:.3f} ms" for v in (4296.0, 4297.0, 4298.0))
+        self.assertEqual(bilan_lecteur.point_vitesse(sortie)["niveau"], "erreur")
 
 
 class TestAccesCollection(unittest.TestCase):

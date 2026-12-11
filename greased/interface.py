@@ -1053,7 +1053,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
     def _noter_lecteur(self, code, etat, rpm=None, sup=None):
         """Mémorise ce que l'on sait d'un lecteur : etat = disquette / vide / absent."""
         import datetime
-        info_l = {"etat": etat, "rpm": rpm, "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}
+        if rpm is not None and not analyse.vitesse_plausible(rpm):
+            # vitesse impossible = index parasité : ni la vitesse ni ce qui en découle (densité, taille) ne valent
+            etat, sup, info_l = "index", None, {"etat": "index", "rpm": None, "rpm_brut": rpm,
+                                                "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}
+        else:
+            info_l = {"etat": etat, "rpm": rpm, "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}
         if sup:
             info_l.update(densite=sup.get("densite"), taille=sup.get("taille"), faces=sup.get("faces"),
                           pistes=sup.get("pistes"), probable=sup.get("probable"))
@@ -1113,6 +1118,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return _("branché · pas de disquette lue")
         if l["etat"] == "defaut":
             return _("⚠ tourne, mais la tête ne revient pas en piste 0")
+        if l["etat"] == "index":
+            return _f("⚠ signal d'index anormal ({0} tr/min mesurés)", round(l.get("rpm_brut") or 0))
         morceaux = []
         if l.get("taille"):
             morceaux.append(_(l["taille"]) + '"' + (" ?" if l.get("probable") else ""))
@@ -4766,6 +4773,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                         (_f(' Le lecteur « {0} » a aussi été essayé, sans réponse.', essai) if essai else "") +
                         _(" Voir « 3 · Solutions à vérifier »."))
             self._rotation_ok = False
+        elif not analyse.vitesse_plausible(rpm):
+            self._verif("rotation", "erreur", analyse.texte_index_parasite(rpm))
+            self._rotation_ok = False
+            self._verif_rpm = rpm           # noté comme « index anormal » par _noter_lecteur
         else:
             niveau, texte = analyse.verdict_vitesse(rpm)
             self._verif("rotation", niveau, texte)
@@ -4861,7 +4872,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if e.get("appareil") != "ok":
             return self._fin_verif_affichage()
         lecteur = self._verif_lecteur
-        if e.get("tete") == "erreur" and getattr(self, "_rotation_ok", False):
+        if self._verif_rpm is not None and not analyse.vitesse_plausible(self._verif_rpm):
+            self._noter_lecteur(lecteur, "index", rpm=self._verif_rpm)
+        elif e.get("tete") == "erreur" and getattr(self, "_rotation_ok", False):
             self._noter_lecteur(lecteur, "defaut", rpm=self._verif_rpm)
         elif e.get("rotation") in ("ok", "alerte") and getattr(self, "_rotation_ok", False):
             self._noter_lecteur(lecteur, "disquette", rpm=self._verif_rpm, sup=self._verif_support)
@@ -4910,6 +4923,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
 
     def _sonde_rpm(self, code, sortie):
         rpm = analyse.vitesse_mediane(sortie)
+        if rpm is not None and not analyse.vitesse_plausible(rpm) and not self._dernier_arret:
+            self._noter_lecteur(code, "index", rpm=rpm)
+            self.journaliser(_f("Lecteur {0} : ", code) + analyse.texte_index_parasite(rpm), "alerte")
+            return self._sonde_suivante()
         if rpm is None or self._dernier_arret:
             self._noter_lecteur(code, "vide")
             self.journaliser(_f('Lecteur {0} : branché, sans disquette lisible.', code), "ok")

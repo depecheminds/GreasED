@@ -4015,4 +4015,10 @@ EN = {
         'The read head works (single-sided drive: one head only). It picks up the signal well, from edge to centre.',
     'Lecteur {0} : simple face (retenu). Têtes de lecture : {1}':
         'Drive {0}: single-sided (remembered). Read heads: {1}',
+    "{0} tours/min mesurés : impossible pour un lecteur de disquettes (300 ou 360 attendus). Le signal d'index est parasité, ce n'est pas la vraie rotation. Causes habituelles avec deux lecteurs sur le même câble : les deux lecteurs sélectionnés en même temps (cavaliers DS0 à DS3, câble avec ou sans croisement), ou un lecteur qui répond aux deux adresses. Sinon : capteur d'index défaillant ou faux contact. Essayez chaque lecteur seul sur le câble.":
+        '{0} rpm measured: impossible for a floppy drive (300 or 360 expected). The index signal is disturbed; this is not the real rotation. Usual causes with two drives on the same cable: both drives selected at once (DS0 to DS3 jumpers, cable with or without twist), or one drive answering both addresses. Otherwise: faulty index sensor or bad contact. Try each drive alone on the cable.',
+    "⚠ signal d'index anormal ({0} tr/min mesurés)":
+        '⚠ abnormal index signal ({0} rpm measured)',
+    'Lecteur {0} : ':
+        'Drive {0}: ',
 }
