@@ -3876,8 +3876,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._bilan = {"lecteur": lecteur, "fin": fin, "points": []}
         from . import bilan_visuel
         memo = str(self.config.get("pistes_lecteur", {}).get(lecteur) or "")
+        choix = str(self.config.get("format_lecteur", {}).get(lecteur) or "")
+
+        def memoriser(fmt, retournable):
+            self.config.setdefault("format_lecteur", {})[lecteur] = fmt + ("r" if retournable else "")
+            execution.enregistrer_config(self.config)
         self._bilan_vue = bilan_visuel.FenetreBilanDirect(
-            self.racine, lecteur, bilan_visuel.format_probable(self.lecteurs.get(lecteur), memo))
+            self.racine, lecteur, bilan_visuel.format_probable(self.lecteurs.get(lecteur), memo, choix.rstrip("r")),
+            memoriser=memoriser, retournable=choix.endswith("r"), deja_choisi=bool(choix))
         self._bilan_vue.debut("reponse")
         self._silencieux = self._recherche_active = True
         self._afficher_details(True)

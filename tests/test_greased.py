@@ -1181,6 +1181,18 @@ class TestRegulariteSignal(unittest.TestCase):
         self.assertIn("Aucune tête", texte)
 
 
+class TestFormatDuBilan(unittest.TestCase):
+    def test_choix_memorise_passe_avant_la_supposition(self):
+        try:
+            from greased import bilan_visuel as bv
+        except ImportError:
+            self.skipTest("tkinter absent")
+        lecteur_b = {"rpm": 299, "taille": "3½", "probable": True}      # 5¼ DD 80 pistes : ressemble à un 3½
+        self.assertEqual(bv.format_probable(lecteur_b, "80@300"), "35")
+        self.assertEqual(bv.format_probable(lecteur_b, "80@300", "5"), "5")
+        self.assertEqual(bv.format_probable(lecteur_b, "80@300", ""), "35")
+
+
 class TestAccesCollection(unittest.TestCase):
     def test_lettre_deja_reliee(self):
         from greased import rangement

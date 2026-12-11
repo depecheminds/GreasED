@@ -60,9 +60,13 @@ def explications(f):
     }
 
 
-def format_probable(lecteur_info, pistes_memo=None):
-    """« 5 », « 35 » ou « 3 » d'après ce que GreasED sait du lecteur (taille de la dernière disquette, vitesse,
-    réponse 40 / 80 pistes)."""
+def format_probable(lecteur_info, pistes_memo=None, choix=None):
+    """« 5 », « 35 » ou « 3 » : le choix déjà fait par l'utilisateur pour ce lecteur d'abord, sinon une
+    supposition d'après ce que GreasED sait du lecteur (taille de la dernière disquette, vitesse, réponse
+    40 / 80 pistes). Un lecteur 5¼" double densité 80 pistes à 300 tr/min ne se distingue pas d'un 3½" :
+    la supposition peut être fausse (lecteur B, 11/12/2026), d'où le choix mémorisé."""
+    if choix in FORMATS:
+        return choix
     taille = (lecteur_info or {}).get("taille") or ""
     if taille.startswith("3½"):
         return "35"
@@ -77,7 +81,8 @@ def format_probable(lecteur_info, pistes_memo=None):
 
 
 class FenetreBilanDirect(tk.Toplevel):
-    def __init__(self, parent, lecteur, format_initial="5", rapport=None):
+    def __init__(self, parent, lecteur, format_initial="5", rapport=None, memoriser=None, retournable=False,
+                 deja_choisi=False):
         super().__init__(parent, background=FOND)
         self.title(_f("Bilan de santé du lecteur {0} — en direct", lecteur))
         self.transient(parent)
@@ -95,10 +100,17 @@ class FenetreBilanDirect(tk.Toplevel):
         for f in FORMATS:
             ttk.Radiobutton(haut, text=NOMS[f], value=f, variable=self.v_format,
                             command=self._changer_format).pack(side="left", padx=(8, 0))
-        self.v_retournable = tk.BooleanVar(value=False)
+        self.memoriser = memoriser        # rappel (format, retournable) : retenir le choix pour ce lecteur
+        self.v_retournable = tk.BooleanVar(value=bool(retournable))
         self.c_retournable = ttk.Checkbutton(haut, text=_("retournable (2 encoches, 2 trous d'index)"),
                                              variable=self.v_retournable, command=self._changer_format)
         self.c_retournable.pack(side="left", padx=(14, 0))
+        self.l_choix = tk.Label(self, background=FOND, anchor="w", foreground="#8a6d3b",
+                                font=("TkDefaultFont", 8),
+                                text=_("Votre choix pour ce lecteur (mémorisé).") if deja_choisi else
+                                _("Type deviné d'après le lecteur : un lecteur 5¼\" double densité ne se distingue pas "
+                                  "d'un 3½\". Corrigez-le si besoin, GreasED s'en souviendra pour ce lecteur."))
+        self.l_choix.pack(fill="x", padx=14)
 
         corps = tk.Frame(self, background=FOND)
         corps.pack(fill="both", padx=14, pady=4)
@@ -147,6 +159,7 @@ class FenetreBilanDirect(tk.Toplevel):
                                     state="disabled")
         self.b_rapport.pack(side="right")
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right", padx=(0, 8))
+        self._pret = True
         self._placer(parent)
 
     def _placer(self, parent):
@@ -169,6 +182,9 @@ class FenetreBilanDirect(tk.Toplevel):
         d.dessiner(self.v_format.get())
         if self.courante:
             self._montrer(self.courante)
+        if self.memoriser is not None and getattr(self, "_pret", False):
+            self.memoriser(self.v_format.get(), d.retournable)
+            self.l_choix.configure(text=_("Votre choix pour ce lecteur (mémorisé)."))
 
     def _montrer(self, etape):
         quoi, pourquoi = explications(self.v_format.get())[etape]

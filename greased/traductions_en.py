@@ -3991,4 +3991,8 @@ EN = {
         '✖ Neither head recognises a recording: the signal read is only noise.',
     'Causes possibles : disquette vierge ou jamais formatée, têtes très encrassées, ou disquette abîmée. Refaites le test avec une autre disquette, bien remplie, après avoir nettoyé les têtes.':
         'Possible causes: blank or never-formatted disk, very dirty heads, or a damaged disk. Repeat the test with another well-filled disk after cleaning the heads.',
+    'Votre choix pour ce lecteur (mémorisé).':
+        'Your choice for this drive (remembered).',
+    'Type deviné d\'après le lecteur : un lecteur 5¼" double densité ne se distingue pas d\'un 3½". Corrigez-le si besoin, GreasED s\'en souviendra pour ce lecteur.':
+        'Type guessed from the drive: a double-density 5¼" drive cannot be told apart from a 3½" one. Correct it if needed; GreasED will remember it for this drive.',
 }
