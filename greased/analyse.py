@@ -709,11 +709,11 @@ def vitesse_mediane(sortie):
     return sum(valeurs) / len(valeurs) if valeurs else None
 
 
-VITESSE_MIN, VITESSE_MAX = 150, 450
+VITESSE_MIN, VITESSE_MAX = 240, 400       # 300 ou 360 attendus ; 407 et 539 tr/min vus le 11/12/2026
 
 
 def vitesse_plausible(rpm):
-    """Un lecteur de disquettes tourne à 300 ou 360 tours/min. Hors de 150–450, la « vitesse » vient d'un signal
+    """Un lecteur de disquettes tourne à 300 ou 360 tours/min. Hors de 240–400, la « vitesse » vient d'un signal
     d'index parasité, pas de la rotation (4297 et 4696 tr/min affichés tels quels le 11/12/2026, après
     l'ajout d'un second lecteur sur le câble)."""
     return rpm is not None and VITESSE_MIN <= rpm <= VITESSE_MAX

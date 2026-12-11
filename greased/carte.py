@@ -196,7 +196,7 @@ class CarteDisque(tk.Canvas):
     # -- grille pistes × secteurs -------------------------------------------------------------
     def _colonne(self, h, c):
         x0, y0, x1, y1 = self.blocs[h]
-        l = (x1 - x0) / (self.cyl_max + 1)
+        l = (x1 - x0) / max(self.cyl_max + 1, 40)      # une seule piste lue : pas un énorme rectangle
         return x0 + c * l, y0, x0 + (c + 1) * l, y1
 
     def _dessiner_bloc(self, h, x0, y0, x1, y1):
