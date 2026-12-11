@@ -4151,4 +4151,16 @@ EN = {
         'Manufacturer data for your {0} (drive {1}): at least {2} ms per step. Slower never hurts; faster makes the head miss steps.',
     "Nom, type de disquette, 40 ou 80 pistes, simple ou double face : ce que vous savez de chaque lecteur, au même endroit. Tapez la référence (« FD-55GFR », « MPF920 »…) : GreasED affiche la fiche constructeur, avec sa source, et remplit les réglages d'un clic.":
         'Name, disk type, 40 or 80 tracks, single or double-sided: what you know about each drive, in one place. Type the model (“FD-55GFR”, “MPF920”…): GreasED shows the manufacturer data, with its source, and fills in the settings in one click.',
+    'Lecteur 5¼" haute densité demi-hauteur, équivalent du TEAC FD-55GFR.':
+        'Half-height high-density 5¼" drive, equivalent to the TEAC FD-55GFR.',
+    "Lecteur d'origine des Amiga 500 / 600 / 1200 (double densité seulement).":
+        'Original drive of the Amiga 500 / 600 / 1200 (double density only).',
+    'Temps de pas non documenté ici.':
+        'Step time not documented here.',
+    'Lecteur 3" Amstrad (CPC 664 / 6128, DDI-1 / FD-1)':
+        'Amstrad 3" drive (CPC 664 / 6128, DDI-1 / FD-1)',
+    'Une seule tête : chaque côté de la disquette 3" se lit séparément, en la retournant.':
+        'One head only: each side of the 3" disk is read separately, by turning it over.',
+    'Alimentation 5 V et 12 V (sauf EME-157 : 5 V seulement).':
+        '5 V and 12 V supply (except EME-157: 5 V only).',
 }

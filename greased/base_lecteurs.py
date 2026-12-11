@@ -84,6 +84,20 @@ def fiches():
                    _("Lecteur 1,2 Mo de l'IBM PC/AT. Selon les cavaliers : 360 tr/min fixe ou double vitesse ; "
                      "un exemplaire en 360 fixe ne lit pas les disquettes 360 Ko à 300 tr/min."),
                    _("Cavalier 2ST : double pas fait par le lecteur lui-même (à laisser ouvert avec GreasED).")]),
+        _fiche("Panasonic JU-475", ["JU475"], "Panasonic (Matsushita)", "5", 80, 2, "DD / HD",
+               _("300 ou 360 (double vitesse)"), 3,
+               "https://www.mirrorservice.org/sites/www.bitsavers.org/pdf/panasonic/floppy/JU-4x5/"
+               "MSD861002703_JU-475-2_Application_Manual.pdf", 15, 96,
+               [_("Lecteur 5¼\" haute densité demi-hauteur, équivalent du TEAC FD-55GFR.")]),
+        _fiche("Chinon FB-354 / FZ-354", ["FB354", "FZ354"], "Chinon", "35", 80, 2, "DD", "300", None,
+               "https://static.elitesecurity.org/uploads/3/5/3547487/Amiga%20Drive%20Compatibility.pdf",
+               notes=[_("Lecteur d'origine des Amiga 500 / 600 / 1200 (double densité seulement)."),
+                      _("Temps de pas non documenté ici.")]),
+        _fiche(_("Lecteur 3\" Amstrad (CPC 664 / 6128, DDI-1 / FD-1)"),
+               ["AMSTRADFD1", "DDI1", "CPC6128", "CPC664", "EME150", "EME156", "EME157"], "Amstrad", "3", 40, 1,
+               "DD", "300", None, "https://cpcwiki.eu/index.php/Amstrad_FDD_part", notes=[
+                   _("Une seule tête : chaque côté de la disquette 3\" se lit séparément, en la retournant."),
+                   _("Alimentation 5 V et 12 V (sauf EME-157 : 5 V seulement).")]),
         _fiche("Texas Peripherals 10-5355", ["105355"], "Texas Peripherals", "5", 40, None, "DD", "300", None,
                "", notes=[_("Lecteur du TRS-80 Model III. Fiche constructeur introuvable pour l'instant : "
                              "faces et temps de pas non documentés.")]),
