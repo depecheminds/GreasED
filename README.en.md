@@ -140,12 +140,27 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 
 ### 🩺 Understand and care for your drive
 
-- **Drive health check**: in one minute, without writing anything, GreasED checks the drive
-  from A to Z — response, speed and steadiness, head movement, both read heads, write protection —
-  and gives a **green / orange / red** report with plain advice for each item. The report copies in
-  one click, and the latest result stays visible under the drive. Since 0.23, the check tells a real
-  recording from the **noise** of a head that reads nothing (single-sided drive, worn or dirty head),
-  and follows your “40 or 80 tracks” answer so it never pushes a 40-track drive's head against its stop.
+- **Live drive health check** (new in 0.24): choose the drive and its disk type, then a **quick** (1 minute)
+  or **full** (2 minutes: 20 revolutions of speed measurement, three head round trips, five tracks read per
+  side) check. Nothing is written. Each step plays out on a drawing of the disk (5¼", 3½" or 3", flippy or
+  not): index hole lighting up at each turn, head following the requested track, write protection, and the
+  **regularity of the signal** read by each head (sharp peaks for a recording, a flat hump for noise).
+  Result in **green / orange / red**; a failing step opens with **“What to do?”** and concrete actions. The
+  report copies in one click, and the latest result stays visible under the drive.
+
+  <p align="center"><img src="docs/captures/en/13-bilan-direct.jpg" width="640" alt="Live health check: 5¼ disk drawing, five steps, “What to do?” for a head that reads only noise"></p>
+
+  The check is not easily fooled: a **single-sided** drive or a disk written on one side only (Apple II,
+  Commodore) is not reported as “broken”; an **impossible speed** (disturbed index signal) or **two drives
+  interfering on the same cable** are reported instead of being shown as a speed; a 40-track drive is never
+  pushed against its stop.
+- **My drives** (new in 0.24): what GreasED has measured and what you know about each drive, in one place —
+  model name, disk type, 40 or 80 tracks, single or double-sided. Some things cannot be measured (a
+  double-density 5¼" drive spins like a 3½"): your answers are then used everywhere, and each drive's icon
+  follows.
+
+  <p align="center"><img src="docs/captures/en/14-mes-lecteurs.jpg" width="560" alt="My drives: name, disk type, tracks and sides for each drive"></p>
+
 - **Check the setup**: six checks with green / orange / red lights — `gw` tools, device connected,
   firmware, drive rotation (speed compared with 300 and 360 rpm), head movement, reading one track
   (nothing is written). If the head does not find track 0, the check tries again with a slower head.

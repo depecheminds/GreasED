@@ -149,13 +149,28 @@ vérifier que le fichier téléchargé est intact :
 
 ### 🩺 Comprendre et soigner son lecteur
 
-- **Bilan de santé du lecteur** : en une minute, sans rien écrire, GreasED vérifie le
-  lecteur de A à Z — réponse, vitesse et régularité, déplacement de la tête, les deux têtes de lecture,
-  protection — et rend un compte rendu en **vert / orange / rouge** avec, pour chaque point, quoi faire
-  en clair. Le compte rendu se copie en un clic, et le dernier résultat reste affiché sous le lecteur.
-  Depuis la 0.23, le bilan distingue un vrai enregistrement du **bruit** d'une tête qui ne lit rien
-  (lecteur simple face, tête usée ou encrassée), et il suit votre réponse « 40 ou 80 pistes » pour ne
-  jamais pousser la tête d'un lecteur 40 pistes contre sa butée.
+- **Bilan de santé du lecteur, en direct** (nouveau en 0.24) : choisissez le lecteur et son type de
+  disquette, puis un bilan **rapide** (1 minute) ou **complet** (2 minutes : 20 tours de mesure de vitesse,
+  trois allers-retours de la tête, cinq pistes lues par face). Rien n'est écrit. Chaque étape se déroule
+  sur le dessin de la disquette (5¼", 3½" ou 3", retournable ou non) : trou d'index qui s'allume à chaque
+  tour, tête qui suit la piste demandée, protection, et la **régularité du signal** lu par chaque tête
+  (pics nets pour un enregistrement, bosse plate pour du bruit). Résultat en **vert / orange / rouge** ;
+  une étape en défaut s'ouvre avec **« Que faire ? »** et les actions concrètes. Le compte rendu se
+  copie en un clic, et le dernier résultat reste affiché sous le lecteur.
+
+  <p align="center"><img src="docs/captures/13-bilan-direct.jpg" width="640" alt="Bilan de santé en direct : disquette 5¼ dessinée, cinq étapes, « Que faire ? » pour une tête qui ne lit que du bruit"></p>
+
+  Le bilan ne se laisse pas tromper : un lecteur **simple face** ou une disquette écrite d'un seul côté
+  (Apple II, Commodore) n'est pas déclaré « en panne » ; une **vitesse impossible** (signal d'index
+  parasité) ou **deux lecteurs qui se gênent sur la même nappe** sont signalés au lieu d'être affichés
+  comme une vitesse ; un lecteur 40 pistes n'est jamais poussé contre sa butée.
+- **Mes lecteurs** (nouveau en 0.24) : ce que GreasED a mesuré et ce que vous savez de chaque lecteur, au
+  même endroit — nom du modèle, type de disquette, 40 ou 80 pistes, simple ou double face. Certaines
+  choses ne se mesurent pas (un 5¼" double densité tourne comme un 3½") : vos réponses servent ensuite
+  partout, et l'icône de chaque lecteur suit.
+
+  <p align="center"><img src="docs/captures/14-mes-lecteurs.jpg" width="560" alt="Mes lecteurs : nom, type de disquette, pistes et faces de chaque lecteur"></p>
+
 - **Vérifier l'installation** : en un clic, six contrôles avec voyant vert / orange / rouge —
   outils `gw`, appareil branché, firmware, rotation du lecteur (vitesse comparée à 300 et
   360 tours/min), déplacement de la tête, lecture d'une piste (rien n'est écrit). Accessible
