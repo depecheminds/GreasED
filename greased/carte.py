@@ -315,6 +315,7 @@ class CarteDisque(tk.Canvas):
         # avec_grille reste vrai : une lecture lancée ensuite par l'outil (test de surface du bilan) s'affiche
         # en grille pistes × secteurs, pas en anneaux pleins (deux disques tout verts, 11/12/2026).
         self.cyl_max, self.faces, self.avec_grille, self.courante = cyl_max, [0], True, None
+        self.pistes_dessin = cyl_max
         self.test = {"rpm": None, "mesures": [], "piste": 0.0, "cible": 0, "titre": titre, "etat": None,
                      "vu": None, "regle": None, "courbe": None}
         W, H = self.LARGEUR, self.HAUTEUR
@@ -337,12 +338,7 @@ class CarteDisque(tk.Canvas):
         x, y = gauche + r + 24, H // 2
         self.centres[0] = (x, y)
         self.r_ext, self.r_int = r - 6, max(18, int(r * 0.30))
-        self.create_oval(x - r - 6, y - r - 6, x + r + 6, y + r + 6, fill="#111827", outline="#374151", width=2)
-        bandes = 7
-        for k in range(bandes):                       # oxyde en bandes douces, au lieu de 80 anneaux
-            rr = r - k * (r - self.r_int) / bandes
-            self.create_oval(x - rr, y - rr, x + rr, y + rr, outline="",
-                             fill="#3a2d24" if k % 2 == 0 else "#33271f")
+        self._dessiner_surface(x, y)                  # même disque que pendant les lectures
         for c in (0, cyl_max):                       # limites de la zone des pistes
             rr = self._rayon(c)
             self.create_oval(x - rr, y - rr, x + rr, y + rr, outline="#57534e", dash=(2, 4))
