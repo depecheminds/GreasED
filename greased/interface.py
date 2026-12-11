@@ -3828,7 +3828,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                      }.get(coupable, _("Verdict : matériel en bon état"))
             self.journaliser(titre + " — " + texte.replace("\n", " "), niveau)
             Dialogue(self.racine, titre, texte + _("\n\nC'est une piste, pas un diagnostic certain : le test "
-                     "compare la force du signal, sans décoder les secteurs."), hauteur=14)
+                     "compare la quantité de transitions magnétiques lues, sans décoder les secteurs."), hauteur=14)
         self._lire_surface(_("Disquette ou lecteur ? (1/2 : disquette à tester)"), temoin)
 
     def _caler_pistes_outils(self, code):
