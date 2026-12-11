@@ -3985,4 +3985,10 @@ EN = {
         'Live health check',
     "Le bilan s'affiche étape par étape sur le dessin de votre disquette (5¼, 3½ ou 3 pouces, retournable ou non), avec la raison de chaque test et la régularité du signal lu par chaque tête.":
         'The check is shown step by step on a drawing of your disk (5¼, 3½ or 3 inch, flippy or not), with the reason for each test and the regularity of the signal read by each head.',
+    '⚠ {0} lit un signal peu net ({1} %).':
+        '⚠ {0} reads an unclear signal ({1} %).',
+    "✖ Aucune tête ne reconnaît d'enregistrement : le signal lu n'est que du bruit.":
+        '✖ Neither head recognises a recording: the signal read is only noise.',
+    'Causes possibles : disquette vierge ou jamais formatée, têtes très encrassées, ou disquette abîmée. Refaites le test avec une autre disquette, bien remplie, après avoir nettoyé les têtes.':
+        'Possible causes: blank or never-formatted disk, very dirty heads, or a damaged disk. Repeat the test with another well-filled disk after cleaning the heads.',
 }

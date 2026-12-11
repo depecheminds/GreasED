@@ -349,17 +349,33 @@ def verdict_surface(sortie):
     lignes = []
     regs = regularites(sortie)
     # du bruit compte autant de transitions qu'un enregistrement : la régularité les départage
-    bruit = [h for h in sorted(faces) if h in regs and regs[h] < SEUIL_BRUIT
-             and any(regs.get(k, 0) >= SEUIL_SIGNAL for k in faces if k != h)]
+    # Une tête sous le seuil du bruit est signalée même si l'autre n'est pas parfaite : l'ancienne règle
+    # exigeait plus de 60 % sur l'autre face, et un bilan réel (11/12/2026 : 56 % et 39 %) concluait
+    # « les deux têtes fonctionnent » sous un histogramme qui disait le contraire.
+    bruit = [h for h in sorted(faces) if h in regs and regs[h] < SEUIL_BRUIT]
+    douteux = [h for h in sorted(faces) if h in regs and SEUIL_BRUIT <= regs[h] < SEUIL_SIGNAL]
     muettes = [h for h in sorted(faces) if etats[h] == "erreur" and h not in bruit]
     faibles = [h for h in sorted(faces) if etats[h] == "alerte" and h not in bruit]
     desequilibre = (len(moyennes) == 2 and not muettes and not faibles and not bruit
                     and min(moyennes.values()) < 0.5 * max(moyennes.values()))
-    if bruit:
+
+    def lignes_douteux():
+        for h in douteux:
+            lignes.append(_f("⚠ {0} lit un signal peu net ({1} %).", nom[h].capitalize(),
+                             round(100 * regs[h])))
+
+    if bruit and len(bruit) == len(faces):
+        niveau = "erreur"
+        lignes.append(_("✖ Aucune tête ne reconnaît d'enregistrement : le signal lu n'est que du bruit."))
+        lignes.append(_("Causes possibles : disquette vierge ou jamais formatée, têtes très encrassées, ou "
+                        "disquette abîmée. Refaites le test avec une autre disquette, bien remplie, après "
+                        "avoir nettoyé les têtes."))
+    elif bruit:
         niveau = "erreur"
         for h in bruit:
             lignes.append(_f("✖ {0} ne lit que du bruit : aucun enregistrement reconnaissable.",
                              nom[h].capitalize()))
+        lignes_douteux()
         lignes.append(_("Causes possibles : lecteur simple face (une seule tête utilisable), tête encrassée "
                         "ou abîmée, ou cette face de la disquette n'a jamais été formatée. Refaites le test "
                         "avec une disquette double face bien remplie ; si le résultat est le même, utilisez "
@@ -370,14 +386,15 @@ def verdict_surface(sortie):
             lignes.append(_f("✖ {0} ne capte presque rien.", nom[h].capitalize()))
         lignes.append(_("Causes possibles : tête très encrassée ou abîmée, ou cette face de la disquette est "
                         "vierge.") + " " + conseil_nettoyage)
-    elif faibles or desequilibre:
+    elif faibles or desequilibre or douteux:
         niveau = "alerte"
         if faibles:
             for h in faibles:
                 lignes.append(_f("⚠ {0} capte un signal faible.", nom[h].capitalize()))
-        else:
+        elif desequilibre:
             h = min(moyennes, key=moyennes.get)
             lignes.append(_f("⚠ {0} capte nettement moins bien que l'autre.", nom[h].capitalize()))
+        lignes_douteux()
         lignes.append(_("Causes possibles : tête encrassée ou usée, disquette simple face, ou face abîmée.")
                       + " " + conseil_nettoyage)
     else:
