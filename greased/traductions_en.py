@@ -4085,8 +4085,6 @@ EN = {
         'A head that reads only noise is spotted, with the right explanation (single-sided drive, disk written on one side only, dirty head); the check follows your “40 or 80 tracks” answer. An impossible speed, or two drives interfering on the same cable, are reported instead of being shown as a speed.',
     'Choisissez le lecteur et son type de disquette, puis un bilan rapide (1 minute) ou complet (2 minutes). Chaque étape se déroule sur le dessin de la disquette (5¼, 3½ ou 3 pouces, retournable ou non), avec la raison du test ; en cas de souci, « Que faire ? » donne les actions concrètes.':
         'Choose the drive and its disk type, then a quick (1 minute) or full (2 minutes) check. Each step plays out on a drawing of the disk (5¼, 3½ or 3 inch, flippy or not), with the reason for the test; if something is wrong, “What to do?” gives concrete actions.',
-    "Nom, type de disquette, 40 ou 80 pistes, simple ou double face : ce que vous savez de chaque lecteur, au même endroit. GreasED s'en sert partout, et l'icône de chaque lecteur suit.":
-        "Name, disk type, 40 or 80 tracks, single or double-sided: what you know about each drive, in one place. GreasED uses it everywhere, and each drive's icon follows.",
     'Vue des outils redessinée':
         'Redesigned tools view',
     'Pendant le bilan et les outils : la vitesse et sa courbe, la tête qui se déplace sur son rail, une règle des pistes ; la fenêtre du bilan suit exactement le même mouvement.':
@@ -4147,4 +4145,10 @@ EN = {
         '2ST jumper: double stepping done by the drive itself (leave it open with GreasED).',
     "Lecteur du TRS-80 Model III. Fiche constructeur introuvable pour l'instant : faces et temps de pas non documentés.":
         'TRS-80 Model III drive. Manufacturer datasheet not found yet: sides and step time not documented.',
+    "D'après la fiche de votre {0} : lecteur {1} pistes.\n\n":
+        'According to the data for your {0}: {1}-track drive.\n\n',
+    'Fiche constructeur de votre {0} (lecteur {1}) : {2} ms par pas au minimum. Plus lent ne gêne jamais ; plus rapide fait perdre des pas.':
+        'Manufacturer data for your {0} (drive {1}): at least {2} ms per step. Slower never hurts; faster makes the head miss steps.',
+    "Nom, type de disquette, 40 ou 80 pistes, simple ou double face : ce que vous savez de chaque lecteur, au même endroit. Tapez la référence (« FD-55GFR », « MPF920 »…) : GreasED affiche la fiche constructeur, avec sa source, et remplit les réglages d'un clic.":
+        'Name, disk type, 40 or 80 tracks, single or double-sided: what you know about each drive, in one place. Type the model (“FD-55GFR”, “MPF920”…): GreasED shows the manufacturer data, with its source, and fills in the settings in one click.',
 }

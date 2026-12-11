@@ -1933,6 +1933,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             types[code] = choix + "@" + classe
             execution.enregistrer_config(self.config)
         if choix not in ("40", "80"):
+            # le modèle indiqué dans « Mes lecteurs » donne souvent la réponse (fiche constructeur)
+            from . import base_lecteurs
+            fiche = base_lecteurs.chercher(str(self.config.get("nom_lecteur", {}).get(code) or ""),
+                                           self.config.get("modeles_perso"))
+            if fiche and fiche.get("pistes") in (40, 80):
+                change += _f("D'après la fiche de votre {0} : lecteur {1} pistes.\n\n", fiche["modele"],
+                             fiche["pistes"])
             choix = Dialogue(self.racine, _("Lecteur 40 ou 80 pistes ?"), change + _f(
                 "Ce format n'a que {0} pistes. Pour le lire ou l'écrire correctement, GreasED doit savoir quel type de lecteur "
                 "est branché en {1} :\n\n"
@@ -3788,7 +3795,26 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                     "piste 0 n'est alors pas retrouvée, ou les lectures tombent à côté. Le réglage est gardé "
                     "par l'appareil jusqu'à sa réinitialisation ou son débranchement (gw delays --step).")
                     ).grid(row=n + 1, column=0, columnspan=3, sticky="we")
+        # la fiche constructeur du lecteur choisi, quand « Mes lecteurs » le connaît
+        self.l_pas_fiche = ttk.Label(c, text="", style="Aide.TLabel", wraplength=900, justify="left")
+        self.l_pas_fiche.grid(row=n + 2, column=0, columnspan=3, sticky="we", pady=(4, 0))
+        self.t_drive.trace_add("write", lambda *a: self._maj_pas_fiche())
+        self._maj_pas_fiche()
         c.columnconfigure(1, weight=1)
+
+    def _maj_pas_fiche(self):
+        if not getattr(self, "l_pas_fiche", None):
+            return
+        from . import base_lecteurs
+        code = self.t_drive.get()
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+        fiche = base_lecteurs.chercher(nom, self.config.get("modeles_perso")) if nom else None
+        if fiche and fiche.get("pas_ms"):
+            self.l_pas_fiche.configure(text=_f(
+                "Fiche constructeur de votre {0} (lecteur {1}) : {2} ms par pas au minimum. Plus lent ne gêne "
+                "jamais ; plus rapide fait perdre des pas.", fiche["modele"], code, fiche["pas_ms"]))
+        else:
+            self.l_pas_fiche.configure(text="")
 
     def appliquer_vitesse_tete(self):
         if not self._gw_pret():

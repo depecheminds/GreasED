@@ -168,6 +168,13 @@ vérifier que le fichier téléchargé est intact :
   même endroit — nom du modèle, type de disquette, 40 ou 80 pistes, simple ou double face. Certaines
   choses ne se mesurent pas (un 5¼" double densité tourne comme un 3½") : vos réponses servent ensuite
   partout, et l'icône de chaque lecteur suit.
+- **Base de lecteurs** (nouveau en 0.24) : tapez la référence de votre lecteur (« FD-55GFR », « MPF920 »,
+  « TM100-1 »…) et GreasED affiche sa **fiche constructeur** — format, pistes, faces, densités, vitesse,
+  temps de pas de la tête, particularités (sélection fixe, cavaliers, simple face) — avec un lien vers la
+  **source** (fiche technique ou manuel). Un clic remplit vos réglages. Pour un modèle absent de la base,
+  « Chercher la fiche technique » lance une recherche sur le web, et ce que vous indiquez est retenu pour
+  ce modèle. Le temps de pas constructeur s'affiche aussi à côté du réglage de vitesse de la tête. Règle de
+  la base : rien d'inventé, chaque valeur vient d'une source ; ce qui n'est pas documenté est dit tel quel.
 
   <p align="center"><img src="docs/captures/14-mes-lecteurs.jpg" width="560" alt="Mes lecteurs : nom, type de disquette, pistes et faces de chaque lecteur"></p>
 

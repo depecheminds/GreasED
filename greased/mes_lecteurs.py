@@ -212,3 +212,4 @@ class FenetreMesLecteurs(tk.Toplevel):
         app.journaliser(_("Mes lecteurs : réglages enregistrés."), "info")
         self.destroy()
         app._afficher_lecteurs()
+        app._maj_pas_fiche()
