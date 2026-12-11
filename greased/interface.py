@@ -1140,8 +1140,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         for w in p.winfo_children():
             w.destroy()
         P = self.police
-        tk.Label(p, text=_("LECTEURS DÉTECTÉS"), font=(P, 8, "bold"), fg=T.COQUE_TEXTE_PALE, bg=LATERAL,
-                 anchor="w", padx=18).pack(fill="x", pady=(0, 4))
+        entete = tk.Frame(p, background=LATERAL)
+        entete.pack(fill="x", pady=(0, 4))
+        tk.Label(entete, text=_("LECTEURS DÉTECTÉS"), font=(P, 8, "bold"), fg=T.COQUE_TEXTE_PALE, bg=LATERAL,
+                 anchor="w", padx=18).pack(side="left")
+        # « Mes lecteurs » toujours visible, même quand le bas de la colonne est coupé (introuvable, 11/12/2026)
+        engrenage = tk.Label(entete, text="⚙", font=(P, 12), fg=T.ORANGE_PALE, bg=LATERAL, cursor="hand2", padx=14)
+        engrenage.pack(side="right")
+        engrenage.bind("<Button-1>", lambda e: self.racine.after_idle(self.mes_lecteurs))
         presents = [c for c in self.ORDRE_LECTEURS if c in self.lecteurs and self.lecteurs[c]["etat"] != "absent"]
         if not presents:
             l = tk.Label(p, text=_("Aucun pour l'instant.\n→ Lancez « Vérifier l'installation »."),
@@ -3468,6 +3474,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             b = ttk.Button(f, text=texte, command=cmd)
             b.pack(side="left", padx=(0, 6))
             self.boutons_action.append(b)
+        ttk.Button(f, text=_("⚙  Mes lecteurs…"), command=self.mes_lecteurs).pack(side="left", padx=(12, 0))
 
         self._outils_depannage(p)
 
