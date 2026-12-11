@@ -90,6 +90,18 @@ def machine_zip(z):
     return None, False
 
 
+def existe_vite(chemin, delai=4.0):
+    """os.path.exists sans figer l'interface : sur un NAS injoignable, Windows peut bloquer l'appel 20 à 60 s
+    (fenêtre figée, impossible à fermer — constaté le 11/12/2026). Renvoie True, False, ou None si le
+    chemin n'a pas répondu à temps."""
+    import threading
+    resultat = []
+    fil = threading.Thread(target=lambda: resultat.append(os.path.exists(chemin)), daemon=True)
+    fil.start()
+    fil.join(delai)
+    return resultat[0] if resultat else None
+
+
 class Index:
     """Index des images de la collection, enregistré dans un fichier SQLite."""
 
@@ -391,7 +403,7 @@ class CollectionMixin:
         zone = ttk.Frame(p)
         zone.pack(fill="both", expand=True)
         colonnes = ("plateforme", "machine", "type", "taille", "dossier")
-        self.col_arbre = ttk.Treeview(zone, columns=colonnes, selectmode="browse")
+        self.col_arbre = ttk.Treeview(zone, columns=colonnes, selectmode="browse", height=8)
         self.col_arbre.heading("#0", text=_("Nom"), anchor="w")
         for c, t, l in (("plateforme", _("Plateforme"), 150), ("machine", _("Machine"), 220),
                         ("type", _("Type"), 70),
@@ -411,8 +423,10 @@ class CollectionMixin:
         self.col_arbre.bind("<Button-3>", self._col_menu_machine)
         self.col_arbre.bind("<Control-Button-1>", self._col_menu_machine)
 
+        # La fiche et ses boutons sont placés AVANT la liste (côté bas) : si la fenêtre manque de hauteur,
+        # c'est la liste qui raccourcit, pas les boutons (coupés en trois rectangles vides le 11/12/2026).
         fiche = ttk.Frame(p)
-        fiche.pack(fill="x", pady=(8, 0))
+        fiche.pack(side="bottom", fill="x", pady=(8, 0), before=zone)
         self.col_detail = ttk.Label(fiche, text=_("Choisissez une image dans la liste."), justify="left",
                                     wraplength=900)
         self.col_detail.pack(fill="x")
@@ -508,7 +522,7 @@ class CollectionMixin:
             return
         travail = self._col_travail = {"arret": False, "infos": {}, "phase": "parcours", "zips": (0, 0),
                                        "fini": False, "erreur": None, "debut": time.monotonic(),
-                                       "debut_zips": None}
+                                       "debut_zips": None, "racine": racine}
         self.col_bouton_maj.configure(text=_("■  Arrêter"))
         self.col_barre.pack(fill="x", pady=(6, 0), after=self.col_etat)
         self.col_barre.configure(mode="determinate" if prec else "indeterminate", value=0)
@@ -589,8 +603,12 @@ class CollectionMixin:
         self.col_bouton_maj.configure(text=_("Mettre à jour l'index"))
         if t["erreur"] is not None:
             self.journaliser(_f("Ma collection : parcours impossible ({0}).", t["erreur"]), "erreur")
-            self.col_etat.configure(text=_f("Parcours impossible : {0}. Le dossier de la collection est-il "
-                                            "accessible (NAS allumé, lecteur réseau connecté) ?", t["erreur"]))
+            from .rangement import conseil_acces
+            conseil = conseil_acces(t["erreur"], t["racine"]) or _(
+                "Le dossier de la collection est-il accessible (NAS allumé, lecteur réseau connecté) ?")
+            # message clair (l'erreur brute, avec ses « \\\\SKYLINER\\Retro », reste dans le journal)
+            self.col_etat.configure(text=_f("Mise à jour impossible : {0}\nLa liste ci-dessous est celle de "
+                                            "l'index précédent : rien n'a été effacé.", conseil.replace("\n", " ")))
             return
         if self._col_index:
             self._col_index.fermer()
@@ -658,15 +676,32 @@ class CollectionMixin:
             b.state(["!disabled"] if utilisable else ["disabled"])
         self.col_b_dossier.state(["!disabled"])
 
+    def _col_joignable(self, l):
+        """Le fichier choisi est-il là ? Sinon, dire pourquoi : NAS qui ne répond pas (le plus fréquent)
+        ou fichier déplacé. Jamais plus de quelques secondes d'attente."""
+        if not l:
+            return False
+        from .interface import info
+        ok = existe_vite(l["chemin"])
+        if ok:
+            return True
+        racine = self.config.get("collection_racine") or ""
+        if ok is None or (racine and not existe_vite(racine, 2.0)):
+            info(self.racine, _("Collection inaccessible"), _f(
+                "Le dossier de la collection « {0} » ne répond pas : NAS éteint ou en veille, ou réseau "
+                "absent.\n\nOuvrez-le dans l'Explorateur Windows pour le réveiller, puis réessayez. "
+                "Inutile de mettre l'index à jour : il est toujours bon.", racine or os.path.dirname(l["chemin"])))
+        else:
+            info(self.racine, _("Fichier introuvable"), _f("{0}\n\nLe fichier n'est plus à cet endroit (déplacé "
+                                                           "ou renommé). Mettez l'index à jour.", l["chemin"]))
+        return False
+
     def _col_image(self):
         """Chemin de l'image choisie, extraite d'abord si c'est un .zip (None si annulé)."""
         l = self._col_choisie()
         if not l or l["etat"] not in (OK, ZIP):
             return None
-        if not os.path.exists(l["chemin"]):
-            from .interface import info
-            info(self.racine, _("Fichier introuvable"), _f("{0}\n\nLe fichier n'est plus à cet endroit (déplacé, ou "
-                                                           "NAS inaccessible). Mettez l'index à jour.", l["chemin"]))
+        if not self._col_joignable(l):
             return None
         return self._depuis_archive(l["chemin"])
 
@@ -712,6 +747,8 @@ class CollectionMixin:
         """Le plus court chemin vers une disquette qui démarre : image choisie → page Écrire préremplie
         (format deviné, lecteur actuel) → récapitulatif tout de suite, il ne reste qu'à confirmer."""
         l = self._col_choisie()
+        if l and not self._col_joignable(l):
+            return
         choix = self._col_serie_zip(l) if l and l["etat"] in (OK, ZIP) and l["ext"] == ".zip" else None
         if choix is False:
             return
@@ -760,8 +797,6 @@ class CollectionMixin:
         habituel) ou False (annulé)."""
         from . import archives
         from .interface import ChoixDansListe, info
-        if not os.path.exists(l["chemin"]):
-            return None                 # le chemin habituel affichera « fichier introuvable »
         try:
             noms = archives.images(l["chemin"])
         except (OSError, zipfile.BadZipFile):
@@ -785,5 +820,5 @@ class CollectionMixin:
     def _col_ouvrir(self):
         from .interface import ouvrir_dossier
         l = self._col_choisie()
-        if l:
+        if l and self._col_joignable(l):
             ouvrir_dossier(os.path.dirname(l["chemin"]))

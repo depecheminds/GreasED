@@ -3737,8 +3737,6 @@ EN = {
         'Read report: {0}',
     'Fichier introuvable':
         'File not found',
-    "{0}\n\nLe fichier n'est plus à cet endroit (déplacé, ou NAS inaccessible). Mettez l'index à jour.":
-        '{0}\n\nThe file is no longer there (moved, or NAS unreachable). Update the index.',
     'Toutes les images de disquettes de votre collection, rangées par plateforme : cherchez, puis écrivez ou convertissez. GreasED ne renomme, ne déplace ni ne modifie aucun fichier de la collection.':
         'All the disk images in your collection, sorted by platform: search, then write or convert. GreasED never renames, moves or modifies any file in the collection.',
     'Collection : {0}':
@@ -3751,8 +3749,6 @@ EN = {
         '{0} .zip files still to examine.',
     '⚠ Cet index concerne {0} : mettez-le à jour.':
         '⚠ This index covers {0}: update it.',
-    'Parcours impossible : {0}. Le dossier de la collection est-il accessible (NAS allumé, lecteur réseau connecté) ?':
-        'Scan failed: {0}. Is the collection folder reachable (NAS on, network drive connected)?',
     '{0} image(s)':
         '{0} image(s)',
     '{0} images — {1} affichées : précisez la recherche':
@@ -3995,4 +3991,12 @@ EN = {
         'Your choice for this drive (remembered).',
     'Type deviné d\'après le lecteur : un lecteur 5¼" double densité ne se distingue pas d\'un 3½". Corrigez-le si besoin, GreasED s\'en souviendra pour ce lecteur.':
         'Type guessed from the drive: a double-density 5¼" drive cannot be told apart from a 3½" one. Correct it if needed; GreasED will remember it for this drive.',
+    'Le dossier de la collection est-il accessible (NAS allumé, lecteur réseau connecté) ?':
+        'Is the collection folder reachable (NAS on, network drive connected)?',
+    "Mise à jour impossible : {0}\nLa liste ci-dessous est celle de l'index précédent : rien n'a été effacé.":
+        'Update impossible: {0}\nThe list below comes from the previous index: nothing has been deleted.',
+    "Le dossier de la collection « {0} » ne répond pas : NAS éteint ou en veille, ou réseau absent.\n\nOuvrez-le dans l'Explorateur Windows pour le réveiller, puis réessayez. Inutile de mettre l'index à jour : il est toujours bon.":
+        'The collection folder “{0}” does not respond: NAS off or asleep, or no network.\n\nOpen it in Windows Explorer to wake it up, then try again. No need to update the index: it is still valid.',
+    "{0}\n\nLe fichier n'est plus à cet endroit (déplacé ou renommé). Mettez l'index à jour.":
+        '{0}\n\nThe file is no longer at this location (moved or renamed). Update the index.',
 }
