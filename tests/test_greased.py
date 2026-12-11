@@ -1182,6 +1182,19 @@ class TestRegulariteSignal(unittest.TestCase):
 
 
 class TestAccesCollection(unittest.TestCase):
+    def test_nas_qui_ne_repond_pas_ne_fige_pas(self):
+        """11/12/2026 : NAS injoignable, os.path.exists bloquait l'interface (appli impossible à fermer)."""
+        import time
+        from unittest import mock
+        from greased import collection
+        lent = lambda c: time.sleep(3) or True
+        with mock.patch("os.path.exists", lent):
+            debut = time.monotonic()
+            self.assertIsNone(collection.existe_vite(r"\\SKYLINER\Retro\x.d64", 0.3))
+            self.assertLess(time.monotonic() - debut, 1.0)
+        self.assertTrue(collection.existe_vite(__file__))
+        self.assertFalse(collection.existe_vite(__file__ + ".absent"))
+
     def test_lettre_deja_reliee(self):
         from greased import rangement
         self.assertEqual(rangement.partage(r"\\SKYLINER\Retro\10_Plateforme"), r"\\skyliner\retro")
