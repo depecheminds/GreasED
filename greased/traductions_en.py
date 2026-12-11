@@ -3863,8 +3863,6 @@ EN = {
         'Use the suggested folder',
     'Bilan de santé plus juste':
         'A more accurate health check',
-    "Une tête qui ne lit que du bruit (lecteur simple face, tête usée) n'est plus comptée comme bonne, et le bilan suit votre réponse « 40 ou 80 pistes ».":
-        'A head that reads only noise (single-sided drive, worn head) is no longer counted as good, and the check follows your “40 or 80 tracks” answer.',
     '(probable)':
         '(probable)',
     'Machine':
@@ -3927,4 +3925,6 @@ EN = {
         '{0} rpm, far from the expected 300 or 360, and the measurement drifts steadily from one turn to the next: the signature of two drives sending their index signal at the same time (two spinning disks, offset). Most often one drive stays active without being selected: DS0 to DS3 or MX jumpers, or the cable. Try each drive alone on the cable. More rarely: a slipping belt.',
     '{0} tr/min, et la mesure glisse : deux lecteurs envoient sans doute leur index en même temps.':
         '{0} rpm, and the measurement drifts: two drives are probably sending their index at the same time.',
+    "Une tête qui ne lit que du bruit est repérée, avec la bonne explication (lecteur simple face, disquette écrite d'un seul côté, tête sale) ; le bilan suit votre réponse « 40 ou 80 pistes ». Une vitesse impossible, ou deux lecteurs qui se gênent sur la même nappe, sont signalés au lieu d'être affichés comme une vitesse.":
+        'A head that reads only noise is spotted, with the right explanation (single-sided drive, disk written on one side only, dirty head); the check follows your “40 or 80 tracks” answer. An impossible speed, or two drives interfering on the same cable, are reported instead of being shown as a speed.',
 }
