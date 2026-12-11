@@ -19,7 +19,8 @@ import math
 import tkinter as tk
 
 FOND = "#0b1220"
-ATTENTE = "#1e293b"
+ATTENTE = "#3a3129"           # piste pas encore lue : surface magnétique un peu plus claire
+SURFACE = "#2a231e"           # couche magnétique (brun sombre) entre les pistes
 COULEURS = {"ok": "#22c55e", "relue": "#eab308", "partiel": "#eab308", "incomplet": "#f97316",
             "echec": "#ef4444", "fait": "#60a5fa"}
 LIBELLES = (("ok", _("lue")), ("relue", _("relue")), ("incomplet", _("incomplète")), ("echec", _("illisible")),
@@ -45,6 +46,10 @@ class CarteDisque(tk.Canvas):
         self.etats = {}
         self.centres = {}       # h -> (x, y)
         self.cyl_max, self.faces = 79, [0, 1]
+        self.r_ext, self.r_int = self.R_EXT, self.R_INT
+        self.avec_grille = True     # opérations : disque + grille pistes × secteurs ; outils : disques seuls
+        self.blocs = {}             # h -> (x0, y0, x1, y1) de la grille de cette face
+        self.colonnes = {}          # (c, h) -> ids des cases de la grille
         self.courante = None
         self._angle = 0
         self._anime = None
@@ -55,10 +60,10 @@ class CarteDisque(tk.Canvas):
 
     # -- géométrie ---------------------------------------------------------------
     def _pas(self):
-        return (self.R_EXT - self.R_INT) / (self.cyl_max + 1)
+        return (self.r_ext - self.r_int) / (self.cyl_max + 1)
 
     def _rayon(self, c):
-        return self.R_EXT - (c + 0.5) * self._pas()
+        return self.r_ext - (c + 0.5) * self._pas()
 
     # -- dessin ---------------------------------------------------------------------
     def dessiner_vide(self, texte):
@@ -74,7 +79,7 @@ class CarteDisque(tk.Canvas):
 
     def _dessiner_centre(self, x, y):
         """Centre de la disquette selon sa taille (sous le repère tournant)."""
-        r = self.R_INT - 2
+        r = self.r_int - 2
         def rond(rr, **k):
             return self.create_oval(x - rr, y - rr, x + rr, y + rr, **k)
         if self.taille == "5¼":
@@ -96,32 +101,60 @@ class CarteDisque(tk.Canvas):
             self.create_rectangle(x - 4, y - 4, x + 4, y + 4, fill=FOND, outline="")
             self.create_rectangle(x + 6, y - 2, x + 13, y + 7, fill=FOND, outline="")
 
-    def preparer(self, cyl_max, faces):
+    def preparer(self, cyl_max, faces, grille=None):
+        """Dessine les disques (et, pour une opération, la grille pistes × secteurs à côté).
+        grille=None garde la disposition en cours (agrandissement pendant l'opération)."""
         self.delete("all")
+        if grille is not None:
+            self.avec_grille = grille
         self.test = None
-        self.grille, self.secteurs = {}, {}
+        self.grille, self.secteurs, self.colonnes, self.blocs = {}, {}, {}, {}
         self.anneaux, self.renforts, self.details, self.etats = {}, {}, {}, {}
         self.cyl_max, self.faces = cyl_max, list(faces)
         self.courante = None
         n = len(self.faces)
-        y = 8 + self.R_EXT
-        xs = [self.LARGEUR // 2] if n == 1 else [self.LARGEUR // 4 + 8, 3 * self.LARGEUR // 4 - 8]
+        bas = self.HAUTEUR - 20                     # au-dessus de la légende
+        if not self.avec_grille:
+            self.r_ext, self.r_int = self.R_EXT, self.R_INT
+            y = 8 + self.r_ext
+            centres = [(self.LARGEUR // 2, y)] if n == 1 else [(self.LARGEUR // 4 + 8, y),
+                                                             (3 * self.LARGEUR // 4 - 8, y)]
+        elif n == 1:
+            self.r_ext, self.r_int = 80, 20
+            centres = [(14 + self.r_ext, 6 + self.r_ext)]
+            self.blocs = {self.faces[0]: (196, 22, self.LARGEUR - 8, bas - 14)}
+        else:
+            self.r_ext, self.r_int = 38, 10
+            centres = [(12 + self.r_ext, 4 + self.r_ext), (12 + self.r_ext, 3 * self.r_ext + 20)]
+            haut = (bas - 14 - 22 - 16) / 2
+            self.blocs = {self.faces[0]: (112, 22, self.LARGEUR - 8, 22 + haut),
+                          self.faces[1]: (112, 22 + haut + 16, self.LARGEUR - 8, bas - 14)}
         pas = self._pas()
-        for x, h in zip(xs, self.faces):
+        for (x, y), h in zip(centres, self.faces):
             self.centres[h] = (x, y)
-            self.create_oval(x - self.R_EXT - 3, y - self.R_EXT - 3, x + self.R_EXT + 3, y + self.R_EXT + 3,
-                             fill="#111827", outline="#1f2937")
+            # le disque : surface magnétique brune, pistes en anneaux séparés par un fin sillon
+            self.create_oval(x - self.r_ext - 3, y - self.r_ext - 3, x + self.r_ext + 3, y + self.r_ext + 3,
+                             fill="#1c1917", outline="#292524")
+            self.create_oval(x - self.r_ext, y - self.r_ext, x + self.r_ext, y + self.r_ext,
+                             fill=SURFACE, outline="")
             for c in range(cyl_max + 1):
                 r = self._rayon(c)
                 self.anneaux[(c, h)] = self.create_oval(x - r, y - r, x + r, y + r, outline=ATTENTE,
-                                                        width=max(pas * 0.9, 1))
+                                                        width=max(pas * (0.72 if pas >= 1.6 else 1.0), 1))
             self._dessiner_centre(x, y)
-            self.create_text(x, y + self.R_EXT + 12, text=_f('Face {0}', h), fill=TEXTE, font=("TkDefaultFont", 8))
+            if self.avec_grille:
+                self.create_text(x, y + self.r_ext + 9, text=_f('Face {0}', h), fill=TEXTE,
+                                 font=("TkDefaultFont", 8))
+            else:
+                self.create_text(x, y + self.r_ext + 12, text=_f('Face {0}', h), fill=TEXTE,
+                                 font=("TkDefaultFont", 8))
             self.create_line(0, 0, 0, 0, fill="#334155", width=3, tags=(f"repere{h}",))
-            self.create_line(x + self.R_EXT + 14, y, x + self.R_EXT + 14, y, fill="#cbd5e1", width=3,
+            self.create_line(x + self.r_ext + 10, y, x + self.r_ext + 10, y, fill="#cbd5e1", width=3,
                              capstyle="round", tags=(f"bras{h}",))
             self.create_oval(0, 0, 0, 0, fill=TETE, outline="", tags=(f"tete{h}",))
             self._placer_tete(h, None)
+        for h, (x0, y0, x1, y1) in self.blocs.items():
+            self._dessiner_bloc(h, x0, y0, x1, y1)
         x = 12
         for etat, lib in LIBELLES:
             self.create_rectangle(x, self.HAUTEUR - 13, x + 8, self.HAUTEUR - 5, fill=COULEURS[etat], width=0)
@@ -131,18 +164,55 @@ class CarteDisque(tk.Canvas):
         self._dessiner_repere()
         self.demarrer_animation()
 
+    # -- grille pistes × secteurs -------------------------------------------------------------
+    def _colonne(self, h, c):
+        x0, y0, x1, y1 = self.blocs[h]
+        l = (x1 - x0) / (self.cyl_max + 1)
+        return x0 + c * l, y0, x0 + (c + 1) * l, y1
+
+    def _dessiner_bloc(self, h, x0, y0, x1, y1):
+        """Grille d'une face : une colonne par piste (bord à gauche, centre à droite), une case par secteur
+        dès que gw donne le détail. Beaucoup plus lisible que les anneaux quand il y a 80 pistes."""
+        self.create_rectangle(x0 - 2, y0 - 2, x1 + 2, y1 + 2, fill="#111827", outline="#1f2937")
+        self.create_text(x0, y0 - 9, anchor="w", fill=TEXTE, font=("TkDefaultFont", 8),
+                         text=_f("Face {0} — pistes →, secteurs ↓", h)
+                         if len(self.blocs) == 1 else _f("Face {0}", h))
+        for c in range(self.cyl_max + 1):
+            cx0, cy0, cx1, cy1 = self._colonne(h, c)
+            marge = 0.6 if cx1 - cx0 >= 3 else 0
+            self.colonnes[(c, h)] = [self.create_rectangle(cx0 + marge, cy0, cx1 - marge, cy1, fill=ATTENTE,
+                                                           width=0)]
+        # repères de pistes sous la dernière grille
+        if h == self.faces[-1]:
+            pas = 10 if self.cyl_max >= 30 else 5
+            for c in range(0, self.cyl_max + 1, pas):
+                cx0, _y, cx1, _y2 = self._colonne(h, c)
+                self.create_text((cx0 + cx1) / 2, y1 + 8, text=str(c), fill="#64748b", font=("TkDefaultFont", 7))
+        self.create_polygon(0, 0, 0, 0, 0, 0, fill=TETE, outline="", tags=(f"curseur{h}",))
+
+    def _placer_curseur(self, h, c):
+        if h not in self.blocs:
+            return
+        if c is None:
+            self.coords(f"curseur{h}", 0, 0, 0, 0, 0, 0)
+            return
+        cx0, cy0, cx1, _cy1 = self._colonne(h, c)
+        m = (cx0 + cx1) / 2
+        self.coords(f"curseur{h}", m - 4, cy0 - 7, m + 4, cy0 - 7, m, cy0 - 2)
+
     def _placer_tete(self, h, c):
         x, y = self.centres[h]
-        r = self.R_EXT + 14 if c is None else self._rayon(c)
-        self.coords(f"bras{h}", x + self.R_EXT + 14, y, x + r, y)
+        r = self.r_ext + 10 if c is None else self._rayon(c)
+        self.coords(f"bras{h}", x + self.r_ext + 10, y, x + r, y)
         self.coords(f"tete{h}", x + r - 4, y - 4, x + r + 4, y + 4)
         actif = c is not None and self.courante is not None and self.courante[1] == h
         self.itemconfigure(f"tete{h}", fill=TETE if actif else "#475569")
+        self._placer_curseur(h, c)
 
     def _dessiner_repere(self):
         a = math.radians(self._angle)
         for h, (x, y) in self.centres.items():
-            r1, r2 = self.R_INT - 6, self.R_INT - 14
+            r1, r2 = self.r_int - 6, self.r_int - 14
             self.coords(f"repere{h}", x + r1 * math.cos(a), y + r1 * math.sin(a),
                         x + r2 * math.cos(a), y + r2 * math.sin(a))
 
@@ -182,7 +252,7 @@ class CarteDisque(tk.Canvas):
     def mode_test(self, cyl_max, faces=(0,), titre=""):
         """Prépare la vue pour un outil de dépannage. La rotation suit les vitesses mesurées ;
         la tête montre la piste DEMANDÉE par GreasED (gw ne renvoie pas sa position réelle)."""
-        self.preparer(cyl_max, list(faces))
+        self.preparer(cyl_max, list(faces), grille=False)
         self.test = {"rpm": None, "mesures": [], "piste": 0.0, "cible": 0, "titre": titre, "etat": None}
         self.create_text(10, 8, anchor="nw", fill="#e2e8f0", font=("TkDefaultFont", 9, "bold"), text=titre,
                          tags=("t_titre",))
@@ -204,7 +274,7 @@ class CarteDisque(tk.Canvas):
         # éclair du trou d'index (le capteur du lecteur est fixe : l'éclair aussi) ; un seul à la fois
         self.delete("eclair")
         for h, (x, y) in self.centres.items():
-            r = self.R_INT - 2
+            r = self.r_int - 2
             self.create_oval(x - 5, y - r - 6, x + 5, y - r + 4, fill="#fde047", outline="", tags=("eclair",))
         self.after(250, lambda: self.delete("eclair"))
         self._maj_textes_test()
@@ -251,7 +321,7 @@ class CarteDisque(tk.Canvas):
             t["piste"] += max(-v, min(v, ecart))
         for h, (x, y) in self.centres.items():
             r = self._rayon(min(max(t["piste"], 0), self.cyl_max))
-            self.coords(f"bras{h}", x + self.R_EXT + 14, y, x + r, y)
+            self.coords(f"bras{h}", x + self.r_ext + 14, y, x + r, y)
             self.coords(f"tete{h}", x + r - 4, y - 4, x + r + 4, y + 4)
             couleur = {True: "#22c55e", False: "#ef4444"}.get(t["etat"], TETE)
             self.itemconfigure(f"tete{h}", fill=couleur)
@@ -293,6 +363,8 @@ class CarteDisque(tk.Canvas):
         if detail:
             self.details[(c, h)] = detail
         self.itemconfigure(self.anneaux[(c, h)], outline=COULEURS[etat])
+        for i in self.colonnes.get((c, h), ()):
+            self.itemconfigure(i, fill=COULEURS[etat])
         # Les pistes à problème sont soulignées d'un trait plus épais, pour rester visibles.
         if (c, h) in self.renforts:
             self.delete(self.renforts.pop((c, h)))
@@ -319,8 +391,8 @@ class CarteDisque(tk.Canvas):
                 continue
             x, y = self.centres[h]
             r = self._rayon(c)
-            epaisseur = max(self._pas() * 0.9, 1)
-            self.itemconfigure(self.anneaux[(c, h)], outline=FOND)
+            epaisseur = max(self._pas() * (0.72 if self._pas() >= 1.6 else 1.0), 1)
+            self.itemconfigure(self.anneaux[(c, h)], outline=SURFACE)
             if (c, h) in self.renforts:
                 self.delete(self.renforts.pop((c, h)))
             n = len(secteurs)
@@ -337,6 +409,16 @@ class CarteDisque(tk.Canvas):
                                                style="arc", outline=COULEURS["echec"], width=4,
                                                tags=("manquant",)))
             self.secteurs[(c, h)] = ids
+            if (c, h) in self.colonnes:
+                for i in self.colonnes[(c, h)]:
+                    self.delete(i)
+                cx0, cy0, cx1, cy1 = self._colonne(h, c)
+                marge = 0.6 if cx1 - cx0 >= 3 else 0
+                hc = (cy1 - cy0) / n
+                self.colonnes[(c, h)] = [
+                    self.create_rectangle(cx0 + marge, cy0 + k * hc + (0.6 if hc >= 4 else 0), cx1 - marge,
+                                          cy0 + (k + 1) * hc, width=0, fill=bon if trouve else COULEURS["echec"])
+                    for k, trouve in enumerate(secteurs)]
         self.tag_raise("manquant")
         for h in self.centres:
             for tag in (f"repere{h}", f"bras{h}", f"tete{h}"):
@@ -393,14 +475,47 @@ class CarteDisque(tk.Canvas):
             return not all(self.grille[(c, h)])
         return self.etats.get((c, h)) in ("incomplet", "echec", "relue")
 
+    def _survol_grille(self, e):
+        for h, (x0, y0, x1, y1) in self.blocs.items():
+            if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                c = min(int((e.x - x0) / ((x1 - x0) / (self.cyl_max + 1))), self.cyl_max)
+                secteurs = self.grille.get((c, h))
+                if secteurs:
+                    k = min(int((e.y - y0) / ((y1 - y0) / len(secteurs))), len(secteurs) - 1)
+                    texte = _f('Piste {0}, face {1}', c, h) + _f(' · secteur {0} : {1}', k + 1,
+                                                                   _("trouvé") if secteurs[k] else _("manquant"))
+                    texte += "\n" + _f('{0} secteurs sur {1}', sum(secteurs), len(secteurs))
+                else:
+                    texte = self.details.get((c, h)) or _f('Piste {0}, face {1} : {2}', c, h, {
+                        "ok": _("lue"), "relue": _("lue après relecture"), "partiel": _("relecture en cours"),
+                        "incomplet": _("incomplète"), "echec": _("illisible"), "fait": _("traitée")}.get(
+                        self.etats.get((c, h)), _("pas encore lue")))
+                t = self.create_text(0, 0, text=texte, fill="#f8fafc", anchor="nw", font=("TkDefaultFont", 9),
+                                     width=240)
+                bx1, by1, bx2, by2 = self.bbox(t)
+                l, ht = bx2 - bx1, by2 - by1
+                bx = min(e.x + 12, self.LARGEUR - l - 10)
+                by = max(min(e.y - ht - 10, self.HAUTEUR - ht - 8), 4)
+                self.coords(t, bx, by)
+                fond = self.create_rectangle(bx - 6, by - 4, bx + l + 6, by + ht + 4, fill="#334155",
+                                             outline="#475569")
+                cx0, cy0, cx1, cy1 = self._colonne(h, c)
+                cadre = self.create_rectangle(cx0 - 1, cy0 - 1, cx1 + 1, cy1 + 1, outline="#f8fafc")
+                self.tag_raise(t, fond)
+                self._bulle = [cadre, fond, t]
+                return True
+        return False
+
     def _survol(self, e):
         self._effacer_bulle()
+        if self.blocs and self._survol_grille(e):
+            return
         for h, (x, y) in self.centres.items():
             r = math.hypot(e.x - x, e.y - y)
             # marge autour du disque : les pistes 0 à 3 sont collées au bord extérieur, et leurs marques
             # rouges débordent du trait ; sans cette marge, elles étaient impossibles à survoler.
-            if self.R_INT - 4 <= r <= self.R_EXT + 7:
-                c = int((self.R_EXT - r) / self._pas())
+            if self.r_int - 4 <= r <= self.r_ext + 7:
+                c = int((self.r_ext - r) / self._pas())
                 c = min(max(c, 0), self.cyl_max)
                 # Les pistes font moins d'un pixel : on « aimante » la souris vers la piste à problème
                 # la plus proche (jusqu'à 5 pistes, environ 4 pixels), sinon elle serait presque

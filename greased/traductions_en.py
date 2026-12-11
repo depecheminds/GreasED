@@ -3897,4 +3897,6 @@ EN = {
         'Musical instrument',
     'Clic droit sur une image : corriger sa machine.':
         'Right-click an image to correct its machine.',
+    'Face {0} — pistes →, secteurs ↓':
+        'Side {0} — tracks →, sectors ↓',
 }
