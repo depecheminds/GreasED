@@ -279,20 +279,74 @@ class CarteDisque(tk.Canvas):
 
     # -- mode test : vitesse et position de la tête en direct -------------------------------
     def mode_test(self, cyl_max, faces=(0,), titre=""):
-        """Prépare la vue pour un outil de dépannage. La rotation suit les vitesses mesurées ;
-        la tête montre la piste DEMANDÉE par GreasED (gw ne renvoie pas sa position réelle)."""
-        self.preparer(cyl_max, list(faces), grille=False)
-        self.test = {"rpm": None, "mesures": [], "piste": 0.0, "cible": 0, "titre": titre, "etat": None}
-        self.create_text(10, 8, anchor="nw", fill="#e2e8f0", font=("TkDefaultFont", 9, "bold"), text=titre,
+        """Prépare la vue pour un outil de dépannage : à gauche la vitesse et sa courbe, au centre le disque
+        (la tête sur son rail, la piste visée allumée), à droite une règle des pistes qui utilise la largeur.
+        La rotation suit les vitesses mesurées ; la tête montre la piste DEMANDÉE par GreasED (gw ne renvoie
+        pas sa position réelle). Redessiné le 11/12/2026 : 80 anneaux fins sur fond brun, « pas attrayant »."""
+        self.arreter_animation()
+        self.delete("all")
+        self.grille, self.secteurs, self.colonnes, self.blocs = {}, {}, {}, {}
+        self.anneaux, self.renforts, self.details, self.etats, self.centres = {}, {}, {}, {}, {}
+        # avec_grille reste vrai : une lecture lancée ensuite par l'outil (test de surface du bilan) s'affiche
+        # en grille pistes × secteurs, pas en anneaux pleins (deux disques tout verts, 11/12/2026).
+        self.cyl_max, self.faces, self.avec_grille, self.courante = cyl_max, [0], True, None
+        self.test = {"rpm": None, "mesures": [], "piste": 0.0, "cible": 0, "titre": titre, "etat": None,
+                     "vu": None, "regle": None, "courbe": None}
+        W, H = self.LARGEUR, self.HAUTEUR
+        large = W >= 700
+        gauche = 270 if large else 150
+        # -- à gauche : titre, vitesse, courbe, explication
+        self.create_text(16, 14, anchor="nw", fill="#e2e8f0", font=("TkDefaultFont", 10, "bold"), text=titre,
                          tags=("t_titre",))
-        self.create_text(10, 26, anchor="nw", fill="#f8fafc", font=("TkFixedFont", 16, "bold"), text="",
-                         tags=("t_rpm",))
-        self.create_line(0, 0, 0, 0, fill="#22c55e", width=1.5, tags=("t_courbe",))
-        # sous la courbe, à gauche du disque, sur deux lignes au besoin (évite l'étiquette « Face »)
-        self.create_text(10, 80, anchor="nw", fill="#94a3b8", font=("TkDefaultFont", 8), width=150,
+        self.create_text(16, 36, anchor="nw", fill="#f8fafc", font=("TkDefaultFont", 22 if large else 16, "bold"),
+                         text="", tags=("t_rpm",))
+        cx0, cy0, cx1, cy1 = 16, 82, gauche - 16, 122
+        self.create_rectangle(cx0, cy0, cx1, cy1, fill="#0f172a", outline="#1e293b")
+        self.create_line(cx0, (cy0 + cy1) / 2, cx1, (cy0 + cy1) / 2, fill="#334155", dash=(3, 3))
+        self.create_line(0, 0, 0, 0, fill="#22c55e", width=2, tags=("t_courbe",), smooth=True)
+        self.test["courbe"] = (cx0, cy0, cx1, cy1)
+        self.create_text(16, 132, anchor="nw", fill=TEXTE, font=("TkDefaultFont", 9), width=gauche - 28,
                          tags=("t_tete",), text="")
+        # -- au centre : le disque
+        r = min(90, (H - 20) // 2)
+        x, y = gauche + r + 24, H // 2
+        self.centres[0] = (x, y)
+        self.r_ext, self.r_int = r - 6, max(18, int(r * 0.30))
+        self.create_oval(x - r - 6, y - r - 6, x + r + 6, y + r + 6, fill="#111827", outline="#374151", width=2)
+        bandes = 7
+        for k in range(bandes):                       # oxyde en bandes douces, au lieu de 80 anneaux
+            rr = r - k * (r - self.r_int) / bandes
+            self.create_oval(x - rr, y - rr, x + rr, y + rr, outline="",
+                             fill="#3a2d24" if k % 2 == 0 else "#33271f")
+        for c in (0, cyl_max):                       # limites de la zone des pistes
+            rr = self._rayon(c)
+            self.create_oval(x - rr, y - rr, x + rr, y + rr, outline="#57534e", dash=(2, 4))
+        self.create_oval(0, 0, 0, 0, outline=TETE, width=3, tags=("t_piste",))
+        self._dessiner_centre(x, y)
+        self.create_line(0, 0, 0, 0, fill="#334155", width=3, tags=("repere0",))
+        self.create_line(x + self.r_int, y, x + r + 26, y, fill="#475569", width=2)          # le rail
+        self.create_line(x + r + 26, y, x + r + 26, y, fill="#cbd5e1", width=3, capstyle="round", tags=("bras0",))
+        self.create_rectangle(0, 0, 0, 0, fill=TETE, outline="#e0e7ff", tags=("tete0",))
+        # -- à droite : la règle des pistes, si la place le permet
+        rx0, rx1 = x + r + 60, W - 28
+        if rx1 - rx0 >= 200:
+            ry = y + 6
+            self.create_text(rx0, ry - 52, anchor="w", fill="#e2e8f0", font=("TkDefaultFont", 9, "bold"),
+                             text=_("Position de la tête"))
+            self.create_text(rx0, ry + 40, anchor="w", fill=TEXTE, font=("TkDefaultFont", 8), text=_("← bord"))
+            self.create_text(rx1, ry + 40, anchor="e", fill=TEXTE, font=("TkDefaultFont", 8), text=_("centre →"))
+            self.create_rectangle(rx0, ry - 9, rx1, ry + 9, fill="#111827", outline="#334155")
+            self.create_rectangle(rx0, ry - 9, rx0, ry + 9, fill="#1e3a8a", outline="", tags=("t_parcours",))
+            pas = 10 if cyl_max >= 30 else 5
+            for c in range(0, cyl_max + 1, pas):
+                xx = rx0 + (rx1 - rx0) * c / max(cyl_max, 1)
+                self.create_line(xx, ry + 9, xx, ry + 14, fill="#475569")
+                self.create_text(xx, ry + 24, text=str(c), fill="#64748b", font=("TkDefaultFont", 8))
+            self.create_line(0, 0, 0, 0, fill=TETE, width=3, tags=("t_marque",))
+            self.create_text(0, 0, text="", fill="#f8fafc", font=("TkDefaultFont", 9, "bold"), tags=("t_num",))
+            self.test["regle"] = (rx0, rx1, ry)
         self.demarrer_animation()
-        self._maj_textes_test()
+        self._animer_tete()
 
     def mesure_vitesse(self, rpm):
         """Une mesure de gw rpm : la rotation suit, le trou d'index s'allume, la courbe s'allonge."""
@@ -300,6 +354,7 @@ class CarteDisque(tk.Canvas):
             return
         self.test["rpm"] = rpm
         self.test["mesures"] = (self.test["mesures"] + [rpm])[-30:]
+        self.test["eclairs"] = self.test.get("eclairs", 0) + 1
         # éclair du trou d'index (le capteur du lecteur est fixe : l'éclair aussi) ; un seul à la fois
         self.delete("eclair")
         for h, (x, y) in self.centres.items():
@@ -307,6 +362,15 @@ class CarteDisque(tk.Canvas):
             self.create_oval(x - 5, y - r - 6, x + 5, y - r + 4, fill="#fde047", outline="", tags=("eclair",))
         self.after(250, lambda: self.delete("eclair"))
         self._maj_textes_test()
+
+    def etat_tete(self):
+        """Position de la tête (0 = piste 0, 1 = dernière piste), angle du disque et nombre d'éclairs
+        d'index : la fenêtre du bilan en direct se cale dessus. None hors mode test."""
+        t = self.test
+        if t is None:
+            return None
+        return {"fraction": max(0.0, min(1.0, t["piste"] / max(self.cyl_max, 1))),
+                "angle": self._angle if t.get("rpm") else None, "eclairs": t.get("eclairs", 0)}
 
     def aller_a(self, cyl, delai_ms=0, ms_par_piste=3.0):
         """La tête part vers la piste demandée. delai_ms : temps avant que le lecteur ne bouge vraiment
@@ -348,12 +412,26 @@ class CarteDisque(tk.Canvas):
         if abs(ecart) > 0.01:
             v = t.get("vitesse", 3.0)
             t["piste"] += max(-v, min(v, ecart))
+        p = min(max(t["piste"], 0), self.cyl_max)
+        couleur = {True: "#22c55e", False: "#ef4444"}.get(t["etat"], TETE)
         for h, (x, y) in self.centres.items():
-            r = self._rayon(min(max(t["piste"], 0), self.cyl_max))
-            self.coords(f"bras{h}", x + self.r_ext + 14, y, x + r, y)
-            self.coords(f"tete{h}", x + r - 4, y - 4, x + r + 4, y + 4)
-            couleur = {True: "#22c55e", False: "#ef4444"}.get(t["etat"], TETE)
+            r = self._rayon(p)
+            self.coords(f"bras{h}", x + self.r_ext + 32, y, x + r + 5, y)
+            self.coords(f"tete{h}", x + r - 5, y - 8, x + r + 5, y + 8)
             self.itemconfigure(f"tete{h}", fill=couleur)
+            self.coords("t_piste", x - r, y - r, x + r, y + r)
+            self.itemconfigure("t_piste", outline=couleur)
+        if t.get("regle"):
+            rx0, rx1, ry = t["regle"]
+            vu = t["vu"] or [p, p]
+            vu = t["vu"] = [min(vu[0], p), max(vu[1], p)]
+            echelle = (rx1 - rx0) / max(self.cyl_max, 1)
+            self.coords("t_parcours", rx0 + vu[0] * echelle, ry - 9, rx0 + vu[1] * echelle, ry + 9)
+            mx = rx0 + p * echelle
+            self.coords("t_marque", mx, ry - 14, mx, ry + 14)
+            self.itemconfigure("t_marque", fill=couleur)
+            self.coords("t_num", min(max(mx, rx0 + 24), rx1 - 24), ry - 26)
+            self.itemconfigure("t_num", text=_f("piste {0}", round(p)))
         self._maj_textes_test()
 
     def _maj_textes_test(self):
@@ -366,8 +444,12 @@ class CarteDisque(tk.Canvas):
             m = t["mesures"]
             if len(m) > 1:
                 pts = []
+                cx0, cy0, cx1, cy1 = t.get("courbe") or (10, 50, 160, 74)
+                demi = (cy1 - cy0) / 2 - 3
+                pas_x = (cx1 - cx0 - 8) / 29
                 for k, v in enumerate(m):
-                    pts += [10 + k * 5, 62 - max(-12, min(12, (v - 300 if v < 330 else v - 360) * 2))]
+                    ecart = (v - 300 if v < 330 else v - 360) / 6          # ±6 tr/min = pleine hauteur
+                    pts += [cx0 + 4 + k * pas_x, (cy0 + cy1) / 2 - max(-1, min(1, ecart)) * demi]
                 self.coords("t_courbe", *pts)
                 ecart = max(m) - min(m)
                 self.itemconfigure("t_courbe", fill="#22c55e" if ecart < 3 else "#f97316")

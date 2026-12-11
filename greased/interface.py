@@ -3912,6 +3912,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self.carte.definir_taille({"5": "5¼", "35": "3½", "3": "3"}.get(choix.rstrip("r"), "3½"))
         self.carte.mode_test(fin, (0,), _("Bilan de santé"))
         self.journaliser(_f("Bilan de santé du lecteur {0}.", lecteur), "titre")
+        self._bilan_vue.dessin.synchro = self.carte.etat_tete
         self.carte.test["piste"] = 10.0
         self._aller_tete(0)
         self.executer(commandes.seek(self.prefixe, lecteur, 0, self.var_device.get()),

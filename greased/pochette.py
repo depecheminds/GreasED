@@ -48,6 +48,11 @@ class Pochette(tk.Canvas):
         self.volet_ouvert = True
         self.retournable = False     # 5¼" « flippy » : 2 encoches et 2 trous d'index, une face à la fois
         self.tours = 0
+        # Synchro sur la vue disquette du journal (même tête, même rotation, mêmes éclairs) :
+        # fonction qui renvoie {"fraction", "angle", "eclairs"} ou None. Les deux dessins bougeaient
+        # chacun à son rythme (11/12/2026).
+        self.synchro = None
+        self._eclairs_vus = None
         self._apres = None
         self.dessiner("5")
         self._tic()
@@ -252,7 +257,24 @@ class Pochette(tk.Canvas):
         except tk.TclError:
             return
         g = self.geometrie()
-        if self.rpm:
+        etat = None
+        if self.synchro is not None:
+            try:
+                etat = self.synchro()
+            except tk.TclError:
+                etat = None
+        if etat is not None:
+            if etat.get("fraction") is not None:
+                self.tete_cible = max(0.0, min(1.0, etat["fraction"]))
+                self.tete_y = self.tete_cible + 1     # forcer le dessin à la position exacte (pas de lissage)
+            if self.rpm and etat.get("angle") is not None:
+                self.angle = etat["angle"]
+            if etat.get("eclairs") != self._eclairs_vus:
+                if self._eclairs_vus is not None:
+                    self.tours += 1
+                    self._eclair()
+                self._eclairs_vus = etat.get("eclairs")
+        elif self.rpm:
             avant = self.angle
             self.angle = (self.angle + 360.0 * self.rpm / 60.0 * TICK_MS / 1000.0 / RALENTI) % 360
             if self.angle < avant:            # un tour complet : le trou d'index passe devant le capteur
@@ -266,7 +288,10 @@ class Pochette(tk.Canvas):
             pts += self._c(cx + rr * math.cos(a + da), cy + rr * math.sin(a + da))
         self.coords(self.repere, *pts)
         if abs(self.tete_y - self.tete_cible) > 0.002:
-            self.tete_y += (self.tete_cible - self.tete_y) * 0.12
+            if etat is not None and etat.get("fraction") is not None:
+                self.tete_y = self.tete_cible
+            else:
+                self.tete_y += (self.tete_cible - self.tete_y) * 0.12
             x, y, l, h = g["fenetre"]
             th = {"5": 10, "35": 9, "3": 12}[self.format]
             ty = y + 2 + (h - th - 4) * self.tete_y
