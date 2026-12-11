@@ -1072,6 +1072,23 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         execution.enregistrer_config(self.config)
         self._afficher_lecteurs()
 
+    def _dossier_de_sortie(self, chemin):
+        """Le dossier où l'image sera créée existe-t-il ? Sinon, proposer de le créer (au lieu d'un simple
+        « n'existe pas » qu'il fallait corriger à la main — constaté le 11/12/2026)."""
+        dossier = os.path.dirname(os.path.abspath(chemin))
+        if os.path.isdir(dossier):
+            return True
+        if not question(self.racine, _("Dossier introuvable"),
+                        _f("Le dossier « {0} » n'existe pas.\n\nVoulez-vous que GreasED le crée ?", dossier)):
+            return False
+        try:
+            os.makedirs(dossier, exist_ok=True)
+        except OSError as err:
+            info(self.racine, _("Dossier introuvable"), _f("Impossible de créer le dossier « {0} » : {1}", dossier, err))
+            return False
+        self.journaliser(_f("Dossier créé : {0}", dossier), "info")
+        return True
+
     def _noter_vitesse_mesuree(self, code, rpm):
         """Vitesse remesurée (recherche du lecteur) : si elle a nettement changé, c'est un autre lecteur ;
         on oublie alors ce qu'on savait de l'ancien (densité, faces, protection…) avant de noter la nouvelle."""
@@ -1889,6 +1906,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 "Pour fabriquer une image {0} en plus de l'archive flux, Greaseweazle doit savoir quel "
                 "format décoder.", ext))
         cible = scp or image
+        if not self._dossier_de_sortie(cible):
+            return
         if not self._pas_pour_format_40_pistes(self.l_drive.get(), nom, self.l_pas, self.l_cyl):
             return
         if self.l_faces.get() == "1" and nom and geometrie.GEOMETRIE_V123.get(nom, (0, 2))[1] == 1:

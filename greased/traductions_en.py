@@ -3973,4 +3973,12 @@ EN = {
         'Right-click an image to correct its machine.',
     'Face {0} — pistes →, secteurs ↓':
         'Side {0} — tracks →, sectors ↓',
+    'Dossier introuvable':
+        'Folder not found',
+    "Le dossier « {0} » n'existe pas.\n\nVoulez-vous que GreasED le crée ?":
+        'The folder “{0}” does not exist.\n\nDo you want GreasED to create it?',
+    'Impossible de créer le dossier « {0} » : {1}':
+        'Cannot create the folder “{0}”: {1}',
+    'Dossier créé : {0}':
+        'Folder created: {0}',
 }
