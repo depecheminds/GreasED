@@ -34,6 +34,10 @@ def point_vitesse(sortie):
     mediane = analyse.vitesse_mediane(sortie)
     if not analyse.vitesse_plausible(mediane):
         return point("vitesse", titre, ERREUR, analyse.texte_index_parasite(mediane))
+    if analyse.index_double_probable(sortie):
+        return point("vitesse", titre, ERREUR,
+                     _f("{0} tr/min, et la mesure glisse : deux lecteurs envoient sans doute leur index en même "
+                        "temps.", nombre(mediane, 0)), analyse.texte_index_double(mediane))
     lent, rapide, ecart = analyse.stabilite_vitesse(sortie)
     attendue = 360 if mediane >= 330 else 300
     derive = abs(mediane - attendue) / attendue * 100
