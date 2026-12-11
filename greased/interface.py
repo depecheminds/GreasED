@@ -553,6 +553,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
 
         self.config = execution.charger_config()
         self._quoi_de_neuf = nouveautes.a_afficher(self.config, VERSION)
+        self._version_vue_avant = self.config.get("version_vue")
         self._profils_perso_message = self._charger_profils_perso(self.config.get("diskdefs_perso", ""))
         self.prefixe = None
         self.version_gw = None
@@ -853,7 +854,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return
         self._quoi_de_neuf = False
         choix = Dialogue(self.racine, _f("Quoi de neuf dans GreasED {0} ?", VERSION),
-                         nouveautes.texte(VERSION) + "\n\n" + _("Ce résumé ne s'affiche qu'une fois. Le détail est dans "
+                         nouveautes.texte(VERSION, getattr(self, "_version_vue_avant", None)) + "\n\n" + _("Ce résumé ne s'affiche qu'une fois. Le détail est dans "
                                                                   "le README, sur GitHub."),
                          boutons=((_("Fermer"), False), (_("Voir l'accueil"), True))).resultat
         if choix:
