@@ -88,7 +88,33 @@ class CarteDisque(tk.Canvas):
 
     # -- géométrie ---------------------------------------------------------------
     def _pas(self):
-        return (self.r_ext - self.r_int) / (self.cyl_max + 1)
+        return (self.r_ext - self.r_int) / (self._pistes() + 1)
+
+    def _pistes(self):
+        """Dernière piste DESSINÉE : celle du disque réel, pas seulement de la lecture en cours. Une
+        vérification qui ne lit que la piste 0 peignait tout le disque en vert (11/12/2026)."""
+        return getattr(self, "pistes_dessin", None) or self.cyl_max
+
+    def _dessiner_surface(self, x, y):
+        """Disque magnétique : bord sombre, oxyde en bandes concentriques, reflet, limite intérieure."""
+        re_, ri = self.r_ext, self.r_int
+        self.create_oval(x - re_ - 4, y - re_ - 4, x + re_ + 4, y + re_ + 4, fill="#151210", outline="#3a332c")
+        bandes = 6
+        for k in range(bandes):
+            rr = re_ + 1 - k * (re_ - ri + 3) / bandes
+            self.create_oval(x - rr, y - rr, x + rr, y + rr, outline="",
+                             fill="#3b2e25" if k % 2 == 0 else "#35291f")
+        # reflet « brossé » : fins arcs concentriques plus clairs, deux secteurs opposés (lumière en haut à gauche)
+        pas_reflet = max((re_ - ri) / 12, 2)
+        rr = ri + 4
+        while rr < re_ - 1:
+            for debut, coul in ((105, "#4b3b2f"), (285, "#44352a")):
+                self.create_arc(x - rr, y - rr, x + rr, y + rr, start=debut, extent=55, style="arc",
+                                outline=coul, width=1)
+            self.create_arc(x - rr, y - rr, x + rr, y + rr, start=120, extent=22, style="arc",
+                            outline="#5b493b", width=1)
+            rr += pas_reflet
+        self.create_oval(x - ri + 2, y - ri + 2, x + ri - 2, y + ri - 2, fill="#1c1714", outline="#2a231e")
 
     def _rayon(self, c):
         return self.r_ext - (c + 0.5) * self._pas()
@@ -140,6 +166,8 @@ class CarteDisque(tk.Canvas):
         self.grille, self.secteurs, self.colonnes, self.blocs = {}, {}, {}, {}
         self.anneaux, self.renforts, self.details, self.etats = {}, {}, {}, {}
         self.cyl_max, self.faces = cyl_max, list(faces)
+        # disque entier dessiné : 80 pistes par défaut, 40 pour un format court ; la lecture en allume une partie
+        self.pistes_dessin = 79 if cyl_max == 0 else max(cyl_max, 39) if cyl_max <= 42 else max(cyl_max, 79)
         self.courante = None
         n = len(self.faces)
         bas = self.HAUTEUR - 20                     # au-dessus de la légende
@@ -161,14 +189,11 @@ class CarteDisque(tk.Canvas):
         pas = self._pas()
         for (x, y), h in zip(centres, self.faces):
             self.centres[h] = (x, y)
-            # le disque : surface magnétique brune, pistes en anneaux séparés par un fin sillon
-            self.create_oval(x - self.r_ext - 3, y - self.r_ext - 3, x + self.r_ext + 3, y + self.r_ext + 3,
-                             fill="#1c1917", outline="#292524")
-            self.create_oval(x - self.r_ext, y - self.r_ext, x + self.r_ext, y + self.r_ext,
-                             fill=SURFACE, outline="")
+            # le disque réel ; les pistes, invisibles tant qu'elles ne sont pas lues, s'allument une à une
+            self._dessiner_surface(x, y)
             for c in range(cyl_max + 1):
                 r = self._rayon(c)
-                self.anneaux[(c, h)] = self.create_oval(x - r, y - r, x + r, y + r, outline=ATTENTE,
+                self.anneaux[(c, h)] = self.create_oval(x - r, y - r, x + r, y + r, outline="",
                                                         width=max(pas * (0.72 if pas >= 1.6 else 1.0), 1))
             self._dessiner_centre(x, y)
             if self.avec_grille:
@@ -400,7 +425,8 @@ class CarteDisque(tk.Canvas):
         if etat in ("incomplet", "echec"):
             x, y = self.centres[h]
             r = self._rayon(c)
-            self.renforts[(c, h)] = self.create_oval(x - r, y - r, x + r, y + r, outline=COULEURS[etat], width=2.5)
+            epais = min(2.5, max(self._pas() * 2.2, 1.2))      # petits disques : trait fin, sinon tout est rouge
+            self.renforts[(c, h)] = self.create_oval(x - r, y - r, x + r, y + r, outline=COULEURS[etat], width=epais)
             for tag in (f"bras{h}", f"tete{h}"):
                 self.tag_raise(tag)
         self.courante = (c, h)
@@ -421,7 +447,7 @@ class CarteDisque(tk.Canvas):
             x, y = self.centres[h]
             r = self._rayon(c)
             epaisseur = max(self._pas() * (0.72 if self._pas() >= 1.6 else 1.0), 1)
-            self.itemconfigure(self.anneaux[(c, h)], outline=SURFACE)
+            self.itemconfigure(self.anneaux[(c, h)], outline="")
             if (c, h) in self.renforts:
                 self.delete(self.renforts.pop((c, h)))
             n = len(secteurs)
