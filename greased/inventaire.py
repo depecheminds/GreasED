@@ -1,0 +1,87 @@
+"""Inventaire : tous les lecteurs de l'utilisateur, branchés ou non.
+
+« Mes lecteurs » décrit ce qui est branché à chaque adresse (A, B, 0…) : un lecteur branché à la place d'un
+autre le remplace. Le soir du 12/12/2026, neuf lecteurs sont passés par deux adresses et il n'en restait que
+deux pour les étiquettes. L'inventaire garde chaque lecteur nommé, avec ses dernières mesures, quelle que soit
+l'adresse. Il se remplit seul (lecteur nommé qui passe une vérification ou un bilan) et s'importe ou s'exporte
+en JSON (sauvegarde, ou reprise d'une liste préparée).
+"""
+import datetime
+import json
+
+CLE = "inventaire"
+CHAMPS = ("format", "pistes", "faces", "rpm", "adresse", "bilan", "note")
+
+
+def lecteurs(config):
+    """{nom: fiche} de l'inventaire (dictionnaire modifiable, enregistré dans les réglages)."""
+    inv = config.get(CLE)
+    if not isinstance(inv, dict):
+        inv = config[CLE] = {}
+    return inv
+
+
+def noter(config, nom, **valeurs):
+    """Ajoute ou met à jour un lecteur ; les valeurs vides ne remplacent pas ce qui est connu."""
+    nom = str(nom or "").strip()
+    if not nom:
+        return None
+    fiche = lecteurs(config).setdefault(nom, {})
+    for cle in CHAMPS:
+        v = valeurs.get(cle)
+        if v not in (None, "", {}):
+            fiche[cle] = v
+    fiche["maj"] = valeurs.get("maj") or datetime.date.today().isoformat()
+    return fiche
+
+
+def _lire(config, code):
+    """Comme mes_lecteurs.lire, sans tkinter (nom, type, pistes, faces)."""
+    fmt = str(config.get("format_lecteur", {}).get(code) or "").rstrip("r")
+    pistes = str(config.get("pistes_lecteur", {}).get(code) or "").partition("@")[0]
+    faces = str(config.get("faces_lecteur", {}).get(code) or "")
+    faces = "1" if faces.startswith("1") else ("2" if faces.startswith("2") else "")
+    return (str(config.get("nom_lecteur", {}).get(code) or ""), fmt if fmt in ("5", "35", "3") else "",
+            pistes if pistes in ("40", "80") else "", faces)
+
+
+def depuis_adresse(config, code, mesure=None):
+    """Note dans l'inventaire le lecteur nommé à cette adresse, avec ce que GreasED en a mesuré."""
+    nom, fmt, pistes, faces = _lire(config, code)
+    if not nom:
+        return None
+    mesure = mesure or {}
+    rpm = mesure.get("rpm") if mesure.get("etat") not in (None, "absent") else None
+    return noter(config, nom, format=fmt, pistes=pistes, faces=faces,
+                 rpm=round(rpm, 1) if rpm else None, adresse=code, bilan=mesure.get("bilan"))
+
+
+def retirer(config, nom):
+    lecteurs(config).pop(nom, None)
+
+
+def exporter(config, chemin):
+    liste = [dict(fiche, nom=nom) for nom, fiche in sorted(lecteurs(config).items())]
+    with open(chemin, "w", encoding="utf-8") as f:
+        json.dump({"greased_inventaire": 1, "lecteurs": liste}, f, ensure_ascii=False, indent=2)
+    return len(liste)
+
+
+def importer(config, chemin):
+    """Ajoute les lecteurs du fichier ; un lecteur déjà connu est mis à jour seulement si le fichier est plus
+    récent (date « maj »). Renvoie le nombre de lecteurs ajoutés ou mis à jour."""
+    with open(chemin, encoding="utf-8") as f:
+        donnees = json.load(f)
+    liste = donnees.get("lecteurs") if isinstance(donnees, dict) else donnees
+    if not isinstance(liste, list):
+        raise ValueError("format")
+    n = 0
+    for fiche in liste:
+        if not isinstance(fiche, dict) or not str(fiche.get("nom") or "").strip():
+            continue
+        connu = lecteurs(config).get(fiche["nom"].strip())
+        if connu and str(connu.get("maj") or "") > str(fiche.get("maj") or ""):
+            continue
+        noter(config, fiche["nom"], **{c: fiche.get(c) for c in CHAMPS + ("maj",)})
+        n += 1
+    return n

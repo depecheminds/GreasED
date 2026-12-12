@@ -4551,4 +4551,36 @@ EN = {
         'Panasonic data sheet: JU-256A “3-mode” (1.0 / 1.6 / 2.0 MB unformatted), JU-257A 2-mode (1.0 / 2.0 MB); track-to-track 3 ms; 135 tpi; 5 V ±10 %; direct-drive spindle motor. The sheet gives neither the speed nor its tolerance.',
     'Nombreuses versions selon le client (JU-256A198PC, -216P, -428P…) : même mécanique, réglages de sélection éventuellement différents.':
         'Many customer variants (JU-256A198PC, -216P, -428P…): same mechanism, drive-select settings may differ.',
+    'Tous mes lecteurs ({0})…':
+        'All my drives ({0})…',
+    'Tous mes lecteurs':
+        'All my drives',
+    'Chaque lecteur nommé dans « Mes lecteurs » est ajouté ici quand il passe une vérification ou un bilan, et y reste même débranché. Les étiquettes reprennent toute la liste.':
+        'Every drive named in “My drives” is added here when it goes through a check or a health check, and stays here even when unplugged. Labels use the whole list.',
+    "Aucun lecteur pour l'instant.":
+        'No drive yet.',
+    'adresse {0}':
+        'address {0}',
+    'Retirer':
+        'Remove',
+    'Importer…':
+        'Import…',
+    'Exporter…':
+        'Export…',
+    'Retirer « {0} » de la liste ? Ses réglages dans « Mes lecteurs » ne changent pas.':
+        'Remove “{0}” from the list? Its settings in “My drives” do not change.',
+    'Importer une liste de lecteurs':
+        'Import a list of drives',
+    'Liste de lecteurs':
+        'List of drives',
+    'Ce fichier ne contient pas de liste de lecteurs lisible ({0}).':
+        'This file does not contain a readable list of drives ({0}).',
+    'Tous mes lecteurs : {0} lecteur(s) importé(s).':
+        'All my drives: {0} drive(s) imported.',
+    'Exporter la liste de lecteurs':
+        'Export the list of drives',
+    'Tous mes lecteurs : {0} lecteur(s) exporté(s) vers {1}.':
+        'All my drives: {0} drive(s) exported to {1}.',
+    "La liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures : un lecteur nommé y entre dès qu'il passe une vérification ou un bilan. Les étiquettes la reprennent ; elle s'exporte et s'importe pour la sauvegarder.":
+        'The list of all your drives, plugged in or not, with their latest measurements: a named drive is added as soon as it goes through a check or a health check. Labels use it; it can be exported and imported as a backup.',
 }

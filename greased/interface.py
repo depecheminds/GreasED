@@ -13,6 +13,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 
 from . import accueil, archives, bilan_lecteur, collection, duplication, flux, mises_a_jour, nouveautes, rangement
+from . import inventaire
 from . import theme as T
 from . import (VERSION, VERSION_GW_REFERENCE, BUILD, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
@@ -4312,6 +4313,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if l is not None:
             l["bilan"] = {"niveau": niveau, "date": datetime.date.today().isoformat()}
             self.config["lecteurs"] = self.lecteurs
+            inventaire.depuis_adresse(self.config, b["lecteur"], l)
             execution.enregistrer_config(self.config)
             self._afficher_lecteurs()
         if self._vue_bilan():
@@ -5444,6 +5446,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             self.config["verification_reussie"] = True
             execution.enregistrer_config(self.config)
         if "erreur" not in etats and self.prefixe is not None:
+            code = self.config.get("drive")
+            if code and inventaire.depuis_adresse(self.config, code, self.lecteurs.get(code)):
+                execution.enregistrer_config(self.config)
             # L'afficheur gardait « aucun lecteur en A ni en B » d'une vérification précédente alors que le
             # lecteur venait d'être trouvé en B (12/12/2026) : seule la fin sans erreur l'effaçait.
             self._etat_gw(_f('Greaseweazle {0} prêt — appareil vérifié', self.version_gw or ''), "ok")

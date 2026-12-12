@@ -10,7 +10,7 @@ from tkinter import ttk
 import webbrowser
 import urllib.parse
 
-from . import base_lecteurs, execution, langue
+from . import base_lecteurs, execution, inventaire, langue
 from .langue import _, _f
 from .schemas import BadgeDisquette
 
@@ -122,7 +122,10 @@ class FenetreMesLecteurs(tk.Toplevel):
 
         zone.configure(yscrollincrement=24)   # la molette (gérée pour toute l'application) avance de 3 × 24 px
         self._zone_cartes = zone
-        ttk.Button(bas, text="🏷 " + _("Étiquettes à imprimer…"), command=self._etiquettes).pack(side="left")
+        ttk.Button(bas, text="📋 " + _f("Tous mes lecteurs ({0})…", len(inventaire.lecteurs(app.config))),
+                   command=lambda: FenetreInventaire(self)).pack(side="left")
+        ttk.Button(bas, text="🏷 " + _("Étiquettes à imprimer…"), command=self._etiquettes).pack(side="left",
+                                                                                          padx=(8, 0))
         if app.config.get("modeles_perso"):
             ttk.Button(bas, text="🗂 " + _("Mes fiches…"), command=lambda: FenetreMesFiches(self)).pack(side="left",
                                                                                             padx=(8, 0))
@@ -337,6 +340,17 @@ class FenetreMesLecteurs(tk.Toplevel):
         liste = [etiquettes.donnees(code, *self._valeurs_saisies(code), mesure=app.lecteurs.get(code),
                                     perso=app.config.get("modeles_perso"))
                  for code in self.champs]
+        # puis tous les lecteurs de l'inventaire qui ne sont pas branchés en ce moment (12/12/2026 : neuf lecteurs
+        # testés, seuls les deux derniers branchés apparaissaient)
+        deja = {d["modele"] for d in liste if not d.get("vide")}
+        for nom, f in sorted(inventaire.lecteurs(app.config).items(), key=lambda x: base_lecteurs.cle_tri(x[0])):
+            if nom in deja:
+                continue
+            mesure = {"etat": "disquette", "rpm": f.get("rpm"), "bilan": f.get("bilan")} if f.get("rpm") else \
+                {"bilan": f.get("bilan")}
+            liste.append(etiquettes.donnees(f.get("adresse") or "?", nom, f.get("format") or "",
+                                            str(f.get("pistes") or ""), str(f.get("faces") or ""), mesure=mesure,
+                                            perso=app.config.get("modeles_perso")))
         if not liste:
             return
         chemin = etiquettes.ouvrir(liste)
@@ -359,6 +373,9 @@ class FenetreMesLecteurs(tk.Toplevel):
                 fiche.update({k: v for k, v in (("format", fmt or None), ("pistes", int(pistes) if pistes else None),
                                                 ("faces", int(faces) if faces else None)) if v})
                 execution.enregistrer_config(app.config)
+        for code in self.champs:
+            inventaire.depuis_adresse(app.config, code, app.lecteurs.get(code))
+        execution.enregistrer_config(app.config)
         app.journaliser(_("Mes lecteurs : réglages enregistrés."), "info")
         self.destroy()
         app._afficher_lecteurs()
@@ -669,6 +686,108 @@ class FenetreMesFiches(tk.Toplevel):
             except tk.TclError:
                 pass
         self._afficher()
+
+    def destroy(self):
+        parent = getattr(self, "_parent", None)
+        super().destroy()
+        try:
+            if parent is not None and parent.winfo_exists():
+                parent.grab_set()
+        except tk.TclError:
+            pass
+
+
+class FenetreInventaire(tk.Toplevel):
+    """Tous les lecteurs de l'utilisateur, branchés ou non (inventaire), avec leurs dernières mesures.
+    Retirer un lecteur, importer ou exporter la liste (JSON)."""
+
+    def __init__(self, mes):
+        super().__init__(mes, background=FOND)
+        self.mes, self.app = mes, mes.app
+        self.transient(mes)
+        self.title(_("Tous mes lecteurs"))
+        self._parent = mes
+        self.cadre = tk.Frame(self, background=FOND, padx=20, pady=16)
+        self.cadre.pack(fill="both", expand=True)
+        self._afficher()
+        self.update_idletasks()
+        self.geometry(f"+{mes.winfo_rootx() + 40}+{mes.winfo_rooty() + 40}")
+        self.grab_set()
+        self.bind("<Escape>", lambda e: self.destroy())
+
+    def _afficher(self):
+        for w in self.cadre.winfo_children():
+            w.destroy()
+        tk.Label(self.cadre, text=_("Tous mes lecteurs"), font=("TkDefaultFont", 14, "bold"), background=FOND,
+                 anchor="w").pack(fill="x")
+        tk.Label(self.cadre, text=_("Chaque lecteur nommé dans « Mes lecteurs » est ajouté ici quand il passe une "
+                                    "vérification ou un bilan, et y reste même débranché. Les étiquettes reprennent "
+                                    "toute la liste."),
+                 background=FOND, anchor="w", justify="left", wraplength=560).pack(fill="x", pady=(4, 10))
+        inv = inventaire.lecteurs(self.app.config)
+        zone = tk.Frame(self.cadre, background=FOND)
+        zone.pack(fill="both", expand=True)
+        if not inv:
+            tk.Label(zone, text=_("Aucun lecteur pour l'instant."), background=FOND, anchor="w").pack(fill="x", pady=6)
+        etats = {"ok": _("bon état"), "alerte": _("à surveiller")}
+        for nom in sorted(inv, key=base_lecteurs.cle_tri):
+            f = inv[nom]
+            ligne = tk.Frame(zone, background=PAPIER, highlightbackground=CADRE, highlightthickness=1, padx=10, pady=5)
+            ligne.pack(fill="x", pady=2)
+            col = tk.Frame(ligne, background=PAPIER)
+            col.pack(side="left", fill="x", expand=True)
+            tk.Label(col, text=nom, font=("TkDefaultFont", 10, "bold"), background=PAPIER, anchor="w").pack(fill="x")
+            morceaux = [TAILLE_TYPE.get(str(f.get("format") or ""), "") and TAILLE_TYPE[str(f["format"])] + '"',
+                        _f("{0} pistes", f["pistes"]) if f.get("pistes") else "",
+                        (_("simple face") if str(f.get("faces")) == "1" else _("double face")) if f.get("faces") else "",
+                        _f("{0} tr/min", langue.nombre(f["rpm"], 1)) if f.get("rpm") else "",
+                        _f("adresse {0}", f["adresse"]) if f.get("adresse") else ""]
+            b = f.get("bilan") or {}
+            if b:
+                morceaux.append(_f("santé : {0} ({1})", etats.get(b.get("niveau"), _("problème")),
+                                   langue.date_lisible(b.get("date", ""), courte=True)))
+            tk.Label(col, text=" · ".join(m for m in morceaux if m), background=PAPIER, fg="#6b7280",
+                     anchor="w").pack(fill="x")
+            ttk.Button(ligne, text=_("Retirer"), command=lambda n=nom: self._retirer(n)).pack(side="right")
+        bas = tk.Frame(self.cadre, background=FOND)
+        bas.pack(fill="x", pady=(14, 0))
+        ttk.Button(bas, text=_("Importer…"), command=self._importer).pack(side="left")
+        ttk.Button(bas, text=_("Exporter…"), command=self._exporter).pack(side="left", padx=(8, 0))
+        ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right")
+
+    def _retirer(self, nom):
+        from .interface import question
+        if not question(self, _("Tous mes lecteurs"), _f("Retirer « {0} » de la liste ? Ses réglages dans « Mes "
+                                                        "lecteurs » ne changent pas.", nom), oui=_("Retirer")):
+            return
+        inventaire.retirer(self.app.config, nom)
+        execution.enregistrer_config(self.app.config)
+        self._afficher()
+
+    def _importer(self):
+        from tkinter import filedialog
+        from .interface import info
+        chemin = filedialog.askopenfilename(parent=self, title=_("Importer une liste de lecteurs"),
+                                            filetypes=[(_("Liste de lecteurs"), "*.json"), (_("Tous les fichiers"), "*")])
+        if not chemin:
+            return
+        try:
+            n = inventaire.importer(self.app.config, chemin)
+        except (OSError, ValueError) as err:
+            return info(self, _("Tous mes lecteurs"), _f("Ce fichier ne contient pas de liste de lecteurs lisible "
+                                                         "({0}).", err))
+        execution.enregistrer_config(self.app.config)
+        self.app.journaliser(_f("Tous mes lecteurs : {0} lecteur(s) importé(s).", n), "info")
+        self._afficher()
+
+    def _exporter(self):
+        from tkinter import filedialog
+        chemin = filedialog.asksaveasfilename(parent=self, title=_("Exporter la liste de lecteurs"),
+                                              defaultextension=".json", initialfile="mes-lecteurs.json",
+                                              filetypes=[(_("Liste de lecteurs"), "*.json")])
+        if chemin:
+            n = inventaire.exporter(self.app.config, chemin)
+            self.app.journaliser(_f("Tous mes lecteurs : {0} lecteur(s) exporté(s) vers {1}.", n, chemin), "info")
 
     def destroy(self):
         parent = getattr(self, "_parent", None)

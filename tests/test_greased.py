@@ -1111,6 +1111,32 @@ class TestEtiquettes(unittest.TestCase):
         self.assertIn("size: 89mm 36mm", html)
         self.assertIn("Toshiba FDD 5623A0K", html)
 
+
+class TestInventaire(unittest.TestCase):
+    """12/12/2026 : neuf lecteurs testés, seuls les deux derniers branchés restaient pour les étiquettes."""
+
+    def test_garde_les_lecteurs_debranches(self):
+        from greased import inventaire
+        cfg = {"nom_lecteur": {"0": "Toshiba FDD 5623A0K"}, "format_lecteur": {"0": "5"}, "pistes_lecteur": {"0": "80"}}
+        inventaire.depuis_adresse(cfg, "0", {"etat": "disquette", "rpm": 293.33})
+        cfg["nom_lecteur"]["0"] = "Tandon TM50-1"
+        inventaire.depuis_adresse(cfg, "0", {"etat": "disquette", "rpm": 298.0, "bilan": {"niveau": "ok", "date": "2026-12-12"}})
+        inv = inventaire.lecteurs(cfg)
+        self.assertEqual(set(inv), {"Toshiba FDD 5623A0K", "Tandon TM50-1"})
+        self.assertEqual(inv["Toshiba FDD 5623A0K"]["rpm"], 293.3)
+        self.assertEqual(inv["Tandon TM50-1"]["bilan"]["niveau"], "ok")
+
+    def test_export_import(self):
+        import tempfile, os
+        from greased import inventaire
+        cfg = {}
+        inventaire.noter(cfg, "Sony MPF920 (2006)", format="35", rpm=300.3, maj="2026-12-12")
+        chemin = os.path.join(tempfile.mkdtemp(), "l.json")
+        self.assertEqual(inventaire.exporter(cfg, chemin), 1)
+        autre = {}
+        self.assertEqual(inventaire.importer(autre, chemin), 1)
+        self.assertEqual(inventaire.lecteurs(autre)["Sony MPF920 (2006)"]["rpm"], 300.3)
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -17,6 +17,10 @@ def liste(version, vue=None):
                "99012, 36 × 89 mm) : modèle, caractéristiques, ce qu'il lit et ne lit pas, adresse et dernière "
                "mesure. À coller sur le boîtier, pour choisir le bon lecteur d'un coup d'œil.")),
         ]
+        nouveau.append(("•", _("Tous mes lecteurs"),
+                        _("La liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures : un lecteur "
+                          "nommé y entre dès qu'il passe une vérification ou un bilan. Les étiquettes la reprennent ; "
+                          "elle s'exporte et s'importe pour la sauvegarder.")))
         if not vue or mises_a_jour.plus_recente("0.24.0", vue):
             nouveau += liste("0.24.0", vue)
         return nouveau
