@@ -4357,4 +4357,8 @@ EN = {
         'Some areas of the disk are almost empty (never written or erased): this is not a fault of the head, which reads well elsewhere.',
     '{0} : pistes {1}':
         '{0}: tracks {1}',
+    'Elles captent bien le signal là où la disquette est écrite ; certaines pistes testées sont vides.':
+        'They pick up the signal well where the disk is written; some of the tracks tested are empty.',
+    'Vous pouvez arrêter la lecture (■ Arrêter) : la suite ne se lira pas mieux.':
+        'You can stop the read (■ Stop): the rest will not read any better.',
 }

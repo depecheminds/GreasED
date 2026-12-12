@@ -349,9 +349,7 @@ def verdict_surface(sortie, simple_face=False):
     for h, valeurs in faces.items():
         moyennes[h] = max(valeurs.values())
         etats[h] = "ok" if moyennes[h] >= 150 else "alerte" if moyennes[h] >= 30 else "erreur"
-    vides = {h: sorted(c for c, v in valeurs.items() if v < 0.2 * moyennes[h])
-             for h, valeurs in faces.items() if moyennes[h] >= 150}
-    vides = {h: cs for h, cs in vides.items() if cs}
+    vides = zones_vides(sortie, simple_face)
     conseil_nettoyage = _("Nettoyez la tête (coton-tige et alcool isopropylique), puis refaites le test avec une "
                           "disquette double face bien remplie. L'outil « Disquette ou lecteur ? » aide à savoir "
                           "si c'est la disquette ou le lecteur.")
@@ -444,8 +442,18 @@ class SurveillanceSignal:
 
     def __init__(self):
         self.valeurs, self.alerte = [], False
+        self.inattendus, self.alerte_pas = [], False
 
     def ligne(self, ligne):
+        # Mauvais pas de tête : prévenir dès trois cylindres, plutôt qu'au bout de trois minutes de relectures
+        # vaines (lecture du 12/12/2026 : disquette du Toshiba 80 pistes relue en double pas par le TEAC).
+        if not self.alerte_pas and "Ignoring unexpected sector" in ligne:
+            self.inattendus.append(ligne.strip())
+            decale = pas_de_tete_decale("\n".join(self.inattendus))
+            if decale:
+                self.alerte_pas = True
+                return (texte_pas_de_tete_decale(decale[0]) + " " +
+                        _("Vous pouvez arrêter la lecture (■ Arrêter) : la suite ne se lira pas mieux."))
         m = re.search(r"^T\d+\.\d+:.*?\((\d+) flux in ([\d.]+)ms\)", ligne.strip())
         if not m or self.alerte or float(m.group(2)) <= 0:
             return None
@@ -1125,6 +1133,22 @@ def secteurs_illisibles(texte):
         return int(m.group(2)) - int(m.group(1)), int(m.group(2))
     n = len(re.findall(r"Giving up", texte))
     return (n, None) if n else None
+
+
+def zones_vides(sortie, simple_face=False):
+    """{face: [pistes presque vides]} lors d'un test de surface : moins de 20 % du signal de la meilleure piste
+    de la face, pour une face qui lit bien ailleurs (au moins 150 transitions par ms)."""
+    faces = bilan_surface(sortie)
+    if simple_face:
+        faces = {h: v for h, v in faces.items() if h == 0}
+    vides = {}
+    for h, valeurs in faces.items():
+        meilleure = max(valeurs.values())
+        if meilleure >= 150:
+            cs = sorted(c for c, v in valeurs.items() if v < 0.2 * meilleure)
+            if cs:
+                vides[h] = cs
+    return vides
 
 
 def pas_de_tete_decale(texte):

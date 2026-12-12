@@ -1282,6 +1282,14 @@ class TestPasDeTeteDecale(unittest.TestCase):
         t = "".join(f"T{c}.1: Ignoring unexpected sector C:{c//2} H:1 R:1 N:2\n" for c in range(1, 80, 2))
         self.assertEqual(analyse.pas_de_tete_decale(t)[0], "moitie")
 
+    def test_alerte_pendant_la_lecture(self):
+        from greased import analyse
+        sv = analyse.SurveillanceSignal()
+        alertes = [sv.ligne(f"T{c}.0: Ignoring unexpected sector C:{2*c} H:0 R:{r} N:2")
+                   for c in range(1, 6) for r in (1, 2)]
+        self.assertEqual(sum(1 for a in alertes if a), 1)      # une seule fois
+        self.assertIsNone(alertes[0])                           # pas avant trois cylindres
+
     def test_rien(self):
         from greased import analyse
         self.assertIsNone(analyse.pas_de_tete_decale("T5.0: Ignoring unexpected sector C:5 H:1 R:3 N:2\n"))

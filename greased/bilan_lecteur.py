@@ -113,6 +113,10 @@ def point_tetes(sortie, simple_face=False):
                                            "Elle capte bien le signal, du bord au centre."))
     premiere = texte.split("\n", 1)[0].lstrip("✔⚠✖ ").strip()
     if niveau == "ok":
+        if analyse.zones_vides(sortie, simple_face):
+            # « du bord au centre » serait faux : une partie des pistes testées est vide (12/12/2026, TEAC)
+            return point("tetes", titre, OK, premiere + " " + _("Elles captent bien le signal là où la disquette "
+                                                                "est écrite ; certaines pistes testées sont vides."))
         return point("tetes", titre, OK, premiere + " " + _("Elles captent bien le signal, du bord au centre."))
     # Le verdict détaillé (lecteur simple face, disquette écrite d'un côté…) vaut mieux qu'un conseil générique.
     explication = " ".join(l.strip() for l in texte.split("\n\n", 1)[0].split("\n")[1:]
