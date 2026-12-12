@@ -4495,6 +4495,4 @@ EN = {
         '5 V supply only. DS0 or DS1 selection by solder bridge.',
     "Version Compaq de la série Z1D (Z1DE-57A, -57B, -58A, -64A…). Pas de fiche du fabricant pour le Z1DE : haute densité d'après The Retro Web ; 300 tr/min, 80 pistes et 135 tpi d'après la fiche du Z1DA-78A, de la même famille (pas 3 ms pour celui-ci, non confirmé pour le Z1DE).":
         'Compaq version of the Z1D series (Z1DE-57A, -57B, -58A, -64A…). No manufacturer data sheet for the Z1DE: high density according to The Retro Web; 300 rpm, 80 tracks and 135 tpi from the data sheet of the Z1DA-78A of the same family (3 ms step for that one, not confirmed for the Z1DE).',
-    "D'expérience (banc GreasED, déc. 2026) : un exemplaire répond en A (après la torsade), 300,6 tr/min très régulier, lecture correcte du premier coup.":
-        'From experience (GreasED bench, Dec 2026): a unit answers as A (after the twist), very steady 300.6 rpm, reads correctly first time.',
 }

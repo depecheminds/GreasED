@@ -183,9 +183,7 @@ def fiches():
                "https://theretroweb.com/floppydrives/1813", tpi=135, constructeur=False, notes=[
                    _("Version Compaq de la série Z1D (Z1DE-57A, -57B, -58A, -64A…). Pas de fiche du fabricant pour "
                      "le Z1DE : haute densité d'après The Retro Web ; 300 tr/min, 80 pistes et 135 tpi d'après la "
-                     "fiche du Z1DA-78A, de la même famille (pas 3 ms pour celui-ci, non confirmé pour le Z1DE)."),
-                   _("D'expérience (banc GreasED, déc. 2026) : un exemplaire répond en A (après la torsade), "
-                     "300,6 tr/min très régulier, lecture correcte du premier coup.")]),
+                     "fiche du Z1DA-78A, de la même famille (pas 3 ms pour celui-ci, non confirmé pour le Z1DE).")]),
         _fiche("Tandon TM50-1", ["TM501"], "Tandon", "5", 40, 1, "DD", "300", 20,
                SPEC_TANDON_TM50, tpi=48, tolerance_pct=1.5,
                notes=[_("Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut)."),
