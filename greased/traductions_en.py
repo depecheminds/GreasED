@@ -4367,4 +4367,8 @@ EN = {
         'Stop reading',
     'La suite ne se lira pas mieux : autant arrêter.':
         'The rest will not read any better: you may as well stop.',
+    'Nouvelle vérification, cette fois sur le lecteur {0}…':
+        'Checking again, this time on drive {0}…',
+    'Nouvelle vérification sur le lecteur {0}…':
+        'Checking again on drive {0}…',
 }

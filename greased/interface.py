@@ -5201,6 +5201,15 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             if getattr(self, "_verif_autre_lecteur", None) == autre:
                 self._verif_autre_lecteur = None      # c'est réglé : ni carte « Utiliser… », ni bandeau orange
                 self._verif_bascule = autre
+            elif "erreur" in self._verif_etats.values() and not getattr(self, "_reverification", False):
+                # Les étapes en rouge concernaient l'ancienne adresse (« No Index », « Track 0 » en B), pas ce
+                # lecteur-ci : bandeau rouge et solutions de dépannage alors que tout allait bien (Toshiba en 0,
+                # 12/12/2026). On refait la vérification sur le lecteur trouvé, une seule fois.
+                self._reverification = True
+                self.journaliser(_f("Nouvelle vérification, cette fois sur le lecteur {0}…", autre), "info")
+                self.var_statut.set(_f("Nouvelle vérification sur le lecteur {0}…", autre))
+                return self.racine.after(300, self.lancer_verification)
+        self._reverification = False
         # A et B à la même vitesse : peut-être un seul lecteur qui répond aux deux adresses (Tandon, 6/12/2026)
         a, b = self.lecteurs.get("A", {}), self.lecteurs.get("B", {})
         if a.get("etat") not in (None, "absent") and b.get("etat") not in (None, "absent") \
