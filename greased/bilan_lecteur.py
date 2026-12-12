@@ -63,17 +63,23 @@ def point_vitesse(sortie, fiche=None):
         niveau = ERREUR
     elif derive > 1.5 or ecart > 0.5:
         niveau = ALERTE
-    resume = _f("{0} tours par minute (attendu : {1}), régularité {2}.", nombre(mediane, 1), attendue,
-                _("excellente") if ecart <= 0.5 else _("moyenne") if ecart <= 1.5 else _("mauvaise"))
+    resume = base = _f("{0} tours par minute (attendu : {1}), régularité {2}.", nombre(mediane, 1), attendue,
+                       _("excellente") if ecart <= 0.5 else _("moyenne") if ecart <= 1.5 else _("mauvaise"))
     conseil = ""
     if niveau != OK:
         conseil = _conseil_vitesse(ecart)
+        if derive > 1.5:
+            # « un point à surveiller »… sans dire lequel ni pourquoi (Toshiba à 293,3 tr/min, 12/12/2026)
+            resume += " " + _f("Écart {0}{1} % : un peu {2}, au-delà des ±1,5 % que tolèrent la plupart des "
+                               "fiches de fabricants.", "+" if mediane >= attendue else "−", nombre(derive, 1),
+                               _("rapide") if mediane >= attendue else _("lent"))
     # Comparaison avec la fiche technique du modèle indiqué dans « Mes lecteurs »
     prevues = sorted({int(v) for v in re.findall(r"\b(300|360)\b", str((fiche or {}).get("rpm") or ""))})
     if prevues:
         tol = fiche.get("tolerance_pct")
         if attendue in prevues and tol:
             # tolérance du constructeur, annoncée à l'utilisateur : elle remplace les seuils génériques
+            resume = base
             signe = "+" if mediane >= attendue else "−"
             if derive <= tol:
                 resume += " " + _f("Écart {0}{1} % : dans la tolérance du {2} (±{3} %).", signe,
@@ -86,7 +92,7 @@ def point_vitesse(sortie, fiche=None):
                                    nombre(derive, 1), fiche["modele"], nombre(tol, 1))
                 conseil = _conseil_vitesse(ecart)
         elif attendue in prevues:
-            resume += " " + _f("Conforme à la fiche du {0}.", fiche["modele"])
+            resume += " " + _f("La fiche du {0} prévoit bien {1} tours par minute.", fiche["modele"], attendue)
         else:
             niveau = ERREUR if niveau == ERREUR else ALERTE
             resume = _f("{0} tours par minute, alors que la fiche du {1} prévoit {2}.", nombre(mediane, 1),
@@ -146,10 +152,15 @@ def non_teste(cle, titre, raison):
 def synthese(points):
     """(niveau global, phrase de conclusion)."""
     pire = max((p["niveau"] for p in points), key=lambda n: GRAVITE[n], default=OK)
+    def lesquels(niveau):
+        return ", ".join(p["titre"].lower() for p in points if p["niveau"] == niveau)
     if pire == ERREUR:
-        return ERREUR, _("Le lecteur a un problème : voir les points en rouge ci-dessous.")
+        return ERREUR, _f("Le lecteur a un problème : {0}. Voir les points en rouge ci-dessous.", lesquels(ERREUR))
     if pire == ALERTE:
-        return ALERTE, _("Le lecteur fonctionne, mais un point est à surveiller.")
+        n = sum(1 for p in points if p["niveau"] == ALERTE)
+        # « mais lequel ? » (12/12/2026) : on le nomme
+        return ALERTE, (_f("Le lecteur fonctionne, mais un point est à surveiller : {0}.", lesquels(ALERTE)) if n == 1
+                        else _f("Le lecteur fonctionne, mais {0} points sont à surveiller : {1}.", n, lesquels(ALERTE)))
     if pire == NON_TESTE:
         return ALERTE, _("Le bilan n'a pas pu être fait en entier : voir les points en gris.")
     return OK, _("Votre lecteur est en bon état. Il est prêt pour lire et écrire des disquettes.")

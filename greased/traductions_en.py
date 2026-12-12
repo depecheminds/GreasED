@@ -3083,10 +3083,6 @@ EN = {
         'Your device did not report the protection state (old firmware?).',
     'Écriture autorisée sur la disquette insérée.':
         'Writing allowed on the inserted disk.',
-    'Le lecteur a un problème : voir les points en rouge ci-dessous.':
-        'The drive has a problem: see the red items below.',
-    'Le lecteur fonctionne, mais un point est à surveiller.':
-        'The drive works, but one item needs watching.',
     "Le bilan n'a pas pu être fait en entier : voir les points en gris.":
         'The health check could not be completed: see the grey items.',
     'moyenne':
@@ -4241,8 +4237,8 @@ EN = {
         'Delete my datasheet',
     "Votre {0} a deux têtes (fiche technique) : ce n'est donc pas un lecteur simple face. Soit la disquette n'est écrite que d'un côté (Apple II, Commodore…) : refaites le test avec une disquette PC double face bien remplie ; soit la tête du haut est sale ou abîmée : nettoyez-la (coton-tige et alcool isopropylique).":
         'Your {0} has two heads (datasheet): so it is not a single-sided drive. Either the disk is written on one side only (Apple II, Commodore…): repeat the test with a well-filled double-sided PC disk; or the upper head is dirty or damaged: clean it (cotton swab and isopropyl alcohol).',
-    'Conforme à la fiche du {0}.':
-        'Matches the {0} datasheet.',
+    'La fiche du {0} prévoit bien {1} tours par minute.':
+        'The {0} data sheet does specify {1} rpm.',
     '{0} tours par minute, alors que la fiche du {1} prévoit {2}.':
         '{0} rpm, whereas the {1} datasheet specifies {2}.',
     "Soit les cavaliers de vitesse du lecteur ne sont pas sur la position d'origine, soit le modèle choisi dans « Mes lecteurs » n'est pas le bon (vérifiez l'étiquette du lecteur).":
@@ -4373,4 +4369,34 @@ EN = {
         'Checking again on drive {0}…',
     'Lecteur {0} : {1}':
         'Drive {0}: {1}',
+    'lecteur {0}':
+        'drive {0}',
+    'Plus rien ne répond en {0}, et un lecteur répond en {1}.\n\nEst-ce le même lecteur ({2}), dont vous avez changé le cavalier ou la place sur la nappe ? Si oui, GreasED déplace ce que vous avez noté pour lui (modèle, disquettes, pistes, faces) de {0} vers {1}.':
+        'Nothing answers at {0} any more, and a drive answers at {1}.\n\nIs it the same drive ({2}), with its jumper or cable position changed? If so, GreasED moves what you noted for it (model, disks, tracks, sides) from {0} to {1}.',
+    '\n\nCe qui était noté pour {0} ({1}) sera remplacé.':
+        '\n\nWhat was noted for {0} ({1}) will be replaced.',
+    "\n\nSi c'est un autre lecteur, répondez non : rien n'est changé.":
+        '\n\nIf it is a different drive, answer no: nothing is changed.',
+    'Le même lecteur, à une autre adresse ?':
+        'The same drive, at another address?',
+    'Oui, déplacer vers {0}':
+        'Yes, move to {0}',
+    "Non, c'est un autre lecteur":
+        'No, it is a different drive',
+    'Réglages de « {0} » déplacés de {1} vers {2}.':
+        'Settings of “{0}” moved from {1} to {2}.',
+    'Écart {0}{1} % : un peu {2}, au-delà des ±1,5 % que tolèrent la plupart des fiches de fabricants.':
+        'Offset {0}{1} %: a little {2}, beyond the ±1.5 % that most manufacturer data sheets allow.',
+    'rapide':
+        'fast',
+    'lent':
+        'slow',
+    'Le lecteur a un problème : {0}. Voir les points en rouge ci-dessous.':
+        'The drive has a problem: {0}. See the points in red below.',
+    'Le lecteur fonctionne, mais un point est à surveiller : {0}.':
+        'The drive works, but one point needs watching: {0}.',
+    'Le lecteur fonctionne, mais {0} points sont à surveiller : {1}.':
+        'The drive works, but {0} points need watching: {1}.',
+    '{0} tours/min — utilisable pour un {1}, mais un peu {2} (écart {3} %) : le bilan de santé le signalera.':
+        '{0} rpm — usable for a {1}, but a little {2} (deviation {3} %): the health check will flag it.',
 }

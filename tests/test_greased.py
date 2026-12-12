@@ -1401,6 +1401,26 @@ class TestBaseLecteurs(unittest.TestCase):
         from greased import base_lecteurs as bl
         self.assertEqual(bl.suggestions("SONY"), ["Sony MP-F11W", "Sony MPF920"])
 
+    def test_point_a_surveiller_nomme(self):
+        """12/12/2026 : « un point est à surveiller… mais lequel ? »"""
+        from greased import bilan_lecteur as b
+        niveau, phrase = b.synthese([b.point("vitesse", "Vitesse de rotation", b.ALERTE, ""),
+                                     b.point("tetes", "Têtes de lecture", b.OK, "")])
+        self.assertEqual(niveau, b.ALERTE)
+        self.assertIn("vitesse de rotation", phrase)
+
+    def test_ecart_vitesse_explique(self):
+        from greased import bilan_lecteur as b, base_lecteurs as bl, analyse
+        sortie = ("Rate: 293.3 rpm ; Period: 204.6 ms\n" * 3 + "***\nFASTEST:  Rate: 293.4 rpm ; Period: 204.5 ms\n"
+                  "Median:   Rate: 293.3 rpm ; Period: 204.6 ms\nSLOWEST:  Rate: 293.2 rpm ; Period: 204.7 ms\n")
+        p = b.point_vitesse(sortie, bl.chercher("Toshiba FDD 5623A0K"))
+        self.assertEqual(p["niveau"], b.ALERTE)
+        self.assertIn("2,2", p["resume"])
+        self.assertIn("lent", p["resume"])
+        niv, texte = analyse.verdict_vitesse(293.3)
+        self.assertEqual(niv, "ok")
+        self.assertIn("lent", texte)
+
     def test_liste_alphabetique(self):
         from greased import base_lecteurs as bl
         noms = bl.modeles({"aaa perso": {}})

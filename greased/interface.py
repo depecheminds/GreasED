@@ -5199,6 +5199,41 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         else:
             self._reverification = False
 
+    CLES_LECTEUR = ("nom_lecteur", "format_lecteur", "pistes_lecteur", "faces_lecteur")
+
+    def _reglages_lecteur(self, code):
+        return {k: self.config.get(k, {}).get(code) for k in self.CLES_LECTEUR
+                if self.config.get(k, {}).get(code) not in (None, "")}
+
+    def _proposer_deplacement_reglages(self, ancien, nouveau):
+        """Le Toshiba, cavalier passé de D1 à D2 (12/12/2026), est passé de « 0 » à « B » : GreasED lui a
+        appliqué ce que vous aviez noté pour B (TEAC FD-55GFR, tolérance ±1,5 %…). Un lecteur trouvé à une
+        nouvelle adresse peut être le même déplacé, ou un autre lecteur : seul l'utilisateur le sait."""
+        avant = self._reglages_lecteur(ancien)
+        if not avant or avant == self._reglages_lecteur(nouveau):
+            return
+        nom_avant = str(avant.get("nom_lecteur") or _f("lecteur {0}", ancien))
+        texte = _f("Plus rien ne répond en {0}, et un lecteur répond en {1}.\n\nEst-ce le même lecteur "
+                   "({2}), dont vous avez changé le cavalier ou la place sur la nappe ? Si oui, GreasED déplace "
+                   "ce que vous avez noté pour lui (modèle, disquettes, pistes, faces) de {0} vers {1}.",
+                   ancien, nouveau, nom_avant)
+        nom_apres = str(self.config.get("nom_lecteur", {}).get(nouveau) or "")
+        if nom_apres:
+            texte += _f("\n\nCe qui était noté pour {0} ({1}) sera remplacé.", nouveau, nom_apres)
+        texte += _("\n\nSi c'est un autre lecteur, répondez non : rien n'est changé.")
+        if not question(self.racine, _("Le même lecteur, à une autre adresse ?"), texte,
+                        oui=_f("Oui, déplacer vers {0}", nouveau), non=_("Non, c'est un autre lecteur")):
+            return
+        for k in self.CLES_LECTEUR:
+            table = self.config.setdefault(k, {})
+            if ancien in table:
+                table[nouveau] = table.pop(ancien)
+            else:
+                table.pop(nouveau, None)
+        execution.enregistrer_config(self.config)
+        self.journaliser(_f("Réglages de « {0} » déplacés de {1} vers {2}.", nom_avant, ancien, nouveau), "ok")
+        self._afficher_lecteurs()
+
     def _fin_verif_affichage(self):
         self._silencieux = False
         self._sonde = False
@@ -5208,6 +5243,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if autre:
             self.journaliser(_f("Aucun lecteur en {0}, un seul lecteur trouvé, en {1} : GreasED l'utilise "
                                 "désormais dans toutes les pages.", choisi, autre), "alerte")
+            if not getattr(self, "_reverification", False):
+                self._proposer_deplacement_reglages(choisi, autre)
             self.utiliser_lecteur(autre)
             if getattr(self, "_verif_autre_lecteur", None) == autre:
                 self._verif_autre_lecteur = None      # c'est réglé : ni carte « Utiliser… », ni bandeau orange

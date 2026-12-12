@@ -787,8 +787,14 @@ def verdict_vitesse(rpm):
         return t if langue.LANGUE == "en" else t.replace(".", ",")
     for nominal, quoi in ((300, _("lecteur 3½\", 3\" ou 5¼\" double densité")), (360, _("lecteur 5¼\" haute densité"))):
         ecart = (rpm - nominal) / nominal * 100
-        if abs(ecart) <= 2.5:
+        if abs(ecart) <= 1.5:
             return "ok", _f('{0} tours/min — normal pour un {1} (écart {2} %).', fr(rpm, '.1f'), quoi, fr(ecart, '+.1f'))
+        if abs(ecart) <= 2.5:
+            # même seuil que le bilan de santé, qui le signalait « à surveiller » quand la vérification disait
+            # « normal » (Toshiba à −2,2 %, 12/12/2026) ; le lecteur reste utilisable
+            return "ok", _f('{0} tours/min — utilisable pour un {1}, mais un peu {2} (écart {3} %) : le bilan de '
+                            'santé le signalera.', fr(rpm, '.1f'), quoi, _("rapide") if ecart > 0 else _("lent"),
+                            fr(ecart, '+.1f'))
     return "alerte", (_f('{0} tours/min — vitesse inhabituelle (attendu : 300 ou 360). Courroie, moteur ou réglage de vitesse à vérifier.', fr(rpm, '.1f')))
 
 
