@@ -4491,4 +4491,10 @@ EN = {
         'Designed like the Tandon drives of the same era (Consumertronics Disk Service Manual III). The speed pot is on the logic board, on the left seen from the front.',
     "D'expérience (banc GreasED, déc. 2026) : un exemplaire répond aux adresses 0, 1 et 2 à la fois, à 299 tr/min ; tête muette jusqu'au nettoyage. Si la tête ne quitte pas la piste 0 alors que le moteur pas à pas tourne, vérifier l'accouplement du moteur pas à pas (vis desserrée).":
         'From experience (GreasED bench, Dec 2026): a unit answers at addresses 0, 1 and 2 at once, at 299 rpm; silent head until cleaned. If the head does not leave track 0 while the stepper turns, check the stepper motor coupling (loose screw).',
+    'Alimentation 5 V seule. Sélection DS0 ou DS1 par pont à souder.':
+        '5 V supply only. DS0 or DS1 selection by solder bridge.',
+    "Version Compaq de la série Z1D (Z1DE-57A, -57B, -58A, -64A…). Pas de fiche du fabricant pour le Z1DE : haute densité d'après The Retro Web ; 300 tr/min, 80 pistes et 135 tpi d'après la fiche du Z1DA-78A, de la même famille (pas 3 ms pour celui-ci, non confirmé pour le Z1DE).":
+        'Compaq version of the Z1D series (Z1DE-57A, -57B, -58A, -64A…). No manufacturer data sheet for the Z1DE: high density according to The Retro Web; 300 rpm, 80 tracks and 135 tpi from the data sheet of the Z1DA-78A of the same family (3 ms step for that one, not confirmed for the Z1DE).',
+    "D'expérience (banc GreasED, déc. 2026) : un exemplaire répond en A (après la torsade), 300,6 tr/min très régulier, lecture correcte du premier coup.":
+        'From experience (GreasED bench, Dec 2026): a unit answers as A (after the twist), very steady 300.6 rpm, reads correctly first time.',
 }
