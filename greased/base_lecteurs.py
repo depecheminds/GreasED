@@ -254,7 +254,13 @@ def completer(base, perso):
 def modeles(perso=None):
     """Tous les modèles proposables : ceux de la base, puis ceux décrits par l'utilisateur."""
     noms = [f["modele"] for f in fiches()]
-    return noms + sorted(m for m in (perso or {}) if m not in noms)
+    return sorted(set(noms) | set(perso or {}), key=cle_tri)
+
+
+def cle_tri(nom):
+    """Ordre alphabétique sans tenir compte des majuscules ni des accents : « ALPS », « Canon », « NEC »…
+    (la liste suivait l'ordre de la base, déroutant à parcourir — remarque du 12/12/2026)."""
+    return (_norme(nom), nom)
 
 
 ETOILE = "★ "
@@ -268,7 +274,7 @@ def sans_etoile(texte):
 
 def avec_favoris(noms, favoris):
     """Les modèles préférés d'abord, marqués d'une étoile, puis les autres dans l'ordre d'origine."""
-    favoris = [m for m in (favoris or []) if m in noms]
+    favoris = sorted((m for m in (favoris or []) if m in noms), key=cle_tri)
     return [ETOILE + m for m in favoris] + [m for m in noms if m not in favoris]
 
 
@@ -283,7 +289,7 @@ def suggestions(texte, perso=None):
         if n in _norme(f["modele"]) or _norme(f["fabricant"]).startswith(n) or any(n in c for c in f["cles"]):
             trouves.append(f["modele"])
     trouves += [m for m in (perso or {}) if n in _norme(m) and m not in trouves]
-    return trouves
+    return sorted(trouves, key=cle_tri)
 
 
 def vitesse(rpm):

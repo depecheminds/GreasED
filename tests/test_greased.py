@@ -1399,7 +1399,14 @@ class TestBaseLecteurs(unittest.TestCase):
     def test_suggestions(self):
         """12/12/2026 : « SONY » tapé ne donnait rien ; « MFP920 » (faute courante) non plus."""
         from greased import base_lecteurs as bl
-        self.assertEqual(bl.suggestions("SONY"), ["Sony MPF920", "Sony MP-F11W"])
+        self.assertEqual(bl.suggestions("SONY"), ["Sony MP-F11W", "Sony MPF920"])
+
+    def test_liste_alphabetique(self):
+        noms = bl.modeles({"aaa perso": {}})
+        self.assertEqual(noms, sorted(noms, key=bl.cle_tri))
+        self.assertEqual(noms[0], "aaa perso")
+        fav = bl.avec_favoris(noms, ["TEAC FD-55GFR", "Sony MPF920"])
+        self.assertEqual(fav[:2], ["★ Sony MPF920", "★ TEAC FD-55GFR"])
         self.assertIn("TEAC FD-55GFR", bl.suggestions("teac"))
         self.assertEqual(len(bl.suggestions("TM100")), 4)
         self.assertEqual(bl.suggestions("S"), [])
