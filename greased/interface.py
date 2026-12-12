@@ -5201,6 +5201,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             if getattr(self, "_verif_autre_lecteur", None) == autre:
                 self._verif_autre_lecteur = None      # c'est réglé : ni carte « Utiliser… », ni bandeau orange
                 self._verif_bascule = autre
+                # la ligne « rotation » restait orange avec « Voir 3 · Solutions à vérifier » sous un bandeau vert
+                # (TEAC trouvé en B alors que GreasED était réglé sur 0, 12/12/2026)
+                if self._verif_rpm is not None and self._verif_etats.get("rotation") == "alerte":
+                    _niv, texte = analyse.verdict_vitesse(self._verif_rpm)
+                    self._verif("rotation", "ok", _f("Lecteur {0} : {1}", autre, texte))
             elif "erreur" in self._verif_etats.values() and not getattr(self, "_reverification", False):
                 # Les étapes en rouge concernaient l'ancienne adresse (« No Index », « Track 0 » en B), pas ce
                 # lecteur-ci : bandeau rouge et solutions de dépannage alors que tout allait bien (Toshiba en 0,

@@ -4371,4 +4371,6 @@ EN = {
         'Checking again, this time on drive {0}…',
     'Nouvelle vérification sur le lecteur {0}…':
         'Checking again on drive {0}…',
+    'Lecteur {0} : {1}':
+        'Drive {0}: {1}',
 }
