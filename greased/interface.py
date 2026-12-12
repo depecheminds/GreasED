@@ -5213,21 +5213,33 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if not avant or avant == self._reglages_lecteur(nouveau):
             return
         nom_avant = str(avant.get("nom_lecteur") or _f("lecteur {0}", ancien))
-        texte = _f("Plus rien ne répond en {0}, et un lecteur répond en {1}.\n\nEst-ce le même lecteur "
-                   "({2}), dont vous avez changé le cavalier ou la place sur la nappe ? Si oui, GreasED déplace "
-                   "ce que vous avez noté pour lui (modèle, disquettes, pistes, faces) de {0} vers {1}.",
-                   ancien, nouveau, nom_avant)
+        # « Est-ce le même lecteur ? » appelait « oui » (c'était bien le même lecteur physique) alors que le
+        # modèle noté était faux : le Toshiba s'est retrouvé étiqueté TEAC (12/12/2026). On demande donc si le
+        # lecteur est bien le MODÈLE noté, et le bouton le nomme.
         mesure = self.lecteurs.get(nouveau)
-        if mesure and mesure.get("etat") not in (None, "absent"):
-            # pour en juger : ce que GreasED vient de mesurer (un TEAC noté en B ne tourne pas à 293 tr/min en
-            # haute densité, 12/12/2026)
-            texte += "\n\n" + _f("Lecteur trouvé en {0} : {1}.", nouveau, self._description_lecteur(mesure))
+        vu = (" (" + self._description_lecteur(mesure) + ")") if mesure and mesure.get("etat") not in (None, "absent") else ""
+        texte = _f("Plus rien ne répond en {0}, et un lecteur répond en {1}{2}.", ancien, nouveau, vu)
+        modele = str(avant.get("nom_lecteur") or "")
+        if modele:
+            texte += "\n\n" + _f("Pour {0}, vous aviez noté : {1}.\n\nLe lecteur qui répond en {2} est-il ce {1} ?\n"
+                                 "• Oui : GreasED déplace ce que vous avez noté (modèle, disquettes, pistes, faces) "
+                                 "de {0} vers {2}.\n• Non (autre lecteur, ou modèle mal noté) : rien n'est déplacé ; "
+                                 "indiquez le bon modèle dans « Mes lecteurs ».", ancien, modele, nouveau)
+            court = modele if len(modele) <= 28 else modele[:27] + "…"
+            titre, oui, non = (_f("Est-ce le {0} ?", court), _f("Oui, c'est le {0}", court), _("Non"))
+        else:
+            texte += "\n\n" + _f("Est-ce le même lecteur, dont vous avez changé le cavalier ou la place sur la "
+                                 "nappe ? Si oui, GreasED déplace ce que vous avez noté pour lui (disquettes, "
+                                 "pistes, faces) de {0} vers {1}.", ancien, nouveau)
+            titre, oui, non = (_("Le même lecteur, à une autre adresse ?"), _f("Oui, déplacer vers {0}", nouveau),
+                               _("Non, c'est un autre lecteur"))
         nom_apres = str(self.config.get("nom_lecteur", {}).get(nouveau) or "")
         if nom_apres:
             texte += _f("\n\nCe qui était noté pour {0} ({1}) sera remplacé.", nouveau, nom_apres)
-        texte += _("\n\nSi c'est un autre lecteur, répondez non : rien n'est changé.")
-        if not question(self.racine, _("Le même lecteur, à une autre adresse ?"), texte,
-                        oui=_f("Oui, déplacer vers {0}", nouveau), non=_("Non, c'est un autre lecteur")):
+        if not question(self.racine, titre, texte, oui=oui, non=non):
+            if not nom_apres:
+                self.journaliser(_f("Indiquez le modèle du lecteur {0} dans « Mes lecteurs » (colonne de gauche, "
+                                    "« ＋ Indiquer le modèle »).", nouveau), "info")
             return
         for k in self.CLES_LECTEUR:
             table = self.config.setdefault(k, {})

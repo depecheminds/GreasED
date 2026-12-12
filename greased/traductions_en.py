@@ -4371,8 +4371,6 @@ EN = {
         'Drive {0}: {1}',
     'lecteur {0}':
         'drive {0}',
-    'Plus rien ne répond en {0}, et un lecteur répond en {1}.\n\nEst-ce le même lecteur ({2}), dont vous avez changé le cavalier ou la place sur la nappe ? Si oui, GreasED déplace ce que vous avez noté pour lui (modèle, disquettes, pistes, faces) de {0} vers {1}.':
-        'Nothing answers at {0} any more, and a drive answers at {1}.\n\nIs it the same drive ({2}), with its jumper or cable position changed? If so, GreasED moves what you noted for it (model, disks, tracks, sides) from {0} to {1}.',
     '\n\nCe qui était noté pour {0} ({1}) sera remplacé.':
         '\n\nWhat was noted for {0} ({1}) will be replaced.',
     "\n\nSi c'est un autre lecteur, répondez non : rien n'est changé.":
@@ -4401,4 +4399,18 @@ EN = {
         '{0} rpm — usable for a {1}, but a little {2} (deviation {3} %): the health check will flag it.',
     'Lecteur trouvé en {0} : {1}.':
         'Drive found at {0}: {1}.',
+    'Plus rien ne répond en {0}, et un lecteur répond en {1}{2}.':
+        'Nothing answers at {0} any more, and a drive answers at {1}{2}.',
+    "Pour {0}, vous aviez noté : {1}.\n\nLe lecteur qui répond en {2} est-il ce {1} ?\n• Oui : GreasED déplace ce que vous avez noté (modèle, disquettes, pistes, faces) de {0} vers {2}.\n• Non (autre lecteur, ou modèle mal noté) : rien n'est déplacé ; indiquez le bon modèle dans « Mes lecteurs ».":
+        'For {0}, you had noted: {1}.\n\nIs the drive answering at {2} this {1}?\n• Yes: GreasED moves what you noted (model, disks, tracks, sides) from {0} to {2}.\n• No (another drive, or wrong model noted): nothing is moved; enter the right model in “My drives”.',
+    'Est-ce le {0} ?':
+        'Is it the {0}?',
+    "Oui, c'est le {0}":
+        'Yes, it is the {0}',
+    'Non':
+        'No',
+    'Est-ce le même lecteur, dont vous avez changé le cavalier ou la place sur la nappe ? Si oui, GreasED déplace ce que vous avez noté pour lui (disquettes, pistes, faces) de {0} vers {1}.':
+        'Is it the same drive, with its jumper or cable position changed? If so, GreasED moves what you noted for it (disks, tracks, sides) from {0} to {1}.',
+    'Indiquez le modèle du lecteur {0} dans « Mes lecteurs » (colonne de gauche, « ＋ Indiquer le modèle »).':
+        'Enter the model of drive {0} in “My drives” (left column, “＋ Enter the model”).',
 }
