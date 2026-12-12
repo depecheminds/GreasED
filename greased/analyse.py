@@ -618,6 +618,10 @@ def traduire(ligne):
                 txt += _f(' (nouvelle tentative {0}.{1})', essai.group(1), essai.group(2))
             return (txt + ".", "ok" if bons == tot else "alerte")
         if reste.startswith("Raw Flux") or reste.startswith("Flux"):
+            nb = re.match(r"(?:Raw )?Flux \((\d+) flux", reste)
+            if nb and int(nb.group(1)) < 1000:
+                # « 0 flux in 0.00ms » présenté comme « flux capturé » (Shugart SA400L, 12/12/2026)
+                return (p + _f("aucun signal lu ({0} transition(s)).", nb.group(1)), "erreur")
             return (p + _("flux capturé."), "ok")
         if "Converted to" in reste:
             return (p + _("convertie en secteurs matériels."), "info")
@@ -1260,3 +1264,9 @@ def octets_marques_illisibles(chemin):
         return 0
     bloc = MARQUE_ILLISIBLE * 8
     return 128 * sum(1 for i in range(0, len(d) - 127, 128) if d[i:i + 128] == bloc)
+
+
+def flux_minimum(sortie):
+    """Plus petit nombre de transitions lues sur une piste (lignes « Tn.h: Raw Flux (N flux… »), ou None."""
+    nombres = [int(n) for n in re.findall(r"^T\d+\.\d+: (?:Raw )?Flux \((\d+) flux", sortie or "", re.M)]
+    return min(nombres) if nombres else None

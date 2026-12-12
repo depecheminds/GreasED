@@ -4471,4 +4471,8 @@ EN = {
         'Power: +12 V (1.8 A maximum) and +5 V (0.7 A maximum), no −5 V.',
     "Adresse : « shunt » programmable en IC 20, positions DS1 à DS4 (on coupe celles qu'on ne veut pas), HL pour le chargement de la tête, MX pour le multiplexage. Livré réglé pour un seul lecteur.":
         'Address: programmable “shunt” at IC 20, positions DS1 to DS4 (cut the ones you do not want), HL for head load, MX for multiplexing. Shipped set up for a single drive.',
+    'aucun signal lu ({0} transition(s)).':
+        'no signal read ({0} transition(s)).',
+    "La tête ne lit aucun signal ({0} transition(s) sur la piste 0). Causes possibles : tête qui ne se charge pas (sur les lecteurs anciens, cavalier ou position « HL », électroaimant de chargement), disquette vierge ou à l'envers, câble de la tête débranché.":
+        'The head reads no signal ({0} transition(s) on track 0). Possible causes: head not loading (on old drives, the “HL” jumper or position, head-load solenoid), blank or upside-down disk, head cable unplugged.',
 }

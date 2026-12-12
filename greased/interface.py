@@ -5102,6 +5102,16 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         piste = None
         for ligne in sortie.splitlines():
             piste = analyse.etat_piste(ligne) or piste
+        flux = analyse.flux_minimum(sortie)
+        if flux is not None and flux < 1000 and code == 0:
+            # La commande réussit mais la tête ne rapporte rien : « tout est prêt » était faux (Shugart SA400L,
+            # « 0 flux in 0.00ms », 12/12/2026).
+            self._verif("lecture", "erreur", _f(
+                "La tête ne lit aucun signal ({0} transition(s) sur la piste 0). Causes possibles : tête qui ne "
+                "se charge pas (sur les lecteurs anciens, cavalier ou position « HL », électroaimant de "
+                "chargement), disquette vierge ou à l'envers, câble de la tête débranché.", flux))
+            shutil.rmtree(getattr(self, "_verif_temp", ""), ignore_errors=True)
+            return self._fin_verif()
         if piste and code == 0 and not analyse.echec_detecte(sortie):
             self._verif_support = analyse.support(sortie, rpm=getattr(self, "_verif_rpm", None))
             texte = _("Le signal magnétique de la piste 0 a été lu correctement.")
