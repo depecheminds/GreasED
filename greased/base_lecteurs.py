@@ -21,6 +21,7 @@ DATASHEET_MITSUMI = ("https://www.rgbautomatyka.pl/de/p/file/fb14015689b0e402746
                      "D353M3D++MITSUMI+MANUAL+DATASHEET.pdf")
 CATALOGUE_ALPS_DF35 = "https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/Alps/DF35/1826-DS.pdf"
 SPEC_SAMSUNG_SFD321B = "https://cdn.hackaday.io/files/20185863595040/SAMSUNG-SFD321B-070103.pdf"
+SPEC_SHUGART_SA400L = "https://www.retrocmp.de/fdd/shugart/400L/SA400L_OEM_Manual_Nov82_OCR.pdf"
 SPEC_TANDON_TM50 = ("https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/Tandon/TM-50%205%20inch%20half%20height/"
                     "TM50_OEM_Operating_and_Service_Manual_1983.pdf")
 SPEC_TANDON_TM100 = ("https://minuszerodegrees.net/manuals/Tandon/Tandon%20TM100%20Series%20-%20Product%20"
@@ -165,6 +166,16 @@ def fiches():
         _fiche("Tandon TM100-2", ["TM1002"], "Tandon", "5", 40, 2, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48, tolerance_pct=1.5),
         _fiche("Tandon TM100-3", ["TM1003"], "Tandon", "5", 80, 1, "DD", "300", 3, SPEC_TANDON_TM100, 15, 96, tolerance_pct=1.5),
         _fiche("Tandon TM100-4", ["TM1004"], "Tandon", "5", 80, 2, "DD", "300", 3, SPEC_TANDON_TM100, 15, 96, tolerance_pct=1.5),
+        _fiche("Shugart SA400L", ["SA400L"], "Shugart", "5", 40, 1, "SD / DD", "300", 20, SPEC_SHUGART_SA400L, 20,
+               48, notes=[
+                   _("Pleine hauteur, 48 tpi, une seule tête. Existe en version 35 pistes et 40 pistes : la "
+                     "version se lit sur l'étiquette ou se vérifie avec un bilan."),
+                   _("Temps piste à piste : 20 ms (le SA400 d'origine, 35 pistes : 40 ms). La notice ne donne "
+                     "pas de tolérance de vitesse."),
+                   _("Alimentation : +12 V (1,8 A au maximum) et +5 V (0,7 A au maximum), pas de −5 V."),
+                   _("Adresse : « shunt » programmable en IC 20, positions DS1 à DS4 (on coupe celles qu'on ne "
+                     "veut pas), HL pour le chargement de la tête, MX pour le multiplexage. Livré réglé pour un "
+                     "seul lecteur.")]),
         _fiche("Tandon TM50-1", ["TM501"], "Tandon", "5", 40, 1, "DD", "300", 20,
                SPEC_TANDON_TM50, tpi=48, tolerance_pct=1.5,
                notes=[_("Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut)."),
