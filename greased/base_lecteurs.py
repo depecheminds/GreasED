@@ -74,8 +74,12 @@ def fiches():
         _fiche("Mitsumi D359M3", ["D359M3", "D359T"], "Mitsumi", "35", 80, 2, "DD / HD", "300", 3,
                DATASHEET_MITSUMI, 15, 135),
         _fiche("Panasonic JU-256A", ["JU256A", "JU257A"], "Panasonic (Matsushita)", "35", 80, 2, "DD / HD", "300",
-               None, "https://www.computinghistory.org.uk/det/39874/Panasonic%20JU-257A%203.5-inch%20Floppy%20Disk%20Drive",
-               notes=[_("Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.")], constructeur=False),
+               3, "https://www.farnell.com/datasheets/24468.pdf", tpi=135, notes=[
+                   _("Fiche Panasonic : JU-256A « 3 modes » (1,0 / 1,6 / 2,0 Mo non formatés), JU-257A 2 modes "
+                     "(1,0 / 2,0 Mo) ; piste à piste 3 ms ; 135 tpi ; 5 V ±10 % ; moteur à entraînement direct. La "
+                     "fiche ne donne ni la vitesse ni sa tolérance."),
+                   _("Nombreuses versions selon le client (JU-256A198PC, -216P, -428P…) : même mécanique, réglages "
+                     "de sélection éventuellement différents.")]),
         _fiche("ALPS DF354H", ["DF354H"], "ALPS Electric", "35", 80, 2, "DD / HD", "300", 3, CATALOGUE_ALPS_DF35,
                15, 135, notes=[
                    _("Lecteur 1,44 Mo de PC. Le catalogue ALPS compte 160 pistes en tout, soit 80 par face sur "
@@ -176,6 +180,14 @@ def fiches():
                    _("Adresse : « shunt » programmable en IC 20, positions DS1 à DS4 (on coupe celles qu'on ne "
                      "veut pas), HL pour le chargement de la tête, MX pour le multiplexage. Livré réglé pour un "
                      "seul lecteur.")]),
+        _fiche("Citizen Z1DA-78A", ["Z1DA78", "Z1DA"], "Citizen", "35", 80, 2, "DD / HD", "300", 3,
+               "https://theretroweb.com/storage/documentation/citizen-z1da78a-1-683b6ef7de89f619115753.pdf", 15, 135,
+               notes=[_("Alimentation 5 V seule. Sélection DS0 ou DS1 par pont à souder.")]),
+        _fiche("Citizen Z1DE (Z1D)", ["Z1DE", "Z1D"], "Citizen", "35", 80, 2, "DD / HD", "300", None,
+               "https://theretroweb.com/floppydrives/1813", tpi=135, constructeur=False, notes=[
+                   _("Version Compaq de la série Z1D (Z1DE-57A, -57B, -58A, -64A…). Pas de fiche du fabricant pour "
+                     "le Z1DE : haute densité d'après The Retro Web ; 300 tr/min, 80 pistes et 135 tpi d'après la "
+                     "fiche du Z1DA-78A, de la même famille (pas 3 ms pour celui-ci, non confirmé pour le Z1DE).")]),
         _fiche("Tandon TM50-1", ["TM501"], "Tandon", "5", 40, 1, "DD", "300", 20,
                SPEC_TANDON_TM50, tpi=48, tolerance_pct=1.5,
                notes=[_("Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut)."),
@@ -218,9 +230,17 @@ def fiches():
                "DD", "300", None, "https://cpcwiki.eu/index.php/Amstrad_FDD_part", notes=[
                    _("Une seule tête : chaque côté de la disquette 3\" se lit séparément, en la retournant."),
                    _("Alimentation 5 V et 12 V (sauf EME-157 : 5 V seulement).")], constructeur=False),
-        _fiche("Texas Peripherals 10-5355", ["105355"], "Texas Peripherals", "5", 40, None, "DD", "300", None,
-               "", notes=[_("Lecteur du TRS-80 Model III. Fiche constructeur introuvable pour l'instant : "
-                             "faces et temps de pas non documentés.")], constructeur=False),
+        _fiche("Texas Peripherals 10-5355", ["105355"], "Texas Peripherals", "5", 40, 1, "DD", "300", None,
+               "https://retrocmp.de/fdd/general/list-fdd.pdf", notes=[
+                   _("Lecteur pleine hauteur des TRS-80 Model III et 4 : simple face, double densité, 180 Ko "
+                     "formatés (liste de lecteurs retrocmp). Fiche du fabricant introuvable : temps de pas non "
+                     "documenté."),
+                   _("Conçu comme les Tandon de la même époque (Disk Service Manual III de Consumertronics). Le "
+                     "potentiomètre de vitesse est sur la carte logique, à gauche vue de face."),
+                   _("D'expérience (banc GreasED, déc. 2026) : un exemplaire répond aux adresses 0, 1 et 2 à la fois, "
+                     "à 299 tr/min ; tête muette jusqu'au nettoyage. Si la tête ne quitte pas la piste 0 alors que "
+                     "le moteur pas à pas tourne, vérifier l'accouplement du moteur pas à pas (vis desserrée).")],
+               constructeur=False),
     ]
 
 

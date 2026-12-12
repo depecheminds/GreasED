@@ -1460,6 +1460,13 @@ class TestBaseLecteurs(unittest.TestCase):
         self.assertEqual(bl.chercher("Mon Tandon bricolé", {"Tandon bricolé": {"pistes": 80}})["modele"],
                          "Tandon bricolé")
 
+    def test_zero_flux_n_est_pas_un_succes(self):
+        """12/12/2026, Shugart SA400L : « T0.0: Raw Flux (0 flux in 0.00ms) » affiché « flux capturé »."""
+        from greased import analyse
+        self.assertEqual(analyse.traduire("T0.0: Raw Flux (0 flux in 0.00ms)")[1], "erreur")
+        self.assertEqual(analyse.traduire("T0.0: Raw Flux (73606 flux in 391.68ms)")[1], "ok")
+        self.assertEqual(analyse.flux_minimum("T0.0: Raw Flux (0 flux in 0.00ms)\n"), 0)
+
     def test_liste_alphabetique(self):
         from greased import base_lecteurs as bl
         noms = bl.modeles({"aaa perso": {}})

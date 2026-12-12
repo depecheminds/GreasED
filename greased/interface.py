@@ -4290,8 +4290,17 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             # d'un simple face ne disait pas si « simple face » avait été pris en compte (Tandon, 12/12/2026)
             fiche = self._fiche_lecteur(b["lecteur"])
             nom = str(self.config.get("nom_lecteur", {}).get(b["lecteur"]) or "")
-            faces = _("simple face") if self._simple_face(b["lecteur"]) else _("double face (ou non indiqué)")
-            texte = (_f("{0}, {1}.", fiche["modele"], faces) if fiche else
+            v_faces = str(self.config.get("faces_lecteur", {}).get(b["lecteur"]) or "")
+            if self._simple_face(b["lecteur"]):
+                faces = _("simple face")
+            elif v_faces.startswith("2") or (fiche and fiche.get("faces") == 2):
+                faces = _("double face")
+            else:
+                faces = _("double face (ou non indiqué)")
+            # le nom donné par l'utilisateur (« Sony MPF920 (2008) »), et la fiche utilisée s'il diffère :
+            # n'afficher que la fiche faisait disparaître « (2008) » (12/12/2026)
+            texte = ((_f("{0}, {1}.", nom or fiche["modele"], faces) if nom in ("", fiche["modele"]) else
+                      _f("{0} (fiche {1}), {2}.", nom, fiche["modele"], faces)) if fiche else
                      _f("{0} (pas de fiche dans la base), {1}.", nom, faces) if nom else
                      _f("aucun modèle indiqué dans « Mes lecteurs », {0}.", faces))
             b["points"].append(bilan_lecteur.point("modele", _("Lecteur indiqué"), bilan_lecteur.INFO, texte))
@@ -5102,6 +5111,16 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         piste = None
         for ligne in sortie.splitlines():
             piste = analyse.etat_piste(ligne) or piste
+        flux = analyse.flux_minimum(sortie)
+        if flux is not None and flux < 1000 and code == 0:
+            # La commande réussit mais la tête ne rapporte rien : « tout est prêt » était faux (Shugart SA400L,
+            # « 0 flux in 0.00ms », 12/12/2026).
+            self._verif("lecture", "erreur", _f(
+                "La tête ne lit aucun signal ({0} transition(s) sur la piste 0). Causes possibles : tête qui ne "
+                "se charge pas (sur les lecteurs anciens, cavalier ou position « HL », électroaimant de "
+                "chargement), disquette vierge ou à l'envers, câble de la tête débranché.", flux))
+            shutil.rmtree(getattr(self, "_verif_temp", ""), ignore_errors=True)
+            return self._fin_verif()
         if piste and code == 0 and not analyse.echec_detecte(sortie):
             self._verif_support = analyse.support(sortie, rpm=getattr(self, "_verif_rpm", None))
             texte = _("Le signal magnétique de la piste 0 a été lu correctement.")

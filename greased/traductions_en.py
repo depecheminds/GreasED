@@ -4123,14 +4123,10 @@ EN = {
         'Fixed selection on DRIVE SELECT 1 (pin 12): on a twisted PC cable it becomes A after the twist, B before it.',
     'Broche 34 = changement de disquette (DISK CHANGE).':
         'Pin 34 = disk change (DISK CHANGE).',
-    'Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.':
-        'Detailed manufacturer datasheet not found: track-to-track time not documented here.',
     "Lecteur 1,2 Mo de l'IBM PC/AT. Selon les cavaliers : 360 tr/min fixe ou double vitesse ; un exemplaire en 360 fixe ne lit pas les disquettes 360 Ko à 300 tr/min.":
         '1.2 MB drive of the IBM PC/AT. Depending on jumpers: fixed 360 rpm or dual speed; a unit set to fixed 360 does not read 360 KB disks at 300 rpm.',
     'Cavalier 2ST : double pas fait par le lecteur lui-même (à laisser ouvert avec GreasED).':
         '2ST jumper: double stepping done by the drive itself (leave it open with GreasED).',
-    "Lecteur du TRS-80 Model III. Fiche constructeur introuvable pour l'instant : faces et temps de pas non documentés.":
-        'TRS-80 Model III drive. Manufacturer datasheet not found yet: sides and step time not documented.',
     "D'après la fiche de votre {0} : lecteur {1} pistes.\n\n":
         'According to the data for your {0}: {1}-track drive.\n\n',
     'Fiche constructeur de votre {0} (lecteur {1}) : {2} ms par pas au minimum. Plus lent ne gêne jamais ; plus rapide fait perdre des pas.':
@@ -4523,4 +4519,36 @@ EN = {
         'Power: +12 V (1.8 A maximum) and +5 V (0.7 A maximum), no −5 V.',
     "Adresse : « shunt » programmable en IC 20, positions DS1 à DS4 (on coupe celles qu'on ne veut pas), HL pour le chargement de la tête, MX pour le multiplexage. Livré réglé pour un seul lecteur.":
         'Address: programmable “shunt” at IC 20, positions DS1 to DS4 (cut the ones you do not want), HL for head load, MX for multiplexing. Shipped set up for a single drive.',
+    'aucun signal lu ({0} transition(s)).':
+        'no signal read ({0} transition(s)).',
+    "La tête ne lit aucun signal ({0} transition(s) sur la piste 0). Causes possibles : tête qui ne se charge pas (sur les lecteurs anciens, cavalier ou position « HL », électroaimant de chargement), disquette vierge ou à l'envers, câble de la tête débranché.":
+        'The head reads no signal ({0} transition(s) on track 0). Possible causes: head not loading (on old drives, the “HL” jumper or position, head-load solenoid), blank or upside-down disk, head cable unplugged.',
+    'La tête ne rapporte aucun signal : zéro transition magnétique sur toutes les pistes testées.':
+        'The head reports no signal: zero magnetic transitions on every tested track.',
+    "Nettoyez la tête (coton-tige et alcool isopropylique) et refaites le bilan avec une disquette bien remplie. « Disquette ou lecteur ? » aide à savoir si c'est la disquette qui est en cause.":
+        'Clean the head (cotton swab and isopropyl alcohol) and run the check again with a well-filled disk. “Disk or drive?” helps tell whether the disk is at fault.',
+    "Dans l'ordre : nettoyez la tête (coton-tige et alcool isopropylique) — sur un lecteur resté longtemps sans servir, un dépôt peut suffire à ne plus rien lire du tout ; vérifiez que la tête se pose sur la disquette (sur les lecteurs anciens, cavalier ou position « HL », électroaimant de chargement : on doit entendre un « clac » quand le voyant s'allume) ; puis le câble de la tête et l'électronique de lecture.":
+        'In this order: clean the head (cotton swab and isopropyl alcohol) — on a drive unused for a long time, a deposit can be enough to read nothing at all; check that the head touches the disk (on old drives, the “HL” jumper or position, head-load solenoid: you should hear a “clack” when the light comes on); then the head cable and the read electronics.',
+    "Lecture interrompue : la tête n'a pas pu aller plus loin (pistes lues : {0}).":
+        'Read interrupted: the head could not go further (tracks read: {0}).',
+    'aucune':
+        'none',
+    "Le résultat ne dit rien des têtes : c'est le déplacement de la tête qui a échoué. Réglez d'abord le point « Déplacement de la tête », puis refaites le bilan.":
+        'This says nothing about the heads: it is the head movement that failed. First sort out “Head movement”, then run the check again.',
+    'Lecteur pleine hauteur des TRS-80 Model III et 4 : simple face, double densité, 180 Ko formatés (liste de lecteurs retrocmp). Fiche du fabricant introuvable : temps de pas non documenté.':
+        'Full-height drive of the TRS-80 Model III and 4: single-sided, double density, 180 KB formatted (retrocmp drive list). Manufacturer data sheet not found: step time undocumented.',
+    'Conçu comme les Tandon de la même époque (Disk Service Manual III de Consumertronics). Le potentiomètre de vitesse est sur la carte logique, à gauche vue de face.':
+        'Designed like the Tandon drives of the same era (Consumertronics Disk Service Manual III). The speed pot is on the logic board, on the left seen from the front.',
+    "D'expérience (banc GreasED, déc. 2026) : un exemplaire répond aux adresses 0, 1 et 2 à la fois, à 299 tr/min ; tête muette jusqu'au nettoyage. Si la tête ne quitte pas la piste 0 alors que le moteur pas à pas tourne, vérifier l'accouplement du moteur pas à pas (vis desserrée).":
+        'From experience (GreasED bench, Dec 2026): a unit answers at addresses 0, 1 and 2 at once, at 299 rpm; silent head until cleaned. If the head does not leave track 0 while the stepper turns, check the stepper motor coupling (loose screw).',
+    'Alimentation 5 V seule. Sélection DS0 ou DS1 par pont à souder.':
+        '5 V supply only. DS0 or DS1 selection by solder bridge.',
+    "Version Compaq de la série Z1D (Z1DE-57A, -57B, -58A, -64A…). Pas de fiche du fabricant pour le Z1DE : haute densité d'après The Retro Web ; 300 tr/min, 80 pistes et 135 tpi d'après la fiche du Z1DA-78A, de la même famille (pas 3 ms pour celui-ci, non confirmé pour le Z1DE).":
+        'Compaq version of the Z1D series (Z1DE-57A, -57B, -58A, -64A…). No manufacturer data sheet for the Z1DE: high density according to The Retro Web; 300 rpm, 80 tracks and 135 tpi from the data sheet of the Z1DA-78A of the same family (3 ms step for that one, not confirmed for the Z1DE).',
+    '{0} (fiche {1}), {2}.':
+        '{0} (data sheet {1}), {2}.',
+    'Fiche Panasonic : JU-256A « 3 modes » (1,0 / 1,6 / 2,0 Mo non formatés), JU-257A 2 modes (1,0 / 2,0 Mo) ; piste à piste 3 ms ; 135 tpi ; 5 V ±10 % ; moteur à entraînement direct. La fiche ne donne ni la vitesse ni sa tolérance.':
+        'Panasonic data sheet: JU-256A “3-mode” (1.0 / 1.6 / 2.0 MB unformatted), JU-257A 2-mode (1.0 / 2.0 MB); track-to-track 3 ms; 135 tpi; 5 V ±10 %; direct-drive spindle motor. The sheet gives neither the speed nor its tolerance.',
+    'Nombreuses versions selon le client (JU-256A198PC, -216P, -428P…) : même mécanique, réglages de sélection éventuellement différents.':
+        'Many customer variants (JU-256A198PC, -216P, -428P…): same mechanism, drive-select settings may differ.',
 }
