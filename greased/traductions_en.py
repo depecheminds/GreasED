@@ -4129,8 +4129,6 @@ EN = {
         '1.2 MB drive of the IBM PC/AT. Depending on jumpers: fixed 360 rpm or dual speed; a unit set to fixed 360 does not read 360 KB disks at 300 rpm.',
     'Cavalier 2ST : double pas fait par le lecteur lui-même (à laisser ouvert avec GreasED).':
         '2ST jumper: double stepping done by the drive itself (leave it open with GreasED).',
-    "Lecteur du TRS-80 Model III. Fiche constructeur introuvable pour l'instant : faces et temps de pas non documentés.":
-        'TRS-80 Model III drive. Manufacturer datasheet not found yet: sides and step time not documented.',
     "D'après la fiche de votre {0} : lecteur {1} pistes.\n\n":
         'According to the data for your {0}: {1}-track drive.\n\n',
     'Fiche constructeur de votre {0} (lecteur {1}) : {2} ms par pas au minimum. Plus lent ne gêne jamais ; plus rapide fait perdre des pas.':
@@ -4487,4 +4485,10 @@ EN = {
         'none',
     "Le résultat ne dit rien des têtes : c'est le déplacement de la tête qui a échoué. Réglez d'abord le point « Déplacement de la tête », puis refaites le bilan.":
         'This says nothing about the heads: it is the head movement that failed. First sort out “Head movement”, then run the check again.',
+    'Lecteur pleine hauteur des TRS-80 Model III et 4 : simple face, double densité, 180 Ko formatés (liste de lecteurs retrocmp). Fiche du fabricant introuvable : temps de pas non documenté.':
+        'Full-height drive of the TRS-80 Model III and 4: single-sided, double density, 180 KB formatted (retrocmp drive list). Manufacturer data sheet not found: step time undocumented.',
+    'Conçu comme les Tandon de la même époque (Disk Service Manual III de Consumertronics). Le potentiomètre de vitesse est sur la carte logique, à gauche vue de face.':
+        'Designed like the Tandon drives of the same era (Consumertronics Disk Service Manual III). The speed pot is on the logic board, on the left seen from the front.',
+    "D'expérience (banc GreasED, déc. 2026) : un exemplaire répond aux adresses 0, 1 et 2 à la fois, à 299 tr/min ; tête muette jusqu'au nettoyage. Si la tête ne quitte pas la piste 0 alors que le moteur pas à pas tourne, vérifier l'accouplement du moteur pas à pas (vis desserrée).":
+        'From experience (GreasED bench, Dec 2026): a unit answers at addresses 0, 1 and 2 at once, at 299 rpm; silent head until cleaned. If the head does not leave track 0 while the stepper turns, check the stepper motor coupling (loose screw).',
 }

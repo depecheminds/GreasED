@@ -218,9 +218,17 @@ def fiches():
                "DD", "300", None, "https://cpcwiki.eu/index.php/Amstrad_FDD_part", notes=[
                    _("Une seule tête : chaque côté de la disquette 3\" se lit séparément, en la retournant."),
                    _("Alimentation 5 V et 12 V (sauf EME-157 : 5 V seulement).")], constructeur=False),
-        _fiche("Texas Peripherals 10-5355", ["105355"], "Texas Peripherals", "5", 40, None, "DD", "300", None,
-               "", notes=[_("Lecteur du TRS-80 Model III. Fiche constructeur introuvable pour l'instant : "
-                             "faces et temps de pas non documentés.")], constructeur=False),
+        _fiche("Texas Peripherals 10-5355", ["105355"], "Texas Peripherals", "5", 40, 1, "DD", "300", None,
+               "https://retrocmp.de/fdd/general/list-fdd.pdf", notes=[
+                   _("Lecteur pleine hauteur des TRS-80 Model III et 4 : simple face, double densité, 180 Ko "
+                     "formatés (liste de lecteurs retrocmp). Fiche du fabricant introuvable : temps de pas non "
+                     "documenté."),
+                   _("Conçu comme les Tandon de la même époque (Disk Service Manual III de Consumertronics). Le "
+                     "potentiomètre de vitesse est sur la carte logique, à gauche vue de face."),
+                   _("D'expérience (banc GreasED, déc. 2026) : un exemplaire répond aux adresses 0, 1 et 2 à la fois, "
+                     "à 299 tr/min ; tête muette jusqu'au nettoyage. Si la tête ne quitte pas la piste 0 alors que "
+                     "le moteur pas à pas tourne, vérifier l'accouplement du moteur pas à pas (vis desserrée).")],
+               constructeur=False),
     ]
 
 
