@@ -4263,4 +4263,6 @@ EN = {
         'Speed tolerance (± %)',
     'La notice Sony citée ne donne ni le temps de pas ni la tolérance de vitesse ; 300 tr/min est la vitesse standard des lecteurs 3½" de PC.':
         'The cited Sony document gives neither the step time nor the speed tolerance; 300 rpm is the standard speed of PC 3½" drives.',
+    'Indiquer le modèle':
+        'Set the model',
 }

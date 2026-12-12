@@ -167,7 +167,8 @@ vérifier que le fichier téléchargé est intact :
 - **Mes lecteurs** (nouveau en 0.24) : ce que GreasED a mesuré et ce que vous savez de chaque lecteur, au
   même endroit — nom du modèle, type de disquette, 40 ou 80 pistes, simple ou double face. Certaines
   choses ne se mesurent pas (un 5¼" double densité tourne comme un 3½") : vos réponses servent ensuite
-  partout, et l'icône de chaque lecteur suit.
+  partout, et l'icône de chaque lecteur suit. On l'ouvre depuis le menu de gauche, ou par « ＋ Indiquer le
+  modèle » sous un lecteur dont on ne connaît pas encore la référence.
 - **Base de lecteurs** (nouveau en 0.24) : tapez la référence de votre lecteur (« FD-55GFR », « MPF920 »,
   « TM100-1 »…), ou choisissez-la dans la liste (taper « Sony » ou « Teac » suffit pour voir les
   modèles connus) : GreasED affiche sa **fiche technique**, dans l'application — format, pistes, faces,

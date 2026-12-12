@@ -157,7 +157,8 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **My drives** (new in 0.24): what GreasED has measured and what you know about each drive, in one place —
   model name, disk type, 40 or 80 tracks, single or double-sided. Some things cannot be measured (a
   double-density 5¼" drive spins like a 3½"): your answers are then used everywhere, and each drive's icon
-  follows.
+  follows. Open it from the left-hand menu, or with “＋ Set the model” under a drive whose model is not
+  known yet.
 - **Drive database** (new in 0.24): type your drive's model (“FD-55GFR”, “MPF920”, “TM100-1”…) and GreasED shows
   its **datasheet**, inside the application (typing “Sony” or “Teac” is enough to list the known models) —
   format, tracks, sides, densities, speed, head step time, quirks (fixed select, jumpers, single-sided) — with

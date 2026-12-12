@@ -919,6 +919,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         lateral.pack_propagate(False)
         self._volet(lateral).pack(fill="x", pady=(0, 10))
         self.navigation = {}
+        # écran bas (≤ 1000 px) : menu resserré, sinon le bas de la colonne (lecteurs, « Lecteur pas trouvé ? »)
+        # sortait de l'écran une fois « Mes lecteurs » ajouté au menu (12/12/2026)
+        self._pady_nav = 10 if self.racine.winfo_screenheight() > 1000 else 6
         for i in ORDRE_NAVIGATION:
             icone, nom = PAGES[i]
             ligne = tk.Frame(lateral, background=LATERAL, cursor="hand2")
@@ -926,7 +929,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             barre = tk.Frame(ligne, background=LATERAL, width=4)
             barre.pack(side="left", fill="y")
             lab = tk.Label(ligne, text=f"  {icone}   {nom}", anchor="w", font=(P, 11),
-                           fg=T.COQUE_TEXTE, bg=LATERAL, padx=10, pady=10, cursor="hand2")
+                           fg=T.COQUE_TEXTE, bg=LATERAL, padx=10, pady=self._pady_nav, cursor="hand2")
             lab.pack(side="left", fill="x", expand=True)
             for w in (ligne, lab):
                 w.bind("<Button-1>", lambda e, n=i: self._choisir_page(n))
@@ -939,6 +942,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                                                      bg=T.ORANGE, padx=5, pady=1)
                 self._pastille_collection.pack(side="right", padx=(0, 10))
                 self._pastille_collection.bind("<Button-1>", lambda e: self._choisir_page(PAGE_COLLECTION))
+            if i == PAGE_COLLECTION:
+                self._entree_mes_lecteurs(lateral)
             if i == PAGE_VERIFICATION:
                 tk.Frame(lateral, background=T.COQUE_LIGNE, height=1).pack(fill="x", padx=18, pady=6)
         self._selecteur_langue(lateral)
@@ -1186,6 +1191,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             d.pack(fill="x")
             for w in (ligne, badge, col, t, d):
                 w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self.utiliser_lecteur, c))
+            self._appel_modele(col, code, nom, fond)
             if l["etat"] == "disquette":
                 self._ligne_protection(col, code, l.get("protegee"), fond)
             if l.get("bilan"):
@@ -1194,15 +1200,31 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 etat_b = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b["niveau"], _("problème"))
                 tk.Label(col, text="● " + _f("Santé : {0} ({1})", etat_b, langue.date_lisible(b["date"], courte=True)), fg=coul, bg=fond,
                          font=(self.police, 8), anchor="w").pack(fill="x")
-        lien = tk.Label(p, text=_("⚙  Mes lecteurs…"), font=(P, 8, "underline"),
-                        fg=T.ORANGE_PALE, bg=LATERAL, cursor="hand2", anchor="w", padx=18)
-        lien.pack(fill="x", pady=(4, 0))
-        lien.bind("<Button-1>", lambda e: self.racine.after_idle(self.mes_lecteurs))
         tk.Label(p, text=_("Clic : utiliser ce lecteur partout."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(2, 0))
         self._lien_lecteur_pas_trouve(p, aide=False)     # la colonne déborde sinon (11/12/2026)
         accueil.maj_lecteurs(self)
         self._maj_lcd()
+
+    def _appel_modele(self, col, code, nom, fond):
+        """Dans la carte du lecteur : « ＋ Indiquer le modèle » tant qu'on ne le connaît pas (en orange, là où
+        l'on regarde le lecteur) ; ensuite « ⓘ Fiche technique » si la base ou l'utilisateur en a une."""
+        P = self.police
+        if not nom:
+            b = tk.Label(col, text="＋ " + _("Indiquer le modèle"), font=(P, 8, "bold"), fg=T.ORANGE_PALE,
+                         bg=fond, cursor="hand2", anchor="w", padx=6, pady=1, highlightthickness=1,
+                         highlightbackground=T.ORANGE, highlightcolor=T.ORANGE)
+            b.pack(anchor="w", pady=(3, 1))
+            b.bind("<Button-1>", lambda e: self.racine.after_idle(lambda: self.mes_lecteurs(focus=code)))
+            b.bind("<Enter>", lambda e: b.configure(fg="white", bg=T.ORANGE))
+            b.bind("<Leave>", lambda e: b.configure(fg=T.ORANGE_PALE, bg=fond))
+            return
+        from . import base_lecteurs
+        if base_lecteurs.chercher(nom, self.config.get("modeles_perso")):
+            f = tk.Label(col, text="ⓘ " + _("Fiche technique"), font=(P, 8, "underline"), fg=T.ORANGE_PALE,
+                         bg=fond, cursor="hand2", anchor="w")
+            f.pack(anchor="w", pady=(1, 0))
+            f.bind("<Button-1>", lambda e: self.racine.after_idle(lambda: self.mes_lecteurs(focus=code, fiche=True)))
 
     TAILLES_FORMAT = {"5": "5¼", "35": "3½", "3": "3"}
 
@@ -1244,9 +1266,37 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             menu.grab_release()
         return "break"
 
-    def mes_lecteurs(self):
+    def _entree_mes_lecteurs(self, lateral):
+        """« Mes lecteurs » au rang des pages de la barre latérale : la fenêtre passait inaperçue derrière un
+        engrenage et un lien (12/12/2026). Elle s'ouvre par-dessus la page en cours, sans la quitter."""
+        P = self.police
+        ligne = tk.Frame(lateral, background=LATERAL, cursor="hand2")
+        ligne.pack(fill="x", pady=1)
+        barre = tk.Frame(ligne, background=LATERAL, width=4)
+        barre.pack(side="left", fill="y")
+        lab = tk.Label(ligne, text="  ⏏   " + _("Mes lecteurs"), anchor="w", font=(P, 11),
+                       fg=T.COQUE_TEXTE, bg=LATERAL, padx=10, pady=self._pady_nav, cursor="hand2")
+        lab.pack(side="left", fill="x", expand=True)
+        elements = [ligne, barre, lab]
+        if not self.config.get("mes_lecteurs_vu"):
+            self._pastille_lecteurs = tk.Label(ligne, text=_("NOUVEAU"), font=(P, 7, "bold"), fg=T.SUR_ORANGE,
+                                               bg=T.ORANGE, padx=5, pady=1, cursor="hand2")
+            self._pastille_lecteurs.pack(side="right", padx=(0, 10))
+            self._pastille_lecteurs.bind("<Button-1>", lambda e: self.racine.after_idle(self.mes_lecteurs))
+        for w in (ligne, lab):
+            w.bind("<Button-1>", lambda e: self.racine.after_idle(self.mes_lecteurs))
+            w.bind("<Enter>", lambda e: [x.configure(background=T.COQUE_SURVOL) for x in elements])
+            w.bind("<Leave>", lambda e: [x.configure(background=LATERAL) for x in elements])
+
+    def mes_lecteurs(self, focus=None, fiche=False):
         from . import mes_lecteurs
-        mes_lecteurs.FenetreMesLecteurs(self)
+        if not self.config.get("mes_lecteurs_vu"):
+            self.config["mes_lecteurs_vu"] = True
+            execution.enregistrer_config(self.config)
+            p = getattr(self, "_pastille_lecteurs", None)
+            if p is not None and p.winfo_exists():
+                p.destroy()
+        mes_lecteurs.FenetreMesLecteurs(self, focus=focus, fiche=fiche)
 
     def _choisir_taille_lecteur(self, code, f):
         formats = self.config.setdefault("format_lecteur", {})

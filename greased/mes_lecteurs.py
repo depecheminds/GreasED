@@ -66,7 +66,9 @@ def ecrire(config, code, nom, fmt, pistes, faces, classe=None):
 
 
 class FenetreMesLecteurs(tk.Toplevel):
-    def __init__(self, app):
+    def __init__(self, app, focus=None, fiche=False):
+        """focus : lecteur dont on veut saisir le modèle (curseur dans son champ) ; fiche : ouvrir aussi sa
+        fiche technique (clic sur « ⓘ fiche » dans la colonne des lecteurs)."""
         super().__init__(app.racine, background=FOND)
         self.app = app
         self.title(_("Mes lecteurs"))
@@ -100,6 +102,10 @@ class FenetreMesLecteurs(tk.Toplevel):
         y = fen.winfo_rooty() + max((fen.winfo_height() - self.winfo_reqheight()) // 5, 0)
         self.geometry(f"+{x}+{y}")
         self.grab_set()
+        if focus in self.saisies:
+            self.saisies[focus].focus_set()
+            if fiche:
+                self.after(80, lambda: self._ouvrir_fiche(focus))
 
     def _carte(self, parent, code):
         app = self.app
@@ -126,6 +132,8 @@ class FenetreMesLecteurs(tk.Toplevel):
         # menu déroulant de la base, mais on peut aussi taper librement (modèle absent de la base)
         perso = app.config.get("modeles_perso")
         cb_nom = ttk.Combobox(ligne, textvariable=v_nom, width=34, values=base_lecteurs.modeles(perso))
+        self.saisies = getattr(self, "saisies", {})
+        self.saisies[code] = cb_nom
         cb_nom.pack(side="left", padx=(6, 0))
         cb_nom.bind("<<ComboboxSelected>>", lambda e, c=code: self._choisi_dans_liste(c))
         cb_nom.bind("<KeyRelease>", lambda e, cb=cb_nom: self._filtrer(cb))
@@ -294,7 +302,7 @@ class FenetreFiche(tk.Toplevel):
             (_("Faces (têtes)"), {1: _("1 — simple face"), 2: _("2 — double face")}.get(f.get("faces"), nd)),
             (_("Densités"), f.get("densites") or nd),
             (_("Vitesse de rotation"), base_lecteurs.vitesse(f["rpm"]) if f.get("rpm") else nd),
-            (_("Tolérance de vitesse"), _f("± {0} %", f["tolerance_pct"]) if f.get("tolerance_pct") else nd),
+            (_("Tolérance de vitesse"), _f("± {0} %", langue.nombre(f["tolerance_pct"], 0 if float(f["tolerance_pct"]).is_integer() else 1)) if f.get("tolerance_pct") else nd),
             (_("Densité de pistes"), (str(f["tpi"]) + " tpi") if f.get("tpi") else nd),
             (_("Temps piste à piste"), _f("{0} ms", f["pas_ms"]) if f.get("pas_ms") else nd),
             (_("Stabilisation de la tête"), _f("{0} ms", f["stabilisation_ms"]) if f.get("stabilisation_ms") else nd),
