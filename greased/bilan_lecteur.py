@@ -128,13 +128,27 @@ def point_tetes(sortie, simple_face=False):
             return point("tetes", titre, OK, premiere + " " + _("Elles captent bien le signal là où la disquette "
                                                                 "est écrite ; certaines pistes testées sont vides."))
         return point("tetes", titre, OK, premiere + " " + _("Elles captent bien le signal, du bord au centre."))
+    import re as _re
+    nombres = [int(n) for n in _re.findall(r"^T\d+\.\d+: (?:Raw )?Flux \((\d+) flux", sortie or "", _re.M)]
+    if nombres and max(nombres) < 1000:
+        # Aucune transition nulle part (Shugart SA400L, 12/12/2026) : ce n'est ni une tête sale ni une disquette
+        # usée, la tête ne rapporte rien du tout.
+        return point("tetes", titre, ERREUR,
+                     _("La tête ne rapporte aucun signal : zéro transition magnétique sur toutes les pistes testées."),
+                     _("Une tête sale ou une disquette usée donnent un signal faible, pas une absence totale. Causes "
+                       "plus probables : la tête ne se pose pas sur la disquette (sur les lecteurs anciens, cavalier "
+                       "ou position « HL », électroaimant de chargement : on doit entendre un « clac » quand le "
+                       "voyant s'allume), câble de la tête débranché, ou électronique de lecture en panne."))
     # Le verdict détaillé (lecteur simple face, disquette écrite d'un côté…) vaut mieux qu'un conseil générique.
     explication = " ".join(l.strip() for l in texte.split("\n\n", 1)[0].split("\n")[1:]
                            if l.strip() and not l.lstrip().startswith(("✔", "⚠", "✖")))
     return point("tetes", titre, ALERTE if niveau == "alerte" else ERREUR, premiere,
-                 explication or _("Nettoyez les têtes (coton-tige et alcool isopropylique) et refaites le bilan "
-                                  "avec une disquette double face bien remplie. « Disquette ou lecteur ? » aide à "
-                                  "savoir si c'est la disquette qui est en cause."))
+                 explication or (_("Nettoyez la tête (coton-tige et alcool isopropylique) et refaites le bilan avec "
+                                   "une disquette bien remplie. « Disquette ou lecteur ? » aide à savoir si c'est la "
+                                   "disquette qui est en cause.") if simple_face else
+                                 _("Nettoyez les têtes (coton-tige et alcool isopropylique) et refaites le bilan "
+                                   "avec une disquette double face bien remplie. « Disquette ou lecteur ? » aide à "
+                                   "savoir si c'est la disquette qui est en cause.")))
 
 
 def point_protection(sortie):

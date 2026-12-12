@@ -4475,4 +4475,10 @@ EN = {
         'no signal read ({0} transition(s)).',
     "La tête ne lit aucun signal ({0} transition(s) sur la piste 0). Causes possibles : tête qui ne se charge pas (sur les lecteurs anciens, cavalier ou position « HL », électroaimant de chargement), disquette vierge ou à l'envers, câble de la tête débranché.":
         'The head reads no signal ({0} transition(s) on track 0). Possible causes: head not loading (on old drives, the “HL” jumper or position, head-load solenoid), blank or upside-down disk, head cable unplugged.',
+    'La tête ne rapporte aucun signal : zéro transition magnétique sur toutes les pistes testées.':
+        'The head reports no signal: zero magnetic transitions on every tested track.',
+    "Une tête sale ou une disquette usée donnent un signal faible, pas une absence totale. Causes plus probables : la tête ne se pose pas sur la disquette (sur les lecteurs anciens, cavalier ou position « HL », électroaimant de chargement : on doit entendre un « clac » quand le voyant s'allume), câble de la tête débranché, ou électronique de lecture en panne.":
+        'A dirty head or a worn disk give a weak signal, not a total absence. More likely causes: the head does not touch the disk (on old drives, the “HL” jumper or position, head-load solenoid: you should hear a “clack” when the light comes on), head cable unplugged, or faulty read electronics.',
+    "Nettoyez la tête (coton-tige et alcool isopropylique) et refaites le bilan avec une disquette bien remplie. « Disquette ou lecteur ? » aide à savoir si c'est la disquette qui est en cause.":
+        'Clean the head (cotton swab and isopropyl alcohol) and run the check again with a well-filled disk. “Disk or drive?” helps tell whether the disk is at fault.',
 }
