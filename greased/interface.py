@@ -5188,6 +5188,17 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self.journaliser(_f('Lecteur {0} : branché — ', code) + self._description_lecteur(self.lecteurs[code]) + ".", "ok")
         self._verifier_protection(code, self._sonde_suivante)
 
+    def _relancer_verification_quand_libre(self, essais=50):
+        """La dernière commande de recherche n'est pas toujours tout à fait finie quand la vérification conclut :
+        la relancer tout de suite affichait « Attendez la fin de l'opération en cours » (12/12/2026, sur le vrai
+        appareil ; la simulation, instantanée, ne le montrait pas). On attend que l'appareil soit libre."""
+        if self.execution is not None and essais > 0:
+            return self.racine.after(200, lambda: self._relancer_verification_quand_libre(essais - 1))
+        if self.execution is None:
+            self.lancer_verification()
+        else:
+            self._reverification = False
+
     def _fin_verif_affichage(self):
         self._silencieux = False
         self._sonde = False
@@ -5213,7 +5224,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 self._reverification = True
                 self.journaliser(_f("Nouvelle vérification, cette fois sur le lecteur {0}…", autre), "info")
                 self.var_statut.set(_f("Nouvelle vérification sur le lecteur {0}…", autre))
-                return self.racine.after(300, self.lancer_verification)
+                return self.racine.after(300, self._relancer_verification_quand_libre)
         self._reverification = False
         # A et B à la même vitesse : peut-être un seul lecteur qui répond aux deux adresses (Tandon, 6/12/2026)
         a, b = self.lecteurs.get("A", {}), self.lecteurs.get("B", {})

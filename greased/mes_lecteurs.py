@@ -89,10 +89,43 @@ class FenetreMesLecteurs(tk.Toplevel):
         if not codes:
             tk.Label(cadre, text=_("Aucun lecteur connu pour l'instant : lancez « Vérifier l'installation »."),
                      background=FOND, anchor="w").pack(fill="x", pady=8)
+        # Lecteurs branchés d'abord ; et une zone qui défile : avec une carte par adresse connue (A, B, 0, 1…),
+        # la fenêtre dépassait l'écran et coupait les modèles proposés (« toshiba », 12/12/2026).
+        branches = [c for c in codes if app.lecteurs.get(c, {}).get("etat") not in (None, "absent")]
+        codes = branches + [c for c in codes if c not in branches]
+        zone = tk.Canvas(cadre, background=FOND, highlightthickness=0, borderwidth=0)
+        barre = ttk.Scrollbar(cadre, orient="vertical", command=zone.yview)
+        interieur = tk.Frame(zone, background=FOND)
+        fenetre_int = zone.create_window((0, 0), window=interieur, anchor="nw")
+        zone.configure(yscrollcommand=barre.set)
         for code in codes:
-            self._carte(cadre, code)
+            self._carte(interieur, code)
         bas = tk.Frame(cadre, background=FOND)
-        bas.pack(fill="x", pady=(14, 0))
+        bas.pack(side="bottom", fill="x", pady=(14, 0))
+        zone.pack(side="left", fill="both", expand=True)
+        interieur.update_idletasks()
+        hauteur_max = max(300, self.winfo_screenheight() - 330)
+        zone.configure(width=interieur.winfo_reqwidth(), height=min(interieur.winfo_reqheight(), hauteur_max))
+
+        def recalculer(_e=None):
+            zone.configure(scrollregion=zone.bbox("all"))
+            besoin = interieur.winfo_reqheight()
+            zone.configure(height=min(besoin, hauteur_max))
+            if besoin > hauteur_max + 1:
+                if not barre.winfo_ismapped():
+                    barre.pack(side="right", fill="y", before=zone)
+            elif barre.winfo_ismapped():
+                barre.pack_forget()
+        interieur.bind("<Configure>", recalculer)
+        zone.bind("<Configure>", lambda e: zone.itemconfigure(fenetre_int, width=e.width))
+        recalculer()
+
+        def molette(e):
+            if barre.winfo_ismapped():
+                zone.yview_scroll(-1 if (getattr(e, "delta", 0) > 0 or getattr(e, "num", 0) == 4) else 1, "units")
+        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self.bind(seq, molette)
+        self._zone_cartes = zone
         ttk.Button(bas, text=_("Enregistrer"), style="Primaire.TButton", command=self._enregistrer).pack(side="right")
         ttk.Button(bas, text=_("Annuler"), command=self.destroy).pack(side="right", padx=(0, 8))
         self.bind("<Escape>", lambda e: self.destroy())
