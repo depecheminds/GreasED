@@ -123,9 +123,14 @@ class FenetreMesLecteurs(tk.Toplevel):
         ligne = tk.Frame(carte, background=PAPIER)
         ligne.grid(row=2, column=1, columnspan=4, sticky="w", pady=(8, 0))
         tk.Label(ligne, text=_("Nom :"), background=PAPIER).pack(side="left")
-        ttk.Entry(ligne, textvariable=v_nom, width=34).pack(side="left", padx=(6, 0))
-        ttk.Button(ligne, text=_("Chercher la fiche technique"),
-                   command=lambda: self._chercher_web(v_nom.get())).pack(side="left", padx=(8, 0))
+        # menu déroulant de la base, mais on peut aussi taper librement (modèle absent de la base)
+        perso = app.config.get("modeles_perso")
+        cb_nom = ttk.Combobox(ligne, textvariable=v_nom, width=34, values=base_lecteurs.modeles(perso))
+        cb_nom.pack(side="left", padx=(6, 0))
+        cb_nom.bind("<<ComboboxSelected>>", lambda e, c=code: self._choisi_dans_liste(c))
+        cb_nom.bind("<KeyRelease>", lambda e, cb=cb_nom: self._filtrer(cb))
+        ttk.Button(ligne, text=_("Fiche technique"),
+                   command=lambda c=code: self._ouvrir_fiche(c)).pack(side="left", padx=(8, 0))
         # Fiche du modèle : base livrée avec GreasED (sources constructeur) ou modèle déjà décrit par l'utilisateur
         fiche = tk.Frame(carte, background=PAPIER)
         fiche.grid(row=4, column=1, columnspan=4, sticky="we", pady=(0, 10))
@@ -156,13 +161,28 @@ class FenetreMesLecteurs(tk.Toplevel):
         if not v_nom.get().strip():
             return
         if not f:
+            proposes = base_lecteurs.suggestions(v_nom.get(), self.app.config.get("modeles_perso"))[:8]
+            if proposes:
+                # « SONY » tapé : on propose tout de suite les Sony connus, cliquables
+                tk.Label(cadre, background=PAPIER, anchor="w", foreground="#3d3a35", font=("TkDefaultFont", 9),
+                         text=_("Modèles connus qui correspondent — cliquez pour choisir :")).pack(fill="x")
+                rang = tk.Frame(cadre, background=PAPIER)
+                rang.pack(fill="x", pady=(4, 2))
+                for m in proposes:
+                    b = tk.Label(rang, text=m, background="white", foreground="#c2540a", cursor="hand2", padx=8,
+                                 pady=3, highlightthickness=1, highlightbackground="#e4ddd2")
+                    b.pack(side="left", padx=(0, 6))
+                    b.bind("<Button-1>", lambda e, m=m, c=code: self._prendre(c, m))
+                return
             tk.Label(cadre, background=PAPIER, anchor="w", justify="left", wraplength=560, foreground="#8a8378",
                      font=("TkDefaultFont", 8), text=_(
-                         "Modèle absent de la base de GreasED. Indiquez ce que vous savez ci-dessus : ce sera "
-                         "retenu pour ce modèle, et « Chercher la fiche technique » ouvre une recherche sur le web."
+                         "Modèle absent de la base de GreasED (ouvrez la liste ▾ pour voir ceux qu'elle connaît). "
+                         "Indiquez ce que vous savez ci-dessus : ce sera retenu pour ce modèle, et « Chercher la "
+                         "fiche technique » ouvre une recherche sur le web."
                      )).pack(fill="x")
             return
-        origine = _("votre description") if f.get("perso") else _("fiche constructeur")
+        origine = (_("fiche constructeur complétée par vous") if f.get("complete") else
+                   _("votre description") if f.get("perso") else _("fiche constructeur"))
         tk.Label(cadre, background=PAPIER, anchor="w", justify="left", wraplength=560, foreground="#3b6d11",
                  font=("TkDefaultFont", 9, "bold"),
                  text=_f("{0} ({1}) : ", f["modele"], origine) + base_lecteurs.resume(f)).pack(fill="x")
@@ -178,6 +198,24 @@ class FenetreMesLecteurs(tk.Toplevel):
             lien.pack(side="left", padx=(10, 0))
             lien.bind("<Button-1>", lambda e, u=f["source"]: webbrowser.open(u))
 
+    def _filtrer(self, cb):
+        """La liste déroulante ne garde que les modèles qui correspondent à ce qui est tapé."""
+        perso = self.app.config.get("modeles_perso")
+        texte = cb.get()
+        cb.configure(values=base_lecteurs.suggestions(texte, perso) or base_lecteurs.modeles(perso)
+                     if texte.strip() else base_lecteurs.modeles(perso))
+
+    def _prendre(self, code, modele):
+        self.champs[code][0].set(modele)
+        self._choisi_dans_liste(code)
+
+    def _choisi_dans_liste(self, code):
+        """Un modèle choisi dans la liste : ses caractéristiques remplissent les réglages tout de suite."""
+        v_nom, _variables = self.champs[code]
+        f = base_lecteurs.chercher(v_nom.get(), self.app.config.get("modeles_perso"))
+        if f:
+            self._appliquer(code, f)
+
     def _appliquer(self, code, f):
         """Remplit type, pistes et faces d'après la fiche (l'utilisateur garde la main avant d'enregistrer)."""
         _v_nom, variables = self.champs[code]
@@ -186,6 +224,9 @@ class FenetreMesLecteurs(tk.Toplevel):
         for (cb, options), v in zip(variables, valeurs):
             if v:
                 cb.set(dict(options).get(v, cb.get()))
+
+    def _ouvrir_fiche(self, code):
+        FenetreFiche(self, code, self.champs[code][0].get())
 
     @staticmethod
     def _chercher_web(nom):
@@ -205,11 +246,234 @@ class FenetreMesLecteurs(tk.Toplevel):
             if nom and not base_lecteurs.chercher(nom) and any(valeurs):
                 # modèle inconnu de la base : ce que l'utilisateur en sait est gardé, pour ce modèle
                 fmt, pistes, faces = valeurs
-                app.config.setdefault("modeles_perso", {})[nom] = {
-                    "format": fmt or None, "pistes": int(pistes) if pistes else None,
-                    "faces": int(faces) if faces else None, "notes": [], "source": ""}
+                fiche = app.config.setdefault("modeles_perso", {}).setdefault(nom, {})
+                fiche.update({k: v for k, v in (("format", fmt or None), ("pistes", int(pistes) if pistes else None),
+                                                ("faces", int(faces) if faces else None)) if v})
                 execution.enregistrer_config(app.config)
         app.journaliser(_("Mes lecteurs : réglages enregistrés."), "info")
         self.destroy()
         app._afficher_lecteurs()
         app._maj_pas_fiche()
+
+
+class FenetreFiche(tk.Toplevel):
+    """Fiche technique succincte d'un lecteur, dans GreasED : caractéristiques en tableau, remarques, source.
+    La base livrée couvre les lecteurs les plus courants ; chacun peut la compléter ou la corriger
+    (« ✎ Compléter ou corriger »), ou créer la fiche d'un modèle absent. Ces ajouts restent dans les
+    réglages de l'utilisateur et l'emportent sur la base (demandes du 12/12/2026)."""
+
+    def __init__(self, mes, code, saisie):
+        super().__init__(mes, background=FOND)
+        self.mes, self.app, self.code, self.saisie = mes, mes.app, code, saisie
+        self.transient(mes)
+        self.resizable(False, False)
+        self.title(_("Fiche technique"))
+        self.cadre = tk.Frame(self, background=FOND)
+        self.cadre.pack(fill="both", padx=22, pady=18)
+        self.bind("<Escape>", lambda e: self.destroy())
+        self._lire()
+        self._afficher()
+        self.update_idletasks()
+        x = mes.winfo_rootx() + max((mes.winfo_width() - self.winfo_reqwidth()) // 2, 0)
+        self.geometry(f"+{x}+{mes.winfo_rooty() + 30}")
+        self._parent = mes
+        self.grab_set()
+
+    def _lire(self):
+        self.fiche = base_lecteurs.chercher(self.saisie, self.app.config.get("modeles_perso"))
+
+    def _vider(self):
+        for w in self.cadre.winfo_children():
+            w.destroy()
+
+    def _lignes(self, f):
+        nd = _("non documenté")
+        return nd, [
+            (_("Format"), {"5": '5¼"', "35": '3½"', "3": '3"'}.get(f.get("format"), nd)),
+            (_("Pistes par face"), str(f["pistes"]) if f.get("pistes") else nd),
+            (_("Faces (têtes)"), {1: _("1 — simple face"), 2: _("2 — double face")}.get(f.get("faces"), nd)),
+            (_("Densités"), f.get("densites") or nd),
+            (_("Vitesse de rotation"), base_lecteurs.vitesse(f["rpm"]) if f.get("rpm") else nd),
+            (_("Densité de pistes"), (str(f["tpi"]) + " tpi") if f.get("tpi") else nd),
+            (_("Temps piste à piste"), _f("{0} ms", f["pas_ms"]) if f.get("pas_ms") else nd),
+            (_("Stabilisation de la tête"), _f("{0} ms", f["stabilisation_ms"]) if f.get("stabilisation_ms") else nd),
+        ]
+
+    def _afficher(self):
+        self._vider()
+        f, cadre = self.fiche, self.cadre
+        if not f:
+            tk.Label(cadre, text=self.saisie.strip() or _("Lecteur sans nom"), background=FOND, anchor="w",
+                     font=("TkDefaultFont", 14, "bold")).pack(fill="x")
+            tk.Label(cadre, background=FOND, anchor="w", justify="left", wraplength=470, text=_(
+                "Ce modèle n'est pas (encore) dans la base de GreasED. Choisissez-le dans la liste ▾ s'il y "
+                "figure sous un autre nom ; sinon, créez sa fiche avec ce que vous savez (étiquette du lecteur, "
+                "manuel, recherche sur le web) : elle sera retenue pour ce modèle.")).pack(fill="x", pady=(8, 0))
+        else:
+            self.title(_f("Fiche technique — {0}", f["modele"]))
+            tete = tk.Frame(cadre, background=FOND)
+            tete.pack(fill="x")
+            BadgeDisquette(tete, TAILLE_TYPE.get(f.get("format")), "HD" if "HD" in (f.get("densites") or "") else "DD",
+                           fond=FOND, cote=56).pack(side="left", padx=(0, 14))
+            col = tk.Frame(tete, background=FOND)
+            col.pack(side="left", fill="x")
+            tk.Label(col, text=f["modele"], background=FOND, anchor="w", font=("TkDefaultFont", 15, "bold")).pack(fill="x")
+            if f.get("complete"):
+                origine = _f("Fiche constructeur — {0}, complétée par vous", f.get("fabricant") or "")
+            elif f.get("perso"):
+                origine = _("Votre fiche")
+            else:
+                origine = _f("Fiche constructeur — {0}", f.get("fabricant") or "")
+            tk.Label(col, text=origine, background=FOND, foreground="#6b6458", anchor="w").pack(fill="x")
+            table = tk.Frame(cadre, background=CADRE)
+            table.pack(fill="x", pady=(14, 0))
+            nd, lignes = self._lignes(f)
+            for n, (titre, valeur) in enumerate(lignes):
+                fond = "#ffffff" if n % 2 == 0 else PAPIER
+                tk.Label(table, text=titre, background=fond, anchor="w", padx=10, pady=5, width=24,
+                         foreground="#5f5e5a").grid(row=n, column=0, sticky="nsew", padx=(1, 0), pady=(1 if n == 0 else 0, 1))
+                tk.Label(table, text=valeur, background=fond, anchor="w", padx=10, pady=5, width=36,
+                         foreground="#8a8378" if valeur == nd else "#1f1d1a",
+                         font=("TkDefaultFont", 10, "normal" if valeur == nd else "bold")
+                         ).grid(row=n, column=1, sticky="nsew", padx=(0, 1), pady=(1 if n == 0 else 0, 1))
+            if f.get("notes"):
+                tk.Label(cadre, text=_("À savoir"), background=FOND, anchor="w",
+                         font=("TkDefaultFont", 11, "bold")).pack(fill="x", pady=(14, 4))
+                for note in f["notes"]:
+                    tk.Label(cadre, text="•  " + note, background=FOND, anchor="w", justify="left",
+                             wraplength=480).pack(fill="x", pady=1)
+            if f.get("pas_ms"):
+                tk.Label(cadre, background="#fff8ee", anchor="w", justify="left", wraplength=480, padx=10, pady=6,
+                         text=_f("Réglage conseillé : la tête ne doit pas être déplacée plus vite que {0} ms par "
+                                 "pas (Appareil et outils → « Vitesse de déplacement de la tête »). Plus lent ne "
+                                 "gêne jamais.", f["pas_ms"])).pack(fill="x", pady=(12, 0))
+        bas = tk.Frame(cadre, background=FOND)
+        bas.pack(fill="x", pady=(16, 0))
+        ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right")
+        if f:
+            ttk.Button(bas, text=_("Appliquer à ce lecteur"), style="Primaire.TButton",
+                       command=lambda: (self.mes._appliquer(self.code, f), self.destroy())).pack(side="right", padx=(0, 8))
+        ttk.Button(bas, text=_("✎  Compléter ou corriger") if f else _("✎  Créer la fiche"),
+                   command=self._modifier).pack(side="right", padx=(0, 8))
+        liens = tk.Frame(cadre, background=FOND)
+        liens.pack(fill="x", pady=(8, 0))
+        if f and f.get("source"):
+            self._lien(liens, _("Source"), lambda u=f["source"]: webbrowser.open(u))
+        self._lien(liens, _("Rechercher sur le web"),
+                   lambda: FenetreMesLecteurs._chercher_web((f or {}).get("modele") or self.saisie))
+
+    @staticmethod
+    def _lien(parent, texte, action):
+        l = tk.Label(parent, text=texte, background=FOND, foreground="#c2540a", cursor="hand2",
+                     font=("TkDefaultFont", 9, "underline"))
+        l.pack(side="left", padx=(0, 14))
+        l.bind("<Button-1>", lambda e: action())
+
+    def _modifier(self):
+        """Mode édition : tous les champs, les remarques, la source. Rien n'est imposé : un champ vide = non documenté."""
+        self._vider()
+        f = self.fiche or {}
+        cadre = self.cadre
+        tk.Label(cadre, text=_f("Fiche de « {0} »", f.get("modele") or self.saisie.strip()), background=FOND,
+                 anchor="w", font=("TkDefaultFont", 14, "bold")).pack(fill="x")
+        tk.Label(cadre, background=FOND, anchor="w", justify="left", wraplength=480, foreground="#6b6458", text=_(
+            "Laissez vide ce que vous ne savez pas. Vos valeurs restent dans votre GreasED et passent avant "
+            "celles de la base. Indiquez la source (manuel, étiquette, page web) : c'est ce qui permettra de "
+            "partager la fiche.")).pack(fill="x", pady=(4, 10))
+        g = tk.Frame(cadre, background=FOND)
+        g.pack(fill="x")
+        self.saisies = {}
+
+        def champ(r, titre, cle, largeur=30, valeurs=None, valeur=""):
+            tk.Label(g, text=titre, background=FOND, anchor="w").grid(row=r, column=0, sticky="w", pady=3)
+            if valeurs:
+                w = ttk.Combobox(g, values=[l for _v, l in valeurs], state="readonly", width=largeur - 2)
+                w.set(dict(valeurs).get(valeur, valeurs[0][1]))
+                self.saisies[cle] = (w, valeurs)
+            else:
+                w = ttk.Entry(g, width=largeur)
+                w.insert(0, "" if valeur in (None, "") else str(valeur))
+                self.saisies[cle] = (w, None)
+            w.grid(row=r, column=1, sticky="w", padx=(10, 0), pady=3)
+
+        champ(0, _("Fabricant"), "fabricant", valeur=f.get("fabricant"))
+        champ(1, _("Format"), "format", valeurs=types(), valeur=f.get("format") or "")
+        champ(2, _("Pistes par face"), "pistes", 8, valeur=f.get("pistes"))
+        champ(3, _("Faces (têtes)"), "faces", valeurs=faces_possibles(), valeur=str(f.get("faces") or ""))
+        champ(4, _("Densités (ex. DD / HD)"), "densites", valeur=f.get("densites"))
+        champ(5, _("Vitesse (tr/min)"), "rpm", valeur=f.get("rpm"))
+        champ(6, _("Densité de pistes (tpi)"), "tpi", 8, valeur=f.get("tpi"))
+        champ(7, _("Temps piste à piste (ms)"), "pas_ms", 8, valeur=f.get("pas_ms"))
+        champ(8, _("Stabilisation de la tête (ms)"), "stabilisation_ms", 8, valeur=f.get("stabilisation_ms"))
+        champ(9, _("Source (adresse ou référence)"), "source", 48, valeur=f.get("source"))
+        tk.Label(cadre, text=_("Remarques (une par ligne)"), background=FOND, anchor="w").pack(fill="x", pady=(10, 2))
+        self.t_notes = tk.Text(cadre, height=5, width=60, wrap="word", relief="solid", borderwidth=1)
+        self.t_notes.insert("1.0", "\n".join(f.get("notes") or []))
+        self.t_notes.pack(fill="x")
+        bas = tk.Frame(cadre, background=FOND)
+        bas.pack(fill="x", pady=(14, 0))
+        ttk.Button(bas, text=_("Enregistrer la fiche"), style="Primaire.TButton",
+                   command=self._enregistrer).pack(side="right")
+        ttk.Button(bas, text=_("Annuler"), command=self._afficher).pack(side="right", padx=(0, 8))
+        if self.fiche and self.fiche.get("perso"):
+            ttk.Button(bas, text=_("Revenir à la fiche d'origine") if self.fiche.get("complete")
+                       else _("Supprimer ma fiche"), command=self._oublier).pack(side="left")
+
+    def _valeurs(self):
+        v = {}
+        for cle, (w, valeurs) in self.saisies.items():
+            texte = w.get().strip()
+            if valeurs:
+                texte = {l: x for x, l in valeurs}.get(texte, "")
+            if cle in ("pistes", "tpi", "faces"):
+                try:
+                    texte = int(texte) if texte else None
+                except ValueError:
+                    texte = None
+            elif cle in ("pas_ms", "stabilisation_ms"):
+                try:
+                    n = float(texte.replace(",", ".")) if texte else None
+                    texte = int(n) if n is not None and n == int(n) else n
+                except ValueError:
+                    texte = None
+            v[cle] = texte if texte not in ("",) else None
+        v["notes"] = [l.strip() for l in self.t_notes.get("1.0", "end").splitlines() if l.strip()]
+        return v
+
+    def _modele(self):
+        return (self.fiche or {}).get("modele") or self.saisie.strip()
+
+    def _enregistrer(self):
+        modele = self._modele()
+        if not modele:
+            return
+        valeurs = self._valeurs()
+        base = next((b for b in base_lecteurs.fiches() if b["modele"] == modele), None)
+        if base:                                    # ne garder que ce qui diffère de la base
+            valeurs = {c: x for c, x in valeurs.items() if x not in (None, [], "") and x != base.get(c)}
+        self.app.config.setdefault("modeles_perso", {})[modele] = valeurs
+        execution.enregistrer_config(self.app.config)
+        self.app.journaliser(_f("Fiche du lecteur « {0} » enregistrée.", modele), "info")
+        self._apres_changement()
+
+    def _oublier(self):
+        self.app.config.get("modeles_perso", {}).pop(self._modele(), None)
+        execution.enregistrer_config(self.app.config)
+        self._apres_changement()
+
+    def _apres_changement(self):
+        self._lire()
+        self._afficher()
+        try:
+            self.mes._maj_fiche(self.code)
+        except tk.TclError:
+            pass
+
+    def destroy(self):
+        parent = getattr(self, "_parent", None)
+        super().destroy()
+        try:
+            if parent is not None and parent.winfo_exists():
+                parent.grab_set()               # « Mes lecteurs » reste au premier plan
+        except tk.TclError:
+            pass

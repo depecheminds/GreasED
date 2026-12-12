@@ -108,6 +108,11 @@ def maj_lecteurs(app):
     ligne = tk.Frame(cadre, background=T.ETIQUETTE)
     ligne.pack(fill="x")
     tk.Label(ligne, text=_("Lecteur utilisé :"), font=(P, 10, "bold"), fg=T.ENCRE, bg=T.ETIQUETTE).pack(side="left")
+    # « Mes lecteurs » visible dès l'accueil, à côté des lecteurs (introuvable sinon, 12/12/2026)
+    mes = tk.Label(ligne, text=_("⚙  Mes lecteurs : modèle, fiche technique…"), font=(P, 10), fg=T.ENCRE,
+                   bg="white", padx=12, pady=5, cursor="hand2", highlightthickness=1, highlightbackground=T.ORANGE)
+    mes.pack(side="right")
+    mes.bind("<Button-1>", lambda e: app.racine.after_idle(app.mes_lecteurs))
     if not presents:
         tk.Label(ligne, text=_f("{0} (aucun lecteur détecté pour l'instant : « Vérifier l'installation »)",
                                 courant), font=(P, 9), fg=T.GRIS, bg=T.ETIQUETTE).pack(side="left", padx=8)
@@ -115,8 +120,11 @@ def maj_lecteurs(app):
     for code in presents:
         actif = code == courant
         texte = _f("Lecteur {0}", code)
-        desc = app._description_lecteur(app.lecteurs[code]).split("\n")[0]
-        if desc:
+        desc = app._description_lecteur(app.lecteurs[code], code).split("\n")[0]
+        nom = str(app.config.get("nom_lecteur", {}).get(code) or "")
+        if nom:
+            texte += " — " + nom
+        elif desc:
             texte += " — " + desc
         b = tk.Label(ligne, text=("●  " if actif else "○  ") + texte, font=(P, 10, "bold" if actif else "normal"),
                      fg=T.SUR_ORANGE if actif else T.ENCRE, bg=T.ORANGE if actif else "white",

@@ -4095,12 +4095,8 @@ EN = {
         'manufacturer data',
     'Source':
         'Source',
-    'Chercher la fiche technique':
-        'Search for the datasheet',
     'Appliquer cette fiche':
         'Apply this data',
-    'Modèle absent de la base de GreasED. Indiquez ce que vous savez ci-dessus : ce sera retenu pour ce modèle, et « Chercher la fiche technique » ouvre une recherche sur le web.':
-        "Model not in GreasED's database. Enter what you know above: it will be remembered for this model, and “Search for the datasheet” opens a web search.",
     '{0} ({1}) : ':
         '{0} ({1}): ',
     '300 ou 360 (double vitesse)':
@@ -4163,4 +4159,86 @@ EN = {
         'One head only: each side of the 3" disk is read separately, by turning it over.',
     'Alimentation 5 V et 12 V (sauf EME-157 : 5 V seulement).':
         '5 V and 12 V supply (except EME-157: 5 V only).',
+    '⚙  Mes lecteurs : modèle, fiche technique…':
+        '⚙  My drives: model, datasheet…',
+    'Modèles connus qui correspondent — cliquez pour choisir :':
+        'Known models that match — click to choose:',
+    "Modèle absent de la base de GreasED (ouvrez la liste ▾ pour voir ceux qu'elle connaît). Indiquez ce que vous savez ci-dessus : ce sera retenu pour ce modèle, et « Chercher la fiche technique » ouvre une recherche sur le web.":
+        "Model not in GreasED's database (open the ▾ list to see the ones it knows). Enter what you know above: it will be remembered for this model, and “Search for the datasheet” opens a web search.",
+    'non documenté':
+        'not documented',
+    'fiche constructeur complétée par vous':
+        'manufacturer data completed by you',
+    'Fiche technique':
+        'Datasheet',
+    'Rechercher sur le web':
+        'Search the web',
+    'Fabricant':
+        'Manufacturer',
+    'Pistes par face':
+        'Tracks per side',
+    'Faces (têtes)':
+        'Sides (heads)',
+    'Densités (ex. DD / HD)':
+        'Densities (e.g. DD / HD)',
+    'Vitesse (tr/min)':
+        'Speed (rpm)',
+    'Densité de pistes (tpi)':
+        'Track density (tpi)',
+    'Temps piste à piste (ms)':
+        'Track-to-track time (ms)',
+    'Stabilisation de la tête (ms)':
+        'Head settling time (ms)',
+    'Source (adresse ou référence)':
+        'Source (address or reference)',
+    'Fiche du lecteur « {0} » enregistrée.':
+        'Datasheet for drive “{0}” saved.',
+    'Fiche technique — {0}':
+        'Datasheet — {0}',
+    'Fiche constructeur — {0}, complétée par vous':
+        'Manufacturer data — {0}, completed by you',
+    'Densités':
+        'Densities',
+    'Densité de pistes':
+        'Track density',
+    'Temps piste à piste':
+        'Track-to-track time',
+    'Stabilisation de la tête':
+        'Head settling time',
+    'Votre fiche':
+        'Your datasheet',
+    'Fiche constructeur — {0}':
+        'Manufacturer data — {0}',
+    '{0} ms':
+        '{0} ms',
+    'Fiche de « {0} »':
+        'Datasheet for “{0}”',
+    "Laissez vide ce que vous ne savez pas. Vos valeurs restent dans votre GreasED et passent avant celles de la base. Indiquez la source (manuel, étiquette, page web) : c'est ce qui permettra de partager la fiche.":
+        'Leave empty what you do not know. Your values stay in your GreasED and take precedence over the database. Give the source (manual, label, web page): that is what will allow the datasheet to be shared.',
+    'Remarques (une par ligne)':
+        'Notes (one per line)',
+    'Enregistrer la fiche':
+        'Save the datasheet',
+    "Ce modèle n'est pas (encore) dans la base de GreasED. Choisissez-le dans la liste ▾ s'il y figure sous un autre nom ; sinon, créez sa fiche avec ce que vous savez (étiquette du lecteur, manuel, recherche sur le web) : elle sera retenue pour ce modèle.":
+        "This model is not (yet) in GreasED's database. Choose it from the ▾ list if it is there under another name; otherwise create its datasheet with what you know (drive label, manual, web search): it will be remembered for this model.",
+    'Appliquer à ce lecteur':
+        'Apply to this drive',
+    '✎  Compléter ou corriger':
+        '✎  Complete or correct',
+    '✎  Créer la fiche':
+        '✎  Create the datasheet',
+    '1 — simple face':
+        '1 — single-sided',
+    '2 — double face':
+        '2 — double-sided',
+    'Lecteur sans nom':
+        'Unnamed drive',
+    'À savoir':
+        'Good to know',
+    'Réglage conseillé : la tête ne doit pas être déplacée plus vite que {0} ms par pas (Appareil et outils → « Vitesse de déplacement de la tête »). Plus lent ne gêne jamais.':
+        'Recommended setting: the head must not be moved faster than {0} ms per step (Device and tools → “Head movement speed”). Slower never hurts.',
+    "Revenir à la fiche d'origine":
+        'Back to the original datasheet',
+    'Supprimer ma fiche':
+        'Delete my datasheet',
 }

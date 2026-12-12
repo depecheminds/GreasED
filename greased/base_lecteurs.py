@@ -51,7 +51,7 @@ def fiches():
         _fiche("TEAC FD-235HG", ["FD235HG"], "TEAC", "35", 80, 2, "DD / HD (+1,2 Mo)", _("300 ou 360 (mode 1,6 Mo)"),
                None, "https://nfggames.com/X68000/Documentation/Floppy%20Drives/Teac/Teac%20FD-235HG%20Floppy%20spec.pdf",
                tpi=135, notes=[_("Sait tourner à 360 tr/min pour les disquettes 1,2 Mo des machines japonaises.")]),
-        _fiche("Sony MPF920", ["MPF920"], "Sony", "35", 80, 2, "DD / HD", "300", 3,
+        _fiche("Sony MPF920", ["MPF920", "MFP920"], "Sony", "35", 80, 2, "DD / HD", "300", 3,
                "https://www.manualsdir.com/manuals/442150/sony-mpf920-z.html", notes=[
                    _("Sélection fixe sur DRIVE SELECT 1 (broche 12) : sur une nappe PC à torsade, il devient A "
                      "après la torsade, B avant."),
@@ -114,15 +114,62 @@ def chercher(nom, perso=None):
     n = _norme(nom)
     if len(n) < 3:
         return None
-    for modele, fiche in (perso or {}).items():
-        if _norme(modele) and _norme(modele) in n:
-            return dict(fiche, modele=modele, perso=True)
+    perso = perso or {}
     meilleure, longueur = None, 0
     for f in fiches():
         for cle in f["cles"]:
             if cle in n and len(cle) > longueur:
                 meilleure, longueur = f, len(cle)
+    if meilleure and meilleure["modele"] in perso:
+        # fiche de la base complétée ou corrigée par l'utilisateur : ses valeurs l'emportent
+        return completer(meilleure, perso[meilleure["modele"]])
+    for modele, fiche in perso.items():
+        if _norme(modele) and _norme(modele) in n:
+            base = next((f for f in fiches() if f["modele"] == modele), None)
+            return completer(base, fiche) if base else dict(fiche, modele=modele, perso=True)
     return meilleure
+
+
+CHAMPS = ("fabricant", "format", "pistes", "faces", "densites", "rpm", "tpi", "pas_ms", "stabilisation_ms",
+          "notes", "source")
+
+
+def completer(base, perso):
+    """La fiche de la base, avec ce que l'utilisateur a ajouté ou corrigé par-dessus."""
+    f = dict(base)
+    for c in CHAMPS:
+        if perso.get(c) not in (None, "", []):
+            f[c] = perso[c]
+    f["perso"] = True
+    f["complete"] = True                # fiche constructeur complétée par l'utilisateur
+    return f
+
+
+def modeles(perso=None):
+    """Tous les modèles proposables : ceux de la base, puis ceux décrits par l'utilisateur."""
+    noms = [f["modele"] for f in fiches()]
+    return noms + sorted(m for m in (perso or {}) if m not in noms)
+
+
+def suggestions(texte, perso=None):
+    """Modèles qui correspondent à un début de saisie : par la référence (« 55G »), par la marque
+    (« Sony », « teac ») ou par un morceau du nom. Pour taper « SONY » et voir tout de suite le MPF920."""
+    n = _norme(texte)
+    if len(n) < 2:
+        return []
+    trouves = []
+    for f in fiches():
+        if n in _norme(f["modele"]) or _norme(f["fabricant"]).startswith(n) or any(n in c for c in f["cles"]):
+            trouves.append(f["modele"])
+    trouves += [m for m in (perso or {}) if n in _norme(m) and m not in trouves]
+    return trouves
+
+
+def vitesse(rpm):
+    """« 300 ou 360 (double vitesse) » → « 300 ou 360 tr/min (double vitesse) »."""
+    rpm = str(rpm)
+    debut, par, fin = rpm.partition(" (")
+    return debut + " " + _("tr/min") + ((" (" + fin) if par else "")
 
 
 def resume(f):
@@ -136,7 +183,7 @@ def resume(f):
     if f.get("densites"):
         morceaux.append(f["densites"])
     if f.get("rpm"):
-        morceaux.append(f["rpm"] + " " + _("tr/min"))
+        morceaux.append(vitesse(f["rpm"]))
     morceaux.append(_f("pas de tête {0} ms", f["pas_ms"]) if f.get("pas_ms")
                     else _("pas de tête non documenté"))
     return " · ".join(morceaux)

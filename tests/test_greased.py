@@ -1262,6 +1262,28 @@ class TestBaseLecteurs(unittest.TestCase):
         perso = {"Chinon FZ-502": {"format": "5", "pistes": 80, "faces": 2, "notes": [], "source": ""}}
         self.assertTrue(bl.chercher("chinon fz-502", perso)["perso"])
 
+    def test_fiche_completee_par_l_utilisateur(self):
+        """La base couvre les lecteurs courants ; l'utilisateur complète ou corrige, et c'est sa valeur qui gagne."""
+        from greased import base_lecteurs as bl
+        perso = {"TEAC FD-235HF": {"pas_ms": 3, "notes": ["mesuré sur mon exemplaire"], "source": "manuel"}}
+        f = bl.chercher("FD-235HF", perso)
+        self.assertEqual(f["pas_ms"], 3)
+        self.assertEqual(f["format"], "35")                 # le reste vient de la base
+        self.assertTrue(f["complete"])
+        self.assertIsNone(bl.chercher("FD-235HF")["pas_ms"])    # la base elle-même n'est pas modifiée
+        nouveau = {"Epson SMD-340": {"format": "35", "pistes": 80, "faces": 2}}
+        self.assertEqual(bl.chercher("epson smd-340", nouveau)["pistes"], 80)
+
+    def test_suggestions(self):
+        """12/12/2026 : « SONY » tapé ne donnait rien ; « MFP920 » (faute courante) non plus."""
+        from greased import base_lecteurs as bl
+        self.assertEqual(bl.suggestions("SONY"), ["Sony MPF920"])
+        self.assertIn("TEAC FD-55GFR", bl.suggestions("teac"))
+        self.assertEqual(len(bl.suggestions("TM100")), 4)
+        self.assertEqual(bl.suggestions("S"), [])
+        self.assertEqual(bl.chercher("SONY MFP920")["modele"], "Sony MPF920")
+        self.assertIn("Sony MPF920", bl.modeles())
+
     def test_aucune_fiche_sans_source_documentee(self):
         """Règle de la base : chaque valeur chiffrée vient d'une source ; sans source, pas de pas de tête."""
         from greased import base_lecteurs as bl
