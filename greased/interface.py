@@ -5314,9 +5314,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             self.verif_bilan.configure(text=_("✔  Tout est prêt : vous pouvez lire et écrire des disquettes."),
                                        fg="#15803d")
             self.journaliser(_("Vérification : tout est prêt."), "ok")
-            self._etat_gw(_f('Greaseweazle {0} prêt — appareil vérifié', self.version_gw or ''), "ok")
             self.config["verification_reussie"] = True
             execution.enregistrer_config(self.config)
+        if "erreur" not in etats and self.prefixe is not None:
+            # L'afficheur gardait « aucun lecteur en A ni en B » d'une vérification précédente alors que le
+            # lecteur venait d'être trouvé en B (12/12/2026) : seule la fin sans erreur l'effaçait.
+            self._etat_gw(_f('Greaseweazle {0} prêt — appareil vérifié', self.version_gw or ''), "ok")
 
     # -- Onglet Journal et aide --------------------------------------------------------------
     def _onglet_journal(self):
