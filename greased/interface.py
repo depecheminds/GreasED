@@ -4067,7 +4067,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
     def _bilan_vitesse(self, code, sortie):
         if self._dernier_arret:
             return self._bilan_fin(arrete=True)
-        p = bilan_lecteur.point_vitesse(sortie)
+        p = bilan_lecteur.point_vitesse(sortie, self._fiche_lecteur(self._bilan["lecteur"]))
         self._bilan_ajouter(p)
         self._bilan["tourne"] = p["niveau"] != "erreur"
         b = self._bilan

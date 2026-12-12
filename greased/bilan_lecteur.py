@@ -4,6 +4,7 @@ Chaque étape donne un « point » : un feu (vert, orange, rouge), une phrase qu
 vérifié et, si besoin, quoi faire. Ce module ne lance rien : il interprète les sorties de gw que
 l'interface lui transmet, ce qui le rend testable sans matériel.
 """
+import re
 from . import analyse
 from .langue import _, _f, nombre
 
@@ -25,7 +26,7 @@ def point_reponse(reussi, sortie):
                    "Si la tête est grippée, « Exercer la tête » peut aider."))
 
 
-def point_vitesse(sortie):
+def point_vitesse(sortie, fiche=None):
     titre = _("Vitesse de rotation")
     if "No Index" in sortie or not analyse.stabilite_vitesse(sortie):
         return point("vitesse", titre, ERREUR, _("Aucun trou d'index détecté : pas de disquette, levier ouvert, ou disque qui ne tourne pas."),
@@ -54,6 +55,17 @@ def point_vitesse(sortie):
     if niveau != OK:
         conseil = _("Essayez une autre disquette : une disquette qui frotte freine le disque. Si le défaut "
                     "persiste, le moteur ou la courroie du lecteur est à réviser.")
+    # Comparaison avec la fiche technique du modèle indiqué dans « Mes lecteurs »
+    prevues = sorted({int(v) for v in re.findall(r"\b(300|360)\b", str((fiche or {}).get("rpm") or ""))})
+    if prevues:
+        if attendue in prevues:
+            resume += " " + _f("Conforme à la fiche du {0}.", fiche["modele"])
+        else:
+            niveau = ERREUR if niveau == ERREUR else ALERTE
+            resume = _f("{0} tours par minute, alors que la fiche du {1} prévoit {2}.", nombre(mediane, 1),
+                        fiche["modele"], " / ".join(str(v) for v in prevues))
+            conseil = _("Soit les cavaliers de vitesse du lecteur ne sont pas sur la position d'origine, soit le "
+                        "modèle choisi dans « Mes lecteurs » n'est pas le bon (vérifiez l'étiquette du lecteur).")
     return point("vitesse", titre, niveau, resume, conseil)
 
 

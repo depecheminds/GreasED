@@ -1274,6 +1274,20 @@ class TestBaseLecteurs(unittest.TestCase):
         nouveau = {"Epson SMD-340": {"format": "35", "pistes": 80, "faces": 2}}
         self.assertEqual(bl.chercher("epson smd-340", nouveau)["pistes"], 80)
 
+    def test_vitesse_comparee_a_la_fiche(self):
+        from greased import base_lecteurs as bl, bilan_lecteur
+        def sortie(*v):
+            return "\n".join(f"Rate: {x} rpm ; Period: {60000 / x:.3f} ms" for x in v)
+        tandon, teac = bl.chercher("TM100-1"), bl.chercher("FD-55GFR")
+        p = bilan_lecteur.point_vitesse(sortie(297.6, 297.7, 297.6), tandon)
+        self.assertEqual(p["niveau"], "ok")
+        self.assertIn("Conforme à la fiche", p["resume"])
+        p = bilan_lecteur.point_vitesse(sortie(359.6, 359.7, 359.6), tandon)   # 360 alors que la fiche dit 300
+        self.assertEqual(p["niveau"], "alerte")
+        self.assertIn("prévoit 300", p["resume"])
+        self.assertEqual(bilan_lecteur.point_vitesse(sortie(359.6, 359.7), teac)["niveau"], "ok")   # double vitesse
+        self.assertEqual(bilan_lecteur.point_vitesse(sortie(299.9, 300.0), teac)["niveau"], "ok")
+
     def test_suggestions(self):
         """12/12/2026 : « SONY » tapé ne donnait rien ; « MFP920 » (faute courante) non plus."""
         from greased import base_lecteurs as bl

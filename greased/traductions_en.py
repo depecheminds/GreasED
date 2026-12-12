@@ -4243,4 +4243,10 @@ EN = {
         'Delete my datasheet',
     "Votre {0} a deux têtes (fiche technique) : ce n'est donc pas un lecteur simple face. Soit la disquette n'est écrite que d'un côté (Apple II, Commodore…) : refaites le test avec une disquette PC double face bien remplie ; soit la tête du haut est sale ou abîmée : nettoyez-la (coton-tige et alcool isopropylique).":
         'Your {0} has two heads (datasheet): so it is not a single-sided drive. Either the disk is written on one side only (Apple II, Commodore…): repeat the test with a well-filled double-sided PC disk; or the upper head is dirty or damaged: clean it (cotton swab and isopropyl alcohol).',
+    'Conforme à la fiche du {0}.':
+        'Matches the {0} datasheet.',
+    '{0} tours par minute, alors que la fiche du {1} prévoit {2}.':
+        '{0} rpm, whereas the {1} datasheet specifies {2}.',
+    "Soit les cavaliers de vitesse du lecteur ne sont pas sur la position d'origine, soit le modèle choisi dans « Mes lecteurs » n'est pas le bon (vérifiez l'étiquette du lecteur).":
+        "Either the drive's speed jumpers are not in their original position, or the model chosen in “My drives” is not the right one (check the drive's label).",
 }
