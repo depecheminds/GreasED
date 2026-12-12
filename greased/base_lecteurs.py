@@ -109,6 +109,41 @@ def fiches():
                    _("Retour d'utilisateurs (forum AtariAge) : panne connue, la seconde tête cesse de "
                      "fonctionner ; les disquettes simple face passent, les double face non. Le bilan de santé "
                      "le voit (face 1 muette).")], constructeur=False),
+        _fiche("NEC FD1157C", ["FD1157"], "NEC", "5", 80, 2, "DD / HD", _("300 ou 360 (double vitesse)"), 3,
+               "https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/nec/floppy/brochures/FD1157C.pdf", 15, 96,
+               tolerance_pct=2, notes=[
+                   _("Lecteur 1,2 Mo compatible PC AT : 360 tr/min en haute densité, 300 en densité normale."),
+                   _("Tolérance constructeur ± 2 %, un peu plus large que celle des TEAC (± 1,5 %).")]),
+        _fiche("NEC FD1055", ["FD1055"], "NEC", "5", 80, 2, "DD", "300", 3,
+               "https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/nec/floppy/brochures/FD1053_1055.pdf", 15, 96,
+               notes=[_("80 pistes en double densité (720 Ko). La brochure NEC décrit le modèle standard : une version "
+                        "japonaise pour PC-9801 peut avoir d'autres réglages."),
+                      _("La brochure ne donne pas la tolérance de vitesse.")]),
+        _fiche("NEC FD1053", ["FD1053"], "NEC", "5", 40, 2, "DD", "300", 6,
+               "https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/nec/floppy/brochures/FD1053_1055.pdf", 15, 48,
+               notes=[_("Lecteur 40 pistes (360 Ko). La brochure ne donne pas la tolérance de vitesse.")]),
+        _fiche("Mitsubishi MF504C", ["MF504C"], "Mitsubishi", "5", 80, 2, "DD / HD",
+               _("300 ou 360 selon la broche 2, ou 360 fixe (cavalier)"), None,
+               "https://ftp.mirrorservice.org/sites/www.bitsavers.org/pdf/mitsubishi/floppy/MF504/"
+               "U871D083H02_MF501C_and_MF504C_Installation_Guide.pdf", notes=[
+                   _("Lecteur 1,2 Mo pour PC AT. Selon le cavalier, la vitesse suit la broche 2 (360 tr/min si "
+                     "haute, 300 si basse) ou reste à 360 tr/min. Réglé en 360 fixe, il lit mal les disquettes "
+                     "double densité à 300 tr/min."),
+                   _("Seul le guide d'installation Mitsubishi a été trouvé : temps de pas et tolérance non "
+                     "documentés ; 80 pistes et 2 faces sont les valeurs du format 1,2 Mo.")]),
+        _fiche("Canon MD5501", ["MD5501", "CANON5501"], "Canon", "5", 80, 2, "DD / HD", "360", None,
+               "https://specpicks.com/product/EBAY_117161090771", constructeur=False, notes=[
+                   _("Lecteur 1,2 Mo extra-plat (Compaq Portable II, IBM 1619656). Fiche Canon introuvable : 80 "
+                     "pistes, 2 faces et 360 tr/min sont les valeurs du format 1,2 Mo ; on ignore s'il passe à "
+                     "300 tr/min en double densité.")]),
+        _fiche("DEC RX50", ["RX50"], "Digital (DEC)", "5", 80, 1, "DD", "300", 6, "https://gunkies.org/wiki/RX50",
+               tpi=96, constructeur=False, notes=[
+                   _("Double lecteur : deux fentes dans un même boîtier, une seule tête par disquette. Format "
+                     "RX50 : 80 pistes en 96 tpi, simple face, 10 secteurs de 512 octets (400 Ko)."),
+                   _("Le temps de 6 ms vient d'une encyclopédie DEC en ligne, pas d'un document Digital ; "
+                     "vitesse non tolérancée."),
+                   _("Le branchement direct sur Greaseweazle n'est pas vérifié. Pour lire des disquettes RX50, un "
+                     "lecteur 5¼\" 80 pistes de PC (TEAC FD-55GFR…) en simple face convient.")]),
         _fiche("Tandon TM100-1", ["TM1001"], "Tandon", "5", 40, 1, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48, tolerance_pct=1.5, notes=[
             _("Une seule tête : la face 1 ne se lit pas (ce n'est pas une panne)."),
             _("D'expérience (banc GreasED, déc. 2026) : avec un second lecteur sur la nappe, un exemplaire a "

@@ -4299,4 +4299,28 @@ EN = {
         '{0} — no manufacturer data sheet: based on the source given',
     '{0} — complétée par vous':
         '{0} — completed by you',
+    '300 ou 360 selon la broche 2, ou 360 fixe (cavalier)':
+        '300 or 360 depending on pin 2, or fixed 360 (jumper)',
+    'Lecteur 1,2 Mo compatible PC AT : 360 tr/min en haute densité, 300 en densité normale.':
+        'PC AT compatible 1.2 MB drive: 360 rpm in high density, 300 in normal density.',
+    'Tolérance constructeur ± 2 %, un peu plus large que celle des TEAC (± 1,5 %).':
+        "Manufacturer tolerance ± 2 %, slightly wider than TEAC's (± 1.5 %).",
+    "80 pistes en double densité (720 Ko). La brochure NEC décrit le modèle standard : une version japonaise pour PC-9801 peut avoir d'autres réglages.":
+        '80 tracks in double density (720 KB). The NEC brochure describes the standard model: a Japanese version for the PC-9801 may have other settings.',
+    'La brochure ne donne pas la tolérance de vitesse.':
+        'The brochure does not give the speed tolerance.',
+    'Lecteur 40 pistes (360 Ko). La brochure ne donne pas la tolérance de vitesse.':
+        '40-track drive (360 KB). The brochure does not give the speed tolerance.',
+    'Lecteur 1,2 Mo pour PC AT. Selon le cavalier, la vitesse suit la broche 2 (360 tr/min si haute, 300 si basse) ou reste à 360 tr/min. Réglé en 360 fixe, il lit mal les disquettes double densité à 300 tr/min.':
+        '1.2 MB drive for the PC AT. Depending on the jumper, the speed follows pin 2 (360 rpm when high, 300 when low) or stays at 360 rpm. Set to fixed 360, it reads double-density disks at 300 rpm poorly.',
+    "Seul le guide d'installation Mitsubishi a été trouvé : temps de pas et tolérance non documentés ; 80 pistes et 2 faces sont les valeurs du format 1,2 Mo.":
+        'Only the Mitsubishi installation guide was found: step time and tolerance not documented; 80 tracks and 2 sides are the values of the 1.2 MB format.',
+    "Lecteur 1,2 Mo extra-plat (Compaq Portable II, IBM 1619656). Fiche Canon introuvable : 80 pistes, 2 faces et 360 tr/min sont les valeurs du format 1,2 Mo ; on ignore s'il passe à 300 tr/min en double densité.":
+        'Slim 1.2 MB drive (Compaq Portable II, IBM 1619656). Canon data sheet not found: 80 tracks, 2 sides and 360 rpm are the values of the 1.2 MB format; whether it drops to 300 rpm in double density is unknown.',
+    'Double lecteur : deux fentes dans un même boîtier, une seule tête par disquette. Format RX50 : 80 pistes en 96 tpi, simple face, 10 secteurs de 512 octets (400 Ko).':
+        'Dual drive: two slots in one unit, a single head per disk. RX50 format: 80 tracks at 96 tpi, single-sided, 10 sectors of 512 bytes (400 KB).',
+    "Le temps de 6 ms vient d'une encyclopédie DEC en ligne, pas d'un document Digital ; vitesse non tolérancée.":
+        'The 6 ms figure comes from an online DEC encyclopedia, not a Digital document; no speed tolerance given.',
+    'Le branchement direct sur Greaseweazle n\'est pas vérifié. Pour lire des disquettes RX50, un lecteur 5¼" 80 pistes de PC (TEAC FD-55GFR…) en simple face convient.':
+        'Connecting it directly to a Greaseweazle has not been checked. To read RX50 disks, an 80-track 5¼" PC drive (TEAC FD-55GFR…) used single-sided will do.',
 }

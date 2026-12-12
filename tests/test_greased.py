@@ -1259,6 +1259,16 @@ class TestBaseLecteurs(unittest.TestCase):
             self.assertEqual(b.chercher(nom)["modele"], modele, nom)
         self.assertEqual(b.chercher("SFD-321B")["tolerance_pct"], 1.5)
 
+    def test_references_525(self):
+        from greased import base_lecteurs as b
+        attendus = {"DIGITAL RX50": "DEC RX50", "Canon MD5501": "Canon MD5501", "NEC FD1055": "NEC FD1055",
+                    "NEC FD1157C": "NEC FD1157C", "MITSUBISHI MF504C-312M": "Mitsubishi MF504C"}
+        for nom, modele in attendus.items():
+            self.assertEqual(b.chercher(nom)["modele"], modele, nom)
+        self.assertEqual(b.chercher("FD1157C")["tolerance_pct"], 2)
+        self.assertEqual(b.chercher("RX50")["faces"], 1)
+        self.assertFalse(b.chercher("RX50")["constructeur"])
+
     def test_cle_pas_debut_de_nombre(self):
         from greased import base_lecteurs as b
         self.assertIsNone(b.chercher("Amstrad FD-10"))       # 5¼" : pas le FD-1 3"
