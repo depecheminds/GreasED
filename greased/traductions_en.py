@@ -4481,4 +4481,10 @@ EN = {
         'Clean the head (cotton swab and isopropyl alcohol) and run the check again with a well-filled disk. “Disk or drive?” helps tell whether the disk is at fault.',
     "Dans l'ordre : nettoyez la tête (coton-tige et alcool isopropylique) — sur un lecteur resté longtemps sans servir, un dépôt peut suffire à ne plus rien lire du tout ; vérifiez que la tête se pose sur la disquette (sur les lecteurs anciens, cavalier ou position « HL », électroaimant de chargement : on doit entendre un « clac » quand le voyant s'allume) ; puis le câble de la tête et l'électronique de lecture.":
         'In this order: clean the head (cotton swab and isopropyl alcohol) — on a drive unused for a long time, a deposit can be enough to read nothing at all; check that the head touches the disk (on old drives, the “HL” jumper or position, head-load solenoid: you should hear a “clack” when the light comes on); then the head cable and the read electronics.',
+    "Lecture interrompue : la tête n'a pas pu aller plus loin (pistes lues : {0}).":
+        'Read interrupted: the head could not go further (tracks read: {0}).',
+    'aucune':
+        'none',
+    "Le résultat ne dit rien des têtes : c'est le déplacement de la tête qui a échoué. Réglez d'abord le point « Déplacement de la tête », puis refaites le bilan.":
+        'This says nothing about the heads: it is the head movement that failed. First sort out “Head movement”, then run the check again.',
 }

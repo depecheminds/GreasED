@@ -113,6 +113,16 @@ def point_course(reussi):
 
 def point_tetes(sortie, simple_face=False):
     titre = _("Têtes de lecture")
+    lues = re.findall(r"^T(\d+)\.\d+: ", sortie or "", re.M)
+    if "FATAL ERROR" in (sortie or "") or "Command Failed" in (sortie or ""):
+        # Texas Peripherals, 12/12/2026 : lecture arrêtée au cylindre 10 (« Track0 signal asserted »), et le bilan
+        # concluait « elle capte bien le signal, du bord au centre » sur la seule piste 0.
+        cyl = sorted({int(c) for c in lues})
+        return point("tetes", titre, ALERTE,
+                     _f("Lecture interrompue : la tête n'a pas pu aller plus loin (pistes lues : {0}).",
+                        ", ".join(str(c) for c in cyl) if cyl else _("aucune")),
+                     _("Le résultat ne dit rien des têtes : c'est le déplacement de la tête qui a échoué. Réglez "
+                       "d'abord le point « Déplacement de la tête », puis refaites le bilan."))
     niveau, texte = analyse.verdict_surface(sortie, simple_face)
     if simple_face and niveau == "ok":
         debut = _("La tête de lecture fonctionne (lecteur simple face : une seule tête).")
