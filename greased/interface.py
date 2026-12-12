@@ -5217,6 +5217,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                    "({2}), dont vous avez changé le cavalier ou la place sur la nappe ? Si oui, GreasED déplace "
                    "ce que vous avez noté pour lui (modèle, disquettes, pistes, faces) de {0} vers {1}.",
                    ancien, nouveau, nom_avant)
+        mesure = self.lecteurs.get(nouveau)
+        if mesure and mesure.get("etat") not in (None, "absent"):
+            # pour en juger : ce que GreasED vient de mesurer (un TEAC noté en B ne tourne pas à 293 tr/min en
+            # haute densité, 12/12/2026)
+            texte += "\n\n" + _f("Lecteur trouvé en {0} : {1}.", nouveau, self._description_lecteur(mesure))
         nom_apres = str(self.config.get("nom_lecteur", {}).get(nouveau) or "")
         if nom_apres:
             texte += _f("\n\nCe qui était noté pour {0} ({1}) sera remplacé.", nouveau, nom_apres)

@@ -4399,4 +4399,6 @@ EN = {
         'The drive works, but {0} points need watching: {1}.',
     '{0} tours/min — utilisable pour un {1}, mais un peu {2} (écart {3} %) : le bilan de santé le signalera.':
         '{0} rpm — usable for a {1}, but a little {2} (deviation {3} %): the health check will flag it.',
+    'Lecteur trouvé en {0} : {1}.':
+        'Drive found at {0}: {1}.',
 }
