@@ -135,10 +135,11 @@ def point_tetes(sortie, simple_face=False):
         # usée, la tête ne rapporte rien du tout.
         return point("tetes", titre, ERREUR,
                      _("La tête ne rapporte aucun signal : zéro transition magnétique sur toutes les pistes testées."),
-                     _("Une tête sale ou une disquette usée donnent un signal faible, pas une absence totale. Causes "
-                       "plus probables : la tête ne se pose pas sur la disquette (sur les lecteurs anciens, cavalier "
-                       "ou position « HL », électroaimant de chargement : on doit entendre un « clac » quand le "
-                       "voyant s'allume), câble de la tête débranché, ou électronique de lecture en panne."))
+                     _("Dans l'ordre : nettoyez la tête (coton-tige et alcool isopropylique) — sur un lecteur resté "
+                       "longtemps sans servir, un dépôt peut suffire à ne plus rien lire du tout ; vérifiez que la tête "
+                       "se pose sur la disquette (sur les lecteurs anciens, cavalier ou position « HL », électroaimant "
+                       "de chargement : on doit entendre un « clac » quand le voyant s'allume) ; puis le câble de la "
+                       "tête et l'électronique de lecture."))
     # Le verdict détaillé (lecteur simple face, disquette écrite d'un côté…) vaut mieux qu'un conseil générique.
     explication = " ".join(l.strip() for l in texte.split("\n\n", 1)[0].split("\n")[1:]
                            if l.strip() and not l.lstrip().startswith(("✔", "⚠", "✖")))
