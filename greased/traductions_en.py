@@ -4409,4 +4409,12 @@ EN = {
         'Is it the same drive, with its jumper or cable position changed? If so, GreasED moves what you noted for it (disks, tracks, sides) from {0} to {1}.',
     'Indiquez le modèle du lecteur {0} dans « Mes lecteurs » (colonne de gauche, « ＋ Indiquer le modèle »).':
         'Enter the model of drive {0} in “My drives” (left column, “＋ Enter the model”).',
+    "Les adresses 0, 1 et 2 répondent toutes, à la même vitesse ({0} tours/min) : c'est un seul lecteur dont toutes les sélections sont fermées (cavaliers DS0 à DS3, courant sur les lecteurs récupérés dans un TRS-80 ou une machine ancienne). GreasED le garde en {1}. Seul sur la nappe, il fonctionne ainsi ; pour le brancher avec un autre lecteur, ne laissez fermée qu'une seule sélection.":
+        'Addresses 0, 1 and 2 all answer, at the same speed ({0} rpm): it is a single drive with all its selects closed (jumpers DS0 to DS3, common on drives taken from a TRS-80 or an old machine). GreasED keeps it as {1}. Alone on the cable it works this way; to connect it with another drive, leave only one select closed.',
+    "Le lecteur {0} tourne maintenant à {1} tours/min ; la dernière fois, il tournait à {2}. Un lecteur en bon état garde presque exactement la même vitesse : c'est peut-être un autre lecteur, branché à la même adresse.\n\nPour {0}, vous aviez noté : {3}.\n\n• Oui : rien ne change.\n• Non : GreasED oublie ce qui était noté pour {0} (modèle, disquettes, pistes, faces, dernier bilan) ; indiquez ensuite le bon modèle dans « Mes lecteurs ».":
+        'Drive {0} now spins at {1} rpm; last time it spun at {2}. A healthy drive keeps almost exactly the same speed: this may be another drive, connected at the same address.\n\nFor {0}, you had noted: {3}.\n\n• Yes: nothing changes.\n• No: GreasED forgets what was noted for {0} (model, disks, tracks, sides, last health check); then enter the right model in “My drives”.',
+    'Est-ce toujours le {0} ?':
+        'Is it still the {0}?',
+    'Lecteur {0} : « {1} » oublié. Indiquez le modèle de ce lecteur dans « Mes lecteurs » (colonne de gauche, « ＋ Indiquer le modèle »).':
+        "Drive {0}: “{1}” forgotten. Enter this drive's model in “My drives” (left column, “＋ Enter the model”).",
 }
