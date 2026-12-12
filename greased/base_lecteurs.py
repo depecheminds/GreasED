@@ -74,8 +74,12 @@ def fiches():
         _fiche("Mitsumi D359M3", ["D359M3", "D359T"], "Mitsumi", "35", 80, 2, "DD / HD", "300", 3,
                DATASHEET_MITSUMI, 15, 135),
         _fiche("Panasonic JU-256A", ["JU256A", "JU257A"], "Panasonic (Matsushita)", "35", 80, 2, "DD / HD", "300",
-               None, "https://www.computinghistory.org.uk/det/39874/Panasonic%20JU-257A%203.5-inch%20Floppy%20Disk%20Drive",
-               notes=[_("Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.")], constructeur=False),
+               3, "https://www.farnell.com/datasheets/24468.pdf", tpi=135, notes=[
+                   _("Fiche Panasonic : JU-256A « 3 modes » (1,0 / 1,6 / 2,0 Mo non formatés), JU-257A 2 modes "
+                     "(1,0 / 2,0 Mo) ; piste à piste 3 ms ; 135 tpi ; 5 V ±10 % ; moteur à entraînement direct. La "
+                     "fiche ne donne ni la vitesse ni sa tolérance."),
+                   _("Nombreuses versions selon le client (JU-256A198PC, -216P, -428P…) : même mécanique, réglages "
+                     "de sélection éventuellement différents.")]),
         _fiche("ALPS DF354H", ["DF354H"], "ALPS Electric", "35", 80, 2, "DD / HD", "300", 3, CATALOGUE_ALPS_DF35,
                15, 135, notes=[
                    _("Lecteur 1,44 Mo de PC. Le catalogue ALPS compte 160 pistes en tout, soit 80 par face sur "

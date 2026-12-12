@@ -4123,8 +4123,6 @@ EN = {
         'Fixed selection on DRIVE SELECT 1 (pin 12): on a twisted PC cable it becomes A after the twist, B before it.',
     'Broche 34 = changement de disquette (DISK CHANGE).':
         'Pin 34 = disk change (DISK CHANGE).',
-    'Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.':
-        'Detailed manufacturer datasheet not found: track-to-track time not documented here.',
     "Lecteur 1,2 Mo de l'IBM PC/AT. Selon les cavaliers : 360 tr/min fixe ou double vitesse ; un exemplaire en 360 fixe ne lit pas les disquettes 360 Ko à 300 tr/min.":
         '1.2 MB drive of the IBM PC/AT. Depending on jumpers: fixed 360 rpm or dual speed; a unit set to fixed 360 does not read 360 KB disks at 300 rpm.',
     'Cavalier 2ST : double pas fait par le lecteur lui-même (à laisser ouvert avec GreasED).':
@@ -4497,4 +4495,8 @@ EN = {
         'Compaq version of the Z1D series (Z1DE-57A, -57B, -58A, -64A…). No manufacturer data sheet for the Z1DE: high density according to The Retro Web; 300 rpm, 80 tracks and 135 tpi from the data sheet of the Z1DA-78A of the same family (3 ms step for that one, not confirmed for the Z1DE).',
     '{0} (fiche {1}), {2}.':
         '{0} (data sheet {1}), {2}.',
+    'Fiche Panasonic : JU-256A « 3 modes » (1,0 / 1,6 / 2,0 Mo non formatés), JU-257A 2 modes (1,0 / 2,0 Mo) ; piste à piste 3 ms ; 135 tpi ; 5 V ±10 % ; moteur à entraînement direct. La fiche ne donne ni la vitesse ni sa tolérance.':
+        'Panasonic data sheet: JU-256A “3-mode” (1.0 / 1.6 / 2.0 MB unformatted), JU-257A 2-mode (1.0 / 2.0 MB); track-to-track 3 ms; 135 tpi; 5 V ±10 %; direct-drive spindle motor. The sheet gives neither the speed nor its tolerance.',
+    'Nombreuses versions selon le client (JU-256A198PC, -216P, -428P…) : même mécanique, réglages de sélection éventuellement différents.':
+        'Many customer variants (JU-256A198PC, -216P, -428P…): same mechanism, drive-select settings may differ.',
 }
