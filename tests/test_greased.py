@@ -1402,6 +1402,7 @@ class TestBaseLecteurs(unittest.TestCase):
         self.assertEqual(bl.suggestions("SONY"), ["Sony MP-F11W", "Sony MPF920"])
 
     def test_liste_alphabetique(self):
+        from greased import base_lecteurs as bl
         noms = bl.modeles({"aaa perso": {}})
         self.assertEqual(noms, sorted(noms, key=bl.cle_tri))
         self.assertEqual(noms[0], "aaa perso")
