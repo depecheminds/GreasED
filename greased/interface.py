@@ -1459,8 +1459,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             variable.set(code)
             if libelle:
                 cb.set(libelle)
+        deja = self.config.get("drive") == code
         self.config["drive"] = code
-        self.journaliser(_f('Lecteur {0} choisi dans toutes les pages.', code), "ok")
+        if not deja:      # un clic de plus sur le lecteur déjà choisi : pas une ligne de plus au journal (12/12/2026)
+            self.journaliser(_f('Lecteur {0} choisi dans toutes les pages.', code), "ok")
         if hasattr(self, "panneau_lecteurs"):
             self._afficher_lecteurs()
         if self.lecteurs.get(code, {}).get("etat") == "disquette":
@@ -4436,6 +4438,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         for c in lecteurs:
             if res.get(c):
                 self._noter_vitesse_mesuree(c, res[c])
+        if alias:
+            # « 1 » qui tourne comme « B » : le même TEAC vu par un autre fil de la nappe. Ne pas l'afficher comme
+            # un second lecteur dans la colonne de gauche (constaté le 12/12/2026).
+            for c in alias:
+                self.lecteurs.pop(c, None)
+            self.config["lecteurs"] = self.lecteurs
+            execution.enregistrer_config(self.config)
+            self._afficher_lecteurs()
         meilleur = lecteurs[0] if lecteurs else (repondent[0] if repondent else None)
         texte = verdict + "\n\n" + conseil + "\n\n" + "\n".join(detail)
         self.var_statut.set(verdict)
