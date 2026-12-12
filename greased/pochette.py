@@ -20,7 +20,7 @@ METAL = "#b4b2a9"
 METAL_CLAIR = "#d3d1c7"
 PAPIER = "#f1efe8"
 VOLET_3 = "#a9aaa6"          # volet interne de la 3" : métal gris sur les Amsoft, beige sur d'autres marques (photos du 10/12)
-ECLAIR = "#fac775"
+ECLAIR = "#ffffff"      # la lumière passe par le trou : blanc (jaune pâle avant le 12/12/2026)
 CUIVRE = "#ba7517"
 VERT, ORANGE, ROUGE, BLEU, GRIS = "#639922", "#ef9f27", "#e24b4a", "#378add", "#b4b2a9"
 
@@ -263,6 +263,7 @@ class Pochette(tk.Canvas):
                 etat = self.synchro()
             except tk.TclError:
                 etat = None
+        avant_tour = self.angle
         if etat is not None:
             if etat.get("fraction") is not None:
                 self.tete_cible = max(0.0, min(1.0, etat["fraction"]))
@@ -272,15 +273,18 @@ class Pochette(tk.Canvas):
             if etat.get("eclairs") != self._eclairs_vus:
                 if self._eclairs_vus is not None:
                     self.tours += 1
-                    self._eclair()
                 self._eclairs_vus = etat.get("eclairs")
         elif self.rpm:
             avant = self.angle
             self.angle = (self.angle + 360.0 * self.rpm / 60.0 * TICK_MS / 1000.0 / RALENTI) % 360
-            if self.angle < avant:            # un tour complet : le trou d'index passe devant le capteur
+            if self.angle < avant:
                 self.tours += 1
-                self._eclair()
         cx, cy = g["moyeu"]
+        # Le trou s'éclaire quand le repère du disque passe devant lui, à chaque tour affiché : avant, il
+        # s'éclairait à chaque mesure de vitesse reçue (par paquets, et jamais hors des mesures), donc pas
+        # toujours au bon moment ni à chaque tour (remarqué le 12/12/2026).
+        if self.rpm and self._passe_devant_index(avant_tour, self.angle, g):
+            self._eclair()
         r = g["rayon"]
         a = math.radians(self.angle)
         pts = []
@@ -298,6 +302,19 @@ class Pochette(tk.Canvas):
             x1, _y1, x2, _y2 = self.coords(self.tete)
             self.coords(self.tete, x1, ty * self.k, x2, (ty + th) * self.k)
         self._apres = self.after(TICK_MS, self._tic)
+
+    @staticmethod
+    def _angle_index(g):
+        (cx, cy), (ix, iy) = g["moyeu"], g["index"]
+        return math.degrees(math.atan2(iy - cy, ix - cx)) % 360
+
+    def _passe_devant_index(self, avant, apres, g):
+        """Le repère tournant a-t-il franchi la direction du trou d'index entre deux images ?"""
+        parcouru = (apres - avant) % 360
+        if parcouru == 0 or parcouru > 180:      # immobile, ou saut en arrière : pas un passage
+            return False
+        ecart = (self._angle_index(g) - avant) % 360
+        return 0 < ecart <= parcouru
 
     def _eclair(self):
         avant = self.index_couleur
