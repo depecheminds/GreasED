@@ -4365,4 +4365,6 @@ EN = {
         'Continue reading',
     'Arrêter la lecture':
         'Stop reading',
+    'La suite ne se lira pas mieux : autant arrêter.':
+        'The rest will not read any better: you may as well stop.',
 }

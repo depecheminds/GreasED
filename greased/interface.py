@@ -5747,7 +5747,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         seul ne suffisait pas, 12/12/2026), et proposer d'arrêter au lieu de minutes de relectures vaines."""
         if not self.execution:
             return          # lecture déjà finie entre-temps
-        choix = Dialogue(self.racine, _("Mauvais pas de tête"), texte,
+        texte = texte.replace(" " + _("Vous pouvez arrêter la lecture (■ Arrêter) : la suite ne se lira pas mieux."),
+                              "")      # les boutons le disent déjà
+        choix = Dialogue(self.racine, _("Mauvais pas de tête"), texte + "\n\n" +
+                         _("La suite ne se lira pas mieux : autant arrêter."),
                          boutons=((_("Continuer la lecture"), False), (_("Arrêter la lecture"), True)),
                          hauteur=9).resultat
         if choix and self.execution:        # déjà confirmé ici : pas de seconde question
