@@ -16,6 +16,7 @@ Le centre du disque imite la disquette choisie : 5¼" (grand trou renforcé et t
 
 from .langue import _, _f
 import math
+import time
 import tkinter as tk
 
 FOND = "#0b1220"
@@ -279,8 +280,12 @@ class CarteDisque(tk.Canvas):
         if self.test is not None:
             rpm = self.test["rpm"]
             if rpm:
-                # 300 tr/min = 5 tours par seconde : ralenti 8 fois pour rester lisible.
-                self._angle = (self._angle + rpm / 60 * 360 * 0.06 / 8) % 360
+                # 300 tr/min = 5 tours par seconde : ralenti 8 fois pour rester lisible. Temps réellement
+                # écoulé et non 60 ms supposées : sous Windows la minuterie est moins précise (12/12/2026).
+                maintenant = time.monotonic()
+                ecoule = min(maintenant - (getattr(self, "_dernier_tic", None) or maintenant - 0.06), 0.25)
+                self._dernier_tic = maintenant
+                self._angle = (self._angle + rpm / 60 * 360 * ecoule / 8) % 360
             self._animer_tete()
         else:
             self._angle = (self._angle + 30) % 360

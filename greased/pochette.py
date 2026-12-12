@@ -8,6 +8,7 @@ pointillé désigne ce qu'on teste ; les couleurs vert / orange / rouge sont ré
 Dessin générique : aucune marque, aucun logo. Repères 3" d'après la notice de la disquette CF2.
 """
 import math
+import time
 import tkinter as tk
 
 from .langue import _
@@ -41,6 +42,7 @@ class Pochette(tk.Canvas):
         self.fond = fond
         self.format = "5"
         self.angle = 0.0
+        self._dernier_tic = None
         self.rpm = None              # None : le disque ne tourne pas
         self.tete_y = self.tete_cible = 0.0      # 0 = piste 0 (bord), 1 = dernière piste
         self.protegee = None
@@ -276,7 +278,12 @@ class Pochette(tk.Canvas):
                 self._eclairs_vus = etat.get("eclairs")
         elif self.rpm:
             avant = self.angle
-            self.angle = (self.angle + 360.0 * self.rpm / 60.0 * TICK_MS / 1000.0 / RALENTI) % 360
+            # temps réellement écoulé : sous Windows, une image de 40 ms en dure davantage, et la rotation
+            # ralentissait et devenait irrégulière (éclairs à 1,53–1,77 s au lieu de 1,33 s, vidéo du 12/12/2026)
+            maintenant = time.monotonic()
+            ecoule = min(maintenant - (self._dernier_tic or maintenant - TICK_MS / 1000.0), 0.25)
+            self._dernier_tic = maintenant
+            self.angle = (self.angle + 360.0 * self.rpm / 60.0 * ecoule / RALENTI) % 360
             if self.angle < avant:
                 self.tours += 1
         cx, cy = g["moyeu"]
