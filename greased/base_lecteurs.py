@@ -247,10 +247,25 @@ def modeles(perso=None):
     return noms + sorted(m for m in (perso or {}) if m not in noms)
 
 
+ETOILE = "★ "
+
+
+def sans_etoile(texte):
+    """« ★ TEAC FD-55GFR » (choisi parmi les préférés) → « TEAC FD-55GFR »."""
+    texte = (texte or "").strip()
+    return texte[len(ETOILE):].strip() if texte.startswith(ETOILE.strip()) else texte
+
+
+def avec_favoris(noms, favoris):
+    """Les modèles préférés d'abord, marqués d'une étoile, puis les autres dans l'ordre d'origine."""
+    favoris = [m for m in (favoris or []) if m in noms]
+    return [ETOILE + m for m in favoris] + [m for m in noms if m not in favoris]
+
+
 def suggestions(texte, perso=None):
     """Modèles qui correspondent à un début de saisie : par la référence (« 55G »), par la marque
     (« Sony », « teac ») ou par un morceau du nom. Pour taper « SONY » et voir tout de suite le MPF920."""
-    n = _norme(texte)
+    n = _norme(sans_etoile(texte))
     if len(n) < 2:
         return []
     trouves = []

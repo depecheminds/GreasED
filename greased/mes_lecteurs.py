@@ -131,10 +131,17 @@ class FenetreMesLecteurs(tk.Toplevel):
         tk.Label(ligne, text=_("Nom :"), background=PAPIER).pack(side="left")
         # menu déroulant de la base, mais on peut aussi taper librement (modèle absent de la base)
         perso = app.config.get("modeles_perso")
-        cb_nom = ttk.Combobox(ligne, textvariable=v_nom, width=34, values=base_lecteurs.modeles(perso))
+        cb_nom = ttk.Combobox(ligne, textvariable=v_nom, width=34, values=self._liste(base_lecteurs.modeles(perso)))
         self.saisies = getattr(self, "saisies", {})
         self.saisies[code] = cb_nom
         cb_nom.pack(side="left", padx=(6, 0))
+        # étoile : marquer ce modèle comme préféré, il remonte en tête de liste (idée du 12/12/2026)
+        etoile = tk.Label(ligne, text="☆", background=PAPIER, foreground="#c2540a", cursor="hand2",
+                          font=("TkDefaultFont", 15))
+        etoile.pack(side="left", padx=(4, 0))
+        etoile.bind("<Button-1>", lambda e, c=code: self._basculer_favori(c))
+        self.etoiles = getattr(self, "etoiles", {})
+        self.etoiles[code] = etoile
         cb_nom.bind("<<ComboboxSelected>>", lambda e, c=code: self._choisi_dans_liste(c))
         cb_nom.bind("<KeyRelease>", lambda e, cb=cb_nom: self._filtrer(cb))
         ttk.Button(ligne, text=_("Fiche technique"),
@@ -159,12 +166,48 @@ class FenetreMesLecteurs(tk.Toplevel):
         self.fiches[code] = (fiche, None)
         self._maj_fiche(code)
 
+    def _favoris(self):
+        return list(self.app.config.get("modeles_favoris") or [])
+
+    def _liste(self, noms):
+        return base_lecteurs.avec_favoris(noms, self._favoris())
+
+    def _modele_saisi(self, code):
+        """Nom du modèle dans le champ : celui de la base s'il est reconnu, sinon le texte tapé (sans étoile)."""
+        texte = base_lecteurs.sans_etoile(self.champs[code][0].get())
+        f = base_lecteurs.chercher(texte, self.app.config.get("modeles_perso")) if texte else None
+        return f["modele"] if f else texte
+
+    def _basculer_favori(self, code):
+        modele = self._modele_saisi(code)
+        if not modele:
+            return
+        favoris = self._favoris()
+        if modele in favoris:
+            favoris.remove(modele)
+        else:
+            favoris.append(modele)
+        self.app.config["modeles_favoris"] = favoris
+        execution.enregistrer_config(self.app.config)
+        perso = self.app.config.get("modeles_perso")
+        for cb in self.saisies.values():
+            cb.configure(values=self._liste(base_lecteurs.modeles(perso)))
+        for c in self.etoiles:
+            self._maj_etoile(c)
+
+    def _maj_etoile(self, code):
+        e = getattr(self, "etoiles", {}).get(code)
+        if e is not None and e.winfo_exists():
+            favori = self._modele_saisi(code) in self._favoris()
+            e.configure(text="★" if favori else "☆")
+
     def _maj_fiche(self, code):
+        self._maj_etoile(code)
         cadre, _ancienne = self.fiches[code]
         for w in cadre.winfo_children():
             w.destroy()
         v_nom, variables = self.champs[code]
-        f = base_lecteurs.chercher(v_nom.get(), self.app.config.get("modeles_perso"))
+        f = base_lecteurs.chercher(base_lecteurs.sans_etoile(v_nom.get()), self.app.config.get("modeles_perso"))
         self.fiches[code] = (cadre, f)
         if not v_nom.get().strip():
             return
@@ -210,8 +253,8 @@ class FenetreMesLecteurs(tk.Toplevel):
         """La liste déroulante ne garde que les modèles qui correspondent à ce qui est tapé."""
         perso = self.app.config.get("modeles_perso")
         texte = cb.get()
-        cb.configure(values=base_lecteurs.suggestions(texte, perso) or base_lecteurs.modeles(perso)
-                     if texte.strip() else base_lecteurs.modeles(perso))
+        cb.configure(values=self._liste(base_lecteurs.suggestions(texte, perso) or base_lecteurs.modeles(perso)
+                                        if texte.strip() else base_lecteurs.modeles(perso)))
 
     def _prendre(self, code, modele):
         self.champs[code][0].set(modele)
@@ -220,6 +263,8 @@ class FenetreMesLecteurs(tk.Toplevel):
     def _choisi_dans_liste(self, code):
         """Un modèle choisi dans la liste : ses caractéristiques remplissent les réglages tout de suite."""
         v_nom, _variables = self.champs[code]
+        if v_nom.get().startswith(base_lecteurs.ETOILE.strip()):
+            v_nom.set(base_lecteurs.sans_etoile(v_nom.get()))     # l'étoile n'est qu'un repère dans la liste
         f = base_lecteurs.chercher(v_nom.get(), self.app.config.get("modeles_perso"))
         if f:
             self._appliquer(code, f)
@@ -245,6 +290,7 @@ class FenetreMesLecteurs(tk.Toplevel):
     def _enregistrer(self):
         app = self.app
         for code, (v_nom, variables) in self.champs.items():
+            v_nom.set(base_lecteurs.sans_etoile(v_nom.get()))     # jamais d'étoile dans le nom enregistré
             valeurs = []
             for cb, options in variables:
                 inverse = {lib: v for v, lib in options}

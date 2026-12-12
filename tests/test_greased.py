@@ -1269,6 +1269,17 @@ class TestBaseLecteurs(unittest.TestCase):
         self.assertEqual(b.chercher("RX50")["faces"], 1)
         self.assertFalse(b.chercher("RX50")["constructeur"])
 
+    def test_favoris(self):
+        """12/12/2026 : étoile pour mettre ses lecteurs en tête de liste."""
+        from greased import base_lecteurs as b
+        noms = b.modeles()
+        liste = b.avec_favoris(noms, ["Sony MPF920", "TEAC FD-55GFR", "Inconnu"])
+        self.assertEqual(liste[:2], ["★ Sony MPF920", "★ TEAC FD-55GFR"])
+        self.assertEqual(len(liste), len(noms))
+        self.assertEqual(b.sans_etoile("★ TEAC FD-55GFR"), "TEAC FD-55GFR")
+        self.assertEqual(b.chercher(b.sans_etoile("★ Sony MPF920"))["modele"], "Sony MPF920")
+        self.assertIn("Sony MPF920", b.suggestions("★ Sony"))
+
     def test_cle_pas_debut_de_nombre(self):
         from greased import base_lecteurs as b
         self.assertIsNone(b.chercher("Amstrad FD-10"))       # 5¼" : pas le FD-1 3"
