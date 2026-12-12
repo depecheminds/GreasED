@@ -618,13 +618,32 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             pas = 3
         else:
             pas = -3 if e.delta > 0 else 3
+        # « parfois la molette ne fait pas défiler » (12/12/2026) : un texte ou une liste qui n'avait rien à faire
+        # défiler bloquait la page autour ; les zones défilantes faites d'un Canvas (Mes lecteurs…) étaient
+        # ignorées, et une liste déroulante y avalait la molette. On remonte jusqu'à la première zone qui peut
+        # vraiment défiler dans ce sens.
         while w is not None:
-            if isinstance(w, (tk.Text, ttk.Treeview, tk.Listbox)):
-                return  # ces zones défilent elles-mêmes
             if isinstance(w, CadreDefilant):
                 w.defiler(pas)
                 return
+            if isinstance(w, (tk.Text, ttk.Treeview, tk.Listbox)):
+                if self._peut_defiler(w, pas):
+                    if e.widget is not w or isinstance(e.widget, ttk.Combobox):
+                        w.yview_scroll(pas, "units")   # survolée mais l'événement est arrivé ailleurs
+                    return                              # sinon la zone défile d'elle-même
+            elif isinstance(w, tk.Canvas) and not isinstance(getattr(w, "master", None), CadreDefilant) \
+                    and w.cget("yscrollcommand") and self._peut_defiler(w, pas):
+                w.yview_scroll(pas, "units")
+                return
             w = getattr(w, "master", None)
+
+    @staticmethod
+    def _peut_defiler(w, pas):
+        try:
+            haut, bas = w.yview()
+        except (tk.TclError, ValueError, AttributeError):
+            return False
+        return bas < 1 if pas > 0 else haut > 0
 
     def _activer_molette(self):
         r = self.racine
@@ -4266,6 +4285,16 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return
         b = self._bilan
         b["fini"] = True
+        if not any(p.get("cle") == "modele" for p in b["points"]):
+            # ce que GreasED savait du lecteur pendant ce bilan : sans cette ligne, un compte rendu « tête du haut »
+            # d'un simple face ne disait pas si « simple face » avait été pris en compte (Tandon, 12/12/2026)
+            fiche = self._fiche_lecteur(b["lecteur"])
+            nom = str(self.config.get("nom_lecteur", {}).get(b["lecteur"]) or "")
+            faces = _("simple face") if self._simple_face(b["lecteur"]) else _("double face (ou non indiqué)")
+            texte = (_f("{0}, {1}.", fiche["modele"], faces) if fiche else
+                     _f("{0} (pas de fiche dans la base), {1}.", nom, faces) if nom else
+                     _f("aucun modèle indiqué dans « Mes lecteurs », {0}.", faces))
+            b["points"].append(bilan_lecteur.point("modele", _("Lecteur indiqué"), bilan_lecteur.INFO, texte))
         date = langue.date_lisible(datetime.date.today().isoformat())
         niveau, phrase = bilan_lecteur.synthese(b["points"])
         self.var_statut.set(_("Bilan de santé : ") + phrase)
@@ -4894,6 +4923,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._verif_index_double = False
         self._verif_lecteur_demande = self.v_drive.get()
         self._verif_lecteur = self.v_drive.get()
+        # vitesses d'avant, pour remarquer qu'un autre lecteur a pris la place (Tandon à la place du Toshiba)
+        self._verif_rpm_avant = {c: l.get("rpm") for c, l in self.lecteurs.items() if l.get("rpm")}
         if self.verif_solutions is not None:
             self.verif_solutions.destroy()
             self.verif_solutions = None
@@ -5251,6 +5282,64 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self.journaliser(_f("Réglages de « {0} » déplacés de {1} vers {2}.", nom_avant, ancien, nouveau), "ok")
         self._afficher_lecteurs()
 
+    def _fusionner_adresses_multiples(self):
+        """Tandon du TRS-80 Model 4P, seul sur la nappe (12/12/2026) : la vérification affichait trois lecteurs,
+        0, 1 et 2, à 298 tr/min. Comme pour « Lecteur pas trouvé ? » : les trois numéros ne répondent jamais
+        ensemble avec des lecteurs normaux ; à la même vitesse, c'est un seul lecteur dont toutes les sélections
+        sont fermées. On n'en garde qu'un, celui qui est choisi."""
+        numeros = {c: self.lecteurs[c].get("rpm") for c in ("0", "1", "2")
+                   if self.lecteurs.get(c, {}).get("etat") not in (None, "absent")}
+        if len(numeros) < 3 or not all(numeros.values()):
+            return
+        ref = numeros.get(self.config.get("drive")) or numeros["0"]
+        if not all(abs(v - ref) <= 0.02 * ref for v in numeros.values()):
+            return
+        garde = self.config.get("drive") if self.config.get("drive") in numeros else "0"
+        for c in numeros:
+            if c != garde:
+                self.lecteurs.pop(c, None)
+        self.config["lecteurs"] = self.lecteurs
+        execution.enregistrer_config(self.config)
+        self.journaliser(_f("Les adresses 0, 1 et 2 répondent toutes, à la même vitesse ({0} tours/min) : c'est un "
+                            "seul lecteur dont toutes les sélections sont fermées (cavaliers DS0 à DS3, courant "
+                            "sur les lecteurs récupérés dans un TRS-80 ou une machine ancienne). GreasED le garde "
+                            "en {1}. Seul sur la nappe, il fonctionne ainsi ; pour le brancher avec un autre "
+                            "lecteur, ne laissez fermée qu'une seule sélection.", langue.nombre(ref, 0), garde),
+                         "alerte")
+        self._afficher_lecteurs()
+
+    def _verifier_meme_lecteur(self):
+        """Le Tandon a pris l'adresse 0 du Toshiba : même adresse, donc aucune question, et la colonne de gauche
+        gardait « Toshiba FDD 5623A0K » et sa santé (12/12/2026). Un lecteur sain tourne à vitesse très
+        constante d'une fois sur l'autre (Toshiba : 293,3 tr/min à chaque mesure) ; plus de 1 % d'écart sur un
+        lecteur dont on a noté le modèle, c'est sans doute un autre lecteur : on demande."""
+        code = self.config.get("drive")
+        avant = (getattr(self, "_verif_rpm_avant", None) or {}).get(code)
+        l = self.lecteurs.get(code, {})
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+        if not (avant and l.get("rpm") and nom) or getattr(self, "_reverification", False):
+            return
+        if abs(l["rpm"] - avant) <= 0.01 * avant:
+            return
+        texte = _f("Le lecteur {0} tourne maintenant à {1} tours/min ; la dernière fois, il tournait à {2}. Un "
+                   "lecteur en bon état garde presque exactement la même vitesse : c'est peut-être un autre lecteur, "
+                   "branché à la même adresse.\n\nPour {0}, vous aviez noté : {3}.\n\n"
+                   "• Oui : rien ne change.\n• Non : GreasED oublie ce qui était noté pour {0} (modèle, "
+                   "disquettes, pistes, faces, dernier bilan) ; indiquez ensuite le bon modèle dans « Mes lecteurs ».",
+                   code, langue.nombre(l["rpm"], 1), langue.nombre(avant, 1), nom)
+        court = nom if len(nom) <= 28 else nom[:27] + "…"
+        if question(self.racine, _f("Est-ce toujours le {0} ?", court), texte,
+                    oui=_f("Oui, c'est le {0}", court), non=_("Non, c'est un autre lecteur")):
+            return
+        for k in self.CLES_LECTEUR:
+            self.config.setdefault(k, {}).pop(code, None)
+        l.pop("bilan", None)
+        self.config["lecteurs"] = self.lecteurs
+        execution.enregistrer_config(self.config)
+        self.journaliser(_f("Lecteur {0} : « {1} » oublié. Indiquez le modèle de ce lecteur dans « Mes lecteurs » "
+                            "(colonne de gauche, « ＋ Indiquer le modèle »).", code, nom), "info")
+        self._afficher_lecteurs()
+
     def _fin_verif_affichage(self):
         self._silencieux = False
         self._sonde = False
@@ -5280,6 +5369,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 self.var_statut.set(_f("Nouvelle vérification sur le lecteur {0}…", autre))
                 return self.racine.after(300, self._relancer_verification_quand_libre)
         self._reverification = False
+        self._fusionner_adresses_multiples()
+        self._verifier_meme_lecteur()
         # A et B à la même vitesse : peut-être un seul lecteur qui répond aux deux adresses (Tandon, 6/12/2026)
         a, b = self.lecteurs.get("A", {}), self.lecteurs.get("B", {})
         if a.get("etat") not in (None, "absent") and b.get("etat") not in (None, "absent") \

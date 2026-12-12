@@ -21,6 +21,8 @@ DATASHEET_MITSUMI = ("https://www.rgbautomatyka.pl/de/p/file/fb14015689b0e402746
                      "D353M3D++MITSUMI+MANUAL+DATASHEET.pdf")
 CATALOGUE_ALPS_DF35 = "https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/Alps/DF35/1826-DS.pdf"
 SPEC_SAMSUNG_SFD321B = "https://cdn.hackaday.io/files/20185863595040/SAMSUNG-SFD321B-070103.pdf"
+SPEC_TANDON_TM50 = ("https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/Tandon/TM-50%205%20inch%20half%20height/"
+                    "TM50_OEM_Operating_and_Service_Manual_1983.pdf")
 SPEC_TANDON_TM100 = ("https://minuszerodegrees.net/manuals/Tandon/Tandon%20TM100%20Series%20-%20Product%20"
                      "Specification%20-%20Manual%20part%20number%20179037-001%200682.pdf")
 
@@ -163,14 +165,23 @@ def fiches():
         _fiche("Tandon TM100-2", ["TM1002"], "Tandon", "5", 40, 2, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48, tolerance_pct=1.5),
         _fiche("Tandon TM100-3", ["TM1003"], "Tandon", "5", 80, 1, "DD", "300", 3, SPEC_TANDON_TM100, 15, 96, tolerance_pct=1.5),
         _fiche("Tandon TM100-4", ["TM1004"], "Tandon", "5", 80, 2, "DD", "300", 3, SPEC_TANDON_TM100, 15, 96, tolerance_pct=1.5),
-        _fiche("Tandon TM50-1", ["TM501"], "Tandon", "5", 40, 1, "DD", "300", None,
-               "https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/Tandon/TM-50%205%20inch%20half%20height/"
-               "TM50_OEM_Operating_and_Service_Manual_1983.pdf", tpi=48,
-               notes=[_("Demi-hauteur, 48 tpi. Temps piste à piste non relevé ici : voir le manuel.")]),
-        _fiche("Tandon TM50-2", ["TM502"], "Tandon", "5", 40, 2, "DD", "300", None,
-               "https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/Tandon/TM-50%205%20inch%20half%20height/"
-               "TM50_OEM_Operating_and_Service_Manual_1983.pdf", tpi=48,
-               notes=[_("Demi-hauteur, 48 tpi. Temps piste à piste non relevé ici : voir le manuel.")]),
+        _fiche("Tandon TM50-1", ["TM501"], "Tandon", "5", 40, 1, "DD", "300", 20,
+               SPEC_TANDON_TM50, tpi=48, tolerance_pct=1.5,
+               notes=[_("Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut)."),
+                      _("Temps piste à piste : 20 ms ; 6 ms avec le moteur pas à pas rapide proposé en option "
+                        "(carte moteur 210437-003)."),
+                      _("Cartes d'origine : 210440-001 (lecture/écriture, 48 tpi) et 210437-002 ou -003 (moteur)."),
+                      _("Adresse : cavaliers DS0 à DS3 sur le « shunt » programmable en U19 de la carte logique ; "
+                        "cavalier MX pour les systèmes à un seul lecteur."),
+                      _("D'expérience (banc GreasED, déc. 2026) : un exemplaire sorti d'un TRS-80 Model 4P, seul sur "
+                        "la nappe, répond aux adresses 0, 1 et 2 à la fois, à 298 tr/min très régulier.")]),
+        _fiche("Tandon TM50-2", ["TM502"], "Tandon", "5", 40, 2, "DD", "300", 20,
+               SPEC_TANDON_TM50, tpi=48, tolerance_pct=1.5,
+               notes=[_("Demi-hauteur, 48 tpi, deux têtes."),
+                      _("Temps piste à piste : 20 ms ; 6 ms avec le moteur pas à pas rapide proposé en option "
+                        "(carte moteur 210437-003)."),
+                      _("Adresse : cavaliers DS0 à DS3 sur le « shunt » programmable en U19 de la carte logique ; "
+                        "cavalier MX pour les systèmes à un seul lecteur.")]),
         _fiche("Y-E Data YD-380 / YD-380B", ["YD380"], "Y-E Data", "5", 80, 2, "DD / HD",
                _("360, ou 300/360 selon les cavaliers"), None,
                "https://www.mirrorservice.org/sites/www.bitsavers.org/pdf/yeData/FDL-523006_RevC_YD-380_Service_Manual_Feb1985.pdf",
@@ -230,10 +241,16 @@ def chercher(nom, perso=None):
     if meilleure and meilleure["modele"] in perso:
         # fiche de la base complétée ou corrigée par l'utilisateur : ses valeurs l'emportent
         return completer(meilleure, perso[meilleure["modele"]])
-    for modele, fiche in perso.items():
-        if _norme(modele) and _norme(modele) in n:
-            base = next((f for f in fiches() if f["modele"] == modele), None)
-            return completer(base, fiche) if base else dict(fiche, modele=modele, perso=True)
+    # Fiche perso : elle l'emporte si c'est exactement le nom saisi, ou si la base ne connaît rien. Une fiche
+    # « Tandon » créée un jour masquait sinon la fiche « Tandon TM50-1 » de la base, dont le nom la contient
+    # (12/12/2026 : le bilan ignorait la simple face et la tolérance du TM50-1).
+    trouves = sorted(((len(_norme(m)), m) for m in perso if _norme(m) and _norme(m) in n), reverse=True)
+    for _l, modele in trouves:
+        if meilleure and _norme(modele) != n:
+            continue
+        fiche = perso[modele]
+        base = next((f for f in fiches() if f["modele"] == modele), None)
+        return completer(base, fiche) if base else dict(fiche, modele=modele, perso=True)
     return meilleure
 
 

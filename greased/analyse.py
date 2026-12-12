@@ -420,7 +420,8 @@ def verdict_surface(sortie, simple_face=False):
     if vides:
         lignes.append(_("Certaines zones de la disquette sont presque vides (jamais écrites ou effacées) : ce n'est "
                         "pas un défaut de la tête, qui lit bien ailleurs.") + " " + "; ".join(
-            _f("{0} : pistes {1}", nom[h], ", ".join(str(c) for c in cs)) for h, cs in sorted(vides.items())))
+            _f("{0} : pistes {1}", nom[h][:1].upper() + nom[h][1:], ", ".join(str(c) for c in cs))
+            for h, cs in sorted(vides.items())) + ".")
     # le détail chiffré, pour qui veut comparer plus tard
     lignes += ["", _("Détail (nombre de transitions magnétiques par milliseconde ; au-dessus de 150, c'est bon) :")]
     for h in sorted(faces):

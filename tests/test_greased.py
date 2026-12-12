@@ -1451,6 +1451,15 @@ class TestBaseLecteurs(unittest.TestCase):
         self.assertEqual(niv, "ok")
         self.assertIn("lent", texte)
 
+    def test_fiche_perso_ne_masque_pas_la_base(self):
+        """12/12/2026 : une fiche perso « Tandon » masquait la fiche « Tandon TM50-1 »."""
+        from greased import base_lecteurs as bl
+        perso = {"Tandon": {"format": "5", "pistes": 40}}
+        self.assertEqual(bl.chercher("Tandon TM50-1", perso)["modele"], "Tandon TM50-1")
+        self.assertEqual(bl.chercher("Tandon", perso)["modele"], "Tandon")
+        self.assertEqual(bl.chercher("Mon Tandon bricolé", {"Tandon bricolé": {"pistes": 80}})["modele"],
+                         "Tandon bricolé")
+
     def test_liste_alphabetique(self):
         from greased import base_lecteurs as bl
         noms = bl.modeles({"aaa perso": {}})

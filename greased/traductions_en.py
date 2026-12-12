@@ -3993,8 +3993,6 @@ EN = {
         'This is normal if the drive is single-sided (Tandon TM100-1, Apple II or Commodore 1541 drives…) or if the disk is written on one side only (Apple II, Commodore 64, Atari 8-bit…). Otherwise the head is dirty or damaged: clean it and repeat the test with a well-filled double-sided PC disk.',
     'Mon lecteur est simple face':
         'My drive is single-sided',
-    'La tête de lecture fonctionne (lecteur simple face : une seule tête). Elle capte bien le signal, du bord au centre.':
-        'The read head works (single-sided drive: one head only). It picks up the signal well, from edge to centre.',
     'Lecteur {0} : simple face (retenu). Têtes de lecture : {1}':
         'Drive {0}: single-sided (remembered). Read heads: {1}',
     "{0} tours/min mesurés : impossible pour un lecteur de disquettes (300 ou 360 attendus). Le signal d'index est parasité, ce n'est pas la vraie rotation. Causes habituelles avec deux lecteurs sur le même câble : les deux lecteurs sélectionnés en même temps (cavaliers DS0 à DS3, câble avec ou sans croisement), ou un lecteur qui répond aux deux adresses. Sinon : capteur d'index défaillant ou faux contact. Essayez chaque lecteur seul sur le câble.":
@@ -4127,8 +4125,6 @@ EN = {
         'Pin 34 = disk change (DISK CHANGE).',
     'Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.':
         'Detailed manufacturer datasheet not found: track-to-track time not documented here.',
-    'Demi-hauteur, 48 tpi. Temps piste à piste non relevé ici : voir le manuel.':
-        'Half-height, 48 tpi. Track-to-track time not recorded here: see the manual.',
     "Lecteur 1,2 Mo de l'IBM PC/AT. Selon les cavaliers : 360 tr/min fixe ou double vitesse ; un exemplaire en 360 fixe ne lit pas les disquettes 360 Ko à 300 tr/min.":
         '1.2 MB drive of the IBM PC/AT. Depending on jumpers: fixed 360 rpm or dual speed; a unit set to fixed 360 does not read 360 KB disks at 300 rpm.',
     'Cavalier 2ST : double pas fait par le lecteur lui-même (à laisser ouvert avec GreasED).':
@@ -4461,4 +4457,62 @@ EN = {
         'Drive labels opened in the browser ({0}).',
     "Dans « Mes lecteurs », « Étiquettes à imprimer… » prépare une étiquette par lecteur (format DYMO 99012, 36 × 89 mm) : modèle, caractéristiques, ce qu'il lit et ne lit pas, adresse et dernière mesure. À coller sur le boîtier, pour choisir le bon lecteur d'un coup d'œil.":
         'In “My drives”, “Labels to print…” prepares one label per drive (DYMO 99012 format, 36 × 89 mm): model, specifications, what it reads and does not read, address and last measurement. Stick it on the case to pick the right drive at a glance.',
+    "Les adresses 0, 1 et 2 répondent toutes, à la même vitesse ({0} tours/min) : c'est un seul lecteur dont toutes les sélections sont fermées (cavaliers DS0 à DS3, courant sur les lecteurs récupérés dans un TRS-80 ou une machine ancienne). GreasED le garde en {1}. Seul sur la nappe, il fonctionne ainsi ; pour le brancher avec un autre lecteur, ne laissez fermée qu'une seule sélection.":
+        'Addresses 0, 1 and 2 all answer, at the same speed ({0} rpm): it is a single drive with all its selects closed (jumpers DS0 to DS3, common on drives taken from a TRS-80 or an old machine). GreasED keeps it as {1}. Alone on the cable it works this way; to connect it with another drive, leave only one select closed.',
+    "Le lecteur {0} tourne maintenant à {1} tours/min ; la dernière fois, il tournait à {2}. Un lecteur en bon état garde presque exactement la même vitesse : c'est peut-être un autre lecteur, branché à la même adresse.\n\nPour {0}, vous aviez noté : {3}.\n\n• Oui : rien ne change.\n• Non : GreasED oublie ce qui était noté pour {0} (modèle, disquettes, pistes, faces, dernier bilan) ; indiquez ensuite le bon modèle dans « Mes lecteurs ».":
+        'Drive {0} now spins at {1} rpm; last time it spun at {2}. A healthy drive keeps almost exactly the same speed: this may be another drive, connected at the same address.\n\nFor {0}, you had noted: {3}.\n\n• Yes: nothing changes.\n• No: GreasED forgets what was noted for {0} (model, disks, tracks, sides, last health check); then enter the right model in “My drives”.',
+    'Est-ce toujours le {0} ?':
+        'Is it still the {0}?',
+    'Lecteur {0} : « {1} » oublié. Indiquez le modèle de ce lecteur dans « Mes lecteurs » (colonne de gauche, « ＋ Indiquer le modèle »).':
+        "Drive {0}: “{1}” forgotten. Enter this drive's model in “My drives” (left column, “＋ Enter the model”).",
+    'Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut).':
+        'Half-height, 48 tpi, a single head (a felt pad replaces it on the upper side).',
+    'Temps piste à piste : 20 ms ; 6 ms avec le moteur pas à pas rapide proposé en option (carte moteur 210437-003).':
+        'Track-to-track: 20 ms; 6 ms with the optional fast stepper motor (motor board 210437-003).',
+    "Cartes d'origine : 210440-001 (lecture/écriture, 48 tpi) et 210437-002 ou -003 (moteur).":
+        'Original boards: 210440-001 (read/write, 48 tpi) and 210437-002 or -003 (motor).',
+    'Adresse : cavaliers DS0 à DS3 sur le « shunt » programmable en U19 de la carte logique ; cavalier MX pour les systèmes à un seul lecteur.':
+        'Address: DS0 to DS3 jumpers on the programmable “shunt” at U19 of the logic board; MX jumper for single-drive systems.',
+    "D'expérience (banc GreasED, déc. 2026) : un exemplaire sorti d'un TRS-80 Model 4P, seul sur la nappe, répond aux adresses 0, 1 et 2 à la fois, à 298 tr/min très régulier.":
+        'From experience (GreasED bench, Dec 2026): a unit taken from a TRS-80 Model 4P, alone on the cable, answers at addresses 0, 1 and 2 at once, at a very steady 298 rpm.',
+    'Demi-hauteur, 48 tpi, deux têtes.':
+        'Half-height, 48 tpi, two heads.',
+    'double face (ou non indiqué)':
+        'double-sided (or not stated)',
+    '{0}, {1}.':
+        '{0}, {1}.',
+    '{0} (pas de fiche dans la base), {1}.':
+        '{0} (no data sheet in the database), {1}.',
+    'aucun modèle indiqué dans « Mes lecteurs », {0}.':
+        'no model entered in “My drives”, {0}.',
+    'Lecteur indiqué':
+        'Drive entered',
+    'Mes fiches…':
+        'My data sheets…',
+    'Mes fiches':
+        'My data sheets',
+    'Les fiches que vous avez créées ou corrigées. Celles livrées avec GreasED ne figurent pas ici : elles ne peuvent pas être supprimées.':
+        'The data sheets you created or corrected. Those supplied with GreasED are not listed here: they cannot be deleted.',
+    "Aucune fiche à vous pour l'instant.":
+        'No data sheet of yours yet.',
+    "correction d'une fiche livrée avec GreasED":
+        'correction of a data sheet supplied with GreasED',
+    'fiche créée par vous':
+        'data sheet created by you',
+    "Revenir à l'origine":
+        'Back to the original',
+    'Oublier vos corrections de la fiche « {0} » ? La fiche livrée avec GreasED reste.':
+        'Forget your corrections to the “{0}” data sheet? The one supplied with GreasED stays.',
+    "Supprimer votre fiche « {0} » ? Les lecteurs qui portent ce nom gardent leur nom, mais n'auront plus de fiche.":
+        'Delete your “{0}” data sheet? Drives with this name keep their name, but will no longer have a data sheet.',
+    'Mes fiches : « {0} » supprimée.':
+        'My data sheets: “{0}” deleted.',
+    "Mes fiches : « {0} » revenue à l'origine.":
+        'My data sheets: “{0}” back to the original.',
+    'La tête de lecture fonctionne (lecteur simple face : une seule tête).':
+        'The read head works (single-sided drive: one head).',
+    'Elle capte bien le signal là où la disquette est écrite ; certaines pistes testées sont vides.':
+        'It picks up the signal well where the disk is written; some tested tracks are empty.',
+    'Elle capte bien le signal, du bord au centre.':
+        'It picks up the signal well, from the edge to the centre.',
 }
