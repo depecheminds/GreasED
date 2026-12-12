@@ -241,10 +241,16 @@ def chercher(nom, perso=None):
     if meilleure and meilleure["modele"] in perso:
         # fiche de la base complétée ou corrigée par l'utilisateur : ses valeurs l'emportent
         return completer(meilleure, perso[meilleure["modele"]])
-    for modele, fiche in perso.items():
-        if _norme(modele) and _norme(modele) in n:
-            base = next((f for f in fiches() if f["modele"] == modele), None)
-            return completer(base, fiche) if base else dict(fiche, modele=modele, perso=True)
+    # Fiche perso : elle l'emporte si c'est exactement le nom saisi, ou si la base ne connaît rien. Une fiche
+    # « Tandon » créée un jour masquait sinon la fiche « Tandon TM50-1 » de la base, dont le nom la contient
+    # (12/12/2026 : le bilan ignorait la simple face et la tolérance du TM50-1).
+    trouves = sorted(((len(_norme(m)), m) for m in perso if _norme(m) and _norme(m) in n), reverse=True)
+    for _l, modele in trouves:
+        if meilleure and _norme(modele) != n:
+            continue
+        fiche = perso[modele]
+        base = next((f for f in fiches() if f["modele"] == modele), None)
+        return completer(base, fiche) if base else dict(fiche, modele=modele, perso=True)
     return meilleure
 
 
