@@ -144,15 +144,16 @@ def fiches():
                      "vitesse non tolérancée."),
                    _("Le branchement direct sur Greaseweazle n'est pas vérifié. Pour lire des disquettes RX50, un "
                      "lecteur 5¼\" 80 pistes de PC (TEAC FD-55GFR…) en simple face convient.")]),
-        _fiche("Toshiba FDD 5623A0K", ["FDD5623", "5623A0K"], "Toshiba (fabriqué par Fuji)", "5", 80, 2, "DD", "300",
+        _fiche("Toshiba FDD 5623A0K", ["FDD5623", "5623A0K"], "Toshiba", "5", 80, 2, "DD", "300",
                None, "", tpi=96, constructeur=False, notes=[
                    _("Fiche Toshiba introuvable : valeurs mesurées sur un exemplaire avec GreasED (déc. 2026). 80 "
                      "pistes : une disquette 360 Ko écrite par lui pas à pas n'est relue par un TEAC FD-55GFR (80 "
                      "pistes, double pas) qu'en piste 0. 2 faces : écriture et relecture réussies des deux côtés."),
                    _("300 tr/min d'après le stroboscope du plateau (anneaux 50 et 60 Hz) ; l'exemplaire mesuré "
                      "tournait à 293,4 tr/min, très régulier."),
-                   _("Carte FD5015, cavalier de sélection sur D1 : il répond à l'adresse « 0 » (adressage à "
-                     "l'ancienne), pas en A ni en B. Sur D2, il devient un lecteur PC classique."),
+                   _("Carte FD5015, cavalier de sélection sur D1 : l'exemplaire mesuré répond à l'adresse « 0 » "
+                     "(adressage à l'ancienne), pas en A ni en B. Les autres positions du cavalier n'ont pas été "
+                     "essayées."),
                    _("Pour lire une disquette 360 Ko (40 pistes), GreasED le fait avancer de deux pistes à la fois.")]),
         _fiche("Tandon TM100-1", ["TM1001"], "Tandon", "5", 40, 1, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48, tolerance_pct=1.5, notes=[
             _("Une seule tête : la face 1 ne se lit pas (ce n'est pas une panne)."),

@@ -4341,8 +4341,8 @@ EN = {
         'Toshiba data sheet not found: values measured on one unit with GreasED (Dec. 2026). 80 tracks: a 360 KB disk it wrote one step per track is read back by a TEAC FD-55GFR (80 tracks, double step) only on track 0. 2 sides: writing and reading back succeeded on both sides.',
     "300 tr/min d'après le stroboscope du plateau (anneaux 50 et 60 Hz) ; l'exemplaire mesuré tournait à 293,4 tr/min, très régulier.":
         '300 rpm according to the strobe on the turntable (50 and 60 Hz rings); the unit measured ran at 293.4 rpm, very steady.',
-    "Carte FD5015, cavalier de sélection sur D1 : il répond à l'adresse « 0 » (adressage à l'ancienne), pas en A ni en B. Sur D2, il devient un lecteur PC classique.":
-        'FD5015 board, select jumper on D1: it answers at address “0” (old-style addressing), not as A or B. On D2 it becomes a standard PC drive.',
+    "Carte FD5015, cavalier de sélection sur D1 : l'exemplaire mesuré répond à l'adresse « 0 » (adressage à l'ancienne), pas en A ni en B. Les autres positions du cavalier n'ont pas été essayées.":
+        'FD5015 board, select jumper on D1: the measured unit answers at address “0” (old-style addressing), not as A or B. The other jumper positions have not been tried.',
     'Pour lire une disquette 360 Ko (40 pistes), GreasED le fait avancer de deux pistes à la fois.':
         'To read a 360 KB (40-track) disk, GreasED steps it two tracks at a time.',
     '{0} — sans fiche du fabricant : voir « À savoir »':
