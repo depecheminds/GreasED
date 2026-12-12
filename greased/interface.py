@@ -4266,6 +4266,16 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return
         b = self._bilan
         b["fini"] = True
+        if not any(p.get("cle") == "modele" for p in b["points"]):
+            # ce que GreasED savait du lecteur pendant ce bilan : sans cette ligne, un compte rendu « tête du haut »
+            # d'un simple face ne disait pas si « simple face » avait été pris en compte (Tandon, 12/12/2026)
+            fiche = self._fiche_lecteur(b["lecteur"])
+            nom = str(self.config.get("nom_lecteur", {}).get(b["lecteur"]) or "")
+            faces = _("simple face") if self._simple_face(b["lecteur"]) else _("double face (ou non indiqué)")
+            texte = (_f("{0}, {1}.", fiche["modele"], faces) if fiche else
+                     _f("{0} (pas de fiche dans la base), {1}.", nom, faces) if nom else
+                     _f("aucun modèle indiqué dans « Mes lecteurs », {0}.", faces))
+            b["points"].append(bilan_lecteur.point("modele", _("Lecteur indiqué"), bilan_lecteur.INFO, texte))
         date = langue.date_lisible(datetime.date.today().isoformat())
         niveau, phrase = bilan_lecteur.synthese(b["points"])
         self.var_statut.set(_("Bilan de santé : ") + phrase)

@@ -4427,4 +4427,14 @@ EN = {
         'From experience (GreasED bench, Dec 2026): a unit taken from a TRS-80 Model 4P, alone on the cable, answers at addresses 0, 1 and 2 at once, at a very steady 298 rpm.',
     'Demi-hauteur, 48 tpi, deux têtes.':
         'Half-height, 48 tpi, two heads.',
+    'double face (ou non indiqué)':
+        'double-sided (or not stated)',
+    '{0}, {1}.':
+        '{0}, {1}.',
+    '{0} (pas de fiche dans la base), {1}.':
+        '{0} (no data sheet in the database), {1}.',
+    'aucun modèle indiqué dans « Mes lecteurs », {0}.':
+        'no model entered in “My drives”, {0}.',
+    'Lecteur indiqué':
+        'Drive entered',
 }
