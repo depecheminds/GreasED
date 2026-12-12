@@ -159,10 +159,11 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
   double-density 5¼" drive spins like a 3½"): your answers are then used everywhere, and each drive's icon
   follows.
 - **Drive database** (new in 0.24): type your drive's model (“FD-55GFR”, “MPF920”, “TM100-1”…) and GreasED shows
-  its **manufacturer data** — format, tracks, sides, densities, speed, head step time, quirks (fixed select,
-  jumpers, single-sided) — with a link to the **source** (datasheet or manual). One click fills in your
-  settings. For a model not in the database, “Search for the datasheet” opens a web search, and what you enter
-  is remembered for that model. The manufacturer step time is also shown next to the head speed setting.
+  its **datasheet**, inside the application (typing “Sony” or “Teac” is enough to list the known models) —
+  format, tracks, sides, densities, speed, head step time, quirks (fixed select, jumpers, single-sided) — with
+  its **source** (datasheet or manual). One click fills in your settings. The database covers the most common
+  drives, and **everyone can enrich it**: complete or correct a datasheet, or create one for a missing model
+  (your values take precedence over the database). The manufacturer step time is also shown next to the head speed setting.
   Database rule: nothing made up, every value comes from a source; what is not documented is said so.
 
   <p align="center"><img src="docs/captures/en/14-mes-lecteurs.jpg" width="560" alt="My drives: name, disk type, tracks and sides for each drive"></p>
