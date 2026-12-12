@@ -4297,7 +4297,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 faces = _("double face")
             else:
                 faces = _("double face (ou non indiqué)")
-            texte = (_f("{0}, {1}.", fiche["modele"], faces) if fiche else
+            # le nom donné par l'utilisateur (« Sony MPF920 (2008) »), et la fiche utilisée s'il diffère :
+            # n'afficher que la fiche faisait disparaître « (2008) » (12/12/2026)
+            texte = ((_f("{0}, {1}.", nom or fiche["modele"], faces) if nom in ("", fiche["modele"]) else
+                      _f("{0} (fiche {1}), {2}.", nom, fiche["modele"], faces)) if fiche else
                      _f("{0} (pas de fiche dans la base), {1}.", nom, faces) if nom else
                      _f("aucun modèle indiqué dans « Mes lecteurs », {0}.", faces))
             b["points"].append(bilan_lecteur.point("modele", _("Lecteur indiqué"), bilan_lecteur.INFO, texte))
