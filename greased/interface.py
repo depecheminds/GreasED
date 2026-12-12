@@ -5840,7 +5840,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             fiches = analyse.diagnostiquer(sortie)
             self._afficher_depannage(fiches)
             motif = analyse.motif_regulier(sortie)
-            if motif:
+            decale = analyse.pas_de_tete_decale(sortie)
+            if decale:
+                # le diagnostic précis remplace les causes génériques (disquette abîmée, têtes sales…)
+                motif = "⚠ " + _("Mauvais pas de tête") + "\n" + analyse.texte_pas_de_tete_decale(decale[0])
+                self.journaliser(analyse.texte_pas_de_tete_decale(decale[0]), "alerte")
+            elif motif:
                 self.journaliser(_("Secteurs manquants regroupés : protection anti-copie ou zone abîmée (voir le rapport)."), "alerte")
             # pendant une duplication, l'assistant pose lui-même la question (relire ou copier quand même)
             if not getattr(self, "_silencieux", False) and not getattr(self, "_dup", None):

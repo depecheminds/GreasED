@@ -4347,4 +4347,10 @@ EN = {
         'To read a 360 KB (40-track) disk, GreasED steps it two tracks at a time.',
     '{0} — sans fiche du fabricant : voir « À savoir »':
         '{0} — no manufacturer data sheet: see “Good to know”',
+    'Mauvais pas de tête':
+        'Wrong head step',
+    "Au cylindre n, la disquette porte la piste 2n : elle a été écrite par un lecteur 80 pistes qui avançait d'un cran par piste, alors que cette lecture sautait une piste sur deux. Ce n'est pas une disquette abîmée. Relisez-la sans sauter de piste : répondez « 40 pistes » à la question du lecteur le temps de cette lecture, ou lisez-la dans le lecteur qui l'a écrite.":
+        'At cylinder n, the disk holds track 2n: it was written by an 80-track drive stepping once per track, while this read skipped every other track. The disk is not damaged. Read it again without skipping tracks: answer “40 tracks” to the drive question for this read, or read it in the drive that wrote it.',
+    "Au cylindre n, la disquette porte la piste n/2 : c'est une disquette 40 pistes lue par un lecteur 80 pistes sans sauter de piste. Ce n'est pas une disquette abîmée. Indiquez « 80 pistes » pour ce lecteur dans « Mes lecteurs » : GreasED sautera une piste sur deux.":
+        'At cylinder n, the disk holds track n/2: it is a 40-track disk read by an 80-track drive without skipping tracks. The disk is not damaged. Set “80 tracks” for this drive in “My drives”: GreasED will skip every other track.',
 }

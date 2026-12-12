@@ -1117,6 +1117,37 @@ def secteurs_illisibles(texte):
     return (n, None) if n else None
 
 
+def pas_de_tete_decale(texte):
+    """Lecture faite avec le mauvais pas de tête, reconnue aux numéros de piste des secteurs « inattendus » :
+    « double » : au cylindre n, la disquette porte la piste 2n (écrite pas à pas par un lecteur 80 pistes, lue
+    en sautant une piste sur deux) ; « moitie » : au cylindre n, elle porte la piste n/2 (disquette 40 pistes lue
+    pas à pas par un lecteur 80 pistes). Renvoie (sens, nombre de cylindres concernés) ou None.
+    Cas réel : 12/12/2026, disquette écrite par un Toshiba 80 pistes, relue par un TEAC en double pas."""
+    vus = {}
+    for c, x in re.findall(r"^T(\d+)\.\d: Ignoring unexpected sector C:(\d+)", texte or "", re.M):
+        c, x = int(c), int(x)
+        if c > 0:
+            vus.setdefault(c, set()).add(x)
+    double = sum(1 for c, xs in vus.items() if 2 * c in xs)
+    moitie = sum(1 for c, xs in vus.items() if c // 2 in xs and c // 2 != c)
+    if double >= 3 and double >= moitie:
+        return "double", double
+    if moitie >= 3:
+        return "moitie", moitie
+    return None
+
+
+def texte_pas_de_tete_decale(sens):
+    if sens == "double":
+        return _("Au cylindre n, la disquette porte la piste 2n : elle a été écrite par un lecteur 80 pistes qui "
+                 "avançait d'un cran par piste, alors que cette lecture sautait une piste sur deux. Ce n'est pas "
+                 "une disquette abîmée. Relisez-la sans sauter de piste : répondez « 40 pistes » à la question "
+                 "du lecteur le temps de cette lecture, ou lisez-la dans le lecteur qui l'a écrite.")
+    return _("Au cylindre n, la disquette porte la piste n/2 : c'est une disquette 40 pistes lue par un lecteur 80 "
+             "pistes sans sauter de piste. Ce n'est pas une disquette abîmée. Indiquez « 80 pistes » pour ce "
+             "lecteur dans « Mes lecteurs » : GreasED sautera une piste sur deux.")
+
+
 def face_1_muette(texte):
     """Vrai si la face 0 est lue (au moins 90 % des secteurs) et la face 1 entièrement illisible, sur
     toutes les pistes : signe d'un lecteur simple face (une seule tête), d'une tête du haut sale ou

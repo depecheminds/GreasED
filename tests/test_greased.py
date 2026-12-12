@@ -1248,6 +1248,24 @@ class TestMesLecteurs(unittest.TestCase):
         self.assertEqual(ml.lire(config, "B"), ("Teac FD-55GFR", "5", "80", "2"))
 
 
+class TestPasDeTeteDecale(unittest.TestCase):
+    """12/12/2026 : disquette écrite par le Toshiba (80 pistes) relue en double pas par le TEAC."""
+    def test_double(self):
+        from greased import analyse
+        t = "T0.0: IBM MFM (9/9 sectors)\n" + "".join(
+            f"T{c}.0: Ignoring unexpected sector C:{2*c} H:0 R:3 N:2\n" for c in range(1, 20))
+        self.assertEqual(analyse.pas_de_tete_decale(t), ("double", 19))
+
+    def test_moitie(self):
+        from greased import analyse
+        t = "".join(f"T{c}.1: Ignoring unexpected sector C:{c//2} H:1 R:1 N:2\n" for c in range(1, 80, 2))
+        self.assertEqual(analyse.pas_de_tete_decale(t)[0], "moitie")
+
+    def test_rien(self):
+        from greased import analyse
+        self.assertIsNone(analyse.pas_de_tete_decale("T5.0: Ignoring unexpected sector C:5 H:1 R:3 N:2\n"))
+
+
 class TestVitesseDecalee(unittest.TestCase):
     """Toshiba FDD 5623A0K, 12/12/2026 : 293,3 tr/min à 0,03 % près. Écart constant = réglage, pas frottement."""
     SORTIE = ("Rate: 293.254 rpm ; Period: 204.601 ms\nRate: 293.309 rpm ; Period: 204.563 ms\n"
