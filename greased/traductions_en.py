@@ -4373,8 +4373,6 @@ EN = {
         'drive {0}',
     '\n\nCe qui était noté pour {0} ({1}) sera remplacé.':
         '\n\nWhat was noted for {0} ({1}) will be replaced.',
-    "\n\nSi c'est un autre lecteur, répondez non : rien n'est changé.":
-        '\n\nIf it is a different drive, answer no: nothing is changed.',
     'Le même lecteur, à une autre adresse ?':
         'The same drive, at another address?',
     'Oui, déplacer vers {0}':
@@ -4397,8 +4395,6 @@ EN = {
         'The drive works, but {0} points need watching: {1}.',
     '{0} tours/min — utilisable pour un {1}, mais un peu {2} (écart {3} %) : le bilan de santé le signalera.':
         '{0} rpm — usable for a {1}, but a little {2} (deviation {3} %): the health check will flag it.',
-    'Lecteur trouvé en {0} : {1}.':
-        'Drive found at {0}: {1}.',
     'Plus rien ne répond en {0}, et un lecteur répond en {1}{2}.':
         'Nothing answers at {0} any more, and a drive answers at {1}{2}.',
     "Pour {0}, vous aviez noté : {1}.\n\nLe lecteur qui répond en {2} est-il ce {1} ?\n• Oui : GreasED déplace ce que vous avez noté (modèle, disquettes, pistes, faces) de {0} vers {2}.\n• Non (autre lecteur, ou modèle mal noté) : rien n'est déplacé ; indiquez le bon modèle dans « Mes lecteurs ».":
