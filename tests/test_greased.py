@@ -1249,6 +1249,21 @@ class TestMesLecteurs(unittest.TestCase):
 
 
 class TestBaseLecteurs(unittest.TestCase):
+    def test_references_ajoutees(self):
+        from greased import base_lecteurs as b
+        attendus = {"ALPS DF354H911C": "ALPS DF354H", "DF354H(121F)": "ALPS DF354H",
+                    "ALPS ELECTRIC DF354N120F": "ALPS DF354N", "SFD-321B": "Samsung SFD-321B",
+                    "MITSUMI D353F3": "Mitsumi D353F3", "Nec Fd1231h": "NEC FD1231H",
+                    "Toshiba ND-3561GR": "Toshiba ND-3561GR", "Sony MP-F11W-U0": "Sony MP-F11W"}
+        for nom, modele in attendus.items():
+            self.assertEqual(b.chercher(nom)["modele"], modele, nom)
+        self.assertEqual(b.chercher("SFD-321B")["tolerance_pct"], 1.5)
+
+    def test_cle_pas_debut_de_nombre(self):
+        from greased import base_lecteurs as b
+        self.assertIsNone(b.chercher("Amstrad FD-10"))       # 5¼" : pas le FD-1 3"
+        self.assertIsNotNone(b.chercher("Amstrad FD-1"))
+
     def test_recherche(self):
         from greased import base_lecteurs as bl
         self.assertEqual(bl.chercher("Teac FD-55GFR-149-U")["modele"], "TEAC FD-55GFR")
@@ -1298,7 +1313,7 @@ class TestBaseLecteurs(unittest.TestCase):
     def test_suggestions(self):
         """12/12/2026 : « SONY » tapé ne donnait rien ; « MFP920 » (faute courante) non plus."""
         from greased import base_lecteurs as bl
-        self.assertEqual(bl.suggestions("SONY"), ["Sony MPF920"])
+        self.assertEqual(bl.suggestions("SONY"), ["Sony MPF920", "Sony MP-F11W"])
         self.assertIn("TEAC FD-55GFR", bl.suggestions("teac"))
         self.assertEqual(len(bl.suggestions("TM100")), 4)
         self.assertEqual(bl.suggestions("S"), [])

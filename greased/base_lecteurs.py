@@ -19,16 +19,18 @@ SPEC_TEAC_FD55GFR = ("https://deramp.com/downloads/mfe_archive/020-Disk%20Drives
                      "TEAC%20FD-55GFR.pdf")
 DATASHEET_MITSUMI = ("https://www.rgbautomatyka.pl/de/p/file/fb14015689b0e402746d8cec99ee4713/"
                      "D353M3D++MITSUMI+MANUAL+DATASHEET.pdf")
+CATALOGUE_ALPS_DF35 = "https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/Alps/DF35/1826-DS.pdf"
+SPEC_SAMSUNG_SFD321B = "https://cdn.hackaday.io/files/20185863595040/SAMSUNG-SFD321B-070103.pdf"
 SPEC_TANDON_TM100 = ("https://minuszerodegrees.net/manuals/Tandon/Tandon%20TM100%20Series%20-%20Product%20"
                      "Specification%20-%20Manual%20part%20number%20179037-001%200682.pdf")
 
 
 def _fiche(modele, cles, fabricant, fmt, pistes, faces, densites, rpm, pas_ms, source, stabilisation_ms=None,
-           tpi=None, notes=(), tolerance_pct=None):
+           tpi=None, notes=(), tolerance_pct=None, constructeur=True):
     return {"modele": modele, "cles": cles, "fabricant": fabricant, "format": fmt, "pistes": pistes,
             "faces": faces, "densites": densites, "rpm": rpm, "pas_ms": pas_ms,
             "stabilisation_ms": stabilisation_ms, "tpi": tpi, "notes": list(notes), "source": source,
-            "tolerance_pct": tolerance_pct}
+            "tolerance_pct": tolerance_pct, "constructeur": constructeur}
 
 
 def fiches():
@@ -70,7 +72,43 @@ def fiches():
                DATASHEET_MITSUMI, 15, 135),
         _fiche("Panasonic JU-256A", ["JU256A", "JU257A"], "Panasonic (Matsushita)", "35", 80, 2, "DD / HD", "300",
                None, "https://www.computinghistory.org.uk/det/39874/Panasonic%20JU-257A%203.5-inch%20Floppy%20Disk%20Drive",
-               notes=[_("Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.")]),
+               notes=[_("Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.")], constructeur=False),
+        _fiche("ALPS DF354H", ["DF354H"], "ALPS Electric", "35", 80, 2, "DD / HD", "300", 3, CATALOGUE_ALPS_DF35,
+               15, 135, notes=[
+                   _("Lecteur 1,44 Mo de PC. Le catalogue ALPS compte 160 pistes en tout, soit 80 par face sur "
+                     "2 faces ; la suite du nom (121F, 911C, 090F…) désigne la couleur et la façade."),
+                   _("Le catalogue ne donne pas la tolérance de vitesse.")]),
+        _fiche("ALPS DF354N", ["DF354N"], "ALPS Electric", "35", 80, 2, "DD / HD (+1,2 Mo)",
+               _("300, ou 360 en mode 1,6 Mo"), 3, CATALOGUE_ALPS_DF35, 15, 135, notes=[
+                   _("Version « 3 modes » du DF354H : lit aussi les disquettes 1,2 Mo des machines japonaises "
+                     "en tournant à 360 tr/min."),
+                   _("Le catalogue ne donne pas la tolérance de vitesse.")]),
+        _fiche("Samsung SFD-321B", ["SFD321B"], "Samsung (SEMA)", "35", 80, 2, "DD / HD",
+               _("300 (360 en mode 1,6 Mo, option 3 modes)"), 3, SPEC_SAMSUNG_SFD321B, 15, 135, tolerance_pct=1.5,
+               notes=[_("Lecteur 1,44 Mo de PC très répandu (vendu aussi sans marque, « 1,44 Mo »)."),
+                      _("Le mode 1,6 Mo à 360 tr/min n'existe que sur les exemplaires réglés en « 3 modes ».")]),
+        _fiche("Mitsumi D353F3", ["D353F3"], "Mitsumi", "35", 80, 2, "DD / HD (+1,2 Mo)",
+               _("300 (360 en mode 1,2 Mo)"), None,
+               "https://auto.manualsonline.com/manuals/mfg/acer/505.html?p=23", notes=[
+                   _("Fiche tirée du guide de maintenance d'un portable Acer (modèle D353F3X) : le temps piste à "
+                     "piste et la tolérance de vitesse n'y figurent pas.")], constructeur=False),
+        _fiche("NEC FD1231H", ["FD1231H", "FD1231T"], "NEC", "35", 80, 2, "DD / HD", "300", 3,
+               "https://www.newegg.com/nec-model-fd1231h-302-1-44mb/p/N82E16821152005", notes=[
+                   _("Fiche NEC introuvable : le temps piste à piste vient de la fiche revendeur (FD1231H-302)."),
+                   _("80 pistes, 2 faces et 300 tr/min : ce sont les valeurs du format 1,44 Mo, que ce lecteur "
+                     "lit et écrit.")], constructeur=False),
+        _fiche("Toshiba ND-3561GR", ["ND3561"], "Toshiba", "35", 80, 2, "DD / HD", "300", None,
+               "https://gesrepair.com/products/part_number_nd-3561gr_drives_repair_maintenance_and_troubleshooting_service_-__replacement_parts_sales-nd-3561gr/",
+               notes=[_("Fiche Toshiba introuvable : on sait seulement que c'est un lecteur 1,44 Mo. 80 pistes, "
+                        "2 faces et 300 tr/min sont les valeurs de ce format ; temps de pas non documenté.")], constructeur=False),
+        _fiche("Sony MP-F11W", ["MPF11W"], "Sony", "35", 80, 2, "DD", "300", None,
+               "https://www.atari-forum.com/viewtopic.php?t=33305", notes=[
+                   _("Lecteur d'origine de nombreux Atari ST / STE (720 Ko, double densité seulement). Fiche Sony "
+                     "introuvable : 80 pistes, 2 faces et 300 tr/min sont les valeurs du format 720 Ko."),
+                   _("Retour d'utilisateurs (forum Atari, exemplaire mesuré) : il atteint 82 pistes."),
+                   _("Retour d'utilisateurs (forum AtariAge) : panne connue, la seconde tête cesse de "
+                     "fonctionner ; les disquettes simple face passent, les double face non. Le bilan de santé "
+                     "le voit (face 1 muette).")], constructeur=False),
         _fiche("Tandon TM100-1", ["TM1001"], "Tandon", "5", 40, 1, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48, tolerance_pct=1.5, notes=[
             _("Une seule tête : la face 1 ne se lit pas (ce n'est pas une panne)."),
             _("D'expérience (banc GreasED, déc. 2026) : avec un second lecteur sur la nappe, un exemplaire a "
@@ -102,20 +140,32 @@ def fiches():
         _fiche("Chinon FB-354 / FZ-354", ["FB354", "FZ354"], "Chinon", "35", 80, 2, "DD", "300", None,
                "https://static.elitesecurity.org/uploads/3/5/3547487/Amiga%20Drive%20Compatibility.pdf",
                notes=[_("Lecteur d'origine des Amiga 500 / 600 / 1200 (double densité seulement)."),
-                      _("Temps de pas non documenté ici.")]),
+                      _("Temps de pas non documenté ici.")], constructeur=False),
         _fiche(_("Lecteur 3\" Amstrad (CPC 664 / 6128, DDI-1 / FD-1)"),
                ["AMSTRADFD1", "DDI1", "CPC6128", "CPC664", "EME150", "EME156", "EME157"], "Amstrad", "3", 40, 1,
                "DD", "300", None, "https://cpcwiki.eu/index.php/Amstrad_FDD_part", notes=[
                    _("Une seule tête : chaque côté de la disquette 3\" se lit séparément, en la retournant."),
-                   _("Alimentation 5 V et 12 V (sauf EME-157 : 5 V seulement).")]),
+                   _("Alimentation 5 V et 12 V (sauf EME-157 : 5 V seulement).")], constructeur=False),
         _fiche("Texas Peripherals 10-5355", ["105355"], "Texas Peripherals", "5", 40, None, "DD", "300", None,
                "", notes=[_("Lecteur du TRS-80 Model III. Fiche constructeur introuvable pour l'instant : "
-                             "faces et temps de pas non documentés.")]),
+                             "faces et temps de pas non documentés.")], constructeur=False),
     ]
 
 
 def _norme(texte):
     return re.sub(r"[^A-Z0-9]", "", (texte or "").upper())
+
+
+def _contient(n, cle):
+    """La clé figure dans le nom, sans être le début d'un nombre plus long : « FD1 » ne doit pas reconnaître
+    l'Amstrad FD-10 (un 5¼", pas le FD-1 3"), constaté le 12/12/2026."""
+    debut = n.find(cle)
+    while debut >= 0:
+        fin = debut + len(cle)
+        if not (cle[-1].isdigit() and fin < len(n) and n[fin].isdigit()):
+            return True
+        debut = n.find(cle, debut + 1)
+    return False
 
 
 def chercher(nom, perso=None):
@@ -128,7 +178,7 @@ def chercher(nom, perso=None):
     meilleure, longueur = None, 0
     for f in fiches():
         for cle in f["cles"]:
-            if cle in n and len(cle) > longueur:
+            if _contient(n, cle) and len(cle) > longueur:
                 meilleure, longueur = f, len(cle)
     if meilleure and meilleure["modele"] in perso:
         # fiche de la base complétée ou corrigée par l'utilisateur : ses valeurs l'emportent

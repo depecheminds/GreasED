@@ -4265,4 +4265,38 @@ EN = {
         'The cited Sony document gives neither the step time nor the speed tolerance; 300 rpm is the standard speed of PC 3½" drives.',
     'Indiquer le modèle':
         'Set the model',
+    '300, ou 360 en mode 1,6 Mo':
+        '300, or 360 in 1.6 MB mode',
+    '300 (360 en mode 1,6 Mo, option 3 modes)':
+        '300 (360 in 1.6 MB mode, 3-mode option)',
+    '300 (360 en mode 1,2 Mo)':
+        '300 (360 in 1.2 MB mode)',
+    'Lecteur 1,44 Mo de PC. Le catalogue ALPS compte 160 pistes en tout, soit 80 par face sur 2 faces ; la suite du nom (121F, 911C, 090F…) désigne la couleur et la façade.':
+        '1.44 MB PC drive. The ALPS catalogue counts 160 tracks in all, i.e. 80 per side on 2 sides; the end of the name (121F, 911C, 090F…) gives the colour and bezel.',
+    'Le catalogue ne donne pas la tolérance de vitesse.':
+        'The catalogue does not give the speed tolerance.',
+    'Version « 3 modes » du DF354H : lit aussi les disquettes 1,2 Mo des machines japonaises en tournant à 360 tr/min.':
+        '“3-mode” version of the DF354H: also reads the 1.2 MB disks of Japanese machines by spinning at 360 rpm.',
+    'Lecteur 1,44 Mo de PC très répandu (vendu aussi sans marque, « 1,44 Mo »).':
+        'Very common 1.44 MB PC drive (also sold unbranded, as “1.44 MB”).',
+    "Le mode 1,6 Mo à 360 tr/min n'existe que sur les exemplaires réglés en « 3 modes ».":
+        'The 1.6 MB mode at 360 rpm only exists on units set to “3 modes”.',
+    "Fiche tirée du guide de maintenance d'un portable Acer (modèle D353F3X) : le temps piste à piste et la tolérance de vitesse n'y figurent pas.":
+        'Data taken from an Acer laptop service guide (model D353F3X): it gives neither the track-to-track time nor the speed tolerance.',
+    'Fiche NEC introuvable : le temps piste à piste vient de la fiche revendeur (FD1231H-302).':
+        "NEC data sheet not found: the track-to-track time comes from the reseller's listing (FD1231H-302).",
+    '80 pistes, 2 faces et 300 tr/min : ce sont les valeurs du format 1,44 Mo, que ce lecteur lit et écrit.':
+        '80 tracks, 2 sides and 300 rpm: these are the values of the 1.44 MB format, which this drive reads and writes.',
+    "Fiche Toshiba introuvable : on sait seulement que c'est un lecteur 1,44 Mo. 80 pistes, 2 faces et 300 tr/min sont les valeurs de ce format ; temps de pas non documenté.":
+        'Toshiba data sheet not found: all we know is that it is a 1.44 MB drive. 80 tracks, 2 sides and 300 rpm are the values of that format; step time not documented.',
+    "Lecteur d'origine de nombreux Atari ST / STE (720 Ko, double densité seulement). Fiche Sony introuvable : 80 pistes, 2 faces et 300 tr/min sont les valeurs du format 720 Ko.":
+        'Original drive of many Atari ST / STE (720 KB, double density only). Sony data sheet not found: 80 tracks, 2 sides and 300 rpm are the values of the 720 KB format.',
+    "Retour d'utilisateurs (forum Atari, exemplaire mesuré) : il atteint 82 pistes.":
+        'User report (Atari forum, one unit measured): it reaches 82 tracks.',
+    "Retour d'utilisateurs (forum AtariAge) : panne connue, la seconde tête cesse de fonctionner ; les disquettes simple face passent, les double face non. Le bilan de santé le voit (face 1 muette).":
+        'User report (AtariAge forum): known fault, the second head stops working; single-sided disks work, double-sided ones do not. The health check spots it (side 1 silent).',
+    "{0} — sans fiche du fabricant : d'après la source indiquée":
+        '{0} — no manufacturer data sheet: based on the source given',
+    '{0} — complétée par vous':
+        '{0} — completed by you',
 }

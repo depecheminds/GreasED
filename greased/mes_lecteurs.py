@@ -327,12 +327,17 @@ class FenetreFiche(tk.Toplevel):
             col = tk.Frame(tete, background=FOND)
             col.pack(side="left", fill="x")
             tk.Label(col, text=f["modele"], background=FOND, anchor="w", font=("TkDefaultFont", 15, "bold")).pack(fill="x")
-            if f.get("complete"):
+            if f.get("complete") and f.get("constructeur", True):
                 origine = _f("Fiche constructeur — {0}, complétée par vous", f.get("fabricant") or "")
+            elif f.get("complete"):
+                origine = _f("{0} — complétée par vous", f.get("modele") or "")
             elif f.get("perso"):
                 origine = _("Votre fiche")
-            else:
+            elif f.get("constructeur", True):
                 origine = _f("Fiche constructeur — {0}", f.get("fabricant") or "")
+            else:
+                # pas de document du fabricant trouvé : le dire plutôt que laisser croire à une fiche officielle
+                origine = _f("{0} — sans fiche du fabricant : d'après la source indiquée", f.get("fabricant") or "")
             tk.Label(col, text=origine, background=FOND, foreground="#6b6458", anchor="w").pack(fill="x")
             table = tk.Frame(cadre, background=CADRE)
             table.pack(fill="x", pady=(14, 0))
