@@ -4323,4 +4323,6 @@ EN = {
         'The 6 ms figure comes from an online DEC encyclopedia, not a Digital document; no speed tolerance given.',
     'Le branchement direct sur Greaseweazle n\'est pas vérifié. Pour lire des disquettes RX50, un lecteur 5¼" 80 pistes de PC (TEAC FD-55GFR…) en simple face convient.':
         'Connecting it directly to a Greaseweazle has not been checked. To read RX50 disks, an 80-track 5¼" PC drive (TEAC FD-55GFR…) used single-sided will do.',
+    'Valeurs du manuel du JU-475-2 ; la fiche du JU-475-5 donne les mêmes temps (3 ms, 15 ms). Les versions (-2, -3, -4, -5…) diffèrent par leurs cavaliers : aucun document propre au -3 trouvé.':
+        'Values from the JU-475-2 manual; the JU-475-5 data sheet gives the same times (3 ms, 15 ms). The versions (-2, -3, -4, -5…) differ in their jumpers: no document specific to the -3 found.',
 }

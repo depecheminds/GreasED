@@ -1273,6 +1273,8 @@ class TestBaseLecteurs(unittest.TestCase):
         from greased import base_lecteurs as b
         self.assertIsNone(b.chercher("Amstrad FD-10"))       # 5¼" : pas le FD-1 3"
         self.assertIsNotNone(b.chercher("Amstrad FD-1"))
+        self.assertEqual(b.chercher("Panasonic JU-475-3BGM")["modele"], "Panasonic JU-475")   # suffixe après tiret
+        self.assertEqual(b.chercher("TEAC FD-55GFR 149-U5")["modele"], "TEAC FD-55GFR")
 
     def test_recherche(self):
         from greased import base_lecteurs as bl

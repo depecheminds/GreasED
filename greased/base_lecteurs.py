@@ -171,7 +171,9 @@ def fiches():
                _("300 ou 360 (double vitesse)"), 3,
                "https://www.mirrorservice.org/sites/www.bitsavers.org/pdf/panasonic/floppy/JU-4x5/"
                "MSD861002703_JU-475-2_Application_Manual.pdf", 15, 96,
-               [_("Lecteur 5¼\" haute densité demi-hauteur, équivalent du TEAC FD-55GFR.")]),
+               [_("Lecteur 5¼\" haute densité demi-hauteur, équivalent du TEAC FD-55GFR."),
+                _("Valeurs du manuel du JU-475-2 ; la fiche du JU-475-5 donne les mêmes temps (3 ms, 15 ms). Les "
+                  "versions (-2, -3, -4, -5…) diffèrent par leurs cavaliers : aucun document propre au -3 trouvé.")]),
         _fiche("Chinon FB-354 / FZ-354", ["FB354", "FZ354"], "Chinon", "35", 80, 2, "DD", "300", None,
                "https://static.elitesecurity.org/uploads/3/5/3547487/Amiga%20Drive%20Compatibility.pdf",
                notes=[_("Lecteur d'origine des Amiga 500 / 600 / 1200 (double densité seulement)."),
@@ -191,16 +193,13 @@ def _norme(texte):
     return re.sub(r"[^A-Z0-9]", "", (texte or "").upper())
 
 
-def _contient(n, cle):
+def _contient(nom, cle):
     """La clé figure dans le nom, sans être le début d'un nombre plus long : « FD1 » ne doit pas reconnaître
-    l'Amstrad FD-10 (un 5¼", pas le FD-1 3"), constaté le 12/12/2026."""
-    debut = n.find(cle)
-    while debut >= 0:
-        fin = debut + len(cle)
-        if not (cle[-1].isdigit() and fin < len(n) and n[fin].isdigit()):
-            return True
-        debut = n.find(cle, debut + 1)
-    return False
+    l'Amstrad FD-10 (un 5¼", pas le FD-1 3"), constaté le 12/12/2026. Un chiffre séparé par un tiret ou un
+    espace ne compte pas : « JU-475-3BGM » est bien un JU-475."""
+    segments = "|".join(re.findall(r"[A-Z0-9]+", (nom or "").upper()))
+    motif = r"\|?".join(re.escape(c) for c in cle) + (r"(?!\d)" if cle[-1].isdigit() else "")
+    return re.search(motif, segments) is not None
 
 
 def chercher(nom, perso=None):
@@ -213,7 +212,7 @@ def chercher(nom, perso=None):
     meilleure, longueur = None, 0
     for f in fiches():
         for cle in f["cles"]:
-            if _contient(n, cle) and len(cle) > longueur:
+            if _contient(nom, cle) and len(cle) > longueur:
                 meilleure, longueur = f, len(cle)
     if meilleure and meilleure["modele"] in perso:
         # fiche de la base complétée ou corrigée par l'utilisateur : ses valeurs l'emportent
