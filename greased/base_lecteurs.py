@@ -15,22 +15,27 @@ from .langue import _, _f
 BROCHURE_TEAC_FD55 = "https://minuszerodegrees.net/manuals/TEAC/TEAC%20FD-55%20Series.pdf"
 SPEC_TEAC_FD55 = ("https://minuszerodegrees.net/manuals/TEAC/"
                   "TEAC%20FD-55A%20FD-55B%20FD-55E%20FD-55F%20FD-55G%20-%20Specification.pdf")
+SPEC_TEAC_FD55GFR = ("https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/TEAC/FD-55GFR%205%20inch%20Multispeed/"
+                     "TEAC%20FD-55GFR.pdf")
+DATASHEET_MITSUMI = ("https://www.rgbautomatyka.pl/de/p/file/fb14015689b0e402746d8cec99ee4713/"
+                     "D353M3D++MITSUMI+MANUAL+DATASHEET.pdf")
 SPEC_TANDON_TM100 = ("https://minuszerodegrees.net/manuals/Tandon/Tandon%20TM100%20Series%20-%20Product%20"
                      "Specification%20-%20Manual%20part%20number%20179037-001%200682.pdf")
 
 
 def _fiche(modele, cles, fabricant, fmt, pistes, faces, densites, rpm, pas_ms, source, stabilisation_ms=None,
-           tpi=None, notes=()):
+           tpi=None, notes=(), tolerance_pct=None):
     return {"modele": modele, "cles": cles, "fabricant": fabricant, "format": fmt, "pistes": pistes,
             "faces": faces, "densites": densites, "rpm": rpm, "pas_ms": pas_ms,
-            "stabilisation_ms": stabilisation_ms, "tpi": tpi, "notes": list(notes), "source": source}
+            "stabilisation_ms": stabilisation_ms, "tpi": tpi, "notes": list(notes), "source": source,
+            "tolerance_pct": tolerance_pct}
 
 
 def fiches():
     """Les fiches, traduites dans la langue en cours (les notes sont des phrases)."""
     return [
         _fiche("TEAC FD-55GFR", ["FD55GFR"], "TEAC", "5", 80, 2, "DD / HD", _("300 ou 360 (double vitesse)"), 3,
-               BROCHURE_TEAC_FD55, 15, 96, [
+               SPEC_TEAC_FD55GFR, 15, 96, tolerance_pct=1.5, notes=[
                    _("Lecteur 1,2 Mo des PC AT. Double vitesse : 360 tr/min en haute densité, 300 en double "
                      "densité selon les cavaliers ; certains exemplaires sont réglés en 360 fixe."),
                    _("80 pistes : les disquettes 40 pistes se lisent en double pas (GreasED le règle seul)."),
@@ -38,37 +43,42 @@ def fiches():
         _fiche("TEAC FD-55GF", ["FD55GF"], "TEAC", "5", 80, 2, "DD / HD", _("300 ou 360 (double vitesse)"), 3,
                BROCHURE_TEAC_FD55, 15, 96),
         _fiche("TEAC FD-55G / GR", ["FD55GR", "FD55G"], "TEAC", "5", 77, 2, "HD", "360", 3, SPEC_TEAC_FD55, 15, 96,
-               [_("Équivalent d'un lecteur 8\" : 77 pistes, 360 tr/min fixe, pas de double densité PC.")]),
-        _fiche("TEAC FD-55F / FR", ["FD55FR", "FD55F"], "TEAC", "5", 80, 2, "DD", "300", 3, BROCHURE_TEAC_FD55, 15,
-               96, [_("720 Ko : 80 pistes en double densité.")]),
-        _fiche("TEAC FD-55E", ["FD55E"], "TEAC", "5", 80, 1, "DD", "300", 3, BROCHURE_TEAC_FD55, 15, 96),
+               [_("Équivalent d'un lecteur 8\" : 77 pistes, 360 tr/min fixe, pas de double densité PC.")],
+               tolerance_pct=1.5),
+        _fiche("TEAC FD-55F / FR", ["FD55FR", "FD55F"], "TEAC", "5", 80, 2, "DD", "300", 3, SPEC_TEAC_FD55, 15,
+               96, [_("720 Ko : 80 pistes en double densité.")], tolerance_pct=1.5),
+        _fiche("TEAC FD-55E", ["FD55E"], "TEAC", "5", 80, 1, "DD", "300", 3, SPEC_TEAC_FD55, 15, 96,
+               tolerance_pct=1.5),
         _fiche("TEAC FD-55B / BR", ["FD55BR", "FD55BV", "FD55B"], "TEAC", "5", 40, 2, "DD", "300", 6,
-               BROCHURE_TEAC_FD55, 15, 48, [_("Lecteur 360 Ko des PC XT.")]),
-        _fiche("TEAC FD-55A", ["FD55A"], "TEAC", "5", 40, 1, "DD", "300", 6, BROCHURE_TEAC_FD55, 15, 48),
+               SPEC_TEAC_FD55, 15, 48, [_("Lecteur 360 Ko des PC XT.")], tolerance_pct=1.5),
+        _fiche("TEAC FD-55A", ["FD55A"], "TEAC", "5", 40, 1, "DD", "300", 6, SPEC_TEAC_FD55, 15, 48,
+               tolerance_pct=1.5),
         _fiche("TEAC FD-235HF", ["FD235HF"], "TEAC", "35", 80, 2, "DD / HD", "300", None,
                "https://nfggames.com/X68000/Documentation/Floppy%20Drives/Teac/Teac%20FD-235HG%20Floppy%20spec.pdf",
                tpi=135),
         _fiche("TEAC FD-235HG", ["FD235HG"], "TEAC", "35", 80, 2, "DD / HD (+1,2 Mo)", _("300 ou 360 (mode 1,6 Mo)"),
                None, "https://nfggames.com/X68000/Documentation/Floppy%20Drives/Teac/Teac%20FD-235HG%20Floppy%20spec.pdf",
                tpi=135, notes=[_("Sait tourner à 360 tr/min pour les disquettes 1,2 Mo des machines japonaises.")]),
-        _fiche("Sony MPF920", ["MPF920", "MFP920"], "Sony", "35", 80, 2, "DD / HD", "300", 3,
+        _fiche("Sony MPF920", ["MPF920", "MFP920"], "Sony", "35", 80, 2, "DD / HD", "300", None,
                "https://www.manualsdir.com/manuals/442150/sony-mpf920-z.html", notes=[
                    _("Sélection fixe sur DRIVE SELECT 1 (broche 12) : sur une nappe PC à torsade, il devient A "
                      "après la torsade, B avant."),
-                   _("Broche 34 = changement de disquette (DISK CHANGE).")]),
+                   _("Broche 34 = changement de disquette (DISK CHANGE)."),
+                   _("La notice Sony citée ne donne ni le temps de pas ni la tolérance de vitesse ; 300 tr/min est "
+                     "la vitesse standard des lecteurs 3½\" de PC.")]),
         _fiche("Mitsumi D359M3", ["D359M3", "D359T"], "Mitsumi", "35", 80, 2, "DD / HD", "300", 3,
-               "https://www.datasheetarchive.com/datasheet/1601800974ff3fed"),
+               DATASHEET_MITSUMI, 15, 135),
         _fiche("Panasonic JU-256A", ["JU256A", "JU257A"], "Panasonic (Matsushita)", "35", 80, 2, "DD / HD", "300",
                None, "https://www.computinghistory.org.uk/det/39874/Panasonic%20JU-257A%203.5-inch%20Floppy%20Disk%20Drive",
                notes=[_("Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.")]),
-        _fiche("Tandon TM100-1", ["TM1001"], "Tandon", "5", 40, 1, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48, [
+        _fiche("Tandon TM100-1", ["TM1001"], "Tandon", "5", 40, 1, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48, tolerance_pct=1.5, notes=[
             _("Une seule tête : la face 1 ne se lit pas (ce n'est pas une panne)."),
             _("D'expérience (banc GreasED, déc. 2026) : avec un second lecteur sur la nappe, un exemplaire a "
               "faussé toutes les mesures de vitesse (signal d'index envoyé sans être sélectionné, très "
               "probablement) ; tout est rentré dans l'ordre sans lui. À utiliser seul sur la nappe.")]),
-        _fiche("Tandon TM100-2", ["TM1002"], "Tandon", "5", 40, 2, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48),
-        _fiche("Tandon TM100-3", ["TM1003"], "Tandon", "5", 80, 1, "DD", "300", 3, SPEC_TANDON_TM100, 15, 96),
-        _fiche("Tandon TM100-4", ["TM1004"], "Tandon", "5", 80, 2, "DD", "300", 3, SPEC_TANDON_TM100, 15, 96),
+        _fiche("Tandon TM100-2", ["TM1002"], "Tandon", "5", 40, 2, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48, tolerance_pct=1.5),
+        _fiche("Tandon TM100-3", ["TM1003"], "Tandon", "5", 80, 1, "DD", "300", 3, SPEC_TANDON_TM100, 15, 96, tolerance_pct=1.5),
+        _fiche("Tandon TM100-4", ["TM1004"], "Tandon", "5", 80, 2, "DD", "300", 3, SPEC_TANDON_TM100, 15, 96, tolerance_pct=1.5),
         _fiche("Tandon TM50-1", ["TM501"], "Tandon", "5", 40, 1, "DD", "300", None,
                "https://deramp.com/downloads/mfe_archive/020-Disk%20Drives/Tandon/TM-50%205%20inch%20half%20height/"
                "TM50_OEM_Operating_and_Service_Manual_1983.pdf", tpi=48,
@@ -130,8 +140,8 @@ def chercher(nom, perso=None):
     return meilleure
 
 
-CHAMPS = ("fabricant", "format", "pistes", "faces", "densites", "rpm", "tpi", "pas_ms", "stabilisation_ms",
-          "notes", "source")
+CHAMPS = ("fabricant", "format", "pistes", "faces", "densites", "rpm", "tolerance_pct", "tpi", "pas_ms",
+          "stabilisation_ms", "notes", "source")
 
 
 def completer(base, perso):

@@ -58,7 +58,24 @@ def point_vitesse(sortie, fiche=None):
     # Comparaison avec la fiche technique du modèle indiqué dans « Mes lecteurs »
     prevues = sorted({int(v) for v in re.findall(r"\b(300|360)\b", str((fiche or {}).get("rpm") or ""))})
     if prevues:
-        if attendue in prevues:
+        tol = fiche.get("tolerance_pct")
+        if attendue in prevues and tol:
+            # tolérance du constructeur, annoncée à l'utilisateur : elle remplace les seuils génériques
+            signe = "+" if mediane >= attendue else "−"
+            if derive <= tol:
+                resume += " " + _f("Écart {0}{1} % : dans la tolérance du {2} (±{3} %).", signe,
+                                   nombre(derive, 1), fiche["modele"], nombre(tol, 1))
+                if ecart <= 1.5 and niveau != OK:
+                    niveau, conseil = OK, ""
+            else:
+                niveau = ERREUR if derive > 2 * tol else ALERTE
+                resume += " " + _f("Écart {0}{1} % : hors de la tolérance du {2} (±{3} %).", signe,
+                                   nombre(derive, 1), fiche["modele"], nombre(tol, 1))
+                conseil = _("La vitesse se règle souvent sur la carte du lecteur (potentiomètre de vitesse, à "
+                            "côté du moteur, avec le stroboscope gravé sur le plateau ou le mode « Mesure longue "
+                            "de la vitesse » de GreasED). Essayez d'abord une autre disquette : une disquette qui "
+                            "frotte freine le disque.")
+        elif attendue in prevues:
             resume += " " + _f("Conforme à la fiche du {0}.", fiche["modele"])
         else:
             niveau = ERREUR if niveau == ERREUR else ALERTE

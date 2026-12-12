@@ -1254,7 +1254,8 @@ class TestBaseLecteurs(unittest.TestCase):
         self.assertEqual(bl.chercher("Teac FD-55GFR-149-U")["modele"], "TEAC FD-55GFR")
         self.assertEqual(bl.chercher("fd 55 gfr")["modele"], "TEAC FD-55GFR")       # espaces, minuscules
         self.assertEqual(bl.chercher("FD-55GF")["modele"], "TEAC FD-55GF")
-        self.assertEqual(bl.chercher("Sony MPF920-Z")["pas_ms"], 3)
+        self.assertIsNone(bl.chercher("Sony MPF920-Z")["pas_ms"])          # non documenté par la source citée
+        self.assertEqual(bl.chercher("FD-55GFR")["tolerance_pct"], 1.5)
         self.assertEqual(bl.chercher("Tandon TM100-1")["faces"], 1)
         self.assertEqual(bl.chercher("TM100-2")["faces"], 2)
         self.assertIsNone(bl.chercher("Lecteur inconnu XYZ"))
@@ -1281,11 +1282,17 @@ class TestBaseLecteurs(unittest.TestCase):
         tandon, teac = bl.chercher("TM100-1"), bl.chercher("FD-55GFR")
         p = bilan_lecteur.point_vitesse(sortie(297.6, 297.7, 297.6), tandon)
         self.assertEqual(p["niveau"], "ok")
-        self.assertIn("Conforme à la fiche", p["resume"])
+        self.assertIn("dans la tolérance du Tandon TM100-1", p["resume"])
         p = bilan_lecteur.point_vitesse(sortie(359.6, 359.7, 359.6), tandon)   # 360 alors que la fiche dit 300
         self.assertEqual(p["niveau"], "alerte")
         self.assertIn("prévoit 300", p["resume"])
         self.assertEqual(bilan_lecteur.point_vitesse(sortie(359.6, 359.7), teac)["niveau"], "ok")   # double vitesse
+        p = bilan_lecteur.point_vitesse(sortie(303.9, 304.0, 303.9), tandon)     # +1,3 % : dans les ±1,5 % du TM100
+        self.assertEqual(p["niveau"], "ok")
+        self.assertIn("dans la tolérance", p["resume"])
+        p = bilan_lecteur.point_vitesse(sortie(306.0, 306.1, 306.0), tandon)     # +2 % : hors tolérance
+        self.assertEqual(p["niveau"], "alerte")
+        self.assertIn("±1,5 %", p["resume"])
         self.assertEqual(bilan_lecteur.point_vitesse(sortie(299.9, 300.0), teac)["niveau"], "ok")
 
     def test_suggestions(self):

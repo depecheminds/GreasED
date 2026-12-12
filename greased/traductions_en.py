@@ -4249,4 +4249,18 @@ EN = {
         '{0} rpm, whereas the {1} datasheet specifies {2}.',
     "Soit les cavaliers de vitesse du lecteur ne sont pas sur la position d'origine, soit le modèle choisi dans « Mes lecteurs » n'est pas le bon (vérifiez l'étiquette du lecteur).":
         "Either the drive's speed jumpers are not in their original position, or the model chosen in “My drives” is not the right one (check the drive's label).",
+    'Écart {0}{1} % : dans la tolérance du {2} (±{3} %).':
+        'Deviation {0}{1} %: within the {2} tolerance (±{3} %).',
+    'Écart {0}{1} % : hors de la tolérance du {2} (±{3} %).':
+        'Deviation {0}{1} %: outside the {2} tolerance (±{3} %).',
+    "La vitesse se règle souvent sur la carte du lecteur (potentiomètre de vitesse, à côté du moteur, avec le stroboscope gravé sur le plateau ou le mode « Mesure longue de la vitesse » de GreasED). Essayez d'abord une autre disquette : une disquette qui frotte freine le disque.":
+        "Speed can often be adjusted on the drive's board (speed potentiometer, next to the motor, using the strobe pattern on the spindle or GreasED's “Long speed measurement”). First try another disk: a rubbing disk slows the spindle down.",
+    'Tolérance de vitesse':
+        'Speed tolerance',
+    '± {0} %':
+        '± {0} %',
+    'Tolérance de vitesse (± %)':
+        'Speed tolerance (± %)',
+    'La notice Sony citée ne donne ni le temps de pas ni la tolérance de vitesse ; 300 tr/min est la vitesse standard des lecteurs 3½" de PC.':
+        'The cited Sony document gives neither the step time nor the speed tolerance; 300 rpm is the standard speed of PC 3½" drives.',
 }

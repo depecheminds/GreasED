@@ -294,6 +294,7 @@ class FenetreFiche(tk.Toplevel):
             (_("Faces (têtes)"), {1: _("1 — simple face"), 2: _("2 — double face")}.get(f.get("faces"), nd)),
             (_("Densités"), f.get("densites") or nd),
             (_("Vitesse de rotation"), base_lecteurs.vitesse(f["rpm"]) if f.get("rpm") else nd),
+            (_("Tolérance de vitesse"), _f("± {0} %", f["tolerance_pct"]) if f.get("tolerance_pct") else nd),
             (_("Densité de pistes"), (str(f["tpi"]) + " tpi") if f.get("tpi") else nd),
             (_("Temps piste à piste"), _f("{0} ms", f["pas_ms"]) if f.get("pas_ms") else nd),
             (_("Stabilisation de la tête"), _f("{0} ms", f["stabilisation_ms"]) if f.get("stabilisation_ms") else nd),
@@ -402,6 +403,7 @@ class FenetreFiche(tk.Toplevel):
         champ(3, _("Faces (têtes)"), "faces", valeurs=faces_possibles(), valeur=str(f.get("faces") or ""))
         champ(4, _("Densités (ex. DD / HD)"), "densites", valeur=f.get("densites"))
         champ(5, _("Vitesse (tr/min)"), "rpm", valeur=f.get("rpm"))
+        champ(10, _("Tolérance de vitesse (± %)"), "tolerance_pct", 8, valeur=f.get("tolerance_pct"))
         champ(6, _("Densité de pistes (tpi)"), "tpi", 8, valeur=f.get("tpi"))
         champ(7, _("Temps piste à piste (ms)"), "pas_ms", 8, valeur=f.get("pas_ms"))
         champ(8, _("Stabilisation de la tête (ms)"), "stabilisation_ms", 8, valeur=f.get("stabilisation_ms"))
@@ -430,7 +432,7 @@ class FenetreFiche(tk.Toplevel):
                     texte = int(texte) if texte else None
                 except ValueError:
                     texte = None
-            elif cle in ("pas_ms", "stabilisation_ms"):
+            elif cle in ("pas_ms", "stabilisation_ms", "tolerance_pct"):
                 try:
                     n = float(texte.replace(",", ".")) if texte else None
                     texte = int(n) if n is not None and n == int(n) else n
