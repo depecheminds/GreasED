@@ -4932,7 +4932,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return self._fin_verif()
         self.executer(args, _("Vérification : rotation"), apres=self._verif_apres_rpm)
 
-    AUTRE_LECTEUR = {"A": "B", "B": "A", "0": "1", "1": "0"}
+    # « 0 » muet : le plus souvent, un lecteur PC a pris sa place (12/12/2026, Toshiba en 0 remplacé par un TEAC) ;
+    # sur une nappe droite il répond en B comme en 1 : B d'abord, pour garder ses réglages de « Mes lecteurs ».
+    AUTRE_LECTEUR = {"A": "B", "B": "A", "0": "B", "1": "0"}
 
     def _verif_apres_rpm(self, code, sortie):
         rpm = analyse.vitesse_mediane(sortie)
@@ -4953,6 +4955,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         rpm = analyse.vitesse_mediane(sortie)
         if rpm is not None:
             self._verif_rpm = rpm
+            # l'adresse demandée n'a rien donné, disquette pourtant insérée : la noter vide, pour que GreasED
+            # passe tout seul au lecteur trouvé (sinon il restait réglé sur « 0 », 12/12/2026)
+            self._noter_lecteur(self._verif_lecteur_demande, "absent")
             self._verif_autre_lecteur = self._verif_essai
             self._verif_lecteur = self._verif_essai
             niveau, texte = analyse.verdict_vitesse(rpm)
@@ -5088,10 +5093,24 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             self._noter_lecteur(lecteur, "absent")
         a_tester = [lecteur] if e.get("tete") not in ("ok", "erreur") else []
         bus = ["A", "B"] if lecteur in ("A", "B") else ["0", "1", "2"]
-        a_tester += [c for c in bus if c != lecteur]
-        for c in list(self.lecteurs):
-            if c not in bus:
-                del self.lecteurs[c]       # autre type de câble : anciennes mesures sans objet
+        autre_bus = ["0", "1", "2"] if lecteur in ("A", "B") else ["A", "B"]
+        self._sondes_repli = []
+        if self.lecteurs.get(lecteur, {}).get("etat") == "absent":
+            # Rien à l'adresse choisie : le lecteur a peut-être été changé. Cas réel (12/12/2026) : Toshiba en
+            # « 0 » remplacé par un TEAC réglé PC ; seuls 1 et 2 étaient essayés, jamais A ni B.
+            if lecteur in ("A", "B"):
+                a_tester += [c for c in bus if c != lecteur]
+                self._sondes_repli = autre_bus          # adressage « à l'ancienne », si rien en A ni en B
+            else:
+                # un lecteur PC sur une nappe droite répond aussi en « 1 » : A et B d'abord, pour garder ses
+                # réglages (Mes lecteurs) ; 1 et 2 seulement si rien n'y répond
+                a_tester += autre_bus
+                self._sondes_repli = [c for c in bus if c != lecteur]
+        else:
+            a_tester += [c for c in bus if c != lecteur]
+            for c in list(self.lecteurs):
+                if c not in bus and c != self._verif_lecteur_demande:
+                    del self.lecteurs[c]       # autre type de câble : anciennes mesures sans objet
         self._sondes = a_tester
         self._adresses_essayees = bool(a_tester)
         if a_tester:
@@ -5101,6 +5120,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._sonde_suivante()
 
     def _sonde_suivante(self):
+        if not self._sondes and getattr(self, "_sondes_repli", None) and not self._dernier_arret:
+            trouves = [c for c in self.lecteurs if c != self._verif_lecteur
+                       and self.lecteurs[c].get("etat") not in (None, "absent")]
+            repli, self._sondes_repli = self._sondes_repli, []
+            if not trouves:
+                self._sondes = repli
         if not self._sondes:
             self._sonde = False
             return self._fin_verif_affichage()
