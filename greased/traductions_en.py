@@ -4409,4 +4409,56 @@ EN = {
         'Is it the same drive, with its jumper or cable position changed? If so, GreasED moves what you noted for it (disks, tracks, sides) from {0} to {1}.',
     'Indiquez le modèle du lecteur {0} dans « Mes lecteurs » (colonne de gauche, « ＋ Indiquer le modèle »).':
         'Enter the model of drive {0} in “My drives” (left column, “＋ Enter the model”).',
+    '1,2 Mo PC (haute densité)':
+        '1.2 MB PC (high density)',
+    '80 pistes double densité (720 Ko 5¼")':
+        '80-track double density (720 KB 5¼")',
+    '40 pistes en double pas (PC 360 Ko, Apple II…)':
+        '40-track disks with double step (PC 360 KB, Apple II…)',
+    '40 pistes (PC 360 Ko, Apple II…)':
+        '40-track disks (PC 360 KB, Apple II…)',
+    'disquettes 80 pistes':
+        '80-track disks',
+    '1,2 Mo (pas de haute densité)':
+        '1.2 MB (no high density)',
+    '1,44 Mo':
+        '1.44 MB',
+    'et 720 Ko':
+        'and 720 KB',
+    '720 Ko':
+        '720 KB',
+    '2,88 Mo':
+        '2.88 MB',
+    '1,44 Mo (pas de haute densité)':
+        '1.44 MB (no high density)',
+    'la 2ᵉ face (une seule tête)':
+        'the second side (single head)',
+    'Adresse {0}':
+        'Address {0}',
+    'mesuré {0} tr/min':
+        'measured {0} rpm',
+    'santé : {0} ({1})':
+        'health: {0} ({1})',
+    'Bon pour :':
+        'Good for:',
+    'Pas pour :':
+        'Not for:',
+    'Imprimer l’étiquette du lecteur {0}':
+        'Print the label of drive {0}',
+    "Dans la fenêtre d'impression : imprimante DYMO LabelWriter, papier « {0} » ({1} × {2} mm), marges : aucune, échelle : 100 %, sans en-têtes ni pieds de page. Si l'étiquette sort de travers ou coupée, cliquez sur « Tourner » puis réimprimez.":
+        'In the print dialog: DYMO LabelWriter printer, paper “{0}” ({1} × {2} mm), margins: none, scale: 100 %, no headers or footers. If the label comes out sideways or cut, click “Rotate” and print again.',
+    'Étiquettes des lecteurs — GreasED':
+        'Drive labels — GreasED',
+    'Étiquettes des lecteurs':
+        'Drive labels',
+    'Imprimer':
+        'Print',
+    'Tourner':
+        'Rotate',
+    'Étiquettes à imprimer…':
+        'Labels to print…',
+    'Étiquettes des lecteurs ouvertes dans le navigateur ({0}).':
+        'Drive labels opened in the browser ({0}).',
+    "Dans « Mes lecteurs », « Étiquettes à imprimer… » prépare une étiquette par lecteur (format DYMO 99012, 36 × 89 mm) : modèle, caractéristiques, ce qu'il lit et ne lit pas, adresse et dernière mesure. À coller sur le boîtier, pour choisir le bon lecteur d'un coup d'œil.":
+        'In “My drives”, “Labels to print…” prepares one label per drive (DYMO 99012 format, 36 × 89 mm): model, specifications, what it reads and does not read, address and last measurement. Stick it on the case to pick the right drive at a glance.',
 }

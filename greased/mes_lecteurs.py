@@ -126,6 +126,7 @@ class FenetreMesLecteurs(tk.Toplevel):
         for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
             self.bind(seq, molette)
         self._zone_cartes = zone
+        ttk.Button(bas, text="🏷 " + _("Étiquettes à imprimer…"), command=self._etiquettes).pack(side="left")
         ttk.Button(bas, text=_("Enregistrer"), style="Primaire.TButton", command=self._enregistrer).pack(side="right")
         ttk.Button(bas, text=_("Annuler"), command=self.destroy).pack(side="right", padx=(0, 8))
         self.bind("<Escape>", lambda e: self.destroy())
@@ -319,6 +320,28 @@ class FenetreMesLecteurs(tk.Toplevel):
         nom = (nom or "").strip()
         if nom:
             webbrowser.open("https://duckduckgo.com/?q=" + urllib.parse.quote(f'"{nom}" floppy drive specification'))
+
+    def _valeurs_saisies(self, code):
+        """(nom, type, pistes, faces) tels qu'affichés, enregistrés ou non."""
+        v_nom, variables = self.champs[code]
+        valeurs = []
+        for cb, options in variables:
+            inverse = {lib: v for v, lib in options}
+            valeurs.append(inverse.get(cb.get(), ""))
+        return (base_lecteurs.sans_etoile(v_nom.get()).strip(), *valeurs)
+
+    def _etiquettes(self):
+        """Une étiquette par lecteur, à coller sur son boîtier (DYMO 99012, demande du 12/12/2026). On prend
+        ce qui est affiché : pas besoin d'enregistrer d'abord."""
+        from . import etiquettes
+        app = self.app
+        liste = [etiquettes.donnees(code, *self._valeurs_saisies(code), mesure=app.lecteurs.get(code),
+                                    perso=app.config.get("modeles_perso"))
+                 for code in self.champs]
+        if not liste:
+            return
+        chemin = etiquettes.ouvrir(liste)
+        app.journaliser(_f("Étiquettes des lecteurs ouvertes dans le navigateur ({0}).", chemin), "info")
 
     def _enregistrer(self):
         app = self.app

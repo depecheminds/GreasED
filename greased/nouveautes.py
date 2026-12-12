@@ -10,6 +10,16 @@ from .langue import _
 def liste(version, vue=None):
     """Nouveautés d'une version : liste de (symbole, titre, explication) ; vide si rien à signaler.
     vue : dernière version vue par l'utilisateur. Qui passe de la 0.22 à la 0.24 voit aussi la 0.23."""
+    if mises_a_jour.numeros(version) == (0, 25):
+        nouveau = [
+            ("•", _("Étiquettes des lecteurs"),
+             _("Dans « Mes lecteurs », « Étiquettes à imprimer… » prépare une étiquette par lecteur (format DYMO "
+               "99012, 36 × 89 mm) : modèle, caractéristiques, ce qu'il lit et ne lit pas, adresse et dernière "
+               "mesure. À coller sur le boîtier, pour choisir le bon lecteur d'un coup d'œil.")),
+        ]
+        if not vue or mises_a_jour.plus_recente("0.24.0", vue):
+            nouveau += liste("0.24.0", vue)
+        return nouveau
     if mises_a_jour.numeros(version) == (0, 24):
         nouveau = [
             ("•", _("Bilan de santé en direct"),

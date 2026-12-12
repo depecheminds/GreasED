@@ -1081,6 +1081,36 @@ class TestExtractionUnique(unittest.TestCase):
                          ["disk1.dsk", "Disk2.dsk", "Disk10.dsk"])
 
 
+
+class TestEtiquettes(unittest.TestCase):
+    """Étiquettes DYMO des lecteurs (12/12/2026) : rien d'inventé dans « Bon pour »."""
+
+    def test_toshiba_dd_80(self):
+        from greased import etiquettes as e
+        d = e.donnees("0", "Toshiba FDD 5623A0K", "5", "80", "", {"etat": "disquette", "rpm": 293.3})
+        self.assertTrue(any("double pas" in b for b in d["bons"]))
+        self.assertTrue(any("1,2" in n for n in d["non"]))
+        self.assertIn("293,3", d["releve"])
+
+    def test_teac_hd(self):
+        from greased import etiquettes as e
+        d = e.donnees("B", "TEAC FD-55GFR", "", "", "", None)
+        self.assertTrue(any("1,2" in b for b in d["bons"]))
+        self.assertEqual(d["non"], [])
+        self.assertIn("300/360", d["caracteristiques"])
+
+    def test_inconnu_rien_d_invente(self):
+        from greased import etiquettes as e
+        d = e.donnees("1", "", "", "", "", None)
+        self.assertEqual((d["bons"], d["non"], d["caracteristiques"]), ([], [], ""))
+        self.assertTrue(d["vide"])
+
+    def test_page_format_99012(self):
+        from greased import etiquettes as e
+        html = e.page([e.donnees("0", "Toshiba FDD 5623A0K", "5", "80", "", None)])
+        self.assertIn("size: 89mm 36mm", html)
+        self.assertIn("Toshiba FDD 5623A0K", html)
+
 if __name__ == "__main__":
     unittest.main()
 

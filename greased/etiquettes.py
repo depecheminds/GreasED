@@ -1,0 +1,175 @@
+"""Étiquettes des lecteurs, à coller sur le boîtier : de quoi choisir le bon lecteur sans ouvrir GreasED.
+
+Demande du 12/12/2026 (DYMO LabelWriter 550, étiquettes 99012 de 36 × 89 mm). GreasED n'imprime pas
+lui-même : il prépare une page que le navigateur imprime (Ctrl+P). Rien à installer, n'importe quelle
+imprimante d'étiquettes dont le pilote propose ce format convient.
+
+Règle de la base de lecteurs : rien d'inventé. « Bon pour » ne dit que ce qui découle sûrement de la fiche
+ou de ce que l'utilisateur a indiqué (un lecteur double densité seule ne lit pas le 1,2 Mo ; un 80 pistes
+lit les disquettes 40 pistes en sautant une piste sur deux). Ce qu'on ne sait pas, on ne l'écrit pas.
+"""
+import html
+import os
+import tempfile
+import webbrowser
+
+from . import base_lecteurs, langue
+from .langue import _, _f
+
+# Formats proposés. Largeur × hauteur de l'étiquette posée à plat, texte à l'endroit.
+FORMATS = {"99012": (89, 36)}
+FORMAT_DEFAUT = "99012"
+TAILLES = {"5": "5¼\"", "35": "3½\"", "3": "3\"", "8": "8\""}
+
+
+def _densites(texte):
+    t = str(texte or "").upper()
+    return {d for d in ("SD", "DD", "HD", "ED") if d in t}
+
+
+def bon_pour(fmt, pistes, faces, densites):
+    """([bons], [pas pour]) : phrases courtes, seulement ce qui découle sûrement des caractéristiques."""
+    bons, non = [], []
+    dens = _densites(densites)
+    if fmt == "5":
+        if "HD" in dens:
+            bons.append(_("1,2 Mo PC (haute densité)"))
+        if pistes == 80 and "DD" in dens:
+            bons.append(_("80 pistes double densité (720 Ko 5¼\")"))
+        if pistes == 80:
+            bons.append(_("40 pistes en double pas (PC 360 Ko, Apple II…)"))
+        elif pistes == 40:
+            bons.append(_("40 pistes (PC 360 Ko, Apple II…)"))
+            non.append(_("disquettes 80 pistes"))
+        if dens and "HD" not in dens:
+            non.append(_("1,2 Mo (pas de haute densité)"))
+    elif fmt == "35":
+        if "HD" in dens:
+            bons.append(_("1,44 Mo") + (" " + _("et 720 Ko") if "DD" in dens else ""))
+        elif "DD" in dens:
+            bons.append(_("720 Ko"))
+        if "ED" in dens:
+            bons.append(_("2,88 Mo"))
+        if dens and "HD" not in dens:
+            non.append(_("1,44 Mo (pas de haute densité)"))
+    if faces == 1:
+        non.append(_("la 2ᵉ face (une seule tête)"))
+    return bons, non
+
+
+def donnees(code, nom, fmt, pistes, faces, mesure=None, perso=None):
+    """Contenu d'une étiquette. nom/fmt/pistes/faces : ce que l'utilisateur a indiqué (chaînes, « » si rien) ;
+    mesure : ce que GreasED a mesuré pour ce lecteur (dict de la colonne de gauche) ; perso : fiches perso."""
+    fiche = base_lecteurs.chercher(nom, perso) if nom else None
+    fiche = fiche or {}
+    fmt = fmt or str(fiche.get("format") or "")
+    pistes = int(pistes) if str(pistes or "").isdigit() else fiche.get("pistes")
+    faces = int(faces) if str(faces or "").isdigit() else fiche.get("faces")
+    densites = fiche.get("densites") or ""
+    import re
+    vitesses = re.findall(r"\b(300|360)\b", str(fiche.get("rpm") or ""))
+    rpm = "/".join(dict.fromkeys(vitesses)) if vitesses else ""
+    caracteristiques = [m for m in (
+        TAILLES.get(fmt, ""), str(densites).replace(" / ", "/"),
+        _f("{0} pistes", pistes) if pistes else "",
+        (_("2 faces") if faces == 2 else _("1 face")) if faces else "",
+        _f("{0} tr/min", rpm) if rpm else "") if m]
+    bons, non = bon_pour(fmt, pistes, faces, densites)
+    mesure = mesure or {}
+    releve = [_f("Adresse {0}", code)]
+    if mesure.get("rpm") and mesure.get("etat") not in (None, "absent"):
+        releve.append(_f("mesuré {0} tr/min", langue.nombre(mesure["rpm"], 1)))
+    b = mesure.get("bilan")
+    if b:
+        etat = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b.get("niveau"), _("problème"))
+        releve.append(_f("santé : {0} ({1})", etat, langue.date_lisible(b.get("date", ""))))
+    return {"code": code, "modele": nom or _f("Lecteur {0}", code), "vide": not (nom or fmt), "taille": TAILLES.get(fmt, ""),
+            "caracteristiques": " · ".join(caracteristiques), "bons": bons, "non": non,
+            "releve": " · ".join(releve)}
+
+
+def _etiquette(d, i):
+    e = html.escape
+    lignes = [f'<div class="modele">{e(d["modele"])}</div>']
+    if d["caracteristiques"]:
+        lignes.append(f'<div class="carac">{e(d["caracteristiques"])}</div>')
+    if d["bons"]:
+        lignes.append(f'<div class="bon"><b>{e(_("Bon pour :"))}</b> {e(" ; ".join(d["bons"]))}</div>')
+    if d["non"]:
+        lignes.append(f'<div class="non"><b>{e(_("Pas pour :"))}</b> {e(" ; ".join(d["non"]))}</div>')
+    lignes.append(f'<div class="releve">{e(d["releve"])}</div>')
+    taille = f'<div class="taille">{e(d["taille"] or "?")}</div>'
+    coche = "" if d.get("vide") else " checked"
+    exclue = " exclue" if d.get("vide") else ""
+    return (f'<div class="bloc{exclue}" id="b{i}"><label class="choix"><input type="checkbox"{coche} '
+            f'onchange="document.getElementById(\'b{i}\').classList.toggle(\'exclue\', !this.checked)"> '
+            f'{e(_f("Imprimer l’étiquette du lecteur {0}", d["code"]))}</label>'
+            f'<div class="etiquette">{taille}<div class="texte">{"".join(lignes)}</div></div></div>')
+
+
+def page(liste, fmt=FORMAT_DEFAUT):
+    """Page HTML autonome : une étiquette par page imprimée, au format de l'étiquette."""
+    l, h = FORMATS[fmt]
+    e = html.escape
+    aide = _f("Dans la fenêtre d'impression : imprimante DYMO LabelWriter, papier « {0} » ({1} × {2} mm), "
+              "marges : aucune, échelle : 100 %, sans en-têtes ni pieds de page. Si l'étiquette sort de "
+              "travers ou coupée, cliquez sur « Tourner » puis réimprimez.", fmt, h, l)
+    corps = "".join(_etiquette(d, i) for i, d in enumerate(liste))
+    return f"""<!DOCTYPE html>
+<html lang="{e(langue.LANGUE)}"><head><meta charset="utf-8">
+<title>{e(_("Étiquettes des lecteurs — GreasED"))}</title>
+<style id="page">@page {{ size: {l}mm {h}mm; margin: 0; }}</style>
+<style>
+body {{ font-family: Arial, Helvetica, sans-serif; margin: 0; background: #e5e7eb; color: #000; }}
+.barre {{ background: #1f2937; color: #fff; padding: 12px 18px; font-size: 14px; line-height: 1.45; }}
+.barre button {{ font-size: 15px; padding: 6px 16px; margin: 8px 8px 0 0; cursor: pointer; }}
+.liste {{ padding: 18px; }}
+.bloc {{ margin-bottom: 16px; }}
+.choix {{ font-size: 13px; display: block; margin-bottom: 4px; }}
+.exclue .etiquette {{ opacity: .3; }}
+.etiquette {{ width: {l}mm; height: {h}mm; box-sizing: border-box; padding: 2mm 2.5mm; background: #fff;
+  display: flex; gap: 2.5mm; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.25); }}
+.taille {{ flex: 0 0 auto; align-self: stretch; display: flex; align-items: center; justify-content: center;
+  min-width: 13mm; border: 0.5mm solid #000; border-radius: 1.5mm; font-size: 15pt; font-weight: bold; }}
+.texte {{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }}
+.modele {{ font-size: 11pt; font-weight: bold; line-height: 1.1; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }}
+.carac {{ font-size: 8pt; font-weight: bold; }}
+.bon, .non {{ font-size: 6.8pt; line-height: 1.15; }}
+.releve {{ font-size: 6.3pt; border-top: 0.3mm solid #000; padding-top: 0.6mm; }}
+body.tourne .etiquette {{ transform: rotate(90deg) translateY(-{h}mm); transform-origin: top left; }}
+@media screen {{ .etiquette {{ zoom: 1.6; }} }}
+@media print {{
+  body {{ background: #fff; }}
+  .barre, .choix, .exclue {{ display: none !important; }}
+  .liste {{ padding: 0; }}
+  .bloc {{ margin: 0; page-break-after: always; break-after: page; }}
+  .bloc:last-child {{ page-break-after: auto; break-after: auto; }}
+  .etiquette {{ box-shadow: none; }}
+}}
+</style></head>
+<body>
+<div class="barre"><b>{e(_("Étiquettes des lecteurs"))}</b> — {e(aide)}<br>
+<button onclick="window.print()">{e(_("Imprimer"))}</button>
+<button onclick="tourner()">{e(_("Tourner"))}</button></div>
+<div class="liste">{corps}</div>
+<script>
+var tourne = false;
+function tourner() {{
+  tourne = !tourne;
+  document.body.classList.toggle('tourne', tourne);
+  document.getElementById('page').textContent =
+    '@page {{ size: ' + (tourne ? '{h}mm {l}mm' : '{l}mm {h}mm') + '; margin: 0; }}';
+}}
+</script>
+</body></html>"""
+
+
+def ouvrir(liste, fmt=FORMAT_DEFAUT):
+    """Écrit la page dans un fichier temporaire et l'ouvre dans le navigateur. Renvoie le chemin."""
+    dossier = tempfile.mkdtemp(prefix="greased-etiquettes-")
+    chemin = os.path.join(dossier, "etiquettes.html")
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(page(liste, fmt))
+    webbrowser.open("file:///" + chemin.replace(os.sep, "/").lstrip("/"))
+    return chemin
