@@ -4361,4 +4361,8 @@ EN = {
         'They pick up the signal well where the disk is written; some of the tracks tested are empty.',
     'Vous pouvez arrêter la lecture (■ Arrêter) : la suite ne se lira pas mieux.':
         'You can stop the read (■ Stop): the rest will not read any better.',
+    'Continuer la lecture':
+        'Continue reading',
+    'Arrêter la lecture':
+        'Stop reading',
 }

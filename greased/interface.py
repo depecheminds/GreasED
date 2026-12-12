@@ -5703,9 +5703,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._ecrire(self.brut, ligne, "info")
         self._fichier_journal("    | " + ligne)
         self.progression.lire_ligne(ligne)
-        alerte = self.surveillance.ligne(ligne) if getattr(self, "surveillance", None) else None
+        sv = getattr(self, "surveillance", None)
+        deja_pas = bool(sv and sv.alerte_pas)
+        alerte = sv.ligne(ligne) if sv else None
         if alerte:
             self.journaliser("⚠ " + alerte, "alerte")
+            if sv.alerte_pas and not deja_pas:
+                self.racine.after_idle(lambda t=alerte: self._proposer_arret_pas_de_tete(t))
         if self.carte.test is not None:
             m = re.match(r"\s*Rate: ([\d.]+) rpm", ligne)
             if m:
@@ -5737,6 +5741,18 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 self.barre.configure(mode="determinate")
             self.barre["value"] = fr * 1000
         self.var_progression.set(self._texte_compteur())
+
+    def _proposer_arret_pas_de_tete(self, texte):
+        """Mauvais pas de tête repéré en cours de lecture : le dire tout de suite, dans une fenêtre (le journal
+        seul ne suffisait pas, 12/12/2026), et proposer d'arrêter au lieu de minutes de relectures vaines."""
+        if not self.execution:
+            return          # lecture déjà finie entre-temps
+        choix = Dialogue(self.racine, _("Mauvais pas de tête"), texte,
+                         boutons=((_("Continuer la lecture"), False), (_("Arrêter la lecture"), True)),
+                         hauteur=9).resultat
+        if choix and self.execution:        # déjà confirmé ici : pas de seconde question
+            self.execution.arreter()
+            self.journaliser(_("Arrêt demandé par l'utilisateur."), "alerte")
 
     def _texte_compteur(self):
         """« 120/160 pistes · 2 difficiles · 1 échec · 1 min 12 s (reste ≈ 30 s) »."""

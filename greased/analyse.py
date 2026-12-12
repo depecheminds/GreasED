@@ -595,6 +595,10 @@ def traduire(ligne):
         if reste.startswith("Giving up"):
             n = re.search(r"(\d+) sectors missing", reste)
             return (p + _f('piste incomplète, {0} secteur(s) illisible(s) après les relectures.', n.group(1) if n else '?'), "erreur")
+        if reste.startswith("Ignoring unexpected sector"):
+            # une ligne par secteur étranger, à chaque relecture : des milliers de « traitée » noyaient l'alerte
+            # « mauvais pas de tête » (12/12/2026) ; le détail reste dans les « Détails techniques »
+            return None
         if reste.startswith("WARNING: Out of range"):
             return (p + _("hors du profil choisi — piste copiée sans décodage ou ignorée."), "alerte")
         if reste.startswith("Erasing Track"):
