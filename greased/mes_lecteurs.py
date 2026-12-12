@@ -383,7 +383,9 @@ class FenetreFiche(tk.Toplevel):
                 origine = _f("Fiche constructeur — {0}", f.get("fabricant") or "")
             else:
                 # pas de document du fabricant trouvé : le dire plutôt que laisser croire à une fiche officielle
-                origine = _f("{0} — sans fiche du fabricant : d'après la source indiquée", f.get("fabricant") or "")
+                origine = (_f("{0} — sans fiche du fabricant : d'après la source indiquée", f.get("fabricant") or "")
+                           if f.get("source") else
+                           _f("{0} — sans fiche du fabricant : voir « À savoir »", f.get("fabricant") or ""))
             tk.Label(col, text=origine, background=FOND, foreground="#6b6458", anchor="w").pack(fill="x")
             table = tk.Frame(cadre, background=CADRE)
             table.pack(fill="x", pady=(14, 0))

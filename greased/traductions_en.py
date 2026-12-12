@@ -4337,4 +4337,14 @@ EN = {
         "The speed is very steady, just offset: that is an adjustment, not wear (a dragging disk or a tired belt would make it vary from one turn to the next). Many drives have a speed potentiometer on the motor board; adjust it with the strobe on the turntable or GreasED's “Long speed measurement”. A constant offset rarely hampers reading: only touch it if you write disks for another machine.",
     "La vitesse varie d'un tour à l'autre : essayez une autre disquette (une disquette qui frotte freine le disque). Si le défaut persiste, le moteur ou la courroie du lecteur est à réviser.":
         "The speed varies from one turn to the next: try another disk (a dragging disk slows the spindle). If the fault persists, the drive's motor or belt needs servicing.",
+    "Fiche Toshiba introuvable : valeurs mesurées sur un exemplaire avec GreasED (déc. 2026). 80 pistes : une disquette 360 Ko écrite par lui pas à pas n'est relue par un TEAC FD-55GFR (80 pistes, double pas) qu'en piste 0. 2 faces : écriture et relecture réussies des deux côtés.":
+        'Toshiba data sheet not found: values measured on one unit with GreasED (Dec. 2026). 80 tracks: a 360 KB disk it wrote one step per track is read back by a TEAC FD-55GFR (80 tracks, double step) only on track 0. 2 sides: writing and reading back succeeded on both sides.',
+    "300 tr/min d'après le stroboscope du plateau (anneaux 50 et 60 Hz) ; l'exemplaire mesuré tournait à 293,4 tr/min, très régulier.":
+        '300 rpm according to the strobe on the turntable (50 and 60 Hz rings); the unit measured ran at 293.4 rpm, very steady.',
+    "Carte FD5015, cavalier de sélection sur D1 : il répond à l'adresse « 0 » (adressage à l'ancienne), pas en A ni en B. Sur D2, il devient un lecteur PC classique.":
+        'FD5015 board, select jumper on D1: it answers at address “0” (old-style addressing), not as A or B. On D2 it becomes a standard PC drive.',
+    'Pour lire une disquette 360 Ko (40 pistes), GreasED le fait avancer de deux pistes à la fois.':
+        'To read a 360 KB (40-track) disk, GreasED steps it two tracks at a time.',
+    '{0} — sans fiche du fabricant : voir « À savoir »':
+        '{0} — no manufacturer data sheet: see “Good to know”',
 }
