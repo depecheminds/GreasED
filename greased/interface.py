@@ -4121,20 +4121,43 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
     def _bilan_tetes(self, sortie):
         b = self._bilan
         simple = self._simple_face(b["lecteur"])
-        self._bilan_ajouter(bilan_lecteur.point_tetes(sortie, simple))
+        fiche = self._fiche_lecteur(b["lecteur"])
+        double_connu = bool(fiche and fiche.get("faces") == 2) and not simple
+        p = bilan_lecteur.point_tetes(sortie, simple)
+        regs, histos = getattr(self, "_dernier_signal", ({}, {}))
+        haut_muet = regs.get(1, 1) < analyse.SEUIL_BRUIT and regs.get(0, 0) >= analyse.SEUIL_BRUIT
+        if double_connu and haut_muet and p["niveau"] != "ok":
+            # Le modèle a deux têtes (fiche technique) : « lecteur simple face » n'est pas une explication possible.
+            p["conseil"] = _f("Votre {0} a deux têtes (fiche technique) : ce n'est donc pas un lecteur simple "
+                              "face. Soit la disquette n'est écrite que d'un côté (Apple II, Commodore…) : refaites "
+                              "le test avec une disquette PC double face bien remplie ; soit la tête du haut est "
+                              "sale ou abîmée : nettoyez-la (coton-tige et alcool isopropylique).", fiche["modele"])
+        self._bilan_ajouter(p)
         if self._vue_bilan():
-            regs, histos = getattr(self, "_dernier_signal", ({}, {}))
             if simple:
                 regs, histos = {h: v for h, v in regs.items() if h == 0}, {h: v for h, v in histos.items() if h == 0}
             self._bilan_vue.montrer_signal(histos, regs)
             # tête du haut = bruit, tête du bas lisible : lecteur simple face ? (Tandon TM100-1, 11/12/2026)
-            if not simple and regs.get(1, 1) < analyse.SEUIL_BRUIT and regs.get(0, 0) >= analyse.SEUIL_BRUIT:
+            # Pas de bouton quand la fiche du modèle dit « deux têtes ».
+            if not simple and not double_connu and haut_muet:
                 self._bilan_vue.proposer_simple_face(lambda: self._bilan_simple_face(sortie, histos, regs))
         self._bilan_protection()
+
+    def _fiche_lecteur(self, code):
+        """Fiche technique du modèle indiqué pour ce lecteur dans « Mes lecteurs » (base ou fiche perso)."""
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+        if not nom:
+            return None
+        from . import base_lecteurs
+        return base_lecteurs.chercher(nom, self.config.get("modeles_perso"))
 
     def _simple_face(self, code):
         """Lecteur déclaré simple face (une seule tête) par l'utilisateur, pendant un bilan."""
         v = self.config.get("faces_lecteur", {}).get(code)
+        if v is None:
+            # pas de réponse explicite : le modèle indiqué dans « Mes lecteurs » le dit (fiche technique)
+            fiche = self._fiche_lecteur(code)
+            return bool(fiche and fiche.get("faces") == 1)
         if v == 1:
             return True                     # noté sans vitesse
         oui, _sep, classe_memo = str(v or "").partition("@")
