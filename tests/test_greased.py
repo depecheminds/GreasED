@@ -1248,6 +1248,21 @@ class TestMesLecteurs(unittest.TestCase):
         self.assertEqual(ml.lire(config, "B"), ("Teac FD-55GFR", "5", "80", "2"))
 
 
+class TestVitesseDecalee(unittest.TestCase):
+    """Toshiba FDD 5623A0K, 12/12/2026 : 293,3 tr/min à 0,03 % près. Écart constant = réglage, pas frottement."""
+    SORTIE = ("Rate: 293.254 rpm ; Period: 204.601 ms\nRate: 293.309 rpm ; Period: 204.563 ms\n"
+              "Rate: 293.337 rpm ; Period: 204.543 ms\n***\n"
+              "FASTEST:  Rate: 293.337 rpm ; Period: 204.543 ms\nAr.Mean:  Rate: 293.300 rpm ; Period: 204.569 ms\n"
+              "Median:   Rate: 293.309 rpm ; Period: 204.563 ms\nSLOWEST:  Rate: 293.254 rpm ; Period: 204.601 ms\n")
+
+    def test_conseil_reglage(self):
+        from greased import bilan_lecteur
+        p = bilan_lecteur.point_vitesse(self.SORTIE)
+        self.assertEqual(p["niveau"], bilan_lecteur.ALERTE)
+        self.assertIn("réglage", p["conseil"])
+        self.assertNotIn("courroie du lecteur est à réviser", p["conseil"])
+
+
 class TestBaseLecteurs(unittest.TestCase):
     def test_references_ajoutees(self):
         from greased import base_lecteurs as b

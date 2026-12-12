@@ -26,6 +26,20 @@ def point_reponse(reussi, sortie):
                    "Si la tête est grippée, « Exercer la tête » peut aider."))
 
 
+def _conseil_vitesse(ecart):
+    """Vitesse stable mais décalée = réglage ; vitesse qui varie = frottement ou usure. Le Toshiba FDD 5623A0K
+    (12/12/2026) tournait à 293,4 tr/min à 0,03 % près : le conseil « disquette qui frotte, courroie » ne
+    convenait pas (et ce lecteur est à entraînement direct, sans courroie)."""
+    if ecart <= 0.5:
+        return _("La vitesse est très stable, seulement décalée : c'est un réglage, pas une usure (une disquette "
+                 "qui frotte ou une courroie fatiguée la feraient varier d'un tour à l'autre). Beaucoup de "
+                 "lecteurs ont un potentiomètre de vitesse sur la carte moteur ; on l'ajuste avec le stroboscope "
+                 "du plateau ou la « Mesure longue de la vitesse » de GreasED. Un écart constant gêne rarement la "
+                 "lecture : n'y touchez que si vous écrivez des disquettes pour une autre machine.")
+    return _("La vitesse varie d'un tour à l'autre : essayez une autre disquette (une disquette qui frotte freine "
+             "le disque). Si le défaut persiste, le moteur ou la courroie du lecteur est à réviser.")
+
+
 def point_vitesse(sortie, fiche=None):
     titre = _("Vitesse de rotation")
     if "No Index" in sortie or not analyse.stabilite_vitesse(sortie):
@@ -53,8 +67,7 @@ def point_vitesse(sortie, fiche=None):
                 _("excellente") if ecart <= 0.5 else _("moyenne") if ecart <= 1.5 else _("mauvaise"))
     conseil = ""
     if niveau != OK:
-        conseil = _("Essayez une autre disquette : une disquette qui frotte freine le disque. Si le défaut "
-                    "persiste, le moteur ou la courroie du lecteur est à réviser.")
+        conseil = _conseil_vitesse(ecart)
     # Comparaison avec la fiche technique du modèle indiqué dans « Mes lecteurs »
     prevues = sorted({int(v) for v in re.findall(r"\b(300|360)\b", str((fiche or {}).get("rpm") or ""))})
     if prevues:
@@ -71,10 +84,7 @@ def point_vitesse(sortie, fiche=None):
                 niveau = ERREUR if derive > 2 * tol else ALERTE
                 resume += " " + _f("Écart {0}{1} % : hors de la tolérance du {2} (±{3} %).", signe,
                                    nombre(derive, 1), fiche["modele"], nombre(tol, 1))
-                conseil = _("La vitesse se règle souvent sur la carte du lecteur (potentiomètre de vitesse, à "
-                            "côté du moteur, avec le stroboscope gravé sur le plateau ou le mode « Mesure longue "
-                            "de la vitesse » de GreasED). Essayez d'abord une autre disquette : une disquette qui "
-                            "frotte freine le disque.")
+                conseil = _conseil_vitesse(ecart)
         elif attendue in prevues:
             resume += " " + _f("Conforme à la fiche du {0}.", fiche["modele"])
         else:

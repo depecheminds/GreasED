@@ -3059,8 +3059,6 @@ EN = {
         'The drive does not respond, or its head cannot find track 0.',
     "Vérifiez l'alimentation et le sens de la nappe, puis lancez « Trouver mon lecteur ». Si la tête est grippée, « Exercer la tête » peut aider.":
         'Check the power supply and the ribbon cable orientation, then run “Find my drive”. If the head is stuck, “Exercise the head” may help.',
-    'Essayez une autre disquette : une disquette qui frotte freine le disque. Si le défaut persiste, le moteur ou la courroie du lecteur est à réviser.':
-        "Try another disk: a disk that rubs slows the spindle down. If the fault persists, the drive's motor or belt needs servicing.",
     "La tête n'a pas pu faire l'aller-retour complet.":
         'The head could not complete the round trip.',
     'Lancez « Balayer toute la course » en écoutant le lecteur : un à-coup signale un point dur. Nettoyez et graissez légèrement les rails de la tête.':
@@ -4253,8 +4251,6 @@ EN = {
         'Deviation {0}{1} %: within the {2} tolerance (±{3} %).',
     'Écart {0}{1} % : hors de la tolérance du {2} (±{3} %).':
         'Deviation {0}{1} %: outside the {2} tolerance (±{3} %).',
-    "La vitesse se règle souvent sur la carte du lecteur (potentiomètre de vitesse, à côté du moteur, avec le stroboscope gravé sur le plateau ou le mode « Mesure longue de la vitesse » de GreasED). Essayez d'abord une autre disquette : une disquette qui frotte freine le disque.":
-        "Speed can often be adjusted on the drive's board (speed potentiometer, next to the motor, using the strobe pattern on the spindle or GreasED's “Long speed measurement”). First try another disk: a rubbing disk slows the spindle down.",
     'Tolérance de vitesse':
         'Speed tolerance',
     '± {0} %':
@@ -4337,4 +4333,8 @@ EN = {
         'Check: no drive answers as A or B. If it still spins or its light comes on, it is probably set to another address: the “Drive not found?” button also tries 0, 1, 2 and 3.',
     'Greaseweazle {0} — aucun lecteur en A ni en B':
         'Greaseweazle {0} — no drive as A or B',
+    "La vitesse est très stable, seulement décalée : c'est un réglage, pas une usure (une disquette qui frotte ou une courroie fatiguée la feraient varier d'un tour à l'autre). Beaucoup de lecteurs ont un potentiomètre de vitesse sur la carte moteur ; on l'ajuste avec le stroboscope du plateau ou la « Mesure longue de la vitesse » de GreasED. Un écart constant gêne rarement la lecture : n'y touchez que si vous écrivez des disquettes pour une autre machine.":
+        "The speed is very steady, just offset: that is an adjustment, not wear (a dragging disk or a tired belt would make it vary from one turn to the next). Many drives have a speed potentiometer on the motor board; adjust it with the strobe on the turntable or GreasED's “Long speed measurement”. A constant offset rarely hampers reading: only touch it if you write disks for another machine.",
+    "La vitesse varie d'un tour à l'autre : essayez une autre disquette (une disquette qui frotte freine le disque). Si le défaut persiste, le moteur ou la courroie du lecteur est à réviser.":
+        "The speed varies from one turn to the next: try another disk (a dragging disk slows the spindle). If the fault persists, the drive's motor or belt needs servicing.",
 }
