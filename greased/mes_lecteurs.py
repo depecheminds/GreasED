@@ -126,6 +126,8 @@ class FenetreMesLecteurs(tk.Toplevel):
         for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
             self.bind(seq, molette)
         self._zone_cartes = zone
+        if app.config.get("modeles_perso"):
+            ttk.Button(bas, text="🗂 " + _("Mes fiches…"), command=lambda: FenetreMesFiches(self)).pack(side="left")
         ttk.Button(bas, text=_("Enregistrer"), style="Primaire.TButton", command=self._enregistrer).pack(side="right")
         ttk.Button(bas, text=_("Annuler"), command=self.destroy).pack(side="right", padx=(0, 8))
         self.bind("<Escape>", lambda e: self.destroy())
@@ -571,5 +573,88 @@ class FenetreFiche(tk.Toplevel):
         try:
             if parent is not None and parent.winfo_exists():
                 parent.grab_set()               # « Mes lecteurs » reste au premier plan
+        except tk.TclError:
+            pass
+
+
+class FenetreMesFiches(tk.Toplevel):
+    """Les fiches que l'utilisateur a créées ou corrigées, et elles seules : les supprimer sans jamais toucher à
+    celles livrées avec GreasED (demande du 12/12/2026, après la fiche « Tandon » qui masquait le TM50-1).
+    Une fiche de la base corrigée revient simplement à l'origine."""
+
+    def __init__(self, mes):
+        super().__init__(mes, background=FOND)
+        self.mes, self.app = mes, mes.app
+        self.transient(mes)
+        self.title(_("Mes fiches"))
+        self.resizable(False, False)
+        self._parent = mes
+        self.cadre = tk.Frame(self, background=FOND, padx=20, pady=16)
+        self.cadre.pack(fill="both", expand=True)
+        self._afficher()
+        self.update_idletasks()
+        self.geometry(f"+{mes.winfo_rootx() + 60}+{mes.winfo_rooty() + 60}")
+        self.grab_set()
+        self.bind("<Escape>", lambda e: self.destroy())
+
+    def _afficher(self):
+        for w in self.cadre.winfo_children():
+            w.destroy()
+        tk.Label(self.cadre, text=_("Mes fiches"), font=("TkDefaultFont", 14, "bold"), background=FOND,
+                 anchor="w").pack(fill="x")
+        tk.Label(self.cadre, text=_("Les fiches que vous avez créées ou corrigées. Celles livrées avec GreasED ne "
+                                    "figurent pas ici : elles ne peuvent pas être supprimées."),
+                 background=FOND, anchor="w", justify="left", wraplength=460).pack(fill="x", pady=(4, 12))
+        perso = self.app.config.get("modeles_perso", {})
+        base = {f["modele"] for f in base_lecteurs.fiches()}
+        if not perso:
+            tk.Label(self.cadre, text=_("Aucune fiche à vous pour l'instant."), background=FOND,
+                     anchor="w").pack(fill="x", pady=6)
+        for modele in sorted(perso, key=base_lecteurs.cle_tri):
+            ligne = tk.Frame(self.cadre, background=PAPIER, highlightbackground=CADRE, highlightthickness=1,
+                             padx=10, pady=6)
+            ligne.pack(fill="x", pady=3)
+            corrigee = modele in base
+            col = tk.Frame(ligne, background=PAPIER)
+            col.pack(side="left", fill="x", expand=True)
+            tk.Label(col, text=modele, font=("TkDefaultFont", 10, "bold"), background=PAPIER, anchor="w").pack(fill="x")
+            tk.Label(col, text=_("correction d'une fiche livrée avec GreasED") if corrigee
+                     else _("fiche créée par vous"), background=PAPIER, fg="#6b7280", anchor="w").pack(fill="x")
+            ttk.Button(ligne, text=_("Revenir à l'origine") if corrigee else _("Supprimer"),
+                       command=lambda m=modele, c=corrigee: self._supprimer(m, c)).pack(side="right")
+        bas = tk.Frame(self.cadre, background=FOND)
+        bas.pack(fill="x", pady=(14, 0))
+        ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right")
+
+    def _supprimer(self, modele, corrigee):
+        from .interface import question
+        texte = (_f("Oublier vos corrections de la fiche « {0} » ? La fiche livrée avec GreasED reste.", modele)
+                 if corrigee else
+                 _f("Supprimer votre fiche « {0} » ? Les lecteurs qui portent ce nom gardent leur nom, mais "
+                    "n'auront plus de fiche.", modele))
+        if not question(self, _("Mes fiches"), texte, oui=_("Revenir à l'origine") if corrigee else _("Supprimer")):
+            return
+        self.app.config.get("modeles_perso", {}).pop(modele, None)
+        favoris = self.app.config.get("modeles_favoris") or []
+        if not corrigee and modele in favoris:
+            favoris.remove(modele)
+        execution.enregistrer_config(self.app.config)
+        self.app.journaliser(_f("Mes fiches : « {0} » supprimée.", modele) if not corrigee
+                             else _f("Mes fiches : « {0} » revenue à l'origine.", modele), "info")
+        perso = self.app.config.get("modeles_perso")
+        for code, cb in getattr(self.mes, "saisies", {}).items():
+            cb.configure(values=self.mes._liste(base_lecteurs.modeles(perso)))
+            try:
+                self.mes._maj_fiche(code)
+            except tk.TclError:
+                pass
+        self._afficher()
+
+    def destroy(self):
+        parent = getattr(self, "_parent", None)
+        super().destroy()
+        try:
+            if parent is not None and parent.winfo_exists():
+                parent.grab_set()
         except tk.TclError:
             pass

@@ -4437,4 +4437,26 @@ EN = {
         'no model entered in “My drives”, {0}.',
     'Lecteur indiqué':
         'Drive entered',
+    'Mes fiches…':
+        'My data sheets…',
+    'Mes fiches':
+        'My data sheets',
+    'Les fiches que vous avez créées ou corrigées. Celles livrées avec GreasED ne figurent pas ici : elles ne peuvent pas être supprimées.':
+        'The data sheets you created or corrected. Those supplied with GreasED are not listed here: they cannot be deleted.',
+    "Aucune fiche à vous pour l'instant.":
+        'No data sheet of yours yet.',
+    "correction d'une fiche livrée avec GreasED":
+        'correction of a data sheet supplied with GreasED',
+    'fiche créée par vous':
+        'data sheet created by you',
+    "Revenir à l'origine":
+        'Back to the original',
+    'Oublier vos corrections de la fiche « {0} » ? La fiche livrée avec GreasED reste.':
+        'Forget your corrections to the “{0}” data sheet? The one supplied with GreasED stays.',
+    "Supprimer votre fiche « {0} » ? Les lecteurs qui portent ce nom gardent leur nom, mais n'auront plus de fiche.":
+        'Delete your “{0}” data sheet? Drives with this name keep their name, but will no longer have a data sheet.',
+    'Mes fiches : « {0} » supprimée.':
+        'My data sheets: “{0}” deleted.',
+    "Mes fiches : « {0} » revenue à l'origine.":
+        'My data sheets: “{0}” back to the original.',
 }
