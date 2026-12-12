@@ -4290,7 +4290,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             # d'un simple face ne disait pas si « simple face » avait été pris en compte (Tandon, 12/12/2026)
             fiche = self._fiche_lecteur(b["lecteur"])
             nom = str(self.config.get("nom_lecteur", {}).get(b["lecteur"]) or "")
-            faces = _("simple face") if self._simple_face(b["lecteur"]) else _("double face (ou non indiqué)")
+            v_faces = str(self.config.get("faces_lecteur", {}).get(b["lecteur"]) or "")
+            if self._simple_face(b["lecteur"]):
+                faces = _("simple face")
+            elif v_faces.startswith("2") or (fiche and fiche.get("faces") == 2):
+                faces = _("double face")
+            else:
+                faces = _("double face (ou non indiqué)")
             texte = (_f("{0}, {1}.", fiche["modele"], faces) if fiche else
                      _f("{0} (pas de fiche dans la base), {1}.", nom, faces) if nom else
                      _f("aucun modèle indiqué dans « Mes lecteurs », {0}.", faces))
