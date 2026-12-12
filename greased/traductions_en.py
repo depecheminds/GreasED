@@ -4127,8 +4127,6 @@ EN = {
         'Pin 34 = disk change (DISK CHANGE).',
     'Fiche constructeur détaillée non trouvée : temps piste à piste non documenté ici.':
         'Detailed manufacturer datasheet not found: track-to-track time not documented here.',
-    'Demi-hauteur, 48 tpi. Temps piste à piste non relevé ici : voir le manuel.':
-        'Half-height, 48 tpi. Track-to-track time not recorded here: see the manual.',
     "Lecteur 1,2 Mo de l'IBM PC/AT. Selon les cavaliers : 360 tr/min fixe ou double vitesse ; un exemplaire en 360 fixe ne lit pas les disquettes 360 Ko à 300 tr/min.":
         '1.2 MB drive of the IBM PC/AT. Depending on jumpers: fixed 360 rpm or dual speed; a unit set to fixed 360 does not read 360 KB disks at 300 rpm.',
     'Cavalier 2ST : double pas fait par le lecteur lui-même (à laisser ouvert avec GreasED).':
@@ -4417,4 +4415,16 @@ EN = {
         'Is it still the {0}?',
     'Lecteur {0} : « {1} » oublié. Indiquez le modèle de ce lecteur dans « Mes lecteurs » (colonne de gauche, « ＋ Indiquer le modèle »).':
         "Drive {0}: “{1}” forgotten. Enter this drive's model in “My drives” (left column, “＋ Enter the model”).",
+    'Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut).':
+        'Half-height, 48 tpi, a single head (a felt pad replaces it on the upper side).',
+    'Temps piste à piste : 20 ms ; 6 ms avec le moteur pas à pas rapide proposé en option (carte moteur 210437-003).':
+        'Track-to-track: 20 ms; 6 ms with the optional fast stepper motor (motor board 210437-003).',
+    "Cartes d'origine : 210440-001 (lecture/écriture, 48 tpi) et 210437-002 ou -003 (moteur).":
+        'Original boards: 210440-001 (read/write, 48 tpi) and 210437-002 or -003 (motor).',
+    'Adresse : cavaliers DS0 à DS3 sur le « shunt » programmable en U19 de la carte logique ; cavalier MX pour les systèmes à un seul lecteur.':
+        'Address: DS0 to DS3 jumpers on the programmable “shunt” at U19 of the logic board; MX jumper for single-drive systems.',
+    "D'expérience (banc GreasED, déc. 2026) : un exemplaire sorti d'un TRS-80 Model 4P, seul sur la nappe, répond aux adresses 0, 1 et 2 à la fois, à 298 tr/min très régulier.":
+        'From experience (GreasED bench, Dec 2026): a unit taken from a TRS-80 Model 4P, alone on the cable, answers at addresses 0, 1 and 2 at once, at a very steady 298 rpm.',
+    'Demi-hauteur, 48 tpi, deux têtes.':
+        'Half-height, 48 tpi, two heads.',
 }
