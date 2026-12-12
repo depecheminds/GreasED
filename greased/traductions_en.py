@@ -4327,4 +4327,8 @@ EN = {
         'Values from the JU-475-2 manual; the JU-475-5 data sheet gives the same times (3 ms, 15 ms). The versions (-2, -3, -4, -5…) differ in their jumpers: no document specific to the -3 found.',
     'Tolérance du manuel : un tour dure 166,7 ms ± 1,5 % à 360 tr/min. Temps de pas non indiqué.':
         'Tolerance from the manual: one revolution takes 166.7 ms ± 1.5 % at 360 rpm. Step time not given.',
+    '{0} : ÉCHEC. Voir Journal et aide.':
+        '{0}: FAILED. See Log and help.',
+    '✖ Échec.':
+        '✖ Failed.',
 }

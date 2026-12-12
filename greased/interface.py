@@ -5750,8 +5750,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             if getattr(self, "_adresses_essayees", False):
                 self.var_statut.set(_f('{0} : pas de lecteur à cette adresse.', self._titre))
             else:
-                self.var_statut.set(_f('{0} : ÉCHEC (code {1}). Voir Journal et aide.', self._titre, code))
-            self.journaliser(_f('✖ Échec (code de retour {0}).', code), "erreur")
+                self.var_statut.set(_f('{0} : ÉCHEC (code {1}). Voir Journal et aide.', self._titre, code) if code
+                                    else _f('{0} : ÉCHEC. Voir Journal et aide.', self._titre))
+            # gw 1.23 peut répondre « Command Failed » en sortant avec le code 0 : « code de retour 0 » à côté
+            # d'un échec déroutait (12/12/2026) ; le message d'erreur lui-même suffit.
+            self.journaliser(_f('✖ Échec (code de retour {0}).', code) if code else _("✖ Échec."), "erreur")
             cause = execution.expliquer_code(code)
             if cause:
                 self.journaliser(_f('Cause probable : {0}.', cause), "erreur")
