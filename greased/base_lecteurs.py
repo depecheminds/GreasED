@@ -163,7 +163,9 @@ def fiches():
         _fiche("Y-E Data YD-380 / YD-380B", ["YD380"], "Y-E Data", "5", 80, 2, "DD / HD",
                _("360, ou 300/360 selon les cavaliers"), None,
                "https://www.mirrorservice.org/sites/www.bitsavers.org/pdf/yeData/FDL-523006_RevC_YD-380_Service_Manual_Feb1985.pdf",
-               tpi=96, notes=[
+               tpi=96, tolerance_pct=1.5, notes=[
+                   _("Tolérance du manuel : un tour dure 166,7 ms ± 1,5 % à 360 tr/min. Temps de pas non "
+                     "indiqué."),
                    _("Lecteur 1,2 Mo de l'IBM PC/AT. Selon les cavaliers : 360 tr/min fixe ou double vitesse ; "
                      "un exemplaire en 360 fixe ne lit pas les disquettes 360 Ko à 300 tr/min."),
                    _("Cavalier 2ST : double pas fait par le lecteur lui-même (à laisser ouvert avec GreasED).")]),
