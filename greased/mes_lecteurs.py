@@ -120,11 +120,7 @@ class FenetreMesLecteurs(tk.Toplevel):
         zone.bind("<Configure>", lambda e: zone.itemconfigure(fenetre_int, width=e.width))
         recalculer()
 
-        def molette(e):
-            if barre.winfo_ismapped():
-                zone.yview_scroll(-1 if (getattr(e, "delta", 0) > 0 or getattr(e, "num", 0) == 4) else 1, "units")
-        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
-            self.bind(seq, molette)
+        zone.configure(yscrollincrement=24)   # la molette (gérée pour toute l'application) avance de 3 × 24 px
         self._zone_cartes = zone
         if app.config.get("modeles_perso"):
             ttk.Button(bas, text="🗂 " + _("Mes fiches…"), command=lambda: FenetreMesFiches(self)).pack(side="left")

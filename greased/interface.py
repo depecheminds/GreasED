@@ -618,13 +618,32 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             pas = 3
         else:
             pas = -3 if e.delta > 0 else 3
+        # « parfois la molette ne fait pas défiler » (12/12/2026) : un texte ou une liste qui n'avait rien à faire
+        # défiler bloquait la page autour ; les zones défilantes faites d'un Canvas (Mes lecteurs…) étaient
+        # ignorées, et une liste déroulante y avalait la molette. On remonte jusqu'à la première zone qui peut
+        # vraiment défiler dans ce sens.
         while w is not None:
-            if isinstance(w, (tk.Text, ttk.Treeview, tk.Listbox)):
-                return  # ces zones défilent elles-mêmes
             if isinstance(w, CadreDefilant):
                 w.defiler(pas)
                 return
+            if isinstance(w, (tk.Text, ttk.Treeview, tk.Listbox)):
+                if self._peut_defiler(w, pas):
+                    if e.widget is not w or isinstance(e.widget, ttk.Combobox):
+                        w.yview_scroll(pas, "units")   # survolée mais l'événement est arrivé ailleurs
+                    return                              # sinon la zone défile d'elle-même
+            elif isinstance(w, tk.Canvas) and not isinstance(getattr(w, "master", None), CadreDefilant) \
+                    and w.cget("yscrollcommand") and self._peut_defiler(w, pas):
+                w.yview_scroll(pas, "units")
+                return
             w = getattr(w, "master", None)
+
+    @staticmethod
+    def _peut_defiler(w, pas):
+        try:
+            haut, bas = w.yview()
+        except (tk.TclError, ValueError, AttributeError):
+            return False
+        return bas < 1 if pas > 0 else haut > 0
 
     def _activer_molette(self):
         r = self.racine
