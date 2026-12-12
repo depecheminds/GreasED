@@ -151,9 +151,9 @@ def fiches():
                      "pistes, double pas) qu'en piste 0. 2 faces : écriture et relecture réussies des deux côtés."),
                    _("300 tr/min d'après le stroboscope du plateau (anneaux 50 et 60 Hz) ; l'exemplaire mesuré "
                      "tournait à 293,4 tr/min, très régulier."),
-                   _("Carte FD5015, cavalier de sélection sur D1 : l'exemplaire mesuré répond à l'adresse « 0 » "
-                     "(adressage à l'ancienne), pas en A ni en B. Les autres positions du cavalier n'ont pas été "
-                     "essayées."),
+                   _("Carte FD5015, cavalier de sélection : sur D1, l'exemplaire mesuré répond à l'adresse « 0 » "
+                     "(adressage à l'ancienne), pas en A ni en B ; sur D2, sans toucher à la nappe, il répond en "
+                     "B, plus en 0 ni en A. Les positions D3 et D4 n'ont pas été essayées."),
                    _("Pour lire une disquette 360 Ko (40 pistes), GreasED le fait avancer de deux pistes à la fois.")]),
         _fiche("Tandon TM100-1", ["TM1001"], "Tandon", "5", 40, 1, "DD", "300", 5, SPEC_TANDON_TM100, 15, 48, tolerance_pct=1.5, notes=[
             _("Une seule tête : la face 1 ne se lit pas (ce n'est pas une panne)."),
