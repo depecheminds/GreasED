@@ -5181,7 +5181,17 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self.verif_bilan.bind("<Button-1>", (lambda e: self._defiler_vers_solutions()) if cliquable
                               else (lambda e: None))
         etats = self._verif_etats.values()
-        if "erreur" in etats:
+        if "erreur" in etats and n == 0 and self.prefixe is not None:
+            # Rien en A ni en B : souvent un lecteur réglé sur une autre adresse (cavalier D1/DS0), qui tourne
+            # sans répondre (Toshiba FDD 5623A0K, 12/12/2026 : trouvé en 0 par « Lecteur pas trouvé ? »).
+            self.verif_bilan.configure(text=_("✖  Aucun lecteur ne répond en A ni en B. Cliquez ici : GreasED essaie "
+                                              "les autres adresses (0 à 3)."), fg="#b91c1c", cursor="hand2")
+            self.verif_bilan.bind("<Button-1>", lambda e: self.racine.after_idle(self.trouver_lecteur))
+            self.journaliser(_("Vérification : aucun lecteur ne répond en A ni en B. S'il tourne ou si son voyant "
+                               "s'allume quand même, il est sans doute réglé sur une autre adresse : le bouton "
+                               "« Lecteur pas trouvé ? » essaie aussi 0, 1, 2 et 3."), "erreur")
+            self._etat_gw(_f('Greaseweazle {0} — aucun lecteur en A ni en B', self.version_gw or ''), "attente")
+        elif "erreur" in etats:
             self.verif_bilan.configure(text=_("✖  Un problème empêche le bon fonctionnement. Cliquez ici pour voir "
                                        "les solutions."), fg="#b91c1c")
             self.journaliser(_("Vérification : problème détecté."), "erreur")

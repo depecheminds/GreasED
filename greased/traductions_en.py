@@ -4331,4 +4331,10 @@ EN = {
         '{0}: FAILED. See Log and help.',
     '✖ Échec.':
         '✖ Failed.',
+    '✖  Aucun lecteur ne répond en A ni en B. Cliquez ici : GreasED essaie les autres adresses (0 à 3).':
+        '✖  No drive answers as A or B. Click here: GreasED tries the other addresses (0 to 3).',
+    "Vérification : aucun lecteur ne répond en A ni en B. S'il tourne ou si son voyant s'allume quand même, il est sans doute réglé sur une autre adresse : le bouton « Lecteur pas trouvé ? » essaie aussi 0, 1, 2 et 3.":
+        'Check: no drive answers as A or B. If it still spins or its light comes on, it is probably set to another address: the “Drive not found?” button also tries 0, 1, 2 and 3.',
+    'Greaseweazle {0} — aucun lecteur en A ni en B':
+        'Greaseweazle {0} — no drive as A or B',
 }
