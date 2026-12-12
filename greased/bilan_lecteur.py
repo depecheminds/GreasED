@@ -115,8 +115,12 @@ def point_tetes(sortie, simple_face=False):
     titre = _("Têtes de lecture")
     niveau, texte = analyse.verdict_surface(sortie, simple_face)
     if simple_face and niveau == "ok":
-        return point("tetes", titre, OK, _("La tête de lecture fonctionne (lecteur simple face : une seule tête). "
-                                           "Elle capte bien le signal, du bord au centre."))
+        debut = _("La tête de lecture fonctionne (lecteur simple face : une seule tête).")
+        if analyse.zones_vides(sortie, True):
+            # même correction que pour deux têtes : pistes 20 et 29 vides sur le Tandon TM50-1 (12/12/2026)
+            return point("tetes", titre, OK, debut + " " + _("Elle capte bien le signal là où la disquette est "
+                                                             "écrite ; certaines pistes testées sont vides."))
+        return point("tetes", titre, OK, debut + " " + _("Elle capte bien le signal, du bord au centre."))
     premiere = texte.split("\n", 1)[0].lstrip("✔⚠✖ ").strip()
     if niveau == "ok":
         if analyse.zones_vides(sortie, simple_face):

@@ -3993,8 +3993,6 @@ EN = {
         'This is normal if the drive is single-sided (Tandon TM100-1, Apple II or Commodore 1541 drives…) or if the disk is written on one side only (Apple II, Commodore 64, Atari 8-bit…). Otherwise the head is dirty or damaged: clean it and repeat the test with a well-filled double-sided PC disk.',
     'Mon lecteur est simple face':
         'My drive is single-sided',
-    'La tête de lecture fonctionne (lecteur simple face : une seule tête). Elle capte bien le signal, du bord au centre.':
-        'The read head works (single-sided drive: one head only). It picks up the signal well, from edge to centre.',
     'Lecteur {0} : simple face (retenu). Têtes de lecture : {1}':
         'Drive {0}: single-sided (remembered). Read heads: {1}',
     "{0} tours/min mesurés : impossible pour un lecteur de disquettes (300 ou 360 attendus). Le signal d'index est parasité, ce n'est pas la vraie rotation. Causes habituelles avec deux lecteurs sur le même câble : les deux lecteurs sélectionnés en même temps (cavaliers DS0 à DS3, câble avec ou sans croisement), ou un lecteur qui répond aux deux adresses. Sinon : capteur d'index défaillant ou faux contact. Essayez chaque lecteur seul sur le câble.":
@@ -4459,4 +4457,10 @@ EN = {
         'My data sheets: “{0}” deleted.',
     "Mes fiches : « {0} » revenue à l'origine.":
         'My data sheets: “{0}” back to the original.',
+    'La tête de lecture fonctionne (lecteur simple face : une seule tête).':
+        'The read head works (single-sided drive: one head).',
+    'Elle capte bien le signal là où la disquette est écrite ; certaines pistes testées sont vides.':
+        'It picks up the signal well where the disk is written; some tested tracks are empty.',
+    'Elle capte bien le signal, du bord au centre.':
+        'It picks up the signal well, from the edge to the centre.',
 }
