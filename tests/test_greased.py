@@ -1248,6 +1248,27 @@ class TestMesLecteurs(unittest.TestCase):
         self.assertEqual(ml.lire(config, "B"), ("Teac FD-55GFR", "5", "80", "2"))
 
 
+class TestZonesVides(unittest.TestCase):
+    """12/12/2026 : bilan réel du Toshiba sur une disquette en partie vide ; la tête du bas était dite « faible »."""
+    SORTIE = ("T0.0: Raw Flux (65780 flux in 390.42ms)\nT0.1: Raw Flux (67395 flux in 374.41ms)\n"
+              "T20.0: Raw Flux (1069 flux in 325.94ms)\nT20.1: Raw Flux (73015 flux in 405.78ms)\n"
+              "T40.0: Raw Flux (16408 flux in 367.16ms)\nT40.1: Raw Flux (72467 flux in 403.19ms)\n"
+              "T59.0: Raw Flux (2628 flux in 363.13ms)\nT59.1: Raw Flux (4383 flux in 404.40ms)\n"
+              "T79.0: Raw Flux (30704 flux in 399.25ms)\nT79.1: Raw Flux (29716 flux in 388.64ms)\n")
+
+    def test_zone_vide_pas_tete_faible(self):
+        from greased import analyse
+        niveau, texte = analyse.verdict_surface(self.SORTIE)
+        self.assertEqual(niveau, "ok")
+        self.assertIn("20", texte)
+
+    def test_tete_vraiment_faible(self):
+        from greased import analyse
+        t = "".join(f"T{c}.0: Raw Flux (20000 flux in 400ms)\nT{c}.1: Raw Flux (70000 flux in 400ms)\n"
+                    for c in (0, 40, 79))
+        self.assertEqual(analyse.verdict_surface(t)[0], "alerte")
+
+
 class TestPasDeTeteDecale(unittest.TestCase):
     """12/12/2026 : disquette écrite par le Toshiba (80 pistes) relue en double pas par le TEAC."""
     def test_double(self):

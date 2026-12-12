@@ -342,10 +342,16 @@ def verdict_surface(sortie, simple_face=False):
     if not faces:
         return "erreur", _("Aucune piste n'a pu être lue : voir le journal.")
     nom = {0: _("la tête du bas"), 1: _("la tête du haut")}
+    # La meilleure piste et non la moyenne, comme pour la régularité : une zone jamais écrite de la disquette
+    # faisait passer une bonne tête pour « faible » (12/12/2026 : Toshiba, face 0 à 168 en piste 0 mais 3 et 7
+    # dans des zones vides, moyenne 60). La question est « cette tête sait-elle lire un enregistrement ? ».
     moyennes, etats = {}, {}
     for h, valeurs in faces.items():
-        moyennes[h] = sum(valeurs.values()) / len(valeurs)
+        moyennes[h] = max(valeurs.values())
         etats[h] = "ok" if moyennes[h] >= 150 else "alerte" if moyennes[h] >= 30 else "erreur"
+    vides = {h: sorted(c for c, v in valeurs.items() if v < 0.2 * moyennes[h])
+             for h, valeurs in faces.items() if moyennes[h] >= 150}
+    vides = {h: cs for h, cs in vides.items() if cs}
     conseil_nettoyage = _("Nettoyez la tête (coton-tige et alcool isopropylique), puis refaites le test avec une "
                           "disquette double face bien remplie. L'outil « Disquette ou lecteur ? » aide à savoir "
                           "si c'est la disquette ou le lecteur.")
@@ -413,6 +419,10 @@ def verdict_surface(sortie, simple_face=False):
             lignes.append(_f("✔ {0} fonctionne.", nom[min(faces)].capitalize()))
         lignes.append(_("Le signal magnétique de la disquette est bien capté, du bord jusqu'au centre. "
                         "Le lecteur est prêt pour lire des disquettes."))
+    if vides:
+        lignes.append(_("Certaines zones de la disquette sont presque vides (jamais écrites ou effacées) : ce n'est "
+                        "pas un défaut de la tête, qui lit bien ailleurs.") + " " + "; ".join(
+            _f("{0} : pistes {1}", nom[h], ", ".join(str(c) for c in cs)) for h, cs in sorted(vides.items())))
     # le détail chiffré, pour qui veut comparer plus tard
     lignes += ["", _("Détail (nombre de transitions magnétiques par milliseconde ; au-dessus de 150, c'est bon) :")]
     for h in sorted(faces):
