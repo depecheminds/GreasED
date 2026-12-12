@@ -4515,4 +4515,12 @@ EN = {
         'It picks up the signal well where the disk is written; some tested tracks are empty.',
     'Elle capte bien le signal, du bord au centre.':
         'It picks up the signal well, from the edge to the centre.',
+    "Pleine hauteur, 48 tpi, une seule tête. Existe en version 35 pistes et 40 pistes : la version se lit sur l'étiquette ou se vérifie avec un bilan.":
+        'Full height, 48 tpi, a single head. Exists in 35-track and 40-track versions: the version is on the label or can be checked with a health check.',
+    "Temps piste à piste : 20 ms (le SA400 d'origine, 35 pistes : 40 ms). La notice ne donne pas de tolérance de vitesse.":
+        'Track-to-track: 20 ms (the original 35-track SA400: 40 ms). The manual gives no speed tolerance.',
+    'Alimentation : +12 V (1,8 A au maximum) et +5 V (0,7 A au maximum), pas de −5 V.':
+        'Power: +12 V (1.8 A maximum) and +5 V (0.7 A maximum), no −5 V.',
+    "Adresse : « shunt » programmable en IC 20, positions DS1 à DS4 (on coupe celles qu'on ne veut pas), HL pour le chargement de la tête, MX pour le multiplexage. Livré réglé pour un seul lecteur.":
+        'Address: programmable “shunt” at IC 20, positions DS1 to DS4 (cut the ones you do not want), HL for head load, MX for multiplexing. Shipped set up for a single drive.',
 }
