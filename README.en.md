@@ -398,24 +398,22 @@ drive is in high-density mode.
 
 | | |
 |---|---|
-| ![Read a disk](docs/captures/en/1-lire.jpg) | ![Write a disk](docs/captures/en/2-ecrire.jpg) |
-| **Read a disk**: track map and identified content | **Write a disk** |
-| ![Convert an image](docs/captures/en/3-convertir.jpg) | ![Device and tools](docs/captures/en/4-appareil.jpg) |
-| **Convert an image** | **Device and tools**: drive troubleshooting |
-| ![Log and help](docs/captures/en/5-journal.jpg) | ![Music instruments](docs/captures/en/7-musique.jpg) |
-| **Log and help** (with “Report a result”) | **Music instruments**: Akai samplers |
-| ![Guided format choice](docs/captures/en/0-choix-guide.jpg) | ![Live troubleshooting](docs/captures/en/8-depannage.jpg) |
-| **Guided format choice** and “Examine the disk” | **Live troubleshooting**: measured speed, write-protect padlock |
-| ![Drive health check](docs/captures/en/9-bilan-sante.jpg) | ![Duplicate a disk](docs/captures/en/11-duplication.jpg) |
-| **Drive health check**: green, orange, red | **Duplicate a disk**: copy report |
-| ![Home screen](docs/captures/en/10-accueil.jpg) | ![My collection](docs/captures/en/12-collection.jpg) |
-| **Home screen** and status display | **My collection**: machine guessed from the file |
+| ![Home screen](docs/captures/en/10-accueil.jpg) | ![Read a disk](docs/captures/en/1-lire.jpg) |
+| **Home screen** and status display | **Read a disk**: track map and “What next?” |
+| ![Guided format choice](docs/captures/en/0-choix-guide.jpg) | ![Write a disk](docs/captures/en/2-ecrire.jpg) |
+| **Guided format choice** and “Examine the disk” | **Write a disk**, with “Make a test image” |
+| ![Test image](docs/captures/en/15-image-test.jpg) | ![Convert an image](docs/captures/en/3-convertir.jpg) |
+| **Test image**: every sector carries its address | **Convert an image** |
 | ![Live health check](docs/captures/en/13-bilan-direct.jpg) | ![My drives](docs/captures/en/14-mes-lecteurs.jpg) |
-| **Live health check** (0.24) | **My drives**: name, type, tracks and sides of each drive |
-| ![Test image](docs/captures/en/15-image-test.jpg) | ![File in my collection](docs/captures/en/16-ranger.jpg) |
-| **Test image**: every sector carries its address | **File in my collection**: verified copy, nothing overwritten |
-| ![Help for Mac disks](docs/captures/en/17-depannage-gcr.jpg) | |
-| **Troubleshooting**: a Mac or IIGS disk that fails to verify | |
+| **Live health check**: green, orange, red and “What to do?” | **My drives**: name, type, tracks and sides of each drive |
+| ![Device and tools](docs/captures/en/4-appareil.jpg) | ![Speed measurement](docs/captures/en/8-depannage.jpg) |
+| **Device and tools** | **Troubleshooting tools**: live speed measurement |
+| ![My collection](docs/captures/en/12-collection.jpg) | ![File in my collection](docs/captures/en/16-ranger.jpg) |
+| **My collection**: machine guessed from the file | **File in my collection**: verified copy, nothing overwritten |
+| ![Duplicate a disk](docs/captures/en/11-duplication.jpg) | ![Music instruments](docs/captures/en/7-musique.jpg) |
+| **Duplicate a disk**: copy report | **Music instruments**: Akai samplers |
+| ![Log and help](docs/captures/en/5-journal.jpg) | ![Help for Mac disks](docs/captures/en/17-depannage-gcr.jpg) |
+| **Log and help**: “Report a result” and “What's new?” | **Troubleshooting**: a Mac or IIGS disk that fails to verify |
 
 ## Run from source
 

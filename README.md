@@ -450,24 +450,24 @@ l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur u
 
 | | |
 |---|---|
-| ![Lire une disquette](docs/captures/1-lire.jpg) | ![Écrire une disquette](docs/captures/2-ecrire.jpg) |
-| **Lire une disquette** : carte des pistes et contenu identifié | **Écrire une disquette** |
-| ![Convertir une image](docs/captures/3-convertir.jpg) | ![Appareil et outils](docs/captures/4-appareil.jpg) |
-| **Convertir une image** | **Appareil et outils** |
-| ![Journal et aide](docs/captures/5-journal.jpg) | ![Choix guidé du format](docs/captures/0-choix-guide.jpg) |
-| **Journal et aide** (avec « Signaler un résultat ») | **Choix guidé du format** et « Examiner la disquette » |
-| ![Instruments de musique](docs/captures/7-musique.jpg) | ![Dépannage en direct](docs/captures/8-depannage.jpg) |
-| **Instruments de musique** : échantillonneurs Akai | **Dépannage en direct** : vitesse mesurée, cadenas de protection |
-| ![Bilan de santé du lecteur](docs/captures/9-bilan-sante.jpg) | ![Schéma de branchement](docs/captures/6-schema-branchement.png) |
-| **Bilan de santé du lecteur** : vert, orange, rouge | **Schéma de branchement** et ordre de branchement |
-| ![Écran d'accueil](docs/captures/10-accueil.jpg) | ![Dupliquer une disquette](docs/captures/11-duplication.jpg) |
-| **Écran d'accueil** et afficheur d'état | **Dupliquer une disquette** : compte rendu de la copie |
-| ![Ma collection](docs/captures/12-collection.jpg) | ![Bilan de santé en direct](docs/captures/13-bilan-direct.jpg) |
-| **Ma collection** : machine devinée d'après le fichier | **Bilan de santé en direct** (0.24) |
-| ![Mes lecteurs](docs/captures/14-mes-lecteurs.jpg) | ![Image de test](docs/captures/15-image-test.jpg) |
-| **Mes lecteurs** : nom, type, pistes et faces de chaque lecteur | **Image de test** : chaque secteur porte son adresse |
-| ![Ranger dans ma collection](docs/captures/16-ranger.jpg) | ![Aide disquettes Mac](docs/captures/17-depannage-gcr.jpg) |
-| **Ranger dans ma collection** : copie vérifiée, rien n'est écrasé | **Dépannage** : disquette Mac ou IIGS qui ne se vérifie pas |
+| ![Écran d'accueil](docs/captures/10-accueil.jpg) | ![Lire une disquette](docs/captures/1-lire.jpg) |
+| **Écran d'accueil** et afficheur d'état | **Lire une disquette** : carte des pistes et « Et maintenant ? » |
+| ![Choix guidé du format](docs/captures/0-choix-guide.jpg) | ![Écrire une disquette](docs/captures/2-ecrire.jpg) |
+| **Choix guidé du format** et « Examiner la disquette » | **Écrire une disquette**, avec « Fabriquer une image de test » |
+| ![Image de test](docs/captures/15-image-test.jpg) | ![Convertir une image](docs/captures/3-convertir.jpg) |
+| **Image de test** : chaque secteur porte son adresse | **Convertir une image** |
+| ![Bilan de santé en direct](docs/captures/13-bilan-direct.jpg) | ![Mes lecteurs](docs/captures/14-mes-lecteurs.jpg) |
+| **Bilan de santé en direct** : vert, orange, rouge et « Que faire ? » | **Mes lecteurs** : nom, type, pistes et faces de chaque lecteur |
+| ![Appareil et outils](docs/captures/4-appareil.jpg) | ![Mesure de la vitesse](docs/captures/8-depannage.jpg) |
+| **Appareil et outils** | **Outils de dépannage** : mesure de la vitesse en direct |
+| ![Ma collection](docs/captures/12-collection.jpg) | ![Ranger dans ma collection](docs/captures/16-ranger.jpg) |
+| **Ma collection** : machine devinée d'après le fichier | **Ranger dans ma collection** : copie vérifiée, rien n'est écrasé |
+| ![Dupliquer une disquette](docs/captures/11-duplication.jpg) | ![Instruments de musique](docs/captures/7-musique.jpg) |
+| **Dupliquer une disquette** : compte rendu de la copie | **Instruments de musique** : échantillonneurs Akai |
+| ![Journal et aide](docs/captures/5-journal.jpg) | ![Aide disquettes Mac](docs/captures/17-depannage-gcr.jpg) |
+| **Journal et aide** : « Signaler un résultat » et « Quoi de neuf ? » | **Dépannage** : disquette Mac ou IIGS qui ne se vérifie pas |
+| ![Schéma de branchement](docs/captures/6-schema-branchement.png) |  |
+| **Schéma de branchement** et ordre de branchement |  |
 
 ## Lancer depuis les sources
 
