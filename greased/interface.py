@@ -5355,16 +5355,31 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         avant = (getattr(self, "_verif_rpm_avant", None) or {}).get(code)
         l = self.lecteurs.get(code, {})
         nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
-        if not (avant and l.get("rpm") and nom) or getattr(self, "_reverification", False):
+        if not (l.get("rpm") and nom) or getattr(self, "_reverification", False):
             return
-        if abs(l["rpm"] - avant) <= 0.01 * avant:
-            return
-        texte = _f("Le lecteur {0} tourne maintenant à {1} tours/min ; la dernière fois, il tournait à {2}. Un "
-                   "lecteur en bon état garde presque exactement la même vitesse : c'est peut-être un autre lecteur, "
-                   "branché à la même adresse.\n\nPour {0}, vous aviez noté : {3}.\n\n"
+        suite = _f("\n\nPour {0}, vous aviez noté : {1}.\n\n"
                    "• Oui : rien ne change.\n• Non : GreasED oublie ce qui était noté pour {0} (modèle, "
                    "disquettes, pistes, faces, dernier bilan) ; indiquez ensuite le bon modèle dans « Mes lecteurs ».",
-                   code, langue.nombre(l["rpm"], 1), langue.nombre(avant, 1), nom)
+                   code, nom)
+        if avant:
+            if abs(l["rpm"] - avant) <= 0.01 * avant:
+                return
+            texte = _f("Le lecteur {0} tourne maintenant à {1} tours/min ; la dernière fois, il tournait à {2}. Un "
+                       "lecteur en bon état garde presque exactement la même vitesse : c'est peut-être un autre "
+                       "lecteur, branché à la même adresse.", code, langue.nombre(l["rpm"], 1),
+                       langue.nombre(avant, 1)) + suite
+        else:
+            # pas de mesure précédente à cette adresse (lecteur absent entre-temps) : on compare à la fiche du
+            # modèle noté. TEAC à 360 tr/min en B, resté « Toshiba FDD 5623A0K » (300 tr/min), 13/12/2026.
+            from . import base_lecteurs
+            fiche = base_lecteurs.chercher(nom, self.config.get("modeles_perso"))
+            prevues = [float(x.replace(",", ".")) for x in re.findall(r"\d+(?:[.,]\d+)?", str((fiche or {}).get("rpm") or ""))
+                       if 100 <= float(x.replace(",", ".")) <= 1000] if fiche else []
+            if not prevues or any(abs(l["rpm"] - v) <= 0.05 * v for v in prevues):
+                return
+            texte = _f("Le lecteur {0} tourne à {1} tours/min, alors que la fiche du {2} prévoit {3} tours/min : "
+                       "c'est sans doute un autre lecteur, branché à la même adresse.", code,
+                       langue.nombre(l["rpm"], 1), nom, " ou ".join(langue.nombre(v, 0) for v in prevues)) + suite
         court = nom if len(nom) <= 28 else nom[:27] + "…"
         if question(self.racine, _f("Est-ce toujours le {0} ?", court), texte,
                     oui=_f("Oui, c'est le {0}", court), non=_("Non, c'est un autre lecteur")):
