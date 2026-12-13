@@ -3142,7 +3142,23 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if nom is not None and nom == getattr(self, "_profil_devine", None):
             lignes.append(_("✔ Format présélectionné d'après le fichier : vérifiez qu'il correspond "
                           "bien à la disquette et à la machine cible."))
+        lignes += self._ligne_taille_image(self.e_fichier.get().strip(), nom)
         self.e_profil_aide.configure(text="\n".join(lignes))
+
+    def _ligne_taille_image(self, chemin, nom):
+        """Taille du fichier, comparée à celle qu'attend le format choisi (13/12/2026 : la taille de
+        AppleIIgsKarate.po, sorti d'un .zip, n'apparaissait nulle part avant l'écriture)."""
+        taille = self._taille(chemin) if chemin else None
+        if not taille:
+            return []
+        ecart = formats.taille_incoherente(chemin, nom) if nom else None
+        if ecart:
+            return [_f("⚠ Taille du fichier : {0}, alors que ce format attend {1} : ce fichier ne correspond sans "
+                       "doute pas à ce format.", formats._ko(ecart[0]), formats._ko(ecart[1]))]
+        attendu = formats.octets_attendus(nom) if nom else None
+        if attendu and taille == attendu:
+            return [_f("✔ Taille du fichier : {0}, celle qu'attend ce format.", formats._ko(taille))]
+        return [_f("Taille du fichier : {0}.", formats._ko(taille))]
 
     @staticmethod
     def _taille(chemin):
@@ -3194,6 +3210,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                          and self.serie is None)
         alertes = self._alertes_lecteur(self.e_drive.get(), nom, self.e_pas.get(), self.e_profil_cb._entree_courante(nom),
                                         ecriture=True)
+        ecart = formats.taille_incoherente(chemin, nom) if nom and self.serie is None else None
+        if ecart:
+            alertes.append(_f("Taille de l'image : {0}, alors que le format « {1} » attend {2}. Ce fichier ne "
+                              "correspond sans doute pas à ce format : la disquette écrite serait incomplète ou "
+                              "illisible. Vérifiez l'ordinateur d'origine et le format.",
+                              formats._ko(ecart[0]), nom, formats._ko(ecart[1])))
         if getattr(self, "_ordre_apple_incertain", None) and nom == self._profil_devine:
             alertes.append(_("Apple II : ni catalogue DOS 3.3 ni volume ProDOS reconnu dans l'image (souvent un jeu "
                              "protégé ou une disquette de démarrage particulière). GreasED a choisi l'ordre le plus "

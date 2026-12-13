@@ -355,3 +355,26 @@ def profil_apple(chemin):
     if o:
         return ("apple2.appledos.140" if o == "do" else "apple2.prodos.140"), True
     return ("apple2.prodos.140" if extension(chemin).lower() == ".po" else "apple2.appledos.140"), False
+
+
+def octets_attendus(profil):
+    """Taille d'une image de secteurs brute pour ce profil (définitions Greaseweazle), ou None."""
+    det = DETAILS_V123.get(profil)
+    return det[5] if det and det[5] else None
+
+
+def taille_incoherente(chemin, profil):
+    """Image de secteurs brute (.img, .po, .do, .st…) dont la taille n'est pas celle du profil choisi : renvoie
+    (taille du fichier, taille attendue), sinon None. Simple alerte : certaines images ont des variantes
+    (.d64 avec octets d'erreur…). Cas réel : AppleIIgsKarate.po à écrire en mac.800, taille inconnue (13/12/2026)."""
+    import os
+    attendu = octets_attendus(profil)
+    ext = extension(chemin).lower()
+    if not attendu or categorie(ext) != SECTEURS or ext in AUTO_FORMAT or ext in ECRITURE_SANS_PROFIL or ext == ".d64":
+        return None
+    try:
+        taille = os.path.getsize(chemin)
+    except OSError:
+        return None
+    return None if taille == attendu else (taille, attendu)
+

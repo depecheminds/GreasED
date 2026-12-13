@@ -1635,3 +1635,17 @@ class TestCorrectionMachine(unittest.TestCase):
         dos[0], dos[510:512] = 0xEB, b"\x55\xaa"
         self.assertEqual(m.deviner("dos.img", 1474560, bytes(dos)), ("PC", True))
         self.assertEqual(m.deviner("disk.img", 819200), ("Macintosh", False))
+
+
+class TestTailleImage(unittest.TestCase):
+    def test_taille_comparee_au_format(self):
+        import tempfile
+        from greased import formats
+        d = tempfile.mkdtemp()
+        bon = os.path.join(d, "jeu.po"); open(bon, "wb").write(b"\0" * 819200)
+        petit = os.path.join(d, "dos.po"); open(petit, "wb").write(b"\0" * 143360)
+        self.assertEqual(formats.octets_attendus("mac.800"), 819200)
+        self.assertIsNone(formats.taille_incoherente(bon, "mac.800"))
+        self.assertEqual(formats.taille_incoherente(petit, "mac.800"), (143360, 819200))
+        self.assertIsNone(formats.taille_incoherente(petit, "apple2.prodos.140"))
+

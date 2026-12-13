@@ -4513,4 +4513,12 @@ EN = {
         'Drive {0} answers but does not spin the disk, while a drive spins normally at {1}: with a PC cable, drives are used as A and B. GreasED now uses {1}.',
     'Détection du lecteur {0} : réinitialisation':
         'Detecting drive {0}: reset',
+    '⚠ Taille du fichier : {0}, alors que ce format attend {1} : ce fichier ne correspond sans doute pas à ce format.':
+        '⚠ File size: {0}, while this format expects {1}: this file probably does not match this format.',
+    "✔ Taille du fichier : {0}, celle qu'attend ce format.":
+        '✔ File size: {0}, as this format expects.',
+    'Taille du fichier : {0}.':
+        'File size: {0}.',
+    "Taille de l'image : {0}, alors que le format « {1} » attend {2}. Ce fichier ne correspond sans doute pas à ce format : la disquette écrite serait incomplète ou illisible. Vérifiez l'ordinateur d'origine et le format.":
+        'Image size: {0}, while the “{1}” format expects {2}. This file probably does not match this format: the written disk would be incomplete or unreadable. Check the source computer and the format.',
 }
