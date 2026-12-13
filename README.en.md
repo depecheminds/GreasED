@@ -29,26 +29,42 @@ New “floppy disk” look since version 0.22: charcoal shell, cream label, oran
 LCD-style **status display** that always shows the selected drive, the device state and the
 progress of the current operation.
 
-## Coming soon: version 0.23 (in testing)
+## New in version 0.24
 
-Version 0.23 is being tested on real hardware; it will be published on the Releases page once all the
-tests are done. What's coming:
+Version 0.24 also includes everything planned for 0.23, which was not released on its own. **If you
+come from 0.22, everything below is new to you.** It was tested on real hardware, drive by drive:
+5¼" TEAC FD-55GFR, Toshiba FDD 5623A0K and Tandon TM50-1, 3½" Sony MPF920, Mitsumi D359M3 and
+Panasonic JU-256A.
 
-- 🗂️ **My collection**: all your disk images in one place, even on a NAS (one folder per platform,
-  contents of `.zip` files included), instant search, and writing to a disk in a few clicks. For the
-  Apple II, GreasED reads from the image whether a `.dsk` is in DOS 3.3 or ProDOS order.
-- 🔎 **The machine guessed from the file itself**: extension, size, header, contents (a 140 KB `.dsk` is
-  Apple II, an “EXTENDED CPC DSK” `.dsk` is Amstrad, an HFS volume is Macintosh, a TI-99/4A disk…).
-  “Probable” when several machines remain possible, blank when it cannot be decided. Machine filter, an
-  image filed in another machine's folder flagged in orange, and **right-click to correct** the machine
-  of an image or of a whole folder.
-- 📥 **File a disk you have read** in your collection: verified copy (SHA-256), never overwritten.
-- 🩺 **A more accurate health check**: a real recording is told apart from the **noise** of a head that
-  reads nothing (single-sided drive, worn head), and the check follows your “40 or 80 tracks” answer.
-- Better drive detection (automatic switch to the only connected drive, “Drive not found?”), disk erased
-  before a double-step write, clear messages when a NAS refuses access.
+- 🩺 **Live health check**: quick (1 minute) or full (2 minutes). Each step plays out on a drawing of your
+  disk (5¼", 3½" or 3"), with “What to do?” when a step is orange or red. It is no longer fooled by a
+  single-sided drive, an impossible speed or two drives disturbing each other on the cable.
+  [Details](#-understand-and-care-for-your-drive)
+- 💽 **My drives and the drive database**: type your drive's model (“FD-55GFR”, “MPF920”…) and GreasED
+  shows its datasheet with its source, and fills in the settings. Nothing is made up: what is not
+  documented is shown as such. The bench test results are in the datasheets.
+- 🗂️ **My collection**: all your images in one place, even on a NAS, the machine guessed from the file
+  itself, and written to a disk in a few clicks.
+- 📥 **File in my collection**: after a read, one click copies the archive, the image and the report into
+  the right platform folder, with a verified copy. GreasED follows the way you organise things (a
+  “10_Plateforme” container folder, an “Image\Originaux” subfolder, names with hyphens) and ignores the
+  NAS system folders (`#recycle`, `@eaDir`…).
+- 🧪 **Test images**: *Write a disk* → “Make a test image…” creates a PC disk (160 KB to 1.44 MB) or an
+  Apple IIGS disk (800 KB) where **every sector carries its own address**. Use it to check that a drive
+  really writes, or to compare two drives, without needing an original disk. Before writing, the size of
+  an image is also compared with what the chosen format expects.
+- 🍏 **Mac and Apple IIGS disks (800 KB)**: their encoding (Apple GCR) works poorly on many PC drives. On
+  our bench, the Mitsumi D359M3 wrote all 160 tracks; a 2008 Sony MPF920 and a Panasonic JU-256A failed.
+  When verification fails on this format, the help says so and suggests what to try.
+- 🔌 **Drives found more reliably**: a drive set to another address (A/B or 0/1/2) is found on its own,
+  “Is this still the …?” when a drive has been swapped, a wrong head step spotted within the first tracks
+  of a read.
+- 🛠️ **Fixes**: no more freeze when a write starts, destination folder created on request, “What's new?”
+  can be read again at any time (button in *Log and help*).
 
-<p align="center"><img src="docs/captures/en/12-collection.jpg" width="720" alt="My collection (0.23, in testing): Machine column, misfiled image in orange, right-click to correct the machine"></p>
+<p align="center"><img src="docs/captures/en/15-image-test.jpg" width="640" alt="Write a disk: “Make a test image” window, PC formats 180 KB to 1.44 MB and Apple IIGS 800 KB"></p>
+
+<p align="center"><img src="docs/captures/en/16-ranger.jpg" width="640" alt="File in my collection: platform suggested from the machine, Image/Originaux subfolder, preview of the copied files"></p>
 
 ## Who is it for?
 
@@ -157,14 +173,53 @@ of the Greaseweazle wiki). Windows 7 and Windows 8 (without the .1) are not supp
 Each release note gives the **SHA-256 checksum** of the zip and of `GreasED.exe`, so you can check
 the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SHA256` (PowerShell).
 
+### Updating
+
+- At startup, at most once a day, GreasED checks whether a new version of GreasED or of the Greaseweazle
+  tools exists, and shows it in a banner with a button to the download page. You can also check yourself:
+  *Device and tools* → “Check for updates”, or turn the automatic check off on the same page.
+  **Nothing is downloaded or installed on its own.**
+- To move to the new version: download the zip, extract it **into a new folder**, and run the new
+  `GreasED.exe`. Your settings are kept, because they are stored separately
+  (`%APPDATA%\GreasED\reglages.json`): drives and their names, collection folder, saved settings, drive
+  datasheets you created. Once you have tried the new version, the old folder can be deleted.
+- The Greaseweazle **firmware** is updated separately: *Check the setup* offers it when the tools come with
+  a newer version, and *Device and tools* → “Update the firmware…” does it on request. GreasED explains the
+  risks and always asks for confirmation first.
+
 ## Features
 
 ### 🩺 Understand and care for your drive
 
-- **Drive health check**: in one minute, without writing anything, GreasED checks the drive
-  from A to Z — response, speed and steadiness, head movement, both read heads, write protection —
-  and gives a **green / orange / red** report with plain advice for each item. The report copies in
-  one click, and the latest result stays visible under the drive.
+- **Live drive health check** (new in 0.24): choose the drive and its disk type, then a **quick** (1 minute)
+  or **full** (2 minutes: 20 revolutions of speed measurement, three head round trips, five tracks read per
+  side) check. Nothing is written. Each step plays out on a drawing of the disk (5¼", 3½" or 3", flippy or
+  not): index hole lighting up at each turn, head following the requested track, write protection, and the
+  **regularity of the signal** read by each head (sharp peaks for a recording, a flat hump for noise).
+  Result in **green / orange / red**; a failing step opens with **“What to do?”** and concrete actions. The
+  report copies in one click, and the latest result stays visible under the drive.
+
+  <p align="center"><img src="docs/captures/en/13-bilan-direct.jpg" width="640" alt="Live health check: 5¼ disk drawing, five steps, “What to do?” for a head that reads only noise"></p>
+
+  The check is not easily fooled: a **single-sided** drive or a disk written on one side only (Apple II,
+  Commodore) is not reported as “broken”; an **impossible speed** (disturbed index signal) or **two drives
+  interfering on the same cable** are reported instead of being shown as a speed; a 40-track drive is never
+  pushed against its stop.
+- **My drives** (new in 0.24): what GreasED has measured and what you know about each drive, in one place —
+  model name, disk type, 40 or 80 tracks, single or double-sided. Some things cannot be measured (a
+  double-density 5¼" drive spins like a 3½"): your answers are then used everywhere, and each drive's icon
+  follows. Open it from the left-hand menu, or with “＋ Set the model” under a drive whose model is not
+  known yet.
+- **Drive database** (new in 0.24): type your drive's model (“FD-55GFR”, “MPF920”, “TM100-1”…) and GreasED shows
+  its **datasheet**, inside the application (typing “Sony” or “Teac” is enough to list the known models) —
+  format, tracks, sides, densities, speed, head step time, quirks (fixed select, jumpers, single-sided) — with
+  its **source** (datasheet or manual). One click fills in your settings. The database covers the most common
+  drives, and **everyone can enrich it**: complete or correct a datasheet, or create one for a missing model
+  (your values take precedence over the database). The manufacturer step time is also shown next to the head speed setting.
+  Database rule: nothing made up, every value comes from a source; what is not documented is said so.
+
+  <p align="center"><img src="docs/captures/en/14-mes-lecteurs.jpg" width="560" alt="My drives: name, disk type, tracks and sides for each drive"></p>
+
 - **Check the setup**: six checks with green / orange / red lights — `gw` tools, device connected,
   firmware, drive rotation (speed compared with 300 and 360 rpm), head movement, reading one track
   (nothing is written). If the head does not find track 0, the check tries again with a slower head.
@@ -198,6 +253,23 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
   GreasED knows about the drive — a 40-track format in a 1.2 MB drive (set head step to 2), a 5¼"
   disk chosen on a drive measured as 3½" (or the reverse). Hints only, never a block.
 - **Safe stop**: after a stop, the device is returned to idle automatically.
+
+### 🗂️ My collection (new in 0.24)
+
+- **All your images in one place**, even on a NAS: GreasED scans your collection folder once (one
+  subfolder per platform), also reads what is inside `.zip` files, then search is instant. Formats
+  Greaseweazle cannot write are greyed out, with the reason.
+- **The machine guessed from the file itself** (extension, size, header: a 140 KB `.dsk` is Apple II, an
+  “EXTENDED CPC DSK” `.dsk` is Amstrad…), marked “probable” when several machines remain possible, left
+  blank when it cannot be decided. An image filed in another machine's folder is flagged in orange. A
+  “10_Plateforme” or “Platforms” folder is never taken for a platform: its subfolders are.
+- **Write to a disk in a few clicks** from the list. For the Apple II, GreasED reads from the image
+  whether a `.dsk` is in DOS 3.3 or ProDOS order, so the written disk boots.
+- **File a disk you have read**: one click copies the archive, image and report to
+  `<collection>\<platform>\Image\Originaux\<title>`, with a verified copy (SHA-256). Nothing in your
+  collection is ever renamed, moved or overwritten.
+- If the NAS refuses your credentials (for example on a PC joined to a company or university domain),
+  GreasED explains why and suggests the drive letter already mapped to the share.
 
 ### 💾 Back up your disks
 
@@ -337,7 +409,13 @@ drive is in high-density mode.
 | ![Drive health check](docs/captures/en/9-bilan-sante.jpg) | ![Duplicate a disk](docs/captures/en/11-duplication.jpg) |
 | **Drive health check**: green, orange, red | **Duplicate a disk**: copy report |
 | ![Home screen](docs/captures/en/10-accueil.jpg) | ![My collection](docs/captures/en/12-collection.jpg) |
-| **Home screen** and status display | **My collection** (0.23, in testing): machine guessed from the file |
+| **Home screen** and status display | **My collection**: machine guessed from the file |
+| ![Live health check](docs/captures/en/13-bilan-direct.jpg) | ![My drives](docs/captures/en/14-mes-lecteurs.jpg) |
+| **Live health check** (0.24) | **My drives**: name, type, tracks and sides of each drive |
+| ![Test image](docs/captures/en/15-image-test.jpg) | ![File in my collection](docs/captures/en/16-ranger.jpg) |
+| **Test image**: every sector carries its address | **File in my collection**: verified copy, nothing overwritten |
+| ![Help for Mac disks](docs/captures/en/17-depannage-gcr.jpg) | |
+| **Troubleshooting**: a Mac or IIGS disk that fails to verify | |
 
 ## Run from source
 
@@ -376,4 +454,15 @@ python -m unittest discover -s tests
 
 ## Licence
 
-GreasED: [MIT](LICENSE). Greaseweazle: public domain (Unlicense), by Keir Fraser.
+**GreasED is released under the [MIT licence](LICENSE).** In practice:
+
+- it is **free** for any use: personal, in a club, an association, a museum or a company;
+- you may copy, modify and redistribute it, even in a modified version, as long as you **keep the
+  copyright notice and the licence text** (`LICENSE` file);
+- it is provided **“as is”, without warranty**. Before writing to an important disk, make a `.scp` copy
+  of it.
+
+**Greaseweazle**, the `gw` tools included in the zip and the device firmware are by Keir Fraser and are in
+the **public domain** ([Unlicense](https://github.com/keirf/greaseweazle/blob/master/COPYING)): they can be
+redistributed freely. GreasED is an independent project: it uses the official Greaseweazle tools, but it
+is not an official Greaseweazle project.

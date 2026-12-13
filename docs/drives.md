@@ -16,8 +16,10 @@ observations: not all of it has been checked here.
 | Drive | Type | Reading | Writing | Notes |
 |---|---|---|---|---|
 | **Teac FD-55GFR** (7193-U) | 5¼", 80 tracks, high density, 360 rpm measured | ✅ Very good. Reads 560 of 560 sectors on an Apple II disk the Tandon struggled with. | ✅ Apple II images written and read back without errors (35 of 35 tracks, several disks, Dec. 2026). | 40-track disks read and written with double stepping, automatically. Booting the written disks on a real Apple II **is still to be confirmed**. |
-| **Tandon TM100-1**, single-sided, 40-track ( logic board 210440, servo board 210437), from a TRS-80 Model 4P | 5¼", 40 tracks, 300 rpm | ⚠️ Side 0: works, but marginal. Side 1: nothing (0 of 360 sectors of a PC 360 KB disk the Teac reads back at 100%), as expected from a single-sided drive. On an AppleWorks disk, image identical to the Teac's; on others, errors the Teac does not have. | ❌ Fails every time: "Verify Failure" from track 0. The same disk writes fine on the Teac. | Answers at several addresses (B, 0, 1, 2; A not always): drive-select setting (jumper or shunt) to check. It does write something (the old content of track 0 is gone), but badly: the Teac reads back only 3 or 4 of 16 sectors of a track written by the Tandon. Weak write signal or poor head-to-disk contact (worn pressure pad?); exact cause **not established**. |
-| **Sony MPF920** | 3½", 80 tracks, high density | Used as drive A on the bench. | — | No detailed report yet. |
+| **Tandon TM50-1**, single-sided, 40-track (logic board 210440, servo board 210437), from a TRS-80 Model 4P | 5¼", 40 tracks, 298 rpm | ⚠️ Side 0: works, sometimes marginal (on some Apple II disks, errors the Teac does not have). Side 1: nothing, as expected from a single-sided drive. | ⚠️ 6 Dec 2026: "Verify Failure" from track 0. ✅ 13 Dec 2026: a PC 180 KB image written and verified on all 40 tracks, then read back 360 of 360 sectors by the Teac (first cross-check). | First thought to be a TM100-1; identified as a TM50-1 from the board numbers in the Tandon manual. Answers at addresses 0, 1 and 2 at once (all selects closed): **use it alone on the cable**. With a second drive, both sent their index signal at the same time (nonsensical speeds, 11 Dec 2026). After a drive swap, the first check may fail at track 0 until the Greaseweazle is reset (GreasED now does this by itself). |
+| **Sony MPF920** (units from 2006 and 2008) | 3½", 80 tracks, high density, 300 rpm | ✅ Good (health checks in good condition). | ✅ PC formats. ❌ **Apple 3½" 800 KB format** (`mac.800`, Mac and Apple IIGS), 2008 unit: verify failures on side 0 around tracks 64-65, on two DD disks (13 Dec 2026). | The 2006 unit has not been tried with Apple 800 KB yet. |
+| **Mitsumi D359M3** | 3½", 80 tracks, high density, 300 rpm | ✅ Good. | ✅ PC formats. ✅ **Apple 3½" 800 KB format** (`mac.800`): 160 tracks written and verified, a single retry (13 Dec 2026). | **The bench drive that writes Mac / Apple IIGS 800 KB disks.** Recognition of the disk by a real Apple IIGS: **to be confirmed**. |
+| **Panasonic JU-256A** (JU-256A198PC) | 3½", 80 tracks, "3-mode", 300 rpm | ✅ Good. | ✅ PC 720 KB: 160 tracks verified. ❌ **Apple 3½" 800 KB format**: fails from track 0, on a disk this same drive writes perfectly in PC format (13 Dec 2026). | |
 
 ## What we take from it
 
@@ -29,6 +31,12 @@ observations: not all of it has been checked here.
   width, but it often has forty years of service behind it.
 - **If a drive fails to write, try the same disk in another drive** before blaming the disk.
   That is how we saw here that the problem was the Tandon, not the disk.
+- **Mac and Apple IIGS 3½" disks (800 KB, Apple GCR encoding): it all depends on the drive.**
+  Many PC drives read and write this encoding poorly, especially on the innermost or outermost
+  tracks, while being perfect with PC formats. On this bench, the **Mitsumi D359M3** manages it,
+  the 2008 Sony MPF920 and the Panasonic JU-256A do not. If writing fails, **try another 3½" drive**
+  before blaming the disk. Teac and Toshiba 3½" drives are said to be the most tolerant (community
+  opinion, not checked here).
 - **If a drive answers at several addresses**, GreasED says so: it is usually a drive-select
   setting, not a fault.
 

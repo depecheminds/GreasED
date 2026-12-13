@@ -7,11 +7,12 @@ import re
 import sys
 import math
 import threading
+import time
 import zipfile
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from . import accueil, archives, bilan_lecteur, duplication, mises_a_jour, nouveautes
+from . import accueil, archives, bilan_lecteur, collection, duplication, flux, mises_a_jour, nouveautes, rangement
 from . import theme as T
 from . import (VERSION, VERSION_GW_REFERENCE, BUILD, langue, analyse, commandes, geometrie, profils_perso, serie as serie_ecr, execution, formats, icone, machines,
                rapport, schemas, identification)
@@ -46,11 +47,13 @@ PAGES = [
     ("☰", _("Journal et aide")),
     ("✔", _("Vérifier l'installation")),
     ("⌂", _("Accueil")),
+    ("☷", _("Ma collection")),
 ]
 # Ordre d'affichage dans la barre latérale (indices des pages ci-dessus)
-ORDRE_NAVIGATION = [6, 5, 0, 1, 2, 3, 4]
+ORDRE_NAVIGATION = [6, 5, 0, 1, 2, 7, 3, 4]
 PAGE_VERIFICATION = 5
 PAGE_ACCUEIL = 6
+PAGE_COLLECTION = 7
 
 
 # --- Petits composants réutilisables ---------------------------------------------
@@ -431,7 +434,8 @@ class FenetreBilan(tk.Toplevel):
 class ChoixDansListe(tk.Toplevel):
     """Choisir un élément dans une liste (ex. : une disquette parmi celles d'une archive)."""
 
-    def __init__(self, parent, titre, texte, elements):
+    def __init__(self, parent, titre, texte, elements, en_plus=None):
+        """en_plus : (libellé, valeur) d'un bouton supplémentaire ; s'il est choisi, resultat = valeur."""
         super().__init__(parent, background=CARTE)
         self.title(titre)
         self.transient(parent)
@@ -452,6 +456,9 @@ class ChoixDansListe(tk.Toplevel):
         ttk.Button(barre, text=_("Choisir"), style="Primaire.TButton",
                    command=lambda: self._valider(elements)).pack(side="right", padx=(6, 0))
         ttk.Button(barre, text=_("Annuler"), command=self.destroy).pack(side="right")
+        if en_plus:
+            ttk.Button(barre, text=en_plus[0], command=lambda: (setattr(self, "resultat", en_plus[1]),
+                                                                self.destroy())).pack(side="left")
         self.bind("<Escape>", lambda e: self.destroy())
         self.update_idletasks()
         x = parent.winfo_rootx() + max((parent.winfo_width() - self.winfo_width()) // 2, 0)
@@ -531,7 +538,8 @@ def question(parent, titre, texte, oui=_("Oui"), non=_("Annuler"), danger=False,
 
 # --- Application ------------------------------------------------------------------
 
-class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
+class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, rangement.RangementMixin,
+                  collection.CollectionMixin):
 
     def __init__(self, racine):
         self.racine = racine
@@ -545,6 +553,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
 
         self.config = execution.charger_config()
         self._quoi_de_neuf = nouveautes.a_afficher(self.config, VERSION)
+        self._version_vue_avant = self.config.get("version_vue")
         self._profils_perso_message = self._charger_profils_perso(self.config.get("diskdefs_perso", ""))
         self.prefixe = None
         self.version_gw = None
@@ -609,13 +618,32 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             pas = 3
         else:
             pas = -3 if e.delta > 0 else 3
+        # « parfois la molette ne fait pas défiler » (12/12/2026) : un texte ou une liste qui n'avait rien à faire
+        # défiler bloquait la page autour ; les zones défilantes faites d'un Canvas (Mes lecteurs…) étaient
+        # ignorées, et une liste déroulante y avalait la molette. On remonte jusqu'à la première zone qui peut
+        # vraiment défiler dans ce sens.
         while w is not None:
-            if isinstance(w, (tk.Text, ttk.Treeview, tk.Listbox)):
-                return  # ces zones défilent elles-mêmes
             if isinstance(w, CadreDefilant):
                 w.defiler(pas)
                 return
+            if isinstance(w, (tk.Text, ttk.Treeview, tk.Listbox)):
+                if self._peut_defiler(w, pas):
+                    if e.widget is not w or isinstance(e.widget, ttk.Combobox):
+                        w.yview_scroll(pas, "units")   # survolée mais l'événement est arrivé ailleurs
+                    return                              # sinon la zone défile d'elle-même
+            elif isinstance(w, tk.Canvas) and not isinstance(getattr(w, "master", None), CadreDefilant) \
+                    and w.cget("yscrollcommand") and self._peut_defiler(w, pas):
+                w.yview_scroll(pas, "units")
+                return
             w = getattr(w, "master", None)
+
+    @staticmethod
+    def _peut_defiler(w, pas):
+        try:
+            haut, bas = w.yview()
+        except (tk.TclError, ValueError, AttributeError):
+            return False
+        return bas < 1 if pas > 0 else haut > 0
 
     def _activer_molette(self):
         r = self.racine
@@ -845,11 +873,17 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return
         self._quoi_de_neuf = False
         choix = Dialogue(self.racine, _f("Quoi de neuf dans GreasED {0} ?", VERSION),
-                         nouveautes.texte(VERSION) + "\n\n" + _("Ce résumé ne s'affiche qu'une fois. Le détail est dans "
-                                                                  "le README, sur GitHub."),
+                         nouveautes.texte(VERSION, getattr(self, "_version_vue_avant", None)) + "\n\n" + _("Ce résumé s'ouvre seul une seule fois : vous pouvez le relire avec le "
+                                                                  "bouton « Quoi de neuf ? » de Journal et aide."),
                          boutons=((_("Fermer"), False), (_("Voir l'accueil"), True))).resultat
         if choix:
             self._choisir_page(PAGE_ACCUEIL)
+
+    def _revoir_quoi_de_neuf(self):
+        """Le résumé ne s'ouvre seul qu'une fois : ce bouton permet de le relire (demande du 13/12/2026)."""
+        texte = nouveautes.texte(VERSION) or _("Rien de particulier à signaler pour cette version.")
+        Dialogue(self.racine, _f("Quoi de neuf dans GreasED {0} ?", VERSION), texte,
+                 boutons=((_("Fermer"), False),))
 
     def _onglet_accueil(self):
         p = self._page(_("Bonjour ! Que voulez-vous faire ?"),
@@ -862,6 +896,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
 
     def _maj_navigation(self, _evt=None):
         actif = self.onglets.index("current")
+        if actif == PAGE_COLLECTION and getattr(self, "_pastille_collection", None):
+            self._pastille_collection.destroy()
+            self._pastille_collection = None
+            self.config["collection_vue"] = True
+            execution.enregistrer_config(self.config)
         if actif == 1 and hasattr(self, "e_drive") and self.execution is None:
             # en arrivant sur « Écrire » : l'état affiché correspond à la disquette insérée maintenant
             self.racine.after(200, lambda: self._verifier_protection(self.e_drive.get()))
@@ -905,6 +944,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         lateral.pack_propagate(False)
         self._volet(lateral).pack(fill="x", pady=(0, 10))
         self.navigation = {}
+        # écran bas (≤ 1000 px) : menu resserré, sinon le bas de la colonne (lecteurs, « Lecteur pas trouvé ? »)
+        # sortait de l'écran une fois « Mes lecteurs » ajouté au menu (12/12/2026)
+        self._pady_nav = 10 if self.racine.winfo_screenheight() > 1000 else 6
         for i in ORDRE_NAVIGATION:
             icone, nom = PAGES[i]
             ligne = tk.Frame(lateral, background=LATERAL, cursor="hand2")
@@ -912,13 +954,21 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             barre = tk.Frame(ligne, background=LATERAL, width=4)
             barre.pack(side="left", fill="y")
             lab = tk.Label(ligne, text=f"  {icone}   {nom}", anchor="w", font=(P, 11),
-                           fg=T.COQUE_TEXTE, bg=LATERAL, padx=10, pady=10, cursor="hand2")
+                           fg=T.COQUE_TEXTE, bg=LATERAL, padx=10, pady=self._pady_nav, cursor="hand2")
             lab.pack(side="left", fill="x", expand=True)
             for w in (ligne, lab):
                 w.bind("<Button-1>", lambda e, n=i: self._choisir_page(n))
                 w.bind("<Enter>", lambda e, n=i: self._survol(n, True))
                 w.bind("<Leave>", lambda e, n=i: self._survol(n, False))
             self.navigation[i] = (ligne, barre, lab)
+            if i == PAGE_COLLECTION and not self.config.get("collection_vue"):
+                # pastille « Nouveau » jusqu'à la première visite de la page
+                self._pastille_collection = tk.Label(ligne, text=_("NOUVEAU"), font=(P, 7, "bold"), fg=T.SUR_ORANGE,
+                                                     bg=T.ORANGE, padx=5, pady=1)
+                self._pastille_collection.pack(side="right", padx=(0, 10))
+                self._pastille_collection.bind("<Button-1>", lambda e: self._choisir_page(PAGE_COLLECTION))
+            if i == PAGE_COLLECTION:
+                self._entree_mes_lecteurs(lateral)
             if i == PAGE_VERIFICATION:
                 tk.Frame(lateral, background=T.COQUE_LIGNE, height=1).pack(fill="x", padx=18, pady=6)
         self._selecteur_langue(lateral)
@@ -955,6 +1005,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         zone = self.zone_details
         self.carte = CarteDisque(zone)
         self.carte.pack(side="right", fill="y", padx=(0, 6), pady=4)
+        zone.bind("<Configure>", self._largeur_carte)
         tk.Frame(zone, background=T.COQUE_SURVOL, width=1).pack(side="right", fill="y", pady=8)
         self.mini_journal = tk.Text(zone, height=5, wrap="word", state="disabled", font="TkFixedFont",
                                     background=CONSOLE, foreground=COULEURS["info"], relief="flat",
@@ -973,6 +1024,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self._onglet_journal()
         self._onglet_verification()
         self._onglet_accueil()
+        self._onglet_collection()
         self.onglets.bind("<<NotebookTabChanged>>", self._maj_navigation)
         if self.config.get("accueil_au_demarrage", True):
             self.onglets.select(PAGE_ACCUEIL)       # « par où je commence ? »
@@ -1017,7 +1069,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         for code, lib in formats.DRIVES:
             if code == valeur:
                 cb.set(lib)
-        cb.bind("<<ComboboxSelected>>", lambda e: variable.set(cb.get().split(" ")[0]))
+        # Un lecteur choisi dans une page vaut pour toutes (bandeau et colonne « Lecteurs détectés » compris) :
+        # sinon le bandeau restait sur « A : ne répond pas » après le choix de B (constaté le 6/12/2026).
+        cb.bind("<<ComboboxSelected>>", lambda e: self.utiliser_lecteur(cb.get().split(" ")[0]))
         variable.set(cb.get().split(" ")[0] if cb.get() else "A")
         if not hasattr(self, "_selecteurs_lecteur"):
             self._selecteurs_lecteur = []
@@ -1030,12 +1084,17 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     def _noter_lecteur(self, code, etat, rpm=None, sup=None):
         """Mémorise ce que l'on sait d'un lecteur : etat = disquette / vide / absent."""
         import datetime
-        info_l = {"etat": etat, "rpm": rpm, "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}
+        if etat == "index" or (rpm is not None and not analyse.vitesse_plausible(rpm)):
+            # vitesse impossible = index parasité : ni la vitesse ni ce qui en découle (densité, taille) ne valent
+            etat, sup, info_l = "index", None, {"etat": "index", "rpm": None, "rpm_brut": rpm,
+                                                "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}
+        else:
+            info_l = {"etat": etat, "rpm": rpm, "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}
         if sup:
             info_l.update(densite=sup.get("densite"), taille=sup.get("taille"), faces=sup.get("faces"),
                           pistes=sup.get("pistes"), probable=sup.get("probable"))
             if rpm is None:
-                info_l["rpm"] = sup.get("rpm")
+                info_l["rpm"] = sup.get("rpm") or self.lecteurs.get(code, {}).get("rpm")
         elif etat == "disquette" and code in self.lecteurs:
             # même disquette : garder la densité déjà mesurée si on ne fait que remesurer la vitesse
             for k in ("densite", "taille", "faces", "pistes", "probable"):
@@ -1050,15 +1109,53 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         execution.enregistrer_config(self.config)
         self._afficher_lecteurs()
 
-    def _description_lecteur(self, l):
+    def _largeur_carte(self, e):
+        """La carte prend toute la place que le journal n'utilise pas : le journal garde environ
+        90 caractères (ses lignes les plus longues), la grille des pistes s'élargit d'autant."""
+        if getattr(self, "_largeur_carte_id", None):
+            self.racine.after_cancel(self._largeur_carte_id)
+        voulue = max(CarteDisque.LARGEUR, min(e.width - 680, 1100))
+        self._largeur_carte_id = self.racine.after(150, lambda: self.carte.redimensionner(voulue))
+
+    def _dossier_de_sortie(self, chemin):
+        """Le dossier où l'image sera créée existe-t-il ? Sinon, proposer de le créer (au lieu d'un simple
+        « n'existe pas » qu'il fallait corriger à la main — constaté le 11/12/2026)."""
+        dossier = os.path.dirname(os.path.abspath(chemin))
+        if os.path.isdir(dossier):
+            return True
+        if not question(self.racine, _("Dossier introuvable"),
+                        _f("Le dossier « {0} » n'existe pas.\n\nVoulez-vous que GreasED le crée ?", dossier)):
+            return False
+        try:
+            os.makedirs(dossier, exist_ok=True)
+        except OSError as err:
+            info(self.racine, _("Dossier introuvable"), _f("Impossible de créer le dossier « {0} » : {1}", dossier, err))
+            return False
+        self.journaliser(_f("Dossier créé : {0}", dossier), "info")
+        return True
+
+    def _noter_vitesse_mesuree(self, code, rpm):
+        """Vitesse remesurée (recherche du lecteur) : si elle a nettement changé, c'est un autre lecteur ;
+        on oublie alors ce qu'on savait de l'ancien (densité, faces, protection…) avant de noter la nouvelle."""
+        ancien = self.lecteurs.get(code, {}).get("rpm")
+        if ancien and abs(ancien - rpm) > 0.05 * rpm:
+            self.lecteurs.pop(code, None)
+        self._noter_lecteur(code, "disquette", rpm=rpm)
+
+    def _description_lecteur(self, l, code=None):
         if l["etat"] == "absent":
             return _("ne répond pas")
         if l["etat"] == "vide":
             return _("branché · pas de disquette lue")
         if l["etat"] == "defaut":
             return _("⚠ tourne, mais la tête ne revient pas en piste 0")
+        if l["etat"] == "index":
+            return _f("⚠ signal d'index anormal ({0} tr/min mesurés)", round(l.get("rpm_brut") or 0))
         morceaux = []
-        if l.get("taille"):
+        taille = self._taille_lecteur(code, l) if code else None
+        if taille and taille != l.get("taille"):
+            morceaux.append(_(taille) + '"')                    # type indiqué par l'utilisateur
+        elif l.get("taille"):
             morceaux.append(_(l["taille"]) + '"' + (" ?" if l.get("probable") else ""))
         if l.get("densite"):
             morceaux.append(l["densite"])
@@ -1073,8 +1170,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         for w in p.winfo_children():
             w.destroy()
         P = self.police
-        tk.Label(p, text=_("LECTEURS DÉTECTÉS"), font=(P, 8, "bold"), fg=T.COQUE_TEXTE_PALE, bg=LATERAL,
-                 anchor="w", padx=18).pack(fill="x", pady=(0, 4))
+        entete = tk.Frame(p, background=LATERAL)
+        entete.pack(fill="x", pady=(0, 4))
+        tk.Label(entete, text=_("LECTEURS DÉTECTÉS"), font=(P, 8, "bold"), fg=T.COQUE_TEXTE_PALE, bg=LATERAL,
+                 anchor="w", padx=18).pack(side="left")
+        # « Mes lecteurs » toujours visible, même quand le bas de la colonne est coupé (introuvable, 11/12/2026)
+        engrenage = tk.Label(entete, text="⚙", font=(P, 12), fg=T.ORANGE_PALE, bg=LATERAL, cursor="hand2", padx=14)
+        engrenage.pack(side="right")
+        engrenage.bind("<Button-1>", lambda e: self.racine.after_idle(self.mes_lecteurs))
         presents = [c for c in self.ORDRE_LECTEURS if c in self.lecteurs and self.lecteurs[c]["etat"] != "absent"]
         if not presents:
             l = tk.Label(p, text=_("Aucun pour l'instant.\n→ Lancez « Vérifier l'installation »."),
@@ -1082,6 +1185,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                          cursor="hand2", wraplength=185)
             l.pack(fill="x")
             l.bind("<Button-1>", lambda e: self._choisir_page(PAGE_VERIFICATION))
+            self._lien_lecteur_pas_trouve(p)
             accueil.maj_lecteurs(self)
             return
         courant = self.config.get("drive") or (self.l_drive.get() if hasattr(self, "l_drive") else "A")
@@ -1093,21 +1197,26 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                              highlightbackground=T.COQUE_CADRE if actif else LATERAL)
             ligne.pack(fill="x", padx=12, pady=2)
             if l["etat"] == "disquette" and l.get("densite"):
-                badge = schemas.BadgeDisquette(ligne, l.get("taille"), l["densite"], fond=fond, cote=40,
-                                               protegee=l.get("protegee"))
+                badge = schemas.BadgeDisquette(ligne, self._taille_lecteur(code, l), l["densite"], fond=fond,
+                                               cote=40, protegee=l.get("protegee"))
             else:
                 badge = tk.Label(ligne, text="▭", font=(P, 18), fg=T.COQUE_TEXTE_DISCRET, bg=fond, width=2)
             badge.pack(side="left", padx=(6, 8), pady=5)
+            for w in (badge, ligne):
+                w.bind("<Button-3>", lambda e, c=code: self._menu_taille_lecteur(e, c))
+                w.bind("<Control-Button-1>", lambda e, c=code: self._menu_taille_lecteur(e, c))
             col = tk.Frame(ligne, background=fond)
             col.pack(side="left", fill="x", expand=True)
             t = tk.Label(col, text=_f('Lecteur {0}', code) + ("  ✓" if actif else ""), font=(P, 10, "bold"),
                          fg="white", bg=fond, anchor="w")
             t.pack(fill="x")
-            d = tk.Label(col, text=self._description_lecteur(l), font=(P, 8), fg=T.COQUE_TEXTE_PALE, bg=fond,
+            nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+            d = tk.Label(col, text=((nom + "\n") if nom else "") + self._description_lecteur(l, code), font=(P, 8), fg=T.COQUE_TEXTE_PALE, bg=fond,
                          anchor="w", justify="left", wraplength=140)
             d.pack(fill="x")
             for w in (ligne, badge, col, t, d):
                 w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self.utiliser_lecteur, c))
+            self._appel_modele(col, code, nom, fond)
             if l["etat"] == "disquette":
                 self._ligne_protection(col, code, l.get("protegee"), fond)
             if l.get("bilan"):
@@ -1116,10 +1225,127 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 etat_b = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b["niveau"], _("problème"))
                 tk.Label(col, text="● " + _f("Santé : {0} ({1})", etat_b, langue.date_lisible(b["date"], courte=True)), fg=coul, bg=fond,
                          font=(self.police, 8), anchor="w").pack(fill="x")
-        tk.Label(p, text=_("Cliquez sur un lecteur pour l'utiliser partout."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
-                 bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(3, 0))
+        tk.Label(p, text=_("Clic : utiliser ce lecteur partout."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
+                 bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(2, 0))
+        self._lien_lecteur_pas_trouve(p, aide=False)     # la colonne déborde sinon (11/12/2026)
         accueil.maj_lecteurs(self)
         self._maj_lcd()
+
+    def _appel_modele(self, col, code, nom, fond):
+        """Dans la carte du lecteur : « ＋ Indiquer le modèle » tant qu'on ne le connaît pas (en orange, là où
+        l'on regarde le lecteur) ; ensuite « ⓘ Fiche technique » si la base ou l'utilisateur en a une."""
+        P = self.police
+        if not nom:
+            b = tk.Label(col, text="＋ " + _("Indiquer le modèle"), font=(P, 8, "bold"), fg=T.ORANGE_PALE,
+                         bg=fond, cursor="hand2", anchor="w", padx=6, pady=1, highlightthickness=1,
+                         highlightbackground=T.ORANGE, highlightcolor=T.ORANGE)
+            b.pack(anchor="w", pady=(3, 1))
+            b.bind("<Button-1>", lambda e: self.racine.after_idle(lambda: self.mes_lecteurs(focus=code)))
+            b.bind("<Enter>", lambda e: b.configure(fg="white", bg=T.ORANGE))
+            b.bind("<Leave>", lambda e: b.configure(fg=T.ORANGE_PALE, bg=fond))
+            return
+        from . import base_lecteurs
+        if base_lecteurs.chercher(nom, self.config.get("modeles_perso")):
+            f = tk.Label(col, text="ⓘ " + _("Fiche technique"), font=(P, 8, "underline"), fg=T.ORANGE_PALE,
+                         bg=fond, cursor="hand2", anchor="w")
+            f.pack(anchor="w", pady=(1, 0))
+            f.bind("<Button-1>", lambda e: self.racine.after_idle(lambda: self.mes_lecteurs(focus=code, fiche=True)))
+
+    TAILLES_FORMAT = {"5": "5¼", "35": "3½", "3": "3"}
+
+    def _taille_lecteur(self, code, l):
+        """Taille à dessiner pour ce lecteur : mesure sûre d'abord (360 tr/min = 5¼", HD à 300 = 3½"), sinon
+        le type indiqué par l'utilisateur (bilan ou clic droit), sinon la supposition. Un 3½" double densité
+        à 300 tr/min ne se distingue pas d'un 5¼" ou d'un 3" (Sony en A, 11/12/2026 : icône indéterminée)."""
+        mesure = l.get("taille") if l.get("taille") in ("3½", "5¼", "3") else None
+        if mesure and not l.get("probable"):
+            return mesure
+        choix = str(self.config.get("format_lecteur", {}).get(code) or "").rstrip("r")
+        if choix in self.TAILLES_FORMAT:
+            return self.TAILLES_FORMAT[choix]
+        # sinon, le modèle indiqué dans « Mes lecteurs » (fiche constructeur ou description de l'utilisateur)
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+        if nom:
+            from . import base_lecteurs
+            fiche = base_lecteurs.chercher(nom, self.config.get("modeles_perso"))
+            if fiche and fiche.get("format") in self.TAILLES_FORMAT:
+                return self.TAILLES_FORMAT[fiche["format"]]
+        return mesure
+
+    def _menu_taille_lecteur(self, e, code):
+        """Clic droit sur un lecteur : dire à GreasED quel type de disquette il accepte (retenu)."""
+        menu = tk.Menu(self.racine, tearoff=0)
+        menu.add_command(label=_f("Lecteur {0} : type de disquette", code), state="disabled")
+        actuel = str(self.config.get("format_lecteur", {}).get(code) or "").rstrip("r")
+        for f, nom in (("35", '3½"'), ("5", '5¼"'), ("3", '3"')):
+            menu.add_command(label=("✓ " if f == actuel else "    ") + nom,
+                             command=lambda f=f: self._choisir_taille_lecteur(code, f))
+        if actuel:
+            menu.add_separator()
+            menu.add_command(label=_("Laisser GreasED deviner"), command=lambda: self._choisir_taille_lecteur(code, ""))
+        menu.add_separator()
+        menu.add_command(label=_("Mes lecteurs…"), command=self.mes_lecteurs)
+        try:
+            menu.tk_popup(e.x_root, e.y_root)
+        finally:
+            menu.grab_release()
+        return "break"
+
+    def _entree_mes_lecteurs(self, lateral):
+        """« Mes lecteurs » au rang des pages de la barre latérale : la fenêtre passait inaperçue derrière un
+        engrenage et un lien (12/12/2026). Elle s'ouvre par-dessus la page en cours, sans la quitter."""
+        P = self.police
+        ligne = tk.Frame(lateral, background=LATERAL, cursor="hand2")
+        ligne.pack(fill="x", pady=1)
+        barre = tk.Frame(ligne, background=LATERAL, width=4)
+        barre.pack(side="left", fill="y")
+        lab = tk.Label(ligne, text="  ⏏   " + _("Mes lecteurs"), anchor="w", font=(P, 11),
+                       fg=T.COQUE_TEXTE, bg=LATERAL, padx=10, pady=self._pady_nav, cursor="hand2")
+        lab.pack(side="left", fill="x", expand=True)
+        elements = [ligne, barre, lab]
+        if not self.config.get("mes_lecteurs_vu"):
+            self._pastille_lecteurs = tk.Label(ligne, text=_("NOUVEAU"), font=(P, 7, "bold"), fg=T.SUR_ORANGE,
+                                               bg=T.ORANGE, padx=5, pady=1, cursor="hand2")
+            self._pastille_lecteurs.pack(side="right", padx=(0, 10))
+            self._pastille_lecteurs.bind("<Button-1>", lambda e: self.racine.after_idle(self.mes_lecteurs))
+        for w in (ligne, lab):
+            w.bind("<Button-1>", lambda e: self.racine.after_idle(self.mes_lecteurs))
+            w.bind("<Enter>", lambda e: [x.configure(background=T.COQUE_SURVOL) for x in elements])
+            w.bind("<Leave>", lambda e: [x.configure(background=LATERAL) for x in elements])
+
+    def mes_lecteurs(self, focus=None, fiche=False):
+        from . import mes_lecteurs
+        if not self.config.get("mes_lecteurs_vu"):
+            self.config["mes_lecteurs_vu"] = True
+            execution.enregistrer_config(self.config)
+            p = getattr(self, "_pastille_lecteurs", None)
+            if p is not None and p.winfo_exists():
+                p.destroy()
+        mes_lecteurs.FenetreMesLecteurs(self, focus=focus, fiche=fiche)
+
+    def _choisir_taille_lecteur(self, code, f):
+        formats = self.config.setdefault("format_lecteur", {})
+        if f:
+            formats[code] = f
+        else:
+            formats.pop(code, None)
+        execution.enregistrer_config(self.config)
+        self._afficher_lecteurs()
+
+    def _lien_lecteur_pas_trouve(self, parent, aide=True):
+        """Le bouton « Trouver mon lecteur » est tout en bas de la page Appareil et outils : on ne le trouvait pas
+        (constaté le 6/12/2026). Ce lien le lance depuis la colonne des lecteurs."""
+        # Un vrai bouton (un lien gris puis orange passait inaperçu, constaté le 6/12/2026).
+        bouton = tk.Label(parent, text=_("Lecteur pas trouvé ?"), font=(self.police, 9, "bold"), fg="white",
+                          bg=ACCENT, activebackground=ACCENT, padx=10, pady=5, cursor="hand2")
+        bouton.pack(fill="x", padx=12, pady=(8, 0))
+        bouton.bind("<Button-1>", lambda e: self.racine.after_idle(self.trouver_lecteur))
+        bouton.bind("<Enter>", lambda e: bouton.configure(bg="#c2410c"))
+        bouton.bind("<Leave>", lambda e: bouton.configure(bg=ACCENT))
+        if aide:
+            tk.Label(parent, text=_("GreasED essaie toutes les adresses (A, B, 0, 1, 2)."), font=(self.police, 8),
+                     fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL, anchor="w", justify="left", padx=18,
+                     wraplength=190).pack(fill="x", pady=(2, 0))
 
     def _ligne_protection(self, parent, code, protegee, fond):
         """Cadenas sous la description : fermé = protégée, ouvert = écriture possible.
@@ -1148,6 +1374,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return
         if self.execution is not None or self.prefixe is None:
             return suite() if suite else None
+        # Lue il y a moins de 4 s pour ce lecteur : la réutiliser (arrivée sur la page Écrire puis lancement
+        # de l'écriture relisaient l'onglet 3 à 4 fois de suite, constaté le 6/12/2026)
+        recente = getattr(self, "_protection_recente", None)
+        if not manuel and recente and recente[0] == code and time.monotonic() - recente[1] < 4:
+            self._protection_lue = (code, recente[2])
+            return suite() if suite else None
         try:
             args = commandes.broche(self.prefixe, code, 28, self.var_device.get())
         except commandes.ErreurParametre:
@@ -1161,6 +1393,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self.var_statut.set(statut)       # vérification discrète : la barre d'état ne change pas
             haut = analyse.niveau_broche(sortie) if retour == 0 else None
             self._protection_lue = (code, None if haut is None else not haut)
+            if haut is not None:
+                self._protection_recente = (code, time.monotonic(), not haut)
             if code in self.lecteurs:
                 if haut is None:
                     self.lecteurs[code].pop("protegee", None)
@@ -1215,6 +1449,44 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return info(self.racine, nom, str(err))
         self.racine.destroy()
 
+    def _lecteur_unique_ailleurs(self, code):
+        """Si, à la dernière vérification, aucun lecteur n'a répondu en « code » et un seul a répondu ailleurs,
+        renvoie l'adresse de celui-ci (sinon None)."""
+        if self.lecteurs.get(code, {}).get("etat") != "absent":
+            return None
+        presents = [c for c in self.ORDRE_LECTEURS if c in self.lecteurs and self.lecteurs[c]["etat"] != "absent"]
+        return presents[0] if len(presents) == 1 else None
+
+    def _lecteur_pc_plutot(self, code):
+        """Adresse Shugart choisie qui répond sans disquette lisible, alors qu'un lecteur tourne en A ou B : c'est
+        la même nappe de PC, vue par le mauvais bout (13/12/2026). Renvoie A ou B, sinon None."""
+        if code in ("A", "B") or self.lecteurs.get(code, {}).get("etat") in (None, "absent", "disquette"):
+            return None
+        for c in ("A", "B"):
+            if self.lecteurs.get(c, {}).get("etat") == "disquette":
+                return c
+        return None
+
+    def _verifier_adresse(self, variable):
+        """Avant une opération : le lecteur choisi n'a pas répondu, mais un autre oui (cas réel : lecteur A
+        mémorisé d'une séance précédente, seul un lecteur en B sur la nappe → « piste 0 introuvable »).
+        Propose d'utiliser l'autre. Renvoie False si l'utilisateur annule."""
+        code = variable.get()
+        autre = self._lecteur_unique_ailleurs(code)
+        if not autre:
+            return True
+        choix = Dialogue(self.racine, _f("Lecteur {0} absent ?", code), _f(
+            "À la dernière vérification, aucun lecteur n'a répondu en {0}, mais un lecteur répond en {1}.\n\n"
+            "Si vous n'avez qu'un lecteur sur la nappe, choisissez {1}. Gardez {0} seulement si vous venez de "
+            "brancher un lecteur à cette adresse.", code, autre),
+            boutons=((_("Annuler"), None), (_f("Garder {0}", code), "garder"),
+                     (_f("Utiliser {0}", autre), "autre"))).resultat
+        if choix is None:
+            return False
+        if choix == "autre":
+            self.utiliser_lecteur(autre)
+        return True
+
     def utiliser_lecteur(self, code):
         """Choisit le même lecteur dans toutes les pages."""
         libelle = dict(formats.DRIVES).get(code)
@@ -1222,8 +1494,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             variable.set(code)
             if libelle:
                 cb.set(libelle)
+        deja = self.config.get("drive") == code
         self.config["drive"] = code
-        self.journaliser(_f('Lecteur {0} choisi dans toutes les pages.', code), "ok")
+        if not deja:      # un clic de plus sur le lecteur déjà choisi : pas une ligne de plus au journal (12/12/2026)
+            self.journaliser(_f('Lecteur {0} choisi dans toutes les pages.', code), "ok")
         if hasattr(self, "panneau_lecteurs"):
             self._afficher_lecteurs()
         if self.lecteurs.get(code, {}).get("etat") == "disquette":
@@ -1261,13 +1535,15 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             noms).resultat
         if not membre:
             return None
+        deja = len(archives._DEJA)
         try:
             extrait = archives.extraire(chemin, membre)
         except (OSError, zipfile.BadZipFile) as err:
             info(self.racine, _("Archive illisible"), _f("Impossible d'extraire l'image :\n{0}", err))
             return None
-        self.journaliser(_f("Image « {0} » extraite de l'archive « {1} ».", os.path.basename(membre),
-                            os.path.basename(chemin)), "info")
+        if len(archives._DEJA) != deja:      # déjà extraite plus tôt : rien de nouveau à signaler
+            self.journaliser(_f("Image « {0} » extraite de l'archive « {1} ».", os.path.basename(membre),
+                                os.path.basename(chemin)), "info")
         return extrait
 
     def _cadre_avance(self, parent, texte=_("Options avancées")):
@@ -1511,6 +1787,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             fill="x", padx=14)
         boutons = tk.Frame(self.suite, background="#f0fdf4")
         boutons.pack(fill="x", padx=14, pady=(6, 12))
+        ttk.Button(boutons, text=_("Ranger dans ma collection…"), style="Primaire.TButton",
+                   command=self.ranger_disquette).pack(side="left", padx=(0, 6))
         ttk.Button(boutons, text=_("↗  Ouvrir le dossier"),
                    command=lambda: ouvrir_dossier(os.path.dirname(self._fichier_lu))).pack(side="left")
         self.bouton_suite_conv = ttk.Button(boutons, text=_("⇄  Convertir ce fichier…"),
@@ -1717,9 +1995,39 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if not cyls or cyls > 42 or (cyl_var.get() or "").strip() or (pas_var.get() or "").strip() not in ("", "1"):
             return True
         types = self.config.setdefault("pistes_lecteur", {})
-        choix = types.get(code)
+        # Réponse mémorisée par adresse, avec la vitesse du lecteur à ce moment-là (« 80@360 ») : si un autre
+        # lecteur est branché à la même adresse et tourne à une autre vitesse, la question est reposée (cas réel :
+        # Tandon 40 pistes à 300 tr/min mis en B à la place du Teac 80 pistes à 360, 6/12/2026).
+        choix, _sep, classe_memo = str(types.get(code) or "").partition("@")
+        classe = self._classe_vitesse(code)
+        change = ""
+        if choix in ("40", "80") and classe_memo and classe and classe_memo != classe:
+            change = _f("Le lecteur {0} tourne maintenant à {1} tours/min ; quand vous aviez répondu « {2} pistes », "
+                        "il tournait à {3} : il a sans doute été changé.\n\n", code, classe, choix, classe_memo)
+            choix = None
+        elif choix in ("40", "80") and classe_memo and not classe \
+                and code not in getattr(self, "_pistes_confirmees", set()):
+            # Vitesse pas encore mesurée aujourd'hui : impossible de savoir si c'est le même lecteur. On redemande
+            # (une fois par séance) plutôt que d'appliquer l'ancienne réponse sans contrôle.
+            change = _f("La dernière fois, vous aviez répondu « {0} pistes » pour le lecteur {1} (il tournait alors à "
+                        "{2} tours/min). Sa vitesse n'a pas encore été mesurée aujourd'hui : si vous avez changé de "
+                        "lecteur entre-temps, la réponse n'est peut-être plus la bonne. Confirmez, s'il vous plaît.\n\n",
+                        choix, code, classe_memo)
+            choix = None
+        elif choix in ("40", "80") and not classe_memo and classe:
+            # Réponse enregistrée par une version précédente, sans vitesse : on la complète avec la vitesse
+            # mesurée aujourd'hui, pour pouvoir reposer la question si le lecteur change ensuite.
+            types[code] = choix + "@" + classe
+            execution.enregistrer_config(self.config)
         if choix not in ("40", "80"):
-            choix = Dialogue(self.racine, _("Lecteur 40 ou 80 pistes ?"), _f(
+            # le modèle indiqué dans « Mes lecteurs » donne souvent la réponse (fiche constructeur)
+            from . import base_lecteurs
+            fiche = base_lecteurs.chercher(str(self.config.get("nom_lecteur", {}).get(code) or ""),
+                                           self.config.get("modeles_perso"))
+            if fiche and fiche.get("pistes") in (40, 80):
+                change += _f("D'après la fiche de votre {0} : lecteur {1} pistes.\n\n", fiche["modele"],
+                             fiche["pistes"])
+            choix = Dialogue(self.racine, _("Lecteur 40 ou 80 pistes ?"), change + _f(
                 "Ce format n'a que {0} pistes. Pour le lire ou l'écrire correctement, GreasED doit savoir quel type de lecteur "
                 "est branché en {1} :\n\n"
                 "• 80 pistes : lecteur 5¼\" 1,2 Mo (haute densité) ou 720 Ko, et tous les lecteurs 3½\". C'est le cas "
@@ -1734,16 +2042,36 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             if choix == "examen":
                 self.racine.after_idle(self.examiner_disquette)
                 return False
-            types[code] = choix
+            ancienne = str(types.get(code) or "").partition("@")
+            types[code] = choix + ("@" + classe if classe else
+                                   "@" + ancienne[2] if ancienne[2] and ancienne[0] == choix else "")
             execution.enregistrer_config(self.config)
+            if not hasattr(self, "_pistes_confirmees"):
+                self._pistes_confirmees = set()
+            self._pistes_confirmees.add(code)
         if choix == "80":
             pas_var.set("2")
             self.journaliser(_f("Lecteur {0} : 80 pistes (mémorisé) — pas de tête réglé sur 2 pour ce format de "
                                 "{1} pistes.", code, cyls))
+            # Pour ce lancement seulement : resté écrit dans le champ, ce « 2 » s'appliquait aux disquettes
+            # suivantes et la question n'était plus posée (constaté le 6/12/2026). La commande est construite
+            # avant que la boucle d'événements ne reprenne la main.
+            self.racine.after_idle(lambda: pas_var.get() == "2" and pas_var.set(""))
         return True
+
+    def _classe_vitesse(self, code):
+        """« 300 » ou « 360 » d'après la dernière vitesse mesurée du jour pour ce lecteur, sinon None."""
+        l = self.lecteurs.get(code, {})
+        rpm = l.get("rpm")
+        if not rpm or l.get("etat") == "absent" or \
+                not str(l.get("date", "")).startswith(datetime.date.today().strftime("%d/%m")):
+            return None
+        return "360" if rpm >= 330 else "300"
 
     def lancer_lecture(self, numero_serie=None):
         if not self._gw_pret():
+            return
+        if numero_serie is None and not self._verifier_adresse(self.l_drive):
             return
         nom = self.l_profil_cb.get()
         if nom is None:
@@ -1760,6 +2088,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 "Pour fabriquer une image {0} en plus de l'archive flux, Greaseweazle doit savoir quel "
                 "format décoder.", ext))
         cible = scp or image
+        if not self._dossier_de_sortie(cible):
+            return
         if not self._pas_pour_format_40_pistes(self.l_drive.get(), nom, self.l_pas, self.l_cyl):
             return
         if self.l_faces.get() == "1" and nom and geometrie.GEOMETRIE_V123.get(nom, (0, 2))[1] == 1:
@@ -1853,19 +2183,25 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                     return self._fin_lecture(contexte)
                 contexte["commandes"].append(execution.texte_commande(conv))
                 self.executer(conv, _f("Création de l'image {0} à partir de l'archive", ext),
-                              apres=lambda c, s: self._fin_lecture(contexte))
+                              apres=lambda c, s: (contexte.update(sortie_conv=s), self._fin_lecture(contexte)))
             else:
                 self._fin_lecture(contexte)
         self._taille_carte(self.l_profil_cb, nom)
         self.executer(args, titre, apres=apres_lecture)
 
-    def _signaler_secteurs_marques(self, image):
-        """Image de secteurs contenant des secteurs « -=[BAD SECTOR]=- » : on le dit clairement, même si gw a
-        annoncé 100 % (cas d'une archive .scp recodée par une ancienne version de GreasED)."""
+    def _signaler_secteurs_marques(self, image, sortie=""):
+        """Image de secteurs contenant des secteurs « -=[BAD SECTOR]=- ». Si gw vient d'annoncer des secteurs
+        illisibles (sortie), ce sont eux : on explique simplement la marque. Sinon gw a annoncé 100 % alors que
+        l'image est marquée : cas d'une archive .scp recodée par une ancienne version de GreasED."""
         if formats.categorie(formats.extension(image)) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
             return 0
         n = analyse.octets_marques_illisibles(image)
-        if n:
+        if n and analyse.secteurs_illisibles(sortie):
+            self.journaliser(_f("Les secteurs illisibles ({0} Ko) sont remplis dans l'image par la marque "
+                                "« -=[BAD SECTOR]=- » : un émulateur ou un logiciel qui les lit verra des "
+                                "données abîmées. Pour les récupérer, relisez la disquette avec un autre lecteur "
+                                "ou après nettoyage de la tête.", langue.nombre(n / 1024, 1)), "alerte")
+        elif n:
             self.journaliser(_f("⚠ Attention : {0} Ko de l'image ne contiennent que la marque "
                                 "« -=[BAD SECTOR]=- » : ces secteurs n'ont pas été lus, malgré le bilan affiché. "
                                 "L'archive d'origine ne contenait probablement pas le signal brut de la "
@@ -1876,6 +2212,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         """Dernière étape d'une lecture : rapport, « Et maintenant ? », disquette suivante."""
         if ctx.get("arret"):
             return
+        if getattr(self, "_pas_pour_cette_disquette", False) and not ctx.get("numero"):
+            # double pas trouvé par l'examen : valable pour cette disquette seulement (sinon la suivante,
+            # souvent 80 pistes, serait lue une piste sur deux sans que personne ne pense à le remettre à 1)
+            self._pas_pour_cette_disquette = False
+            if self.l_pas.get() == "2":
+                self.l_pas.set("1")
+                self.journaliser(_("« Pas de tête » remis à 1 : le double pas trouvé par l'examen ne valait que "
+                                   "pour cette disquette."), "info")
         if ctx["scp"] and ctx.get("plage"):
             # La carte doit montrer le résultat de la LECTURE, pas celui de la conversion.
             self.carte.preparer(*ctx["plage"])
@@ -1893,23 +2237,42 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 self.var_statut.set(_f('Lecture terminée ({0}), mais {1} secteur(s) illisible(s).', produits, manque[0]))
             elif ctx["scp"] and produits:
                 self.var_statut.set(_f('Lecture terminée avec succès : {0}.', produits))
-        sup = analyse.support(ctx.get("sortie", ""), famille=ctx.get("fid"), profil=ctx.get("profil"))
+        # Vitesse : celle mesurée par « gw rpm » juste avant la lecture, plus sûre qu'une estimation.
+        # Seulement une mesure du jour : le lecteur a pu être changé depuis.
+        connu = self.lecteurs.get(ctx.get("lecteur"), {})
+        rpm = (connu.get("rpm") if connu.get("etat") in ("disquette", "vide", "defaut")
+               and str(connu.get("date", "")).startswith(datetime.date.today().strftime("%d/%m")) else None)
+        sup = analyse.support(ctx.get("sortie", ""), rpm=rpm, famille=ctx.get("fid"), profil=ctx.get("profil"))
         ident = None
         if not ctx["echec"] and formats.categorie(formats.extension(ctx["image"])) in (
                 formats.SECTEURS, formats.SECTEURS_PLUS):
             ident = identification.identifier(ctx["image"])
-            self._signaler_secteurs_marques(ctx["image"])
+            self._signaler_secteurs_marques(ctx["image"], ctx.get("sortie_conv") or ctx.get("sortie", ""))
         if sup and ctx.get("lecteur"):
             self._noter_lecteur(ctx["lecteur"], "disquette", sup=sup)
         if sup:
             ctx["support"] = analyse.texte_support(sup) + f" ({sup['raison']})"
             self.journaliser(_("Disquette : ") + analyse.texte_support(sup) + ".", "info")
+        if analyse.face_1_muette(ctx.get("sortie", "")):
+            self.journaliser(_("Toute la face 1 est illisible, alors que la face 0 se lit bien. Trois "
+                               "explications possibles : la disquette n'a été enregistrée que sur une face ; "
+                               "le lecteur est simple face (une seule tête) ; ou sa tête du haut est sale ou "
+                               "défectueuse. Pour trancher, lisez la même disquette dans un autre lecteur."),
+                             "alerte")
         if ident:
             ctx["identification"] = ident.resume() + (_f('. Fichiers : {0}', ident.liste_fichiers(30))
                                                        if ident.fichiers else "")
             self.journaliser(_("Contenu : ") + ident.resume() + ".", "ok")
+        if not ctx["echec"] and str(ctx.get("profil") or "").startswith("apple2"):
+            # Constaté sur des originaux Activision et Hayden : 560/560 et pourtant écran noir au démarrage.
+            self.journaliser(_("Apple II : les jeux du commerce étaient souvent protégés contre la copie. Même "
+                               "complète, l'image .do peut ne pas démarrer : seule l'archive flux .scp garde "
+                               "la protection.") + " " + (
+                _("Gardez-la précieusement.") if ctx["scp"] else
+                _("Pour un original du commerce, refaites une lecture en mode archivage (.scp).")), "info")
         if ctx["rapport"] and not ctx["echec"]:
             self._ecrire_rapport(ctx)
+        self._ctx_suite = ctx
         self._proposer_suite(ctx["image"] if os.path.exists(ctx["image"]) or not ctx["scp"] else ctx["scp"],
                              ctx.get("sortie", ""), echec=ctx["echec"], ident=ident, sup=sup,
                              serie=bool(ctx["numero"]))
@@ -2230,6 +2593,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                                "disquette 40 pistes dans un lecteur 80 pistes. Nouvel examen en « double pas » "
                                "(pas de tête 2, réglage gardé pour la lecture)."), "alerte")
             self.l_pas.set("2")
+            self._pas_pour_cette_disquette = True     # remis à 1 après la lecture de cette disquette
             self._suite_examen_prochaine = suite
             self._double_pas_auto = True
             return self.racine.after(200, self.examiner_disquette)
@@ -2449,6 +2813,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                      ", ".join(proches)) if proches else ".")
         if not d.get("examen") and any(self._double_pas_probable(d, p) for t, _i, p, _e in scores[:3] if t > 0):
             self.l_pas.set("2")
+            self._pas_pour_cette_disquette = True
             texte += "\n\n" + _("Indice : la piste 0 se décode mais la piste 1 relit la même piste. C'est le signe "
                                  "d'une disquette 40 pistes lue dans un lecteur 80 pistes. Relisez-la avec « Pas de "
                                  "tête » sur 2 (GreasED vient de le régler dans les options avancées de la page Lire), "
@@ -2619,8 +2984,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         explication(f, _("Plusieurs images, une disquette chacune : GreasED vous demande d'insérer la "
                     "suivante et attend votre clic avant chaque écriture.")).pack(
             side="left", fill="x", expand=True, padx=(10, 0))
+        f = ttk.Frame(c)
+        f.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        ttk.Button(f, text=_("Fabriquer une image de test…"), command=self._image_de_test).pack(side="left")
+        explication(f, _("Une disquette PC ou Apple IIGS dont chaque secteur porte son adresse (« C05 H1 S3 ») : "
+                    "pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun "
+                    "logiciel dedans.")).pack(side="left", fill="x", expand=True, padx=(10, 0))
         self.e_serie_cadre = ttk.Frame(c)
-        self.e_serie_cadre.grid(row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        self.e_serie_cadre.grid(row=4, column=0, columnspan=2, sticky="we", pady=(6, 0))
         self.serie = None
 
         self.e_drive = tk.StringVar()
@@ -2664,6 +3035,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                    "automatiquement quand vous choisissez un tel format."))
         self.e_fake = tk.StringVar()
         self._champ_index_fictif(a, 10, self.e_fake, ecriture=True)
+        self.e_effacer_double = tk.BooleanVar(value=True)
+        self._case(a, 11, _("Double pas : effacer toute la disquette avant d'écrire (recommandé)"),
+                   self.e_effacer_double,
+                   _("Avec un lecteur 80 pistes, l'écriture d'un format 40 pistes ne passe que sur une piste "
+                     "sur deux : les anciennes pistes intermédiaires restent et peuvent gêner le lecteur "
+                     "d'origine, dont la tête est plus large. L'effacement complet ajoute environ une minute."))
 
         c = etape(p, 4, _("Avant d'écrire"))
         self.e_compris = tk.BooleanVar(value=False)     # conservé pour compatibilité ; la confirmation
@@ -2699,6 +3076,23 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         taille = self._taille(chemin)
         if formats.categorie(ext) in (formats.FLUX, formats.PISTES) or ext.lower() in formats.ECRITURE_SANS_PROFIL:
             return ""
+        if ext.lower() in (".do", ".po", ".dsk") and taille == formats.TAILLE_APPLE_140:
+            # Apple II : l'ordre des secteurs se lit dans le contenu (un .dsk peut être dans les deux ordres,
+            # et un mauvais profil donne une disquette qui ne démarre pas)
+            profil, certain = formats.profil_apple(chemin)
+            self._ordre_apple_incertain = not certain
+            if profil:
+                return profil
+        if ext.lower() == ".dsk":
+            try:
+                with open(chemin, "rb") as f:
+                    sig = f.read(16)
+            except OSError:
+                sig = b""
+            if sig[:8] == b"MV - CPC" or sig[:16] == b"EXTENDED CPC DSK":
+                return ""          # Amstrad CPC (DSK / EDSK) : le fichier décrit lui-même ses pistes
+        if ext.lower() == ".po" and taille == formats.octets_attendus("mac.800"):
+            return "mac.800"       # .po de 800 Ko : disquette 3½" Apple (IIGS, ProDOS), pas un 5¼" 140 Ko
         if ext in formats.PROFIL_PAR_DEFAUT:
             return formats.PROFIL_PAR_DEFAUT[ext]
         if ext in (".st", ".msa"):
@@ -2712,6 +3106,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
 
     def _fichier_ecriture_change(self):
         self._profil_devine = None
+        self._ordre_apple_incertain = None
         serie_en_cours = getattr(self, "serie", None) is not None and self.serie.rang > 0
         if os.path.isfile(self.e_fichier.get()) and not serie_en_cours:  # en série, le profil reste celui choisi
             p = self._deviner_profil(self.e_fichier.get())
@@ -2761,7 +3156,23 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if nom is not None and nom == getattr(self, "_profil_devine", None):
             lignes.append(_("✔ Format présélectionné d'après le fichier : vérifiez qu'il correspond "
                           "bien à la disquette et à la machine cible."))
+        lignes += self._ligne_taille_image(self.e_fichier.get().strip(), nom)
         self.e_profil_aide.configure(text="\n".join(lignes))
+
+    def _ligne_taille_image(self, chemin, nom):
+        """Taille du fichier, comparée à celle qu'attend le format choisi (13/12/2026 : la taille de
+        AppleIIgsKarate.po, sorti d'un .zip, n'apparaissait nulle part avant l'écriture)."""
+        taille = self._taille(chemin) if chemin else None
+        if not taille:
+            return []
+        ecart = formats.taille_incoherente(chemin, nom) if nom else None
+        if ecart:
+            return [_f("⚠ Taille du fichier : {0}, alors que ce format attend {1} : ce fichier ne correspond sans "
+                       "doute pas à ce format.", formats._ko(ecart[0]), formats._ko(ecart[1]))]
+        attendu = formats.octets_attendus(nom) if nom else None
+        if attendu and taille == attendu:
+            return [_f("✔ Taille du fichier : {0}, celle qu'attend ce format.", formats._ko(taille))]
+        return [_f("Taille du fichier : {0}.", formats._ko(taille))]
 
     @staticmethod
     def _taille(chemin):
@@ -2772,6 +3183,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
 
     def lancer_ecriture(self, protection_lue=False):
         if not self._gw_pret():
+            return
+        if not protection_lue and not self._verifier_adresse(self.e_drive):
             return
         if not protection_lue:
             # relire l'onglet de protection d'abord : prévenir avant les confirmations plutôt qu'après
@@ -2805,8 +3218,23 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         chemin = args[-1]
+        # Double pas avec un lecteur 80 pistes : effacer d'abord les 80 pistes (les pistes intermédiaires
+        # gardent sinon l'ancien contenu). Pas pour une série : chaque disquette demanderait son effacement.
+        effacer_avant = (self.e_pas.get().strip() not in ("", "1") and self.e_effacer_double.get()
+                         and self.serie is None)
         alertes = self._alertes_lecteur(self.e_drive.get(), nom, self.e_pas.get(), self.e_profil_cb._entree_courante(nom),
                                         ecriture=True)
+        ecart = formats.taille_incoherente(chemin, nom) if nom and self.serie is None else None
+        if ecart:
+            alertes.append(_f("Taille de l'image : {0}, alors que le format « {1} » attend {2}. Ce fichier ne "
+                              "correspond sans doute pas à ce format : la disquette écrite serait incomplète ou "
+                              "illisible. Vérifiez l'ordinateur d'origine et le format.",
+                              formats._ko(ecart[0]), nom, formats._ko(ecart[1])))
+        if getattr(self, "_ordre_apple_incertain", None) and nom == self._profil_devine:
+            alertes.append(_("Apple II : ni catalogue DOS 3.3 ni volume ProDOS reconnu dans l'image (souvent un jeu "
+                             "protégé ou une disquette de démarrage particulière). GreasED a choisi l'ordre le plus "
+                             "courant ; si la disquette ne démarre pas, réécrivez-la avec l'autre format Apple II "
+                             "(DOS 3.3 ↔ ProDOS)."))
         recap = "\n".join([
             _("Vous allez ÉCRIRE sur une disquette."),
             "",
@@ -2820,6 +3248,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             _f('Lecteur : {0}', self.e_drive.get()),
             _f('Profil : {0}', nom or _('aucun (celui de l’image ou par défaut)')),
             _f('Vérification après écriture : {0}', _('NON') if self.e_noverify.get() else _('oui')),
+        ] + ([_("Avant l'écriture : effacement complet de la disquette (80 pistes, les deux faces), car "
+                "l'écriture se fait en double pas.")] if effacer_avant else []) + [
             "",
             _("Résultat attendu : la disquette contiendra une copie de l'image. Chaque piste est relue "
             "pour vérification ; le journal signale les pistes en échec."),
@@ -2835,6 +3265,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self._taille_carte(self.e_profil_cb, nom)
         if self.serie is not None:
             return self._ecrire_serie(nom)
+        if effacer_avant:
+            effacement = commandes.effacer(self.prefixe, self.e_drive.get(), self.var_device.get(), True, "0-79", "0-1")
+            return self.executer(effacement, _("Effacement de la disquette avant écriture"),
+                                 apres=lambda code, _s: self.executer(args, _("Écriture de la disquette"))
+                                 if code == 0 else None)
         self.executer(args, _("Écriture de la disquette"))
 
     def _commande_ecriture(self, nom):
@@ -2845,6 +3280,41 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                                 self.e_reverse.get(), self.e_hard.get(), self.e_fake.get())
 
     # -- Écriture en série ---------------------------------------------------------------------
+    def _image_de_test(self):
+        """Fabrique une image PC à secteurs étiquetés (module images_test) et la choisit pour l'écriture."""
+        from . import images_test
+        fen = tk.Toplevel(self.racine, background=CARTE)
+        fen.title(_("Fabriquer une image de test"))
+        fen.transient(self.racine)
+        cadre = ttk.Frame(fen, padding=14)
+        cadre.pack(fill="both", expand=True)
+        explication(cadre, _("Choisissez le format de la disquette à tester. GreasED crée le fichier dans votre "
+                    "dossier de lecture, puis le choisit ici : il ne reste qu'à écrire, avec la confirmation "
+                    "habituelle. Prenez une disquette que vous pouvez effacer."), wraplength=560).pack(fill="x")
+        choix = tk.StringVar(value="ibm.720")
+        for profil, libelle in images_test.libelles():
+            ttk.Radiobutton(cadre, text=libelle, value=profil, variable=choix).pack(anchor="w", pady=1)
+        resultat = {}
+
+        def creer():
+            dossier = self.l_dossier.get().strip() or os.path.expanduser("~")
+            try:
+                resultat["chemin"] = images_test.fabriquer(choix.get(), dossier)
+            except OSError as err:
+                info(fen, _("Image non créée"), _f("Impossible d'écrire dans {0} : {1}", dossier, err))
+                return
+            fen.destroy()
+
+        barre = ttk.Frame(cadre)
+        barre.pack(fill="x", pady=(12, 0))
+        ttk.Button(barre, text=_("Créer l'image"), style="Primaire.TButton", command=creer).pack(side="right")
+        ttk.Button(barre, text=_("Annuler"), command=fen.destroy).pack(side="right", padx=(0, 6))
+        fen.grab_set()
+        self.racine.wait_window(fen)
+        if resultat.get("chemin"):
+            self.e_fichier.set(resultat["chemin"])
+            self.journaliser(_f("Image de test créée : {0}", resultat["chemin"]), "ok")
+
     def _choisir_serie(self):
         fichiers = filedialog.askopenfilenames(parent=self.racine, title=_("Choisir les images de la série"),
                                                initialdir=self.config.get("dossier_ecriture") or
@@ -3086,7 +3556,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             def apres(code, sortie, image=args[-1]):
                 if self._dernier_echec:
                     return
-                self._signaler_secteurs_marques(image)
+                self._signaler_secteurs_marques(image, sortie)
                 ident = identification.identifier(image)
                 if ident:
                     self.journaliser(_("Contenu : ") + ident.resume() + (_f('. Fichiers : {0}', ident.liste_fichiers(10))
@@ -3172,6 +3642,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             b = ttk.Button(f, text=texte, command=cmd)
             b.pack(side="left", padx=(0, 6))
             self.boutons_action.append(b)
+        ttk.Button(f, text=_("⚙  Mes lecteurs…"), command=self.mes_lecteurs).pack(side="left", padx=(12, 0))
 
         self._outils_depannage(p)
 
@@ -3458,6 +3929,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         cb.current(0)
         cb.pack(side="left", padx=(8, 0))
         cb.bind("<<ComboboxSelected>>", lambda e: self.d_cylmax.set("79" if cb.current() == 0 else "39"))
+        self.d_cylmax_cb = cb
         explication(c, _("Utilisé par « Balayer » et « Test de surface ». Dans le doute, choisissez 40 pistes : "
                     "un lecteur 40 pistes poussé jusqu'à la piste 79 force contre sa butée.")).grid(
             row=n + 1, column=0, columnspan=3, sticky="we")
@@ -3475,7 +3947,26 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                     "piste 0 n'est alors pas retrouvée, ou les lectures tombent à côté. Le réglage est gardé "
                     "par l'appareil jusqu'à sa réinitialisation ou son débranchement (gw delays --step).")
                     ).grid(row=n + 1, column=0, columnspan=3, sticky="we")
+        # la fiche constructeur du lecteur choisi, quand « Mes lecteurs » le connaît
+        self.l_pas_fiche = ttk.Label(c, text="", style="Aide.TLabel", wraplength=900, justify="left")
+        self.l_pas_fiche.grid(row=n + 2, column=0, columnspan=3, sticky="we", pady=(4, 0))
+        self.t_drive.trace_add("write", lambda *a: self._maj_pas_fiche())
+        self._maj_pas_fiche()
         c.columnconfigure(1, weight=1)
+
+    def _maj_pas_fiche(self):
+        if not getattr(self, "l_pas_fiche", None):
+            return
+        from . import base_lecteurs
+        code = self.t_drive.get()
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+        fiche = base_lecteurs.chercher(nom, self.config.get("modeles_perso")) if nom else None
+        if fiche and fiche.get("pas_ms"):
+            self.l_pas_fiche.configure(text=_f(
+                "Fiche constructeur de votre {0} (lecteur {1}) : {2} ms par pas au minimum. Plus lent ne gêne "
+                "jamais ; plus rapide fait perdre des pas.", fiche["modele"], code, fiche["pas_ms"]))
+        else:
+            self.l_pas_fiche.configure(text="")
 
     def appliquer_vitesse_tete(self):
         if not self._gw_pret():
@@ -3489,6 +3980,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     def balayer_tete(self):
         if not self._gw_pret():
             return
+        self._caler_pistes_outils(self.t_drive.get())
         lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
         etapes = [0] + [fin, 0] * 3
         self._balayage = {"etapes": etapes, "n": 0, "lecteur": lecteur}
@@ -3538,22 +4030,30 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self.executer(commandes.rpm(self.prefixe, self.t_drive.get(), 20, self.var_device.get()),
                       _("Mesure longue de la vitesse (20 tours)"), apres=apres)
 
-    def _lire_surface(self, titre, suite):
+    def _lire_surface(self, titre, suite, points=3):
         """Signal brut au bord, au milieu et au centre, sur les deux faces ; suite(sortie) si non arrêté."""
         import tempfile
         import shutil
+        self._caler_pistes_outils(self.t_drive.get())
         fin = int(self.d_cylmax.get())
         dossier = tempfile.mkdtemp(prefix="greased-surface-")
         try:
             args = commandes.lire(self.prefixe, os.path.join(dossier, "surface.scp"), self.t_drive.get(), "",
-                                  revs="1", cylindres=f"0,{(fin + 1) // 2},{fin}", faces="0-1",
+                                  revs="1", cylindres=",".join(str(round(fin * k / (points - 1)))
+                                                               for k in range(points)),
+                                  faces="0" if self._simple_face(self.t_drive.get()) else "0-1",
                                   device=self.var_device.get())
         except commandes.ErreurParametre as err:
             shutil.rmtree(dossier, ignore_errors=True)
             return info(self.racine, _("Réglage à corriger"), str(err))
 
         def apres(code, sortie):
+            # régularité du signal par face : distingue un enregistrement du bruit d'une tête qui ne lit rien
+            regs, histos = flux.analyser(os.path.join(dossier, "surface.scp")) if code == 0 else ({}, {})
+            self._dernier_signal = (regs, histos)          # pour le dessin du signal (bilan visuel)
             shutil.rmtree(dossier, ignore_errors=True)
+            if regs:
+                sortie = (sortie or "") + "\n" + analyse.ligne_regularites(regs) + "\n"
             if not self._dernier_arret:
                 suite(sortie)
         self.executer(args, titre, apres=apres)
@@ -3563,7 +4063,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return
 
         def suite(sortie):
-            niveau, texte = analyse.verdict_surface(sortie)
+            niveau, texte = analyse.verdict_surface(sortie, self._simple_face(self.t_drive.get()))
             self.journaliser(_("Test de surface : ") + texte.replace("\n", " "), niveau)
             Dialogue(self.racine, _("Test de surface — résultat"),
                      texte + "\n\n" + _("Ce test vérifie le matériel (les têtes de lecture), pas le contenu "
@@ -3598,39 +4098,101 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                      }.get(coupable, _("Verdict : matériel en bon état"))
             self.journaliser(titre + " — " + texte.replace("\n", " "), niveau)
             Dialogue(self.racine, titre, texte + _("\n\nC'est une piste, pas un diagnostic certain : le test "
-                     "compare la force du signal, sans décoder les secteurs."), hauteur=14)
+                     "compare la quantité de transitions magnétiques lues, sans décoder les secteurs."), hauteur=14)
         self._lire_surface(_("Disquette ou lecteur ? (1/2 : disquette à tester)"), temoin)
+
+    def _caler_pistes_outils(self, code):
+        """« Lecteur à 40 / 80 pistes » des outils suit la réponse déjà donnée pour ce lecteur (question
+        « 40 ou 80 pistes ? ») : un bilan de santé était allé jusqu'à la piste 79 sur un lecteur 40 pistes
+        (Tandon, 6/12/2026), contre sa butée."""
+        choix = str(self.config.get("pistes_lecteur", {}).get(code) or "").partition("@")[0]
+        fin = {"40": "39", "80": "79"}.get(choix)
+        if fin and fin != self.d_cylmax.get():
+            self.d_cylmax.set(fin)
+            if getattr(self, "d_cylmax_cb", None) is not None:
+                self.d_cylmax_cb.current(0 if fin == "79" else 1)
+            self.journaliser(_f("Lecteur {0} : {1} pistes (votre réponse mémorisée) — réglage « Lecteur à » "
+                                "des outils ajusté.", code, int(fin) + 1), "info")
 
     # -- Bilan complet du lecteur ------------------------------------------------------------
     def bilan_lecteur(self):
         """Toutes les vérifications sans écriture, à la suite, puis un compte rendu en couleurs."""
         if not self._gw_pret():
             return
-        lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
-        if not question(self.racine, _("Bilan de santé du lecteur"),
-                        _f("GreasED va vérifier le lecteur {0} en cinq étapes, sans rien écrire sur la disquette "
-                           "(environ une minute) :\n\n"
-                           "  1. le lecteur répond-il ?\n"
-                           "  2. la vitesse de rotation et sa régularité ;\n"
-                           "  3. le déplacement de la tête, du bord au centre ;\n"
-                           "  4. les deux têtes de lecture ;\n"
-                           "  5. la protection de la disquette.\n\n"
-                           "Insérez une disquette qui contient des données, de préférence double face (n'importe "
-                           "laquelle : rien n'est écrit). Le résultat s'affiche en vert, orange ou rouge.",
-                           lecteur), oui=_("Commencer")):
+        from . import bilan_visuel
+        # Fenêtre de départ : le lecteur à tester se choisit ici, en gros (remarque du 11/12/2026), avec le
+        # type de disquette de ce lecteur (non mesurable : un 5¼" DD tourne comme un 3½").
+        presents = [c for c in self.ORDRE_LECTEURS if self.lecteurs.get(c, {}).get("etat") not in (None, "absent")]
+        courant = self.t_drive.get()
+        codes = presents or ["A", "B"]
+        if courant and courant not in codes:
+            codes.append(courant)
+        lignes = []
+        for c in codes:
+            l = self.lecteurs.get(c)
+            if l:
+                lignes.append((c, self._description_lecteur(l, c), l.get("densite"), self._taille_lecteur(c, l)))
+            else:
+                lignes.append((c, _("pas encore détecté"), None, None))
+
+        def devine(code):
+            taille = self._taille_lecteur(code, self.lecteurs.get(code, {}))
+            if taille:
+                return {"5¼": "5", "3½": "35", "3": "3"}[taille]
+            memo = str(self.config.get("pistes_lecteur", {}).get(code) or "")
+            return bilan_visuel.format_probable(self.lecteurs.get(code), memo)
+        depart = bilan_visuel.FenetreDepartBilan(self.racine, lignes, courant,
+                                                 dict(self.config.get("format_lecteur", {})), devine)
+        self.racine.wait_window(depart)
+        if not depart.resultat:
             return
-        self._bilan = {"lecteur": lecteur, "fin": fin, "points": []}
+        lecteur, fmt, niveau = depart.resultat
+        formats = self.config.setdefault("format_lecteur", {})
+        if formats.get(lecteur, "").rstrip("r") != fmt:
+            formats[lecteur] = fmt
+            execution.enregistrer_config(self.config)
+        choix = formats[lecteur]
+        self.t_drive.set(lecteur)
+        if not self._verifier_adresse(self.t_drive):
+            return
+        lecteur = self.t_drive.get()
+        choix = str(formats.get(lecteur) or choix)
+        self._caler_pistes_outils(lecteur)
+        fin = int(self.d_cylmax.get())
+        self._bilan = {"lecteur": lecteur, "fin": fin, "points": [], "complet": niveau == "complet"}
+        memo = str(self.config.get("pistes_lecteur", {}).get(lecteur) or "")
+
+        def memoriser(fmt, retournable):
+            self.config.setdefault("format_lecteur", {})[lecteur] = fmt + ("r" if retournable else "")
+            execution.enregistrer_config(self.config)
+        self._bilan_vue = bilan_visuel.FenetreBilanDirect(
+            self.racine, lecteur, bilan_visuel.format_probable(self.lecteurs.get(lecteur), memo, choix.rstrip("r")),
+            memoriser=memoriser, retournable=choix.endswith("r"), deja_choisi=bool(choix))
+        self._bilan_vue.debut("reponse")
         self._silencieux = self._recherche_active = True
         self._afficher_details(True)
+        self.carte.definir_taille({"5": "5¼", "35": "3½", "3": "3"}.get(choix.rstrip("r"), "3½"))
         self.carte.mode_test(fin, (0,), _("Bilan de santé"))
-        self.journaliser(_f("Bilan de santé du lecteur {0}.", lecteur), "titre")
+        self.journaliser(_f("Bilan de santé complet du lecteur {0}.", lecteur) if niveau == "complet"
+                         else _f("Bilan de santé du lecteur {0}.", lecteur), "titre")
+        self._bilan_vue.dessin.synchro = self.carte.etat_tete
         self.carte.test["piste"] = 10.0
         self._aller_tete(0)
         self.executer(commandes.seek(self.prefixe, lecteur, 0, self.var_device.get()),
                       _("Bilan 1/5 : le lecteur répond-il ?"), apres=self._bilan_reponse)
 
+    def _vue_bilan(self):
+        """Fenêtre du bilan en direct, si elle est encore ouverte."""
+        v = getattr(self, "_bilan_vue", None)
+        try:
+            return v if v is not None and v.winfo_exists() else None
+        except tk.TclError:
+            return None
+
     def _bilan_ajouter(self, p):
         self._bilan["points"].append(p)
+        if self._vue_bilan():
+            self._bilan_vue.resultat(p)
         self.journaliser(f"{p['titre']} : {p['resume']}",
                          {"ok": "ok", "alerte": "alerte", "erreur": "erreur"}.get(p["niveau"], "info"))
 
@@ -3644,18 +4206,27 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             for cle, titre in (("vitesse", _("Vitesse de rotation")), ("course", _("Déplacement de la tête")),
                                ("tetes", _("Têtes de lecture")), ("protection", _("Protection de la disquette"))):
                 self._bilan["points"].append(bilan_lecteur.non_teste(cle, titre, _("Non testé : le lecteur ne répond pas.")))
+                if self._vue_bilan():
+                    self._bilan_vue.resultat(self._bilan["points"][-1])
             return self._bilan_fin()
         b = self._bilan
-        self.executer(commandes.rpm(self.prefixe, b["lecteur"], 10, self.var_device.get()),
+        if self._vue_bilan():
+            self._bilan_vue.debut("vitesse")
+        self.executer(commandes.rpm(self.prefixe, b["lecteur"], 20 if b.get("complet") else 10,
+                                    self.var_device.get()),
                       _("Bilan 2/5 : vitesse de rotation"), apres=self._bilan_vitesse)
 
     def _bilan_vitesse(self, code, sortie):
         if self._dernier_arret:
             return self._bilan_fin(arrete=True)
-        p = bilan_lecteur.point_vitesse(sortie)
+        p = bilan_lecteur.point_vitesse(sortie, self._fiche_lecteur(self._bilan["lecteur"]))
         self._bilan_ajouter(p)
         self._bilan["tourne"] = p["niveau"] != "erreur"
         b = self._bilan
+        if self._vue_bilan():
+            self._bilan_vue.vitesse(analyse.vitesse_mediane(sortie) if b["tourne"] else None)
+            self._bilan_vue.debut("course")
+            self._bilan_vue.tete(1)
         self._aller_tete(b["fin"])
         self.executer(commandes.seek(self.prefixe, b["lecteur"], b["fin"], self.var_device.get()),
                       _("Bilan 3/5 : déplacement de la tête (aller)"), apres=self._bilan_aller)
@@ -3666,6 +4237,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         b = self._bilan
         b["aller"] = code == 0 and not analyse.echec_detecte(sortie)
         self._aller_tete(0)
+        if self._vue_bilan():
+            self._bilan_vue.tete(0)
         self.executer(commandes.seek(self.prefixe, b["lecteur"], 0, self.var_device.get()),
                       _("Bilan 3/5 : déplacement de la tête (retour)"), apres=self._bilan_retour)
 
@@ -3674,20 +4247,100 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return self._bilan_fin(arrete=True)
         b = self._bilan
         ok = b["aller"] and code == 0 and not analyse.echec_detecte(sortie)
+        if ok and b.get("complet") and b.get("passes", 1) < 3:
+            # bilan complet : trois allers-retours, un point dur ou une vis encrassée se révèle à la répétition
+            b["passes"] = b.get("passes", 1) + 1
+            self.carte.resultat_tete(True)
+            if self._vue_bilan():
+                self._bilan_vue.tete(1)
+            self._aller_tete(b["fin"])
+            return self.executer(commandes.seek(self.prefixe, b["lecteur"], b["fin"], self.var_device.get()),
+                                 _f("Bilan 3/5 : déplacement de la tête (aller-retour {0} sur 3)", b["passes"]),
+                                 apres=self._bilan_aller)
         self.carte.resultat_tete(ok)
         self._bilan_ajouter(bilan_lecteur.point_course(ok))
         if not b.get("tourne"):
             self._bilan["points"].append(bilan_lecteur.non_teste(
-                "tetes", _("Têtes de lecture"), _("Non testé : le disque ne tourne pas (disquette insérée ?).")))
+                "tetes", _("Têtes de lecture"), _("Non testé : aucun trou d'index détecté (disquette insérée, levier fermé ?).")))
+            if self._vue_bilan():
+                self._bilan_vue.resultat(self._bilan["points"][-1])
             return self._bilan_protection()
-        self._lire_surface(_("Bilan 4/5 : têtes de lecture"), self._bilan_tetes)
+        if self._vue_bilan():
+            self._bilan_vue.debut("tetes")
+        self._dernier_signal = ({}, {})
+        self._lire_surface(_("Bilan 4/5 : têtes de lecture"), self._bilan_tetes, points=5 if b.get("complet") else 3)
 
     def _bilan_tetes(self, sortie):
-        self._bilan_ajouter(bilan_lecteur.point_tetes(sortie))
+        b = self._bilan
+        simple = self._simple_face(b["lecteur"])
+        fiche = self._fiche_lecteur(b["lecteur"])
+        double_connu = bool(fiche and fiche.get("faces") == 2) and not simple
+        p = bilan_lecteur.point_tetes(sortie, simple)
+        regs, histos = getattr(self, "_dernier_signal", ({}, {}))
+        haut_muet = regs.get(1, 1) < analyse.SEUIL_BRUIT and regs.get(0, 0) >= analyse.SEUIL_BRUIT
+        if double_connu and haut_muet and p["niveau"] != "ok":
+            # Le modèle a deux têtes (fiche technique) : « lecteur simple face » n'est pas une explication possible.
+            p["conseil"] = _f("Votre {0} a deux têtes (fiche technique) : ce n'est donc pas un lecteur simple "
+                              "face. Soit la disquette n'est écrite que d'un côté (Apple II, Commodore…) : refaites "
+                              "le test avec une disquette PC double face bien remplie ; soit la tête du haut est "
+                              "sale ou abîmée : nettoyez-la (coton-tige et alcool isopropylique).", fiche["modele"])
+        self._bilan_ajouter(p)
+        if self._vue_bilan():
+            if simple:
+                regs, histos = {h: v for h, v in regs.items() if h == 0}, {h: v for h, v in histos.items() if h == 0}
+            self._bilan_vue.montrer_signal(histos, regs)
+            # tête du haut = bruit, tête du bas lisible : lecteur simple face ? (Tandon TM100-1, 11/12/2026)
+            # Pas de bouton quand la fiche du modèle dit « deux têtes ».
+            if not simple and not double_connu and haut_muet:
+                self._bilan_vue.proposer_simple_face(lambda: self._bilan_simple_face(sortie, histos, regs))
         self._bilan_protection()
+
+    def _fiche_lecteur(self, code):
+        """Fiche technique du modèle indiqué pour ce lecteur dans « Mes lecteurs » (base ou fiche perso)."""
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+        if not nom:
+            return None
+        from . import base_lecteurs
+        return base_lecteurs.chercher(nom, self.config.get("modeles_perso"))
+
+    def _simple_face(self, code):
+        """Lecteur déclaré simple face (une seule tête) par l'utilisateur, pendant un bilan."""
+        v = self.config.get("faces_lecteur", {}).get(code)
+        if v is None:
+            # pas de réponse explicite : le modèle indiqué dans « Mes lecteurs » le dit (fiche technique)
+            fiche = self._fiche_lecteur(code)
+            return bool(fiche and fiche.get("faces") == 1)
+        if v == 1:
+            return True                     # noté sans vitesse
+        oui, _sep, classe_memo = str(v or "").partition("@")
+        if oui != "1":
+            return False
+        # Un autre lecteur a pu prendre cette adresse (Teac 360 tr/min à la place du Tandon simple face,
+        # 11/12/2026) : la réponse ne vaut que pour la vitesse à laquelle elle a été donnée.
+        classe = self._classe_vitesse(code)
+        return not (classe and classe_memo and classe != classe_memo)
+
+    def _bilan_simple_face(self, sortie, histos, regs):
+        """L'utilisateur indique que le lecteur n'a qu'une tête : retenu, et l'étape 4 est rejugée."""
+        b = self._bilan
+        classe = self._classe_vitesse(b["lecteur"])
+        self.config.setdefault("faces_lecteur", {})[b["lecteur"]] = "1" + ("@" + classe if classe else "")
+        execution.enregistrer_config(self.config)
+        p = bilan_lecteur.point_tetes(sortie, True)
+        b["points"] = [p if q.get("cle") == "tetes" else q for q in b["points"]]
+        self.journaliser(_f("Lecteur {0} : simple face (retenu). Têtes de lecture : {1}", b["lecteur"], p["resume"]),
+                         "info")
+        if self._vue_bilan():
+            self._bilan_vue.resultat(p)
+            self._bilan_vue.montrer_signal({h: v for h, v in histos.items() if h == 0},
+                                           {h: v for h, v in regs.items() if h == 0})
+        if b.get("fini"):
+            self._bilan_fin()
 
     def _bilan_protection(self):
         b = self._bilan
+        if self._vue_bilan():
+            self._bilan_vue.debut("protection")
         self.executer(commandes.broche(self.prefixe, b["lecteur"], 28, self.var_device.get()),
                       _("Bilan 5/5 : protection de la disquette"),
                       apres=self._bilan_protection_lue)
@@ -3698,6 +4351,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         l = self.lecteurs.get(self._bilan["lecteur"])
         if l is not None and haut is not None:
             l["protegee"] = not haut          # le cadenas de la colonne de gauche suit le bilan
+        if self._vue_bilan() and haut is not None:
+            self._bilan_vue.protection(not haut)
         self._bilan_fin()
 
     def _bilan_fin(self, arrete=False):
@@ -3706,8 +4361,30 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self._silencieux = self._recherche_active = False
         if arrete:
             self.journaliser(_("Bilan de santé interrompu."), "alerte")
+            if self._vue_bilan():
+                self._bilan_vue.interrompu()
             return
         b = self._bilan
+        b["fini"] = True
+        if not any(p.get("cle") == "modele" for p in b["points"]):
+            # ce que GreasED savait du lecteur pendant ce bilan : sans cette ligne, un compte rendu « tête du haut »
+            # d'un simple face ne disait pas si « simple face » avait été pris en compte (Tandon, 12/12/2026)
+            fiche = self._fiche_lecteur(b["lecteur"])
+            nom = str(self.config.get("nom_lecteur", {}).get(b["lecteur"]) or "")
+            v_faces = str(self.config.get("faces_lecteur", {}).get(b["lecteur"]) or "")
+            if self._simple_face(b["lecteur"]):
+                faces = _("simple face")
+            elif v_faces.startswith("2") or (fiche and fiche.get("faces") == 2):
+                faces = _("double face")
+            else:
+                faces = _("double face (ou non indiqué)")
+            # le nom donné par l'utilisateur (« Sony MPF920 (2008) »), et la fiche utilisée s'il diffère :
+            # n'afficher que la fiche faisait disparaître « (2008) » (12/12/2026)
+            texte = ((_f("{0}, {1}.", nom or fiche["modele"], faces) if nom in ("", fiche["modele"]) else
+                      _f("{0} (fiche {1}), {2}.", nom, fiche["modele"], faces)) if fiche else
+                     _f("{0} (pas de fiche dans la base), {1}.", nom, faces) if nom else
+                     _f("aucun modèle indiqué dans « Mes lecteurs », {0}.", faces))
+            b["points"].append(bilan_lecteur.point("modele", _("Lecteur indiqué"), bilan_lecteur.INFO, texte))
         date = langue.date_lisible(datetime.date.today().isoformat())
         niveau, phrase = bilan_lecteur.synthese(b["points"])
         self.var_statut.set(_("Bilan de santé : ") + phrase)
@@ -3718,7 +4395,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self.config["lecteurs"] = self.lecteurs
             execution.enregistrer_config(self.config)
             self._afficher_lecteurs()
-        FenetreBilan(self.racine, b["lecteur"], date, b["points"])
+        if self._vue_bilan():
+            # le dessin reste à l'écran ; le compte rendu détaillé (copiable) s'ouvre d'un clic
+            self._bilan_vue.rapport = lambda: FenetreBilan(self.racine, b["lecteur"], date, b["points"])
+            self._bilan_vue.fin(niveau, phrase)
+        else:
+            FenetreBilan(self.racine, b["lecteur"], date, b["points"])
 
     # -- Trouver mon lecteur ---------------------------------------------------------------
     ADRESSES = ["A", "B", "0", "1", "2", "3"]
@@ -3728,6 +4410,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if not self._gw_pret():
             return
         self._recherche = {"reste": list(self.ADRESSES), "resultats": {}}
+        self._adresses_essayees = True
         # les adresses vides échouent normalement : ni fenêtre d'échec ni fiche de dépannage
         self._silencieux = self._recherche_active = True
         self._afficher_details(True)
@@ -3738,7 +4421,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         r = self._recherche
         if (self._dernier_arret and r["resultats"]) or not r["reste"]:
             self.carte.fin_test()
-            self._silencieux = self._recherche_active = False
+            self._silencieux = self._recherche_active = self._adresses_essayees = False
             return None if self._dernier_arret else self._bilan_recherche()
         code = r["reste"].pop(0)
         r["code"] = code
@@ -3798,13 +4481,39 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 alias[c] = pareil[0]
             else:
                 lecteurs.append(c)
+        # Un seul lecteur dont toutes les sélections sont fermées (cavaliers DS0 à DS3, ou « shunt » des
+        # lecteurs anciens) répond à toutes les adresses : A, B et les numéros 0, 1, 2. Deux lecteurs de PC
+        # normaux ne font jamais répondre les trois numéros (cas réel : Tandon du TRS-80 Model 4P, 6/12/2026).
+        numeros = [c for c in repondent if c in ("0", "1", "2")]
+        # A, sur le Tandon, ne répond pas toujours (constaté : B, 0, 1, 2 seulement lors d'un 2e essai) : on se
+        # fonde donc sur les trois numéros, qui ne répondent jamais ensemble avec des lecteurs de PC normaux.
+        partout = (bool(lettres) and len(numeros) == 3
+                   and all(meme_vitesse(c, lettres[0]) for c in lettres + numeros if res.get(c)))
 
         def decrire(c):
             v = langue.nombre(res[c], 0)
             if 350 <= res[c] <= 370:
                 return _f("{0} : disque à {1} tours/min, sans doute un lecteur 5¼\" haute densité (1,2 Mo)", c, v)
             return _f("{0} : disque à {1} tours/min", c, v)
-        if not repondent:
+        if partout:
+            courant = self.config.get("drive")
+            garde = courant if courant in lettres else lettres[0]
+            verdict = _f("Un seul lecteur semble répondre à toutes les adresses ({0}).", liste(repondent))
+            conseil = _f("Le disque y tourne à {0} tours par minute. Ses réglages de sélection (cavaliers DS0 à DS3, "
+                         "ou « shunt » sur les lecteurs anciens) sont sans doute tous fermés : c'est normal pour un "
+                         "lecteur récupéré dans un ordinateur qui le voulait ainsi.\n\n"
+                         "  • Seul sur la nappe, il fonctionne : utilisez {1}.\n"
+                         "  • Pour le brancher avec un autre lecteur, il ne faut laisser fermée qu'une seule "
+                         "sélection (en général DS1 sur une nappe de PC torsadée), sinon les deux lecteurs "
+                         "répondraient en même temps.", langue.nombre(res[garde], 0), garde)
+            lecteurs, alias, immobiles = [garde], {}, []
+            for c in list(self.lecteurs):
+                if c != garde:
+                    del self.lecteurs[c]      # même lecteur vu à une autre adresse : ne pas l'afficher deux fois
+            self.config["lecteurs"] = self.lecteurs
+            execution.enregistrer_config(self.config)
+            self._afficher_lecteurs()
+        elif not repondent:
             verdict = _("Aucun lecteur trouvé.")
             conseil = _("Vérifiez dans cet ordre :\n"
                         "  1. le lecteur est-il alimenté ? (son voyant s'allume-t-il un instant ?)\n"
@@ -3823,9 +4532,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             verdict = _f("{0} lecteurs trouvés : {1}.", len(lecteurs), liste(lecteurs))
             conseil = "\n".join("  • " + decrire(c) for c in lecteurs)
         else:
-            verdict = _f("Un lecteur répond en {0}, mais le disque ne tourne pas.", liste(immobiles))
-            conseil = _("Insérez une disquette et relancez le test. Si une disquette était déjà insérée, le "
-                        "moteur ne démarre pas : sur un 5¼, vérifiez l'alimentation 12 V et la courroie.")
+            verdict = _f("Un lecteur répond en {0}, mais aucun trou d'index n'est détecté.", liste(immobiles))
+            conseil = _("Le plus souvent, il n'y a simplement pas de disquette, ou le levier du lecteur 5¼\" est "
+                        "ouvert : insérez une disquette, fermez le levier et relancez le test. Si la disquette "
+                        "était bien en place, regardez si le disque tourne : sinon, sur un 5¼\", vérifiez "
+                        "l'alimentation 12 V et la courroie.")
         autres = list(alias) + ([c for c in immobiles] if tournent else [])
         if autres:
             conseil += "\n\n" + _f("Les adresses {0} répondent aussi : ce sont les mêmes lecteurs, joints par "
@@ -3835,11 +4546,25 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         for c in tournent:
             detail.append(_f("  {0} : le lecteur répond et le disque tourne", c))
         for c in immobiles:
-            detail.append(_f("  {0} : le lecteur répond, le disque ne tourne pas", c))
+            detail.append(_f("  {0} : le lecteur répond, aucun trou d'index détecté (pas de disquette ?)", c))
         if absents:
             detail.append(_f("  {0} : pas de lecteur à cette adresse (normal)", liste(absents)))
         if indispo:
             detail.append(_f("  {0} : adresse non gérée par votre appareil (normal)", liste(indispo)))
+        # La vitesse mesurée ici remplace celle d'avant : sinon le bandeau, la colonne de gauche et la mémoire
+        # « 40 ou 80 pistes » gardaient l'ancien lecteur (cas réel, 6/12/2026 : Tandon à 298 tr/min branché en B
+        # à la place du Teac, encore affiché à 360 tr/min, et lu avec un pas de tête de 2).
+        for c in lecteurs:
+            if res.get(c):
+                self._noter_vitesse_mesuree(c, res[c])
+        if alias:
+            # « 1 » qui tourne comme « B » : le même TEAC vu par un autre fil de la nappe. Ne pas l'afficher comme
+            # un second lecteur dans la colonne de gauche (constaté le 12/12/2026).
+            for c in alias:
+                self.lecteurs.pop(c, None)
+            self.config["lecteurs"] = self.lecteurs
+            execution.enregistrer_config(self.config)
+            self._afficher_lecteurs()
         meilleur = lecteurs[0] if lecteurs else (repondent[0] if repondent else None)
         texte = verdict + "\n\n" + conseil + "\n\n" + "\n".join(detail)
         self.var_statut.set(verdict)
@@ -4280,12 +5005,20 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return info(self.racine, _("Opération en cours"), _("Attendez la fin de l'opération en cours."))
         self._verif_etats = {}
         self._verif_autre_lecteur = None
+        self._verif_bascule = None
         self._verif_firmware_dispo = None
         self._verif_lent = None
         self._verif_support = None
         self._verif_rpm = None
+        self._verif_index_double = False
         self._verif_lecteur_demande = self.v_drive.get()
+        self._sondes_reessayees = set()
         self._verif_lecteur = self.v_drive.get()
+        # vitesses d'avant, pour remarquer qu'un autre lecteur a pris la place (Tandon à la place du Toshiba).
+        # Pas à la nouvelle vérification automatique : la première venait de mesurer le nouveau lecteur, et la
+        # question « Est-ce toujours le … ? » ne venait jamais (Toshiba en 0 resté « Texas Peripherals », 13/12/2026).
+        if not getattr(self, "_reverification", False) or not getattr(self, "_verif_rpm_avant", None):
+            self._verif_rpm_avant = {c: l.get("rpm") for c, l in self.lecteurs.items() if l.get("rpm")}
         if self.verif_solutions is not None:
             self.verif_solutions.destroy()
             self.verif_solutions = None
@@ -4334,7 +5067,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return self._fin_verif()
         self.executer(args, _("Vérification : rotation"), apres=self._verif_apres_rpm)
 
-    AUTRE_LECTEUR = {"A": "B", "B": "A", "0": "1", "1": "0"}
+    # « 0 » muet : le plus souvent, un lecteur PC a pris sa place (12/12/2026, Toshiba en 0 remplacé par un TEAC) ;
+    # sur une nappe droite il répond en B comme en 1 : B d'abord, pour garder ses réglages de « Mes lecteurs ».
+    AUTRE_LECTEUR = {"A": "B", "B": "A", "0": "B", "1": "0"}
 
     def _verif_apres_rpm(self, code, sortie):
         rpm = analyse.vitesse_mediane(sortie)
@@ -4355,6 +5090,9 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         rpm = analyse.vitesse_mediane(sortie)
         if rpm is not None:
             self._verif_rpm = rpm
+            # l'adresse demandée n'a rien donné, disquette pourtant insérée : la noter vide, pour que GreasED
+            # passe tout seul au lecteur trouvé (sinon il restait réglé sur « 0 », 12/12/2026)
+            self._noter_lecteur(self._verif_lecteur_demande, "absent")
             self._verif_autre_lecteur = self._verif_essai
             self._verif_lecteur = self._verif_essai
             niveau, texte = analyse.verdict_vitesse(rpm)
@@ -4373,6 +5111,15 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                         (_f(' Le lecteur « {0} » a aussi été essayé, sans réponse.', essai) if essai else "") +
                         _(" Voir « 3 · Solutions à vérifier »."))
             self._rotation_ok = False
+        elif not analyse.vitesse_plausible(rpm):
+            self._verif("rotation", "erreur", analyse.texte_index_parasite(rpm))
+            self._rotation_ok = False
+            self._verif_rpm = rpm           # noté comme « index anormal » par _noter_lecteur
+        elif analyse.index_double_probable(sortie):
+            self._verif("rotation", "erreur", analyse.texte_index_double(rpm))
+            self._verif_index_double = True
+            self._rotation_ok = False
+            self._verif_rpm = rpm           # noté comme « index anormal » par _noter_lecteur
         else:
             niveau, texte = analyse.verdict_vitesse(rpm)
             self._verif("rotation", niveau, texte)
@@ -4430,7 +5177,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self._verif("lecture", "saute", _("Non testé : sans retour en piste 0, aucune lecture n'est possible."))
             return self._fin_verif()
         if not getattr(self, "_rotation_ok", False):
-            self._verif("lecture", "saute", _("Non testé : le disque ne tourne pas."))
+            self._verif("lecture", "saute", _("Non testé : aucun trou d'index détecté (disquette insérée, levier fermé ?)."))
             return self._fin_verif()
         import tempfile
         self._verif_temp = tempfile.mkdtemp(prefix="greased-test-")
@@ -4449,6 +5196,16 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         piste = None
         for ligne in sortie.splitlines():
             piste = analyse.etat_piste(ligne) or piste
+        flux = analyse.flux_minimum(sortie)
+        if flux is not None and flux < 1000 and code == 0:
+            # La commande réussit mais la tête ne rapporte rien : « tout est prêt » était faux (Shugart SA400L,
+            # « 0 flux in 0.00ms », 12/12/2026).
+            self._verif("lecture", "erreur", _f(
+                "La tête ne lit aucun signal ({0} transition(s) sur la piste 0). Causes possibles : tête qui ne "
+                "se charge pas (sur les lecteurs anciens, cavalier ou position « HL », électroaimant de "
+                "chargement), disquette vierge ou à l'envers, câble de la tête débranché.", flux))
+            shutil.rmtree(getattr(self, "_verif_temp", ""), ignore_errors=True)
+            return self._fin_verif()
         if piste and code == 0 and not analyse.echec_detecte(sortie):
             self._verif_support = analyse.support(sortie, rpm=getattr(self, "_verif_rpm", None))
             texte = _("Le signal magnétique de la piste 0 a été lu correctement.")
@@ -4468,7 +5225,10 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         if e.get("appareil") != "ok":
             return self._fin_verif_affichage()
         lecteur = self._verif_lecteur
-        if e.get("tete") == "erreur" and getattr(self, "_rotation_ok", False):
+        if getattr(self, "_verif_index_double", False) or \
+                (self._verif_rpm is not None and not analyse.vitesse_plausible(self._verif_rpm)):
+            self._noter_lecteur(lecteur, "index", rpm=self._verif_rpm)
+        elif e.get("tete") == "erreur" and getattr(self, "_rotation_ok", False):
             self._noter_lecteur(lecteur, "defaut", rpm=self._verif_rpm)
         elif e.get("rotation") in ("ok", "alerte") and getattr(self, "_rotation_ok", False):
             self._noter_lecteur(lecteur, "disquette", rpm=self._verif_rpm, sup=self._verif_support)
@@ -4478,11 +5238,31 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self._noter_lecteur(lecteur, "absent")
         a_tester = [lecteur] if e.get("tete") not in ("ok", "erreur") else []
         bus = ["A", "B"] if lecteur in ("A", "B") else ["0", "1", "2"]
-        a_tester += [c for c in bus if c != lecteur]
-        for c in list(self.lecteurs):
-            if c not in bus:
-                del self.lecteurs[c]       # autre type de câble : anciennes mesures sans objet
+        autre_bus = ["0", "1", "2"] if lecteur in ("A", "B") else ["A", "B"]
+        self._sondes_repli = []
+        if self.lecteurs.get(lecteur, {}).get("etat") == "absent":
+            # Rien à l'adresse choisie : le lecteur a peut-être été changé. Cas réel (12/12/2026) : Toshiba en
+            # « 0 » remplacé par un TEAC réglé PC ; seuls 1 et 2 étaient essayés, jamais A ni B.
+            if lecteur in ("A", "B"):
+                a_tester += [c for c in bus if c != lecteur]
+                self._sondes_repli = autre_bus          # adressage « à l'ancienne », si rien en A ni en B
+            else:
+                # un lecteur PC sur une nappe droite répond aussi en « 1 » : A et B d'abord, pour garder ses
+                # réglages (Mes lecteurs) ; 1 et 2 seulement si rien n'y répond
+                a_tester += autre_bus
+                self._sondes_repli = [c for c in bus if c != lecteur]
+        else:
+            a_tester += [c for c in bus if c != lecteur]
+            # Adresse Shugart qui répond sans faire tourner la disquette (« 2 » : le lecteur A d'une nappe PC,
+            # vu sans son ordre moteur, 13/12/2026) : essayer aussi A et B, sinon GreasED y restait coincé.
+            pc_aussi = lecteur not in ("A", "B") and self.lecteurs.get(lecteur, {}).get("etat") != "disquette"
+            if pc_aussi:
+                a_tester += autre_bus
+            for c in list(self.lecteurs):
+                if c not in bus and c != self._verif_lecteur_demande and not pc_aussi:
+                    del self.lecteurs[c]       # autre type de câble : anciennes mesures sans objet
         self._sondes = a_tester
+        self._adresses_essayees = bool(a_tester)
         if a_tester:
             self.journaliser(_("Recherche d'autres lecteurs sur le même câble…"), "info")
         if self.lecteurs.get(lecteur, {}).get("etat") == "disquette":
@@ -4490,6 +5270,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self._sonde_suivante()
 
     def _sonde_suivante(self):
+        if not self._sondes and getattr(self, "_sondes_repli", None) and not self._dernier_arret:
+            trouves = [c for c in self.lecteurs if c != self._verif_lecteur
+                       and self.lecteurs[c].get("etat") not in (None, "absent")]
+            repli, self._sondes_repli = self._sondes_repli, []
+            if not trouves:
+                self._sondes = repli
         if not self._sondes:
             self._sonde = False
             return self._fin_verif_affichage()
@@ -4502,11 +5288,26 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             return self._sonde_suivante()
         self.executer(args, _f('Détection du lecteur {0}', code), apres=lambda c, s, d=code: self._sonde_seek(d, c, s))
 
+    def _sonde_reessai(self, code):
+        try:
+            args = commandes.seek(self.prefixe, code, 0, self.var_device.get())
+        except commandes.ErreurParametre:
+            return self._sonde_suivante()
+        self.executer(args, _f('Détection du lecteur {0}', code), apres=lambda c, s, d=code: self._sonde_seek(d, c, s))
+
     def _sonde_seek(self, code, retour, sortie):
         if self._dernier_arret:
             self._sondes = []
             return self._sonde_suivante()
         if retour != 0 or analyse.echec_detecte(sortie):
+            # Après un échange de lecteur, le Greaseweazle garde l'ancienne position de tête et le retour en
+            # piste 0 peut échouer jusqu'à « gw reset » (TEAC non vu en B, puis vu au second essai, 13/12/2026) :
+            # une réinitialisation et un second essai avant de conclure « aucun lecteur ».
+            if code not in getattr(self, "_sondes_reessayees", set()):
+                self._sondes_reessayees = getattr(self, "_sondes_reessayees", set()) | {code}
+                return self.executer(commandes.reset(self.prefixe, self.var_device.get()),
+                                     _f("Détection du lecteur {0} : réinitialisation", code),
+                                     apres=lambda c, s, d=code: self._sonde_reessai(d))
             self._noter_lecteur(code, "absent")
             self.journaliser(_f("Lecteur {0} : aucun lecteur branché à cette adresse (normal s'il n'y a qu'un lecteur).", code), "info")
             return self._sonde_suivante()
@@ -4516,6 +5317,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
 
     def _sonde_rpm(self, code, sortie):
         rpm = analyse.vitesse_mediane(sortie)
+        if rpm is not None and not self._dernier_arret and (not analyse.vitesse_plausible(rpm)
+                                                           or analyse.index_double_probable(sortie)):
+            self._noter_lecteur(code, "index", rpm=rpm)
+            texte = (analyse.texte_index_parasite(rpm) if not analyse.vitesse_plausible(rpm)
+                     else analyse.texte_index_double(rpm))
+            self.journaliser(_f("Lecteur {0} : ", code) + texte, "alerte")
+            return self._sonde_suivante()
         if rpm is None or self._dernier_arret:
             self._noter_lecteur(code, "vide")
             self.journaliser(_f('Lecteur {0} : branché, sans disquette lisible.', code), "ok")
@@ -4535,9 +5343,205 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self.journaliser(_f('Lecteur {0} : branché — ', code) + self._description_lecteur(self.lecteurs[code]) + ".", "ok")
         self._verifier_protection(code, self._sonde_suivante)
 
+    def _relancer_verification_quand_libre(self, essais=50):
+        """La dernière commande de recherche n'est pas toujours tout à fait finie quand la vérification conclut :
+        la relancer tout de suite affichait « Attendez la fin de l'opération en cours » (12/12/2026, sur le vrai
+        appareil ; la simulation, instantanée, ne le montrait pas). On attend que l'appareil soit libre."""
+        if self.execution is not None and essais > 0:
+            return self.racine.after(200, lambda: self._relancer_verification_quand_libre(essais - 1))
+        if self.execution is None:
+            self.lancer_verification()
+        else:
+            self._reverification = False
+
+    CLES_LECTEUR = ("nom_lecteur", "format_lecteur", "pistes_lecteur", "faces_lecteur")
+
+    def _reglages_lecteur(self, code):
+        return {k: self.config.get(k, {}).get(code) for k in self.CLES_LECTEUR
+                if self.config.get(k, {}).get(code) not in (None, "")}
+
+    def _proposer_deplacement_reglages(self, ancien, nouveau):
+        """Le Toshiba, cavalier passé de D1 à D2 (12/12/2026), est passé de « 0 » à « B » : GreasED lui a
+        appliqué ce que vous aviez noté pour B (TEAC FD-55GFR, tolérance ±1,5 %…). Un lecteur trouvé à une
+        nouvelle adresse peut être le même déplacé, ou un autre lecteur : seul l'utilisateur le sait."""
+        avant = self._reglages_lecteur(ancien)
+        if not avant or avant == self._reglages_lecteur(nouveau):
+            return
+        nom_avant = str(avant.get("nom_lecteur") or _f("lecteur {0}", ancien))
+        # « Est-ce le même lecteur ? » appelait « oui » (c'était bien le même lecteur physique) alors que le
+        # modèle noté était faux : le Toshiba s'est retrouvé étiqueté TEAC (12/12/2026). On demande donc si le
+        # lecteur est bien le MODÈLE noté, et le bouton le nomme.
+        mesure = self.lecteurs.get(nouveau)
+        vu = (" (" + self._description_lecteur(mesure) + ")") if mesure and mesure.get("etat") not in (None, "absent") else ""
+        texte = _f("Plus rien ne répond en {0}, et un lecteur répond en {1}{2}.", ancien, nouveau, vu)
+        modele = str(avant.get("nom_lecteur") or "")
+        if modele:
+            texte += "\n\n" + _f("Pour {0}, vous aviez noté : {1}.\n\nLe lecteur qui répond en {2} est-il ce {1} ?\n"
+                                 "• Oui : GreasED déplace ce que vous avez noté (modèle, disquettes, pistes, faces) "
+                                 "de {0} vers {2}.\n• Non (autre lecteur, ou modèle mal noté) : rien n'est déplacé ; "
+                                 "indiquez le bon modèle dans « Mes lecteurs ».", ancien, modele, nouveau)
+            court = modele if len(modele) <= 28 else modele[:27] + "…"
+            titre, oui, non = (_f("Est-ce le {0} ?", court), _f("Oui, c'est le {0}", court), _("Non"))
+        else:
+            texte += "\n\n" + _f("Est-ce le même lecteur, dont vous avez changé le cavalier ou la place sur la "
+                                 "nappe ? Si oui, GreasED déplace ce que vous avez noté pour lui (disquettes, "
+                                 "pistes, faces) de {0} vers {1}.", ancien, nouveau)
+            titre, oui, non = (_("Le même lecteur, à une autre adresse ?"), _f("Oui, déplacer vers {0}", nouveau),
+                               _("Non, c'est un autre lecteur"))
+        nom_apres = str(self.config.get("nom_lecteur", {}).get(nouveau) or "")
+        if nom_apres:
+            texte += _f("\n\nCe qui était noté pour {0} ({1}) sera remplacé.", nouveau, nom_apres)
+        if not question(self.racine, titre, texte, oui=oui, non=non):
+            if not nom_apres:
+                self.journaliser(_f("Indiquez le modèle du lecteur {0} dans « Mes lecteurs » (colonne de gauche, "
+                                    "« ＋ Indiquer le modèle »).", nouveau), "info")
+            return
+        for k in self.CLES_LECTEUR:
+            table = self.config.setdefault(k, {})
+            if ancien in table:
+                table[nouveau] = table.pop(ancien)
+            else:
+                table.pop(nouveau, None)
+        execution.enregistrer_config(self.config)
+        # le dernier bilan suit aussi le lecteur (il restait sur l'ancienne adresse, Toshiba de 0 à B, 13/12/2026)
+        bilan = self.lecteurs.get(ancien, {}).pop("bilan", None)
+        if bilan is not None and nouveau in self.lecteurs:
+            self.lecteurs[nouveau]["bilan"] = bilan
+            self.config["lecteurs"] = self.lecteurs
+            execution.enregistrer_config(self.config)
+        # la vitesse de référence suit le lecteur déplacé : si ce n'était pas le bon modèle, « Est-ce toujours… ? »
+        # le remarquera à la fin de la vérification
+        avant_rpm = getattr(self, "_verif_rpm_avant", None)
+        if avant_rpm is not None:
+            if ancien in avant_rpm:
+                avant_rpm[nouveau] = avant_rpm[ancien]
+            else:
+                avant_rpm.pop(nouveau, None)
+        self.journaliser(_f("Réglages de « {0} » déplacés de {1} vers {2}.", nom_avant, ancien, nouveau), "ok")
+        self._afficher_lecteurs()
+
+    def _fusionner_adresses_multiples(self):
+        """Tandon du TRS-80 Model 4P, seul sur la nappe (12/12/2026) : la vérification affichait trois lecteurs,
+        0, 1 et 2, à 298 tr/min. Comme pour « Lecteur pas trouvé ? » : les trois numéros ne répondent jamais
+        ensemble avec des lecteurs normaux ; à la même vitesse, c'est un seul lecteur dont toutes les sélections
+        sont fermées. On n'en garde qu'un, celui qui est choisi."""
+        numeros = {c: self.lecteurs[c].get("rpm") for c in ("0", "1", "2")
+                   if self.lecteurs.get(c, {}).get("etat") not in (None, "absent")}
+        if len(numeros) < 3 or not all(numeros.values()):
+            return
+        ref = numeros.get(self.config.get("drive")) or numeros["0"]
+        if not all(abs(v - ref) <= 0.02 * ref for v in numeros.values()):
+            return
+        garde = self.config.get("drive") if self.config.get("drive") in numeros else "0"
+        for c in numeros:
+            if c != garde:
+                self.lecteurs.pop(c, None)
+        self.config["lecteurs"] = self.lecteurs
+        execution.enregistrer_config(self.config)
+        self.journaliser(_f("Les adresses 0, 1 et 2 répondent toutes, à la même vitesse ({0} tours/min) : c'est un "
+                            "seul lecteur dont toutes les sélections sont fermées (cavaliers DS0 à DS3, courant "
+                            "sur les lecteurs récupérés dans un TRS-80 ou une machine ancienne). GreasED le garde "
+                            "en {1}. Seul sur la nappe, il fonctionne ainsi ; pour le brancher avec un autre "
+                            "lecteur, ne laissez fermée qu'une seule sélection.", langue.nombre(ref, 0), garde),
+                         "alerte")
+        self._afficher_lecteurs()
+
+    def _verifier_meme_lecteur(self):
+        """Le Tandon a pris l'adresse 0 du Toshiba : même adresse, donc aucune question, et la colonne de gauche
+        gardait « Toshiba FDD 5623A0K » et sa santé (12/12/2026). Un lecteur sain tourne à vitesse très
+        constante d'une fois sur l'autre (Toshiba : 293,3 tr/min à chaque mesure) ; plus de 1 % d'écart sur un
+        lecteur dont on a noté le modèle, c'est sans doute un autre lecteur : on demande."""
+        code = self.config.get("drive")
+        avant = (getattr(self, "_verif_rpm_avant", None) or {}).get(code)
+        l = self.lecteurs.get(code, {})
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+        if not (l.get("rpm") and nom) or getattr(self, "_reverification", False):
+            return
+        suite = _f("\n\nPour {0}, vous aviez noté : {1}.\n\n"
+                   "• Oui : rien ne change.\n• Non : GreasED oublie ce qui était noté pour {0} (modèle, "
+                   "disquettes, pistes, faces, dernier bilan) ; indiquez ensuite le bon modèle dans « Mes lecteurs ».",
+                   code, nom)
+        if avant:
+            if abs(l["rpm"] - avant) <= 0.01 * avant:
+                return
+            texte = _f("Le lecteur {0} tourne maintenant à {1} tours/min ; la dernière fois, il tournait à {2}. Un "
+                       "lecteur en bon état garde presque exactement la même vitesse : c'est peut-être un autre "
+                       "lecteur, branché à la même adresse.", code, langue.nombre(l["rpm"], 1),
+                       langue.nombre(avant, 1)) + suite
+        else:
+            # pas de mesure précédente à cette adresse (lecteur absent entre-temps) : on compare à la fiche du
+            # modèle noté. TEAC à 360 tr/min en B, resté « Toshiba FDD 5623A0K » (300 tr/min), 13/12/2026.
+            from . import base_lecteurs
+            fiche = base_lecteurs.chercher(nom, self.config.get("modeles_perso"))
+            prevues = [float(x.replace(",", ".")) for x in re.findall(r"\d+(?:[.,]\d+)?", str((fiche or {}).get("rpm") or ""))
+                       if 100 <= float(x.replace(",", ".")) <= 1000] if fiche else []
+            if not prevues or any(abs(l["rpm"] - v) <= 0.05 * v for v in prevues):
+                return
+            texte = _f("Le lecteur {0} tourne à {1} tours/min, alors que la fiche du {2} prévoit {3} tours/min : "
+                       "c'est sans doute un autre lecteur, branché à la même adresse.", code,
+                       langue.nombre(l["rpm"], 1), nom, " ou ".join(langue.nombre(v, 0) for v in prevues)) + suite
+        court = nom if len(nom) <= 28 else nom[:27] + "…"
+        if question(self.racine, _f("Est-ce toujours le {0} ?", court), texte,
+                    oui=_f("Oui, c'est le {0}", court), non=_("Non, c'est un autre lecteur")):
+            return
+        for k in self.CLES_LECTEUR:
+            self.config.setdefault(k, {}).pop(code, None)
+        l.pop("bilan", None)
+        self.config["lecteurs"] = self.lecteurs
+        execution.enregistrer_config(self.config)
+        self.journaliser(_f("Lecteur {0} : « {1} » oublié. Indiquez le modèle de ce lecteur dans « Mes lecteurs » "
+                            "(colonne de gauche, « ＋ Indiquer le modèle »).", code, nom), "info")
+        self._afficher_lecteurs()
+
     def _fin_verif_affichage(self):
         self._silencieux = False
         self._sonde = False
+        self._adresses_essayees = False
+        choisi = self.config.get("drive") or self.l_drive.get()
+        autre = self._lecteur_unique_ailleurs(choisi)
+        pc = self._lecteur_pc_plutot(choisi) if not autre else None
+        if pc:
+            self.journaliser(_f("Le lecteur {0} répond mais ne fait pas tourner la disquette, alors qu'un lecteur "
+                                "tourne normalement en {1} : avec une nappe de PC, les lecteurs s'utilisent en A "
+                                "et B. GreasED utilise désormais {1}.", choisi, pc), "alerte")
+            self.utiliser_lecteur(pc)
+            if "erreur" in self._verif_etats.values() and not getattr(self, "_reverification", False):
+                self._reverification = True
+                self.journaliser(_f("Nouvelle vérification, cette fois sur le lecteur {0}…", pc), "info")
+                self.var_statut.set(_f("Nouvelle vérification sur le lecteur {0}…", pc))
+                return self.racine.after(300, self._relancer_verification_quand_libre)
+        if autre:
+            self.journaliser(_f("Aucun lecteur en {0}, un seul lecteur trouvé, en {1} : GreasED l'utilise "
+                                "désormais dans toutes les pages.", choisi, autre), "alerte")
+            if not getattr(self, "_reverification", False):
+                self._proposer_deplacement_reglages(choisi, autre)
+            self.utiliser_lecteur(autre)
+            if getattr(self, "_verif_autre_lecteur", None) == autre:
+                self._verif_autre_lecteur = None      # c'est réglé : ni carte « Utiliser… », ni bandeau orange
+                self._verif_bascule = autre
+                # la ligne « rotation » restait orange avec « Voir 3 · Solutions à vérifier » sous un bandeau vert
+                # (TEAC trouvé en B alors que GreasED était réglé sur 0, 12/12/2026)
+                if self._verif_rpm is not None and self._verif_etats.get("rotation") == "alerte":
+                    _niv, texte = analyse.verdict_vitesse(self._verif_rpm)
+                    self._verif("rotation", "ok", _f("Lecteur {0} : {1}", autre, texte))
+            elif "erreur" in self._verif_etats.values() and not getattr(self, "_reverification", False):
+                # Les étapes en rouge concernaient l'ancienne adresse (« No Index », « Track 0 » en B), pas ce
+                # lecteur-ci : bandeau rouge et solutions de dépannage alors que tout allait bien (Toshiba en 0,
+                # 12/12/2026). On refait la vérification sur le lecteur trouvé, une seule fois.
+                self._reverification = True
+                self.journaliser(_f("Nouvelle vérification, cette fois sur le lecteur {0}…", autre), "info")
+                self.var_statut.set(_f("Nouvelle vérification sur le lecteur {0}…", autre))
+                return self.racine.after(300, self._relancer_verification_quand_libre)
+        self._reverification = False
+        self._fusionner_adresses_multiples()
+        self._verifier_meme_lecteur()
+        # A et B à la même vitesse : peut-être un seul lecteur qui répond aux deux adresses (Tandon, 6/12/2026)
+        a, b = self.lecteurs.get("A", {}), self.lecteurs.get("B", {})
+        if a.get("etat") not in (None, "absent") and b.get("etat") not in (None, "absent") \
+                and a.get("rpm") and b.get("rpm") and abs(a["rpm"] - b["rpm"]) <= 0.005 * b["rpm"]:
+            self.journaliser(_f("A et B tournent exactement à la même vitesse ({0} tours/min) : c'est peut-être "
+                                "un seul lecteur qui répond aux deux adresses. Le bouton « Lecteur pas trouvé ? » "
+                                "(colonne de gauche) permet de le savoir.", langue.nombre(b["rpm"], 0)), "alerte")
         n = sum(1 for l in self.lecteurs.values() if l["etat"] != "absent")
         self.var_statut.set(_f('Vérification terminée — {0} lecteur(s) détecté(s).', n) if n else _("Vérification terminée."))
         self._afficher_solutions()
@@ -4546,12 +5550,25 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self.verif_bilan.bind("<Button-1>", (lambda e: self._defiler_vers_solutions()) if cliquable
                               else (lambda e: None))
         etats = self._verif_etats.values()
-        if "erreur" in etats:
+        if "erreur" in etats and n == 0 and self.prefixe is not None:
+            # Rien en A ni en B : souvent un lecteur réglé sur une autre adresse (cavalier D1/DS0), qui tourne
+            # sans répondre (Toshiba FDD 5623A0K, 12/12/2026 : trouvé en 0 par « Lecteur pas trouvé ? »).
+            self.verif_bilan.configure(text=_("✖  Aucun lecteur ne répond en A ni en B. Cliquez ici : GreasED essaie "
+                                              "les autres adresses (0 à 3)."), fg="#b91c1c", cursor="hand2")
+            self.verif_bilan.bind("<Button-1>", lambda e: self.racine.after_idle(self.trouver_lecteur))
+            self.journaliser(_("Vérification : aucun lecteur ne répond en A ni en B. S'il tourne ou si son voyant "
+                               "s'allume quand même, il est sans doute réglé sur une autre adresse : le bouton "
+                               "« Lecteur pas trouvé ? » essaie aussi 0, 1, 2 et 3."), "erreur")
+            self._etat_gw(_f('Greaseweazle {0} — aucun lecteur en A ni en B', self.version_gw or ''), "attente")
+        elif "erreur" in etats:
             self.verif_bilan.configure(text=_("✖  Un problème empêche le bon fonctionnement. Cliquez ici pour voir "
                                        "les solutions."), fg="#b91c1c")
             self.journaliser(_("Vérification : problème détecté."), "erreur")
             if self.prefixe is not None:
                 self._etat_gw(_f('Greaseweazle {0} — problème détecté', self.version_gw or ''), "attente")
+        elif getattr(self, "_verif_bascule", None):
+            self.verif_bilan.configure(text=_f("✔  Tout fonctionne : GreasED utilise le lecteur {0}, le seul "
+                                               "branché.", self._verif_bascule), fg="#15803d")
         elif getattr(self, "_verif_autre_lecteur", None):
             self.verif_bilan.configure(text=_f('!  Tout fonctionne, mais votre lecteur répond en « {0} ». Cliquez ici pour voir les solutions.', self._verif_autre_lecteur),
                                        fg="#b45309")
@@ -4569,9 +5586,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self.verif_bilan.configure(text=_("✔  Tout est prêt : vous pouvez lire et écrire des disquettes."),
                                        fg="#15803d")
             self.journaliser(_("Vérification : tout est prêt."), "ok")
-            self._etat_gw(_f('Greaseweazle {0} prêt — appareil vérifié', self.version_gw or ''), "ok")
             self.config["verification_reussie"] = True
             execution.enregistrer_config(self.config)
+        if "erreur" not in etats and self.prefixe is not None:
+            # L'afficheur gardait « aucun lecteur en A ni en B » d'une vérification précédente alors que le
+            # lecteur venait d'être trouvé en B (12/12/2026) : seule la fin sans erreur l'effaçait.
+            self._etat_gw(_f('Greaseweazle {0} prêt — appareil vérifié', self.version_gw or ''), "ok")
 
     # -- Onglet Journal et aide --------------------------------------------------------------
     def _onglet_journal(self):
@@ -4593,6 +5613,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         ttk.Button(barre, text=_("Enregistrer…"), command=self.enregistrer_journal).pack(side="left")
         ttk.Button(barre, text=_("✉  Signaler un résultat…"), style="Primaire.TButton",
                    command=self.signaler_resultat).pack(side="left", padx=6)
+        ttk.Button(barre, text=_("Quoi de neuf ?"), command=self._revoir_quoi_de_neuf).pack(side="left")
         ttk.Button(barre, text=_("Vider"), command=self.effacer_journal).pack(side="right")
         ttk.Button(barre, text=_("Dossier des journaux"), command=self._ouvrir_dossier_journaux).pack(
             side="right", padx=(0, 6))
@@ -4645,6 +5666,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
     def journaliser(self, texte, niveau="info"):
         if getattr(self, "_muet", False):
             return
+        if niveau == "erreur" and (getattr(self, "_adresses_essayees", False)):
+            niveau = "info"   # recherche de lecteurs : une adresse vide qui échoue est normale
         self._ecrire(self.journal, texte, niveau)
         self._ecrire(self.mini_journal, texte, niveau)
         self._fichier_journal(texte)
@@ -5018,9 +6041,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
         self._ecrire(self.brut, ligne, "info")
         self._fichier_journal("    | " + ligne)
         self.progression.lire_ligne(ligne)
-        alerte = self.surveillance.ligne(ligne) if getattr(self, "surveillance", None) else None
+        sv = getattr(self, "surveillance", None)
+        deja_pas = bool(sv and sv.alerte_pas)
+        alerte = sv.ligne(ligne) if sv else None
         if alerte:
             self.journaliser("⚠ " + alerte, "alerte")
+            if sv.alerte_pas and not deja_pas:
+                self.racine.after_idle(lambda t=alerte: self._proposer_arret_pas_de_tete(t))
         if self.carte.test is not None:
             m = re.match(r"\s*Rate: ([\d.]+) rpm", ligne)
             if m:
@@ -5052,6 +6079,21 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
                 self.barre.configure(mode="determinate")
             self.barre["value"] = fr * 1000
         self.var_progression.set(self._texte_compteur())
+
+    def _proposer_arret_pas_de_tete(self, texte):
+        """Mauvais pas de tête repéré en cours de lecture : le dire tout de suite, dans une fenêtre (le journal
+        seul ne suffisait pas, 12/12/2026), et proposer d'arrêter au lieu de minutes de relectures vaines."""
+        if not self.execution:
+            return          # lecture déjà finie entre-temps
+        texte = texte.replace(" " + _("Vous pouvez arrêter la lecture (■ Arrêter) : la suite ne se lira pas mieux."),
+                              "")      # les boutons le disent déjà
+        choix = Dialogue(self.racine, _("Mauvais pas de tête"), texte + "\n\n" +
+                         _("La suite ne se lira pas mieux : autant arrêter."),
+                         boutons=((_("Continuer la lecture"), False), (_("Arrêter la lecture"), True)),
+                         hauteur=9).resultat
+        if choix and self.execution:        # déjà confirmé ici : pas de seconde question
+            self.execution.arreter()
+            self.journaliser(_("Arrêt demandé par l'utilisateur."), "alerte")
 
     def _texte_compteur(self):
         """« 120/160 pistes · 2 difficiles · 1 échec · 1 min 12 s (reste ≈ 30 s) »."""
@@ -5107,8 +6149,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             self.journaliser(_("■ Opération interrompue."), "alerte")
         elif echec:
             self.barre["value"] = 0
-            self.var_statut.set(_f('{0} : ÉCHEC (code {1}). Voir Journal et aide.', self._titre, code))
-            self.journaliser(_f('✖ Échec (code de retour {0}).', code), "erreur")
+            if getattr(self, "_adresses_essayees", False):
+                self.var_statut.set(_f('{0} : pas de lecteur à cette adresse.', self._titre))
+            else:
+                self.var_statut.set(_f('{0} : ÉCHEC (code {1}). Voir Journal et aide.', self._titre, code) if code
+                                    else _f('{0} : ÉCHEC. Voir Journal et aide.', self._titre))
+            # gw 1.23 peut répondre « Command Failed » en sortant avec le code 0 : « code de retour 0 » à côté
+            # d'un échec déroutait (12/12/2026) ; le message d'erreur lui-même suffit.
+            self.journaliser(_f('✖ Échec (code de retour {0}).', code) if code else _("✖ Échec."), "erreur")
             cause = execution.expliquer_code(code)
             if cause:
                 self.journaliser(_f('Cause probable : {0}.', cause), "erreur")
@@ -5149,7 +6197,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin):
             fiches = analyse.diagnostiquer(sortie)
             self._afficher_depannage(fiches)
             motif = analyse.motif_regulier(sortie)
-            if motif:
+            decale = analyse.pas_de_tete_decale(sortie)
+            if decale:
+                # le diagnostic précis remplace les causes génériques (disquette abîmée, têtes sales…)
+                motif = "⚠ " + _("Mauvais pas de tête") + "\n" + analyse.texte_pas_de_tete_decale(decale[0])
+                self.journaliser(analyse.texte_pas_de_tete_decale(decale[0]), "alerte")
+            elif motif:
                 self.journaliser(_("Secteurs manquants regroupés : protection anti-copie ou zone abîmée (voir le rapport)."), "alerte")
             # pendant une duplication, l'assistant pose lui-même la question (relire ou copier quand même)
             if not getattr(self, "_silencieux", False) and not getattr(self, "_dup", None):
@@ -5265,7 +6318,22 @@ Index
 """)
 
 
+def ramasse_miettes_principal(racine, periode_ms=2000):
+    """Le ramasse-miettes de Python se déclenche dans n'importe quel fil. S'il détruit un objet Tkinter (variable,
+    image, fenêtre) dans un fil secondaire, celui-ci attend la boucle Tk… pendant que la boucle attend ce fil :
+    GreasED se figeait au lancement d'une écriture (fichier blocage-2026-12-13_183556 : « Garbage-collecting »,
+    tkinter __del__ dans le fil qui démarrait). On le coupe et on le fait tourner ici, dans le fil de la fenêtre."""
+    import gc
+    gc.disable()
+
+    def tic():
+        gc.collect()
+        racine.after(periode_ms, tic)
+    racine.after(periode_ms, tic)
+
+
 def lancer():
     racine = tk.Tk()
+    ramasse_miettes_principal(racine)
     Application(racine)
     racine.mainloop()

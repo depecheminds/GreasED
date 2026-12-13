@@ -179,6 +179,9 @@ class SuiviPistes:
         return {e: v.count(e) for e in ("ok", "relue", "partiel", "incomplet", "echec", "fait")}
 
 
+PROFILS_GCR = ("apple2.", "commodore.1541", "commodore.1571", "mac.")
+
+
 def support(sortie, rpm=None, famille=None, profil=None):
     """Caractéristiques de la disquette déduites des mesures de Greaseweazle.
 
@@ -201,13 +204,20 @@ def support(sortie, rpm=None, famille=None, profil=None):
         if ms <= 0 or c > 20 or "Retry" in reste:
             continue
         debits.append(n / ms)
-        if revs:
+        if revs and revs < 2:
+            # Au-delà d'un tour, gw capture davantage que « revs » tours (amorce avant l'index) : 3 tours du Teac
+            # à 360 tr/min durent 560 ms et non 500, d'où « 320 tr/min » affiché (constaté le 6/12/2026).
             periodes.append(ms / revs)
     if not debits:
         return None
     debits.sort()
     flux_ms = debits[len(debits) // 2]
     densite = "SD" if flux_ms < 150 else "DD" if flux_ms < 300 else "HD" if flux_ms < 600 else "ED"
+    codage = None
+    if (profil or "").startswith(PROFILS_GCR):
+        # Apple II, Commodore, Macintosh : codage GCR, ni FM ni MFM. Son débit de transitions ressemble à de la
+        # simple densité, mais ce sont des disquettes double densité (constaté : « SD » affiché pour l'Apple II).
+        codage, densite = "GCR", "DD"
     if rpm is None and periodes:
         periodes.sort()
         p = periodes[len(periodes) // 2]
@@ -226,7 +236,12 @@ def support(sortie, rpm=None, famille=None, profil=None):
     taille, raison = None, _("la taille (3½\", 5¼\" ou 3\") ne peut pas être déduite de ces mesures")
     probable = False
     trois_pouces = famille == "cpc" or (profil or "").startswith("zx.3dos.ss")
-    if rpm and abs(rpm - 360) <= 9:
+    if codage == "GCR":
+        # Apple II et Commodore 1541/1571 n'existent qu'en 5¼", Macintosh 400/800 Ko qu'en 3½".
+        mac = (profil or "").startswith("mac.")
+        taille = "3½" if mac else "5¼"
+        raison = _("format Macintosh : disquette 3½\"") if mac else _("format Apple II ou Commodore : disquette 5¼\"")
+    elif rpm and abs(rpm - 360) <= 9:
         taille, raison = "5¼", _("le disque tourne à 360 tours/min (lecteur 5¼\" haute densité)")
     elif rpm and abs(rpm - 300) <= 8 and densite == "HD":
         taille, raison = "3½", _("haute densité à 300 tours/min : disquette 3½\"")
@@ -241,13 +256,15 @@ def support(sortie, rpm=None, famille=None, profil=None):
                                 "les 5¼\" 80 pistes en double densité étant rares"))
         probable = True
     return {"densite": densite, "flux_ms": flux_ms, "rpm": rpm, "faces": faces, "pistes": pistes,
-            "taille": taille, "raison": raison, "probable": probable}
+            "taille": taille, "raison": raison, "probable": probable, "codage": codage}
 
 
 def texte_support(sup):
     noms = {"SD": _("simple densité (SD)"), "DD": _("double densité (DD)"), "HD": _("haute densité (HD)"),
             "ED": _("extra-haute densité (ED)")}
     morceaux = [noms[sup["densite"]]]
+    if sup.get("codage") == "GCR":
+        morceaux = [_("double densité, codage GCR")]
     if sup["faces"]:
         morceaux.append(_("double face") if sup["faces"] == "double" else _("une seule face utilisée"))
     if sup["pistes"] is not None:
@@ -297,39 +314,99 @@ def bilan_surface(sortie):
     return faces
 
 
-def verdict_surface(sortie):
+SEUIL_BRUIT = 0.45      # en dessous : du bruit (mesuré sur du bruit simulé : 25 à 36 %)
+SEUIL_SIGNAL = 0.60     # au-dessus : un enregistrement (archives réelles : 54 à 100 %, Apple II à 360 tr/min le plus bas)
+MARQUE_REGULARITE = "GreasED-regularite"
+
+
+def ligne_regularites(regs):
+    """Ligne ajoutée à la sortie de gw après un test de surface, lue ensuite par regularites()."""
+    return MARQUE_REGULARITE + " " + " ".join(f"{h}={v:.3f}" for h, v in sorted(regs.items()))
+
+
+def regularites(sortie):
+    """{face: régularité} si la ligne de mesure est présente dans la sortie, sinon {}."""
+    m = re.search(r"^" + MARQUE_REGULARITE + r"((?: \d+=[\d.]+)+)\s*$", sortie or "", re.M)
+    if not m:
+        return {}
+    return {int(h): float(v) for h, v in re.findall(r"(\d+)=([\d.]+)", m.group(1))}
+
+
+def verdict_surface(sortie, simple_face=False):
     """Résultat du test de surface pour un débutant : la conclusion d'abord, les chiffres ensuite.
+    simple_face : lecteur à une seule tête (Tandon TM100-1…) déclaré par l'utilisateur, la face 1 est ignorée.
     Renvoie (niveau, texte)."""
     faces = bilan_surface(sortie)
+    if simple_face:
+        faces = {h: v for h, v in faces.items() if h == 0}
     if not faces:
         return "erreur", _("Aucune piste n'a pu être lue : voir le journal.")
     nom = {0: _("la tête du bas"), 1: _("la tête du haut")}
+    # La meilleure piste et non la moyenne, comme pour la régularité : une zone jamais écrite de la disquette
+    # faisait passer une bonne tête pour « faible » (12/12/2026 : Toshiba, face 0 à 168 en piste 0 mais 3 et 7
+    # dans des zones vides, moyenne 60). La question est « cette tête sait-elle lire un enregistrement ? ».
     moyennes, etats = {}, {}
     for h, valeurs in faces.items():
-        moyennes[h] = sum(valeurs.values()) / len(valeurs)
+        moyennes[h] = max(valeurs.values())
         etats[h] = "ok" if moyennes[h] >= 150 else "alerte" if moyennes[h] >= 30 else "erreur"
+    vides = zones_vides(sortie, simple_face)
     conseil_nettoyage = _("Nettoyez la tête (coton-tige et alcool isopropylique), puis refaites le test avec une "
                           "disquette double face bien remplie. L'outil « Disquette ou lecteur ? » aide à savoir "
                           "si c'est la disquette ou le lecteur.")
     lignes = []
-    muettes = [h for h in sorted(faces) if etats[h] == "erreur"]
-    faibles = [h for h in sorted(faces) if etats[h] == "alerte"]
-    desequilibre = (len(moyennes) == 2 and not muettes and not faibles
+    regs = regularites(sortie)
+    if simple_face:
+        regs = {h: v for h, v in regs.items() if h == 0}
+    # du bruit compte autant de transitions qu'un enregistrement : la régularité les départage
+    # Une tête sous le seuil du bruit est signalée même si l'autre n'est pas parfaite : l'ancienne règle
+    # exigeait plus de 60 % sur l'autre face, et un bilan réel (11/12/2026 : 56 % et 39 %) concluait
+    # « les deux têtes fonctionnent » sous un histogramme qui disait le contraire.
+    bruit = [h for h in sorted(faces) if h in regs and regs[h] < SEUIL_BRUIT]
+    douteux = [h for h in sorted(faces) if h in regs and SEUIL_BRUIT <= regs[h] < SEUIL_SIGNAL]
+    muettes = [h for h in sorted(faces) if etats[h] == "erreur" and h not in bruit]
+    faibles = [h for h in sorted(faces) if etats[h] == "alerte" and h not in bruit]
+    desequilibre = (len(moyennes) == 2 and not muettes and not faibles and not bruit
                     and min(moyennes.values()) < 0.5 * max(moyennes.values()))
-    if muettes:
+
+    def lignes_douteux():
+        for h in douteux:
+            lignes.append(_f("⚠ {0} lit un signal peu net ({1} %).", nom[h].capitalize(),
+                             round(100 * regs[h])))
+
+    if bruit and len(bruit) == len(faces):
+        niveau = "erreur"
+        lignes.append(_("✖ Aucune tête ne reconnaît d'enregistrement : le signal lu n'est que du bruit."))
+        lignes.append(_("Causes possibles : disquette vierge ou jamais formatée, têtes très encrassées, ou "
+                        "disquette abîmée. Refaites le test avec une autre disquette, bien remplie, après "
+                        "avoir nettoyé les têtes."))
+    elif bruit:
+        # Une tête lit, l'autre ne lit que du bruit : le plus souvent un lecteur simple face (Tandon TM100-1)
+        # ou une disquette écrite d'un seul côté (Apple II, Commodore 1541). Pas « un problème » d'office
+        # (bilan du Tandon, 11/12/2026) : une alerte qui explique.
+        niveau = "alerte"
+        for h in bruit:
+            lignes.append(_f("⚠ {0} ne lit que du bruit : aucun enregistrement reconnaissable.",
+                             nom[h].capitalize()))
+        lignes_douteux()
+        lignes.append(_("C'est normal si le lecteur est simple face (Tandon TM100-1, lecteurs Apple II ou "
+                        "Commodore 1541…) ou si la disquette n'est écrite que d'un côté (Apple II, Commodore 64, "
+                        "Atari 8 bits…). Sinon, la tête est encrassée ou abîmée : nettoyez-la et refaites le test "
+                        "avec une disquette PC double face bien remplie."))
+    elif muettes:
         niveau = "erreur"
         for h in muettes:
             lignes.append(_f("✖ {0} ne capte presque rien.", nom[h].capitalize()))
         lignes.append(_("Causes possibles : tête très encrassée ou abîmée, ou cette face de la disquette est "
                         "vierge.") + " " + conseil_nettoyage)
-    elif faibles or desequilibre:
+    elif faibles or desequilibre or douteux:
         niveau = "alerte"
         if faibles:
             for h in faibles:
                 lignes.append(_f("⚠ {0} capte un signal faible.", nom[h].capitalize()))
-        else:
+        elif desequilibre:
             h = min(moyennes, key=moyennes.get)
             lignes.append(_f("⚠ {0} capte nettement moins bien que l'autre.", nom[h].capitalize()))
+        lignes_douteux()
         lignes.append(_("Causes possibles : tête encrassée ou usée, disquette simple face, ou face abîmée.")
                       + " " + conseil_nettoyage)
     else:
@@ -340,6 +417,11 @@ def verdict_surface(sortie):
             lignes.append(_f("✔ {0} fonctionne.", nom[min(faces)].capitalize()))
         lignes.append(_("Le signal magnétique de la disquette est bien capté, du bord jusqu'au centre. "
                         "Le lecteur est prêt pour lire des disquettes."))
+    if vides:
+        lignes.append(_("Certaines zones de la disquette sont presque vides (jamais écrites ou effacées) : ce n'est "
+                        "pas un défaut de la tête, qui lit bien ailleurs.") + " " + "; ".join(
+            _f("{0} : pistes {1}", nom[h][:1].upper() + nom[h][1:], ", ".join(str(c) for c in cs))
+            for h, cs in sorted(vides.items())) + ".")
     # le détail chiffré, pour qui veut comparer plus tard
     lignes += ["", _("Détail (nombre de transitions magnétiques par milliseconde ; au-dessus de 150, c'est bon) :")]
     for h in sorted(faces):
@@ -348,6 +430,10 @@ def verdict_surface(sortie):
                    else [_f("piste {0}", c) for c in cyls])
         lignes.append("  " + nom[h].capitalize() + " : " + ", ".join(
             f"{r} {round(faces[h][c])}" for r, c in zip(reperes, cyls)))
+    if regs:
+        lignes.append(_("Régularité du signal (un enregistrement donne plus de 60 %, du bruit moins de 45 %) :"))
+        for h in sorted(regs):
+            lignes.append(f"  {nom.get(h, h)} : {round(100 * regs[h])} %")
     return niveau, "\n".join(lignes)
 
 
@@ -357,8 +443,18 @@ class SurveillanceSignal:
 
     def __init__(self):
         self.valeurs, self.alerte = [], False
+        self.inattendus, self.alerte_pas = [], False
 
     def ligne(self, ligne):
+        # Mauvais pas de tête : prévenir dès trois cylindres, plutôt qu'au bout de trois minutes de relectures
+        # vaines (lecture du 12/12/2026 : disquette du Toshiba 80 pistes relue en double pas par le TEAC).
+        if not self.alerte_pas and "Ignoring unexpected sector" in ligne:
+            self.inattendus.append(ligne.strip())
+            decale = pas_de_tete_decale("\n".join(self.inattendus))
+            if decale:
+                self.alerte_pas = True
+                return (texte_pas_de_tete_decale(decale[0]) + " " +
+                        _("Vous pouvez arrêter la lecture (■ Arrêter) : la suite ne se lira pas mieux."))
         m = re.search(r"^T\d+\.\d+:.*?\((\d+) flux in ([\d.]+)ms\)", ligne.strip())
         if not m or self.alerte or float(m.group(2)) <= 0:
             return None
@@ -500,6 +596,10 @@ def traduire(ligne):
         if reste.startswith("Giving up"):
             n = re.search(r"(\d+) sectors missing", reste)
             return (p + _f('piste incomplète, {0} secteur(s) illisible(s) après les relectures.', n.group(1) if n else '?'), "erreur")
+        if reste.startswith("Ignoring unexpected sector"):
+            # une ligne par secteur étranger, à chaque relecture : des milliers de « traitée » noyaient l'alerte
+            # « mauvais pas de tête » (12/12/2026) ; le détail reste dans les « Détails techniques »
+            return None
         if reste.startswith("WARNING: Out of range"):
             return (p + _("hors du profil choisi — piste copiée sans décodage ou ignorée."), "alerte")
         if reste.startswith("Erasing Track"):
@@ -518,6 +618,10 @@ def traduire(ligne):
                 txt += _f(' (nouvelle tentative {0}.{1})', essai.group(1), essai.group(2))
             return (txt + ".", "ok" if bons == tot else "alerte")
         if reste.startswith("Raw Flux") or reste.startswith("Flux"):
+            nb = re.match(r"(?:Raw )?Flux \((\d+) flux", reste)
+            if nb and int(nb.group(1)) < 1000:
+                # « 0 flux in 0.00ms » présenté comme « flux capturé » (Shugart SA400L, 12/12/2026)
+                return (p + _f("aucun signal lu ({0} transition(s)).", nb.group(1)), "erreur")
             return (p + _("flux capturé."), "ok")
         if "Converted to" in reste:
             return (p + _("convertie en secteurs matériels."), "info")
@@ -637,15 +741,65 @@ def vitesse_mediane(sortie):
     return sum(valeurs) / len(valeurs) if valeurs else None
 
 
+VITESSE_MIN, VITESSE_MAX = 240, 400       # 300 ou 360 attendus ; 407 et 539 tr/min vus le 11/12/2026
+
+
+def vitesse_plausible(rpm):
+    """Un lecteur de disquettes tourne à 300 ou 360 tours/min. Hors de 240–400, la « vitesse » vient d'un signal
+    d'index parasité, pas de la rotation (4297 et 4696 tr/min affichés tels quels le 11/12/2026, après
+    l'ajout d'un second lecteur sur le câble)."""
+    return rpm is not None and VITESSE_MIN <= rpm <= VITESSE_MAX
+
+
+def texte_index_parasite(rpm):
+    return _f("{0} tours/min mesurés : impossible pour un lecteur de disquettes (300 ou 360 attendus). Le signal "
+              "d'index est parasité, ce n'est pas la vraie rotation. Causes habituelles avec deux lecteurs sur le "
+              "même câble : les deux lecteurs sélectionnés en même temps (cavaliers DS0 à DS3, câble avec ou sans "
+              "croisement), ou un lecteur qui répond aux deux adresses. Sinon : capteur d'index défaillant ou "
+              "faux contact. Essayez chaque lecteur seul sur le câble.", langue.nombre(rpm, 0))
+
+
+def index_double_probable(sortie):
+    """Vitesse plausible mais fausse : loin de 300 et de 360, et qui glisse dans un seul sens d'une mesure à
+    l'autre. C'est ce que donnent deux lecteurs qui envoient leur index en même temps (deux disques au même
+    régime, décalés : le décalage dérive lentement) — 409 → 418 et 394 → 399 tr/min le 11/12/2026."""
+    vites = [float(x) for x in re.findall(r"^Rate: ([\d.]+) rpm", sortie, re.M)]
+    if len(vites) < 2:
+        return False
+    med = sorted(vites)[len(vites) // 2]
+    attendue = 360 if med >= 330 else 300
+    if abs(med - attendue) / attendue < 0.05:
+        return False
+    ecarts = [b - a for a, b in zip(vites, vites[1:])]
+    monotone = all(e > 0 for e in ecarts) or all(e < 0 for e in ecarts)
+    return monotone and (max(vites) - min(vites)) / med > 0.008
+
+
+def texte_index_double(rpm):
+    return _f("{0} tours/min, loin des 300 ou 360 attendus, et la mesure glisse régulièrement d'un tour à "
+              "l'autre : c'est la signature de deux lecteurs qui envoient leur signal d'index en même temps "
+              "(deux disques qui tournent, décalés). Le plus souvent, un lecteur reste actif sans être "
+              "sélectionné : cavaliers DS0 à DS3 ou MX, ou câble. Essayez chaque lecteur seul sur le câble. "
+              "Plus rarement : une courroie qui patine.", langue.nombre(rpm, 0))
+
+
 def verdict_vitesse(rpm):
     """(niveau, texte) : comparaison avec les vitesses nominales 300 et 360 tours/min."""
+    if not vitesse_plausible(rpm):
+        return "erreur", texte_index_parasite(rpm)
     def fr(x, fmt):
         t = format(x, fmt)
         return t if langue.LANGUE == "en" else t.replace(".", ",")
     for nominal, quoi in ((300, _("lecteur 3½\", 3\" ou 5¼\" double densité")), (360, _("lecteur 5¼\" haute densité"))):
         ecart = (rpm - nominal) / nominal * 100
-        if abs(ecart) <= 2.5:
+        if abs(ecart) <= 1.5:
             return "ok", _f('{0} tours/min — normal pour un {1} (écart {2} %).', fr(rpm, '.1f'), quoi, fr(ecart, '+.1f'))
+        if abs(ecart) <= 2.5:
+            # même seuil que le bilan de santé, qui le signalait « à surveiller » quand la vérification disait
+            # « normal » (Toshiba à −2,2 %, 12/12/2026) ; le lecteur reste utilisable
+            return "ok", _f('{0} tours/min — utilisable pour un {1}, mais un peu {2} (écart {3} %) : le bilan de '
+                            'santé le signalera.', fr(rpm, '.1f'), quoi, _("rapide") if ecart > 0 else _("lent"),
+                            fr(ecart, '+.1f'))
     return "alerte", (_f('{0} tours/min — vitesse inhabituelle (attendu : 300 ou 360). Courroie, moteur ou réglage de vitesse à vérifier.', fr(rpm, '.1f')))
 
 
@@ -766,6 +920,25 @@ DEPANNAGE = [
     },
     {
         "motifs": [r"Verify Failure", r"Failed to verify Track"],
+        "et": [r"Format mac\."],
+        "titre": _("Disquette Mac ou Apple IIGS (codage GCR Apple) : la vérification échoue"),
+        "causes": [
+            _("Le codage GCR à débit variable des disquettes 3½\" Apple passe mal sur beaucoup de lecteurs PC, "
+              "surtout sur les pistes les plus intérieures ou les plus extérieures, même quand le lecteur écrit "
+              "parfaitement les formats PC. C'est la cause la plus fréquente, avant la disquette."),
+            _("Cas réels (banc GreasED, décembre 2026) : un Sony MPF920 échouait vers les pistes 64-65, un "
+              "Panasonic JU-256A dès la piste 0 ; un Mitsumi D359M3 a écrit les 160 pistes sans problème."),
+        ],
+        "actions": [
+            _("Essayez un autre lecteur 3½\" avec la même disquette : c'est le test qui tranche. Les lecteurs Teac "
+              "et Toshiba sont réputés les plus tolérants (avis de la communauté)."),
+            _("Pour vérifier que la disquette et le lecteur sont bons : écrivez une image de test PC 720 Ko "
+              "(« Fabriquer une image de test… »). Si elle passe, c'est bien le format Apple sur ce lecteur."),
+            _("Utilisez une vraie disquette DD (un seul trou)."),
+        ],
+    },
+    {
+        "motifs": [r"Verify Failure", r"Failed to verify Track"],
         "titre": _("« Verify Failure » — l'écriture n'a pas pu être vérifiée"),
         "causes": [
             _("Disquette usée, rayée ou de mauvaise qualité."),
@@ -775,15 +948,18 @@ DEPANNAGE = [
               "trou HD et passe en haute densité. Cause très fréquente avec les formats de micros 8 bits."),
             _("Profil ne correspondant pas au contenu de l'image, ou profil personnel trop rempli (trop de "
               "secteurs pour la piste)."),
-            _("Échec dès la première piste : la lecture ne fonctionne peut-être pas sur ce montage (la "
-              "vérification relit ce qui vient d'être écrit), ou, selon le modèle de carte, le cavalier "
-              "d'autorisation d'écriture n'est pas en place."),
+            _("Échec dès la première piste, à chaque tentative : le lecteur n'écrit pas, ou écrit trop "
+              "faiblement, même s'il lit correctement (circuit d'écriture, tête fatiguée, mauvais contact de la "
+              "disquette contre la tête, ou, sur un lecteur ancien, réglage de ses cavaliers ou de son « shunt »). "
+              "Pour trancher : relisez la piste 0 avec un autre lecteur. Ancien contenu intact = rien n'a été "
+              "écrit ; quelques secteurs seulement = écriture trop faible (cas réel : Tandon TM100-1)."),
         ],
         "actions": [
             _("Vérifiez d'abord qu'une disquette connue se lit bien avec ce lecteur : si la lecture échoue, "
               "l'écriture ne pourra jamais être vérifiée."),
-            _("Selon le modèle de carte Greaseweazle, contrôlez le cavalier d'autorisation d'écriture "
-              "(voir la documentation de votre carte)."),
+            _("Pour savoir si c'est le lecteur ou la disquette : écrivez la même image sur la même disquette "
+              "avec un autre lecteur. S'il réussit, la disquette est bonne et c'est le premier lecteur qui "
+              "n'écrit pas."),
             _("Pour un format double densité : prenez une disquette DD (720 Ko) ou masquez le trou HD avec un adhésif."),
             _("Pour séparer matériel et réglages : écrivez une image PC standard (profil ibm.720 ou ibm.1440) "
               "sur la même disquette. Si elle échoue aussi, c'est la disquette ou le lecteur ; sinon, c'est "
@@ -800,7 +976,7 @@ DEPANNAGE = [
               "des secteurs : Greaseweazle l'écrit mais ne peut pas la relire pour comparer. Une écriture ratée "
               "passe alors sans message."),
             _("Si la disquette n'a pas changé du tout : mauvais lecteur sélectionné (le signal part vers une "
-              "autre adresse), onglet de protection, ou, selon la carte, cavalier d'autorisation d'écriture."),
+              "autre adresse), onglet de protection, ou lecteur qui n'écrit pas (essayez un autre lecteur)."),
         ],
         "actions": [
             _("Quand elle existe, préférez une image de secteurs (.adf, .img, .st…) : chaque piste est alors "
@@ -993,6 +1169,63 @@ def secteurs_illisibles(texte):
     return (n, None) if n else None
 
 
+def zones_vides(sortie, simple_face=False):
+    """{face: [pistes presque vides]} lors d'un test de surface : moins de 20 % du signal de la meilleure piste
+    de la face, pour une face qui lit bien ailleurs (au moins 150 transitions par ms)."""
+    faces = bilan_surface(sortie)
+    if simple_face:
+        faces = {h: v for h, v in faces.items() if h == 0}
+    vides = {}
+    for h, valeurs in faces.items():
+        meilleure = max(valeurs.values())
+        if meilleure >= 150:
+            cs = sorted(c for c, v in valeurs.items() if v < 0.2 * meilleure)
+            if cs:
+                vides[h] = cs
+    return vides
+
+
+def pas_de_tete_decale(texte):
+    """Lecture faite avec le mauvais pas de tête, reconnue aux numéros de piste des secteurs « inattendus » :
+    « double » : au cylindre n, la disquette porte la piste 2n (écrite pas à pas par un lecteur 80 pistes, lue
+    en sautant une piste sur deux) ; « moitie » : au cylindre n, elle porte la piste n/2 (disquette 40 pistes lue
+    pas à pas par un lecteur 80 pistes). Renvoie (sens, nombre de cylindres concernés) ou None.
+    Cas réel : 12/12/2026, disquette écrite par un Toshiba 80 pistes, relue par un TEAC en double pas."""
+    vus = {}
+    for c, x in re.findall(r"^T(\d+)\.\d: Ignoring unexpected sector C:(\d+)", texte or "", re.M):
+        c, x = int(c), int(x)
+        if c > 0:
+            vus.setdefault(c, set()).add(x)
+    double = sum(1 for c, xs in vus.items() if 2 * c in xs)
+    moitie = sum(1 for c, xs in vus.items() if c // 2 in xs and c // 2 != c)
+    if double >= 3 and double >= moitie:
+        return "double", double
+    if moitie >= 3:
+        return "moitie", moitie
+    return None
+
+
+def texte_pas_de_tete_decale(sens):
+    if sens == "double":
+        return _("Au cylindre n, la disquette porte la piste 2n : elle a été écrite par un lecteur 80 pistes qui "
+                 "avançait d'un cran par piste, alors que cette lecture sautait une piste sur deux. Ce n'est pas "
+                 "une disquette abîmée. Relisez-la sans sauter de piste : répondez « 40 pistes » à la question "
+                 "du lecteur le temps de cette lecture, ou lisez-la dans le lecteur qui l'a écrite.")
+    return _("Au cylindre n, la disquette porte la piste n/2 : c'est une disquette 40 pistes lue par un lecteur 80 "
+             "pistes sans sauter de piste. Ce n'est pas une disquette abîmée. Indiquez « 80 pistes » pour ce "
+             "lecteur dans « Mes lecteurs » : GreasED sautera une piste sur deux.")
+
+
+def face_1_muette(texte):
+    """Vrai si la face 0 est lue (au moins 90 % des secteurs) et la face 1 entièrement illisible, sur
+    toutes les pistes : signe d'un lecteur simple face (une seule tête), d'une tête du haut sale ou
+    défectueuse, ou d'une disquette enregistrée sur une seule face (cas réel : Tandon TM100, 6/12/2026)."""
+    g = grille_secteurs(texte)
+    f0 = [ok for (c, h), secs in g.items() if h == 0 for ok in secs]
+    f1 = [ok for (c, h), secs in g.items() if h == 1 for ok in secs]
+    return bool(f0 and f1) and not any(f1) and sum(f0) >= 0.9 * len(f0)
+
+
 def grille_secteurs(texte):
     """Lit la grille que gw affiche à la fin d'une lecture ou d'une conversion décodée :
 
@@ -1050,3 +1283,9 @@ def octets_marques_illisibles(chemin):
         return 0
     bloc = MARQUE_ILLISIBLE * 8
     return 128 * sum(1 for i in range(0, len(d) - 127, 128) if d[i:i + 128] == bloc)
+
+
+def flux_minimum(sortie):
+    """Plus petit nombre de transitions lues sur une piste (lignes « Tn.h: Raw Flux (N flux… »), ou None."""
+    nombres = [int(n) for n in re.findall(r"^T\d+\.\d+: (?:Raw )?Flux \((\d+) flux", sortie or "", re.M)]
+    return min(nombres) if nombres else None

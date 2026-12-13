@@ -96,7 +96,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: GreasED-windows
+          name: GreasED-windows-${{ steps.version.outputs.version }}
           path: |
             ${{ steps.zip.outputs.nom }}
             ${{ steps.zip.outputs.nom }}.sha256
