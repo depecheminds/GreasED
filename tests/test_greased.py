@@ -899,6 +899,10 @@ class TestRangement(unittest.TestCase):
         self.assertEqual(rangement.proposer(p, "Apple II"), "Apple-II-Commun")
         self.assertEqual(rangement.proposer(p, "Amstrad CPC / PCW"), "Amstrad-CPC")
         self.assertIsNone(rangement.proposer(p, "Thomson MO5"))
+        # marque seule en commun : pas de proposition (Mac proposé dans Apple-IIGS, 13/12/2026)
+        self.assertIsNone(rangement.proposer(["Apple-II-Commun", "Apple-IIGS"], "Apple Macintosh"))
+        self.assertEqual(rangement.proposer(["Apple-IIGS", "Apple-Macintosh"], "Apple Macintosh"), "Apple-Macintosh")
+        self.assertEqual(rangement.proposer(["Amstrad", "Atari-ST"], "Amstrad CPC / PCW"), "Amstrad")
 
     def test_style_titre(self):
         from greased import rangement
