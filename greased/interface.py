@@ -2982,8 +2982,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         f = ttk.Frame(c)
         f.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
         ttk.Button(f, text=_("Fabriquer une image de test…"), command=self._image_de_test).pack(side="left")
-        explication(f, _("Une disquette PC dont chaque secteur porte son adresse (« C05 H1 S3 ») : pour vérifier "
-                    "qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun "
+        explication(f, _("Une disquette PC ou Apple IIGS dont chaque secteur porte son adresse (« C05 H1 S3 ») : "
+                    "pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun "
                     "logiciel dedans.")).pack(side="left", fill="x", expand=True, padx=(10, 0))
         self.e_serie_cadre = ttk.Frame(c)
         self.e_serie_cadre.grid(row=4, column=0, columnspan=2, sticky="we", pady=(6, 0))
