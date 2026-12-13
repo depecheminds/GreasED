@@ -874,11 +874,17 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return
         self._quoi_de_neuf = False
         choix = Dialogue(self.racine, _f("Quoi de neuf dans GreasED {0} ?", VERSION),
-                         nouveautes.texte(VERSION, getattr(self, "_version_vue_avant", None)) + "\n\n" + _("Ce résumé ne s'affiche qu'une fois. Le détail est dans "
-                                                                  "le README, sur GitHub."),
+                         nouveautes.texte(VERSION, getattr(self, "_version_vue_avant", None)) + "\n\n" + _("Ce résumé s'ouvre seul une seule fois : vous pouvez le relire avec le "
+                                                                  "bouton « Quoi de neuf ? » de Journal et aide."),
                          boutons=((_("Fermer"), False), (_("Voir l'accueil"), True))).resultat
         if choix:
             self._choisir_page(PAGE_ACCUEIL)
+
+    def _revoir_quoi_de_neuf(self):
+        """Le résumé ne s'ouvre seul qu'une fois : ce bouton permet de le relire (demande du 13/12/2026)."""
+        texte = nouveautes.texte(VERSION) or _("Rien de particulier à signaler pour cette version.")
+        Dialogue(self.racine, _f("Quoi de neuf dans GreasED {0} ?", VERSION), texte,
+                 boutons=((_("Fermer"), False),))
 
     def _onglet_accueil(self):
         p = self._page(_("Bonjour ! Que voulez-vous faire ?"),
@@ -5628,6 +5634,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         ttk.Button(barre, text=_("Enregistrer…"), command=self.enregistrer_journal).pack(side="left")
         ttk.Button(barre, text=_("✉  Signaler un résultat…"), style="Primaire.TButton",
                    command=self.signaler_resultat).pack(side="left", padx=6)
+        ttk.Button(barre, text=_("Quoi de neuf ?"), command=self._revoir_quoi_de_neuf).pack(side="left")
         ttk.Button(barre, text=_("Vider"), command=self.effacer_journal).pack(side="right")
         ttk.Button(barre, text=_("Dossier des journaux"), command=self._ouvrir_dossier_journaux).pack(
             side="right", padx=(0, 6))
