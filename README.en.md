@@ -29,6 +29,43 @@ New “floppy disk” look since version 0.22: charcoal shell, cream label, oran
 LCD-style **status display** that always shows the selected drive, the device state and the
 progress of the current operation.
 
+## New in version 0.24
+
+Version 0.24 also includes everything planned for 0.23, which was not released on its own. **If you
+come from 0.22, everything below is new to you.** It was tested on real hardware, drive by drive:
+5¼" TEAC FD-55GFR, Toshiba FDD 5623A0K and Tandon TM50-1, 3½" Sony MPF920, Mitsumi D359M3 and
+Panasonic JU-256A.
+
+- 🩺 **Live health check**: quick (1 minute) or full (2 minutes). Each step plays out on a drawing of your
+  disk (5¼", 3½" or 3"), with “What to do?” when a step is orange or red. It is no longer fooled by a
+  single-sided drive, an impossible speed or two drives disturbing each other on the cable.
+  [Details](#-understand-and-care-for-your-drive)
+- 💽 **My drives and the drive database**: type your drive's model (“FD-55GFR”, “MPF920”…) and GreasED
+  shows its datasheet with its source, and fills in the settings. Nothing is made up: what is not
+  documented is shown as such. The bench test results are in the datasheets.
+- 🗂️ **My collection**: all your images in one place, even on a NAS, the machine guessed from the file
+  itself, and written to a disk in a few clicks.
+- 📥 **File in my collection**: after a read, one click copies the archive, the image and the report into
+  the right platform folder, with a verified copy. GreasED follows the way you organise things (a
+  “10_Plateforme” container folder, an “Image\Originaux” subfolder, names with hyphens) and ignores the
+  NAS system folders (`#recycle`, `@eaDir`…).
+- 🧪 **Test images**: *Write a disk* → “Make a test image…” creates a PC disk (160 KB to 1.44 MB) or an
+  Apple IIGS disk (800 KB) where **every sector carries its own address**. Use it to check that a drive
+  really writes, or to compare two drives, without needing an original disk. Before writing, the size of
+  an image is also compared with what the chosen format expects.
+- 🍏 **Mac and Apple IIGS disks (800 KB)**: their encoding (Apple GCR) works poorly on many PC drives. On
+  our bench, the Mitsumi D359M3 wrote all 160 tracks; a 2008 Sony MPF920 and a Panasonic JU-256A failed.
+  When verification fails on this format, the help says so and suggests what to try.
+- 🔌 **Drives found more reliably**: a drive set to another address (A/B or 0/1/2) is found on its own,
+  “Is this still the …?” when a drive has been swapped, a wrong head step spotted within the first tracks
+  of a read.
+- 🛠️ **Fixes**: no more freeze when a write starts, destination folder created on request, “What's new?”
+  can be read again at any time (button in *Log and help*).
+
+<p align="center"><img src="docs/captures/en/15-image-test.jpg" width="640" alt="Write a disk: “Make a test image” window, PC formats 180 KB to 1.44 MB and Apple IIGS 800 KB"></p>
+
+<p align="center"><img src="docs/captures/en/16-ranger.jpg" width="640" alt="File in my collection: platform suggested from the machine, Image/Originaux subfolder, preview of the copied files"></p>
+
 ## Who is it for?
 
 - **Vintage computer enthusiasts**: back up Amiga, Atari ST, Commodore 64, Apple II, Amstrad,
@@ -136,6 +173,20 @@ of the Greaseweazle wiki). Windows 7 and Windows 8 (without the .1) are not supp
 Each release note gives the **SHA-256 checksum** of the zip and of `GreasED.exe`, so you can check
 the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SHA256` (PowerShell).
 
+### Updating
+
+- At startup, at most once a day, GreasED checks whether a new version of GreasED or of the Greaseweazle
+  tools exists, and shows it in a banner with a button to the download page. You can also check yourself:
+  *Device and tools* → “Check for updates”, or turn the automatic check off on the same page.
+  **Nothing is downloaded or installed on its own.**
+- To move to the new version: download the zip, extract it **into a new folder**, and run the new
+  `GreasED.exe`. Your settings are kept, because they are stored separately
+  (`%APPDATA%\GreasED\reglages.json`): drives and their names, collection folder, saved settings, drive
+  datasheets you created. Once you have tried the new version, the old folder can be deleted.
+- The Greaseweazle **firmware** is updated separately: *Check the setup* offers it when the tools come with
+  a newer version, and *Device and tools* → “Update the firmware…” does it on request. GreasED explains the
+  risks and always asks for confirmation first.
+
 ## Features
 
 ### 🩺 Understand and care for your drive
@@ -203,7 +254,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
   disk chosen on a drive measured as 3½" (or the reverse). Hints only, never a block.
 - **Safe stop**: after a stop, the device is returned to idle automatically.
 
-### 🗂️ My collection (new in 0.23)
+### 🗂️ My collection (new in 0.24)
 
 - **All your images in one place**, even on a NAS: GreasED scans your collection folder once (one
   subfolder per platform), also reads what is inside `.zip` files, then search is instant. Formats
@@ -357,8 +408,14 @@ drive is in high-density mode.
 | **Guided format choice** and “Examine the disk” | **Live troubleshooting**: measured speed, write-protect padlock |
 | ![Drive health check](docs/captures/en/9-bilan-sante.jpg) | ![Duplicate a disk](docs/captures/en/11-duplication.jpg) |
 | **Drive health check**: green, orange, red | **Duplicate a disk**: copy report |
-| ![Home screen](docs/captures/en/10-accueil.jpg) | |
-| **Home screen** and status display | |
+| ![Home screen](docs/captures/en/10-accueil.jpg) | ![My collection](docs/captures/en/12-collection.jpg) |
+| **Home screen** and status display | **My collection**: machine guessed from the file |
+| ![Live health check](docs/captures/en/13-bilan-direct.jpg) | ![My drives](docs/captures/en/14-mes-lecteurs.jpg) |
+| **Live health check** (0.24) | **My drives**: name, type, tracks and sides of each drive |
+| ![Test image](docs/captures/en/15-image-test.jpg) | ![File in my collection](docs/captures/en/16-ranger.jpg) |
+| **Test image**: every sector carries its address | **File in my collection**: verified copy, nothing overwritten |
+| ![Help for Mac disks](docs/captures/en/17-depannage-gcr.jpg) | |
+| **Troubleshooting**: a Mac or IIGS disk that fails to verify | |
 
 ## Run from source
 
@@ -397,4 +454,15 @@ python -m unittest discover -s tests
 
 ## Licence
 
-GreasED: [MIT](LICENSE). Greaseweazle: public domain (Unlicense), by Keir Fraser.
+**GreasED is released under the [MIT licence](LICENSE).** In practice:
+
+- it is **free** for any use: personal, in a club, an association, a museum or a company;
+- you may copy, modify and redistribute it, even in a modified version, as long as you **keep the
+  copyright notice and the licence text** (`LICENSE` file);
+- it is provided **“as is”, without warranty**. Before writing to an important disk, make a `.scp` copy
+  of it.
+
+**Greaseweazle**, the `gw` tools included in the zip and the device firmware are by Keir Fraser and are in
+the **public domain** ([Unlicense](https://github.com/keirf/greaseweazle/blob/master/COPYING)): they can be
+redistributed freely. GreasED is an independent project: it uses the official Greaseweazle tools, but it
+is not an official Greaseweazle project.

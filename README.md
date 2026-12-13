@@ -30,6 +30,43 @@ Nouveau look « disquette » depuis la version 0.22 : coque anthracite, étiquet
 et un **afficheur d'état** façon écran à cristaux liquides qui indique en permanence le lecteur choisi,
 l'état de l'appareil et la progression de l'opération en cours.
 
+## Nouveau dans la version 0.24
+
+La 0.24 contient aussi tout ce qui était prévu pour la 0.23, qui n'a pas été publiée à part. **Si vous
+venez de la 0.22, tout ce qui suit est nouveau pour vous.** Les essais ont été faits sur du vrai
+matériel, lecteur par lecteur : 5¼" TEAC FD-55GFR, Toshiba FDD 5623A0K et Tandon TM50-1, 3½" Sony
+MPF920, Mitsumi D359M3 et Panasonic JU-256A.
+
+- 🩺 **Bilan de santé en direct** : rapide (1 minute) ou complet (2 minutes), chaque étape se déroule sur
+  le dessin de votre disquette (5¼", 3½" ou 3"), avec « Que faire ? » quand une étape est orange ou rouge.
+  Il ne se laisse plus tromper par un lecteur simple face, une vitesse impossible ou deux lecteurs qui se
+  gênent sur la nappe. [Détails](#-comprendre-et-soigner-son-lecteur)
+- 💽 **Mes lecteurs et la base de lecteurs** : tapez la référence de votre lecteur (« FD-55GFR »,
+  « MPF920 »…), GreasED affiche sa fiche technique avec sa source et remplit les réglages. Rien d'inventé :
+  ce qui n'est pas documenté est dit tel quel. Les retours d'expérience du banc sont dans les fiches.
+- 🗂️ **Ma collection** : toutes vos images au même endroit, même sur un NAS, machine devinée d'après le
+  fichier lui-même, écriture sur disquette en quelques clics.
+- 📥 **Ranger dans ma collection** : après une lecture, un clic copie l'archive, l'image et le rapport dans
+  le bon dossier de plateforme, avec une copie vérifiée. GreasED suit votre façon de ranger (dossier
+  conteneur « 10_Plateforme », sous-dossier « Image\Originaux », noms avec tirets) et ignore les dossiers
+  système du NAS (`#recycle`, `@eaDir`…).
+- 🧪 **Images de test** : *Écrire une disquette* → « Fabriquer une image de test… » crée une disquette PC
+  (160 Ko à 1,44 Mo) ou Apple IIGS (800 Ko) dont **chaque secteur porte son adresse**. Pour savoir si un
+  lecteur écrit vraiment, ou comparer deux lecteurs, sans avoir besoin d'une disquette d'origine. La taille
+  d'une image est aussi comparée à celle qu'attend le format choisi, avant d'écrire.
+- 🍏 **Disquettes Mac et Apple IIGS (800 Ko)** : leur codage (GCR Apple) passe mal sur beaucoup de lecteurs
+  PC. Sur notre banc, le Mitsumi D359M3 a écrit les 160 pistes ; un Sony MPF920 de 2008 et un Panasonic
+  JU-256A ont échoué. Quand la vérification échoue sur ce format, l'aide le dit et propose quoi essayer.
+- 🔌 **Lecteurs mieux trouvés** : lecteur réglé sur une autre adresse (A/B ou 0/1/2) retrouvé tout seul,
+  « Est-ce toujours le … ? » quand un lecteur a été échangé, mauvais pas de tête repéré dès les premières
+  pistes d'une lecture.
+- 🛠️ **Corrections** : plus de gel au lancement d'une écriture, dossier de destination créé à la demande,
+  « Quoi de neuf ? » relisible à tout moment (bouton dans *Journal et aide*).
+
+<p align="center"><img src="docs/captures/15-image-test.jpg" width="640" alt="Écrire une disquette : fenêtre « Fabriquer une image de test », formats PC 180 Ko à 1,44 Mo et Apple IIGS 800 Ko"></p>
+
+<p align="center"><img src="docs/captures/16-ranger.jpg" width="640" alt="Ranger dans ma collection : plateforme proposée d'après la machine, sous-dossier Image/Originaux, aperçu des fichiers copiés"></p>
+
 ## Pour qui ?
 
 - **Les amateurs d'informatique ancienne** : sauvegarder les disquettes d'Amiga, Atari ST,
@@ -145,6 +182,21 @@ Les notes de chaque version donnent l'**empreinte SHA-256** du zip et de `GreasE
 vérifier que le fichier téléchargé est intact :
 `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SHA256` (PowerShell).
 
+### Mettre à jour
+
+- GreasED vérifie au démarrage, une fois par jour au plus, s'il existe une nouvelle version de GreasED ou
+  des outils Greaseweazle, et l'affiche dans un bandeau avec un bouton vers la page de téléchargement. Vous
+  pouvez aussi lancer la recherche vous-même : *Appareil et outils* → « Rechercher les mises à jour », ou
+  la désactiver sur la même page. **Rien ne se télécharge ni ne s'installe tout seul.**
+- Pour passer à la nouvelle version : téléchargez le zip, décompressez-le **dans un nouveau dossier**, et
+  lancez le nouveau `GreasED.exe`. Vos réglages sont conservés, car ils sont rangés à part
+  (`%APPDATA%\GreasED\reglages.json`) : lecteurs et leurs noms, dossier de collection, réglages
+  enregistrés, fiches de lecteurs que vous avez créées. Une fois la nouvelle version essayée, l'ancien
+  dossier peut être supprimé.
+- Le **firmware** du Greaseweazle se met à jour à part : *Vérifier l'installation* le propose quand une
+  version plus récente est fournie avec les outils, et *Appareil et outils* → « Mettre à jour le
+  firmware… » le fait à la demande. GreasED explique les risques et demande toujours confirmation avant.
+
 ## Fonctions
 
 ### 🩺 Comprendre et soigner son lecteur
@@ -227,7 +279,7 @@ vérifier que le fichier téléchargé est intact :
 - **Arrêt sûr** : après un arrêt en cours d'opération, l'appareil est remis au repos
   automatiquement (moteur éteint, lecteur désélectionné).
 
-### 🗂️ Ma collection (nouveau en 0.23)
+### 🗂️ Ma collection (nouveau en 0.24)
 
 - **Toutes vos images au même endroit**, même sur un NAS : GreasED parcourt une fois le dossier de
   votre collection (un sous-dossier par plateforme), lit aussi le contenu des `.zip`, puis la recherche
@@ -410,6 +462,12 @@ l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur u
 | **Bilan de santé du lecteur** : vert, orange, rouge | **Schéma de branchement** et ordre de branchement |
 | ![Écran d'accueil](docs/captures/10-accueil.jpg) | ![Dupliquer une disquette](docs/captures/11-duplication.jpg) |
 | **Écran d'accueil** et afficheur d'état | **Dupliquer une disquette** : compte rendu de la copie |
+| ![Ma collection](docs/captures/12-collection.jpg) | ![Bilan de santé en direct](docs/captures/13-bilan-direct.jpg) |
+| **Ma collection** : machine devinée d'après le fichier | **Bilan de santé en direct** (0.24) |
+| ![Mes lecteurs](docs/captures/14-mes-lecteurs.jpg) | ![Image de test](docs/captures/15-image-test.jpg) |
+| **Mes lecteurs** : nom, type, pistes et faces de chaque lecteur | **Image de test** : chaque secteur porte son adresse |
+| ![Ranger dans ma collection](docs/captures/16-ranger.jpg) | ![Aide disquettes Mac](docs/captures/17-depannage-gcr.jpg) |
+| **Ranger dans ma collection** : copie vérifiée, rien n'est écrasé | **Dépannage** : disquette Mac ou IIGS qui ne se vérifie pas |
 
 ## Lancer depuis les sources
 
@@ -471,4 +529,15 @@ version, le zip est seulement disponible comme artefact dans l'onglet Actions.
 
 ## Licence
 
-GreasED : [MIT](LICENSE). Greaseweazle : domaine public (Unlicense), par Keir Fraser.
+**GreasED est distribué sous licence [MIT](LICENSE).** En pratique :
+
+- il est **gratuit**, pour tout usage : personnel, dans un club, une association, un musée ou une entreprise ;
+- vous pouvez le copier, le modifier et le redistribuer, même dans une version modifiée, à condition de
+  **conserver la mention de copyright et le texte de la licence** (fichier `LICENSE`) ;
+- il est fourni **« tel quel », sans garantie**. Avant d'écrire sur une disquette importante, faites-en
+  une copie `.scp`.
+
+**Greaseweazle**, les outils `gw` inclus dans le zip et le firmware de l'appareil sont l'œuvre de Keir
+Fraser et sont dans le **domaine public** ([Unlicense](https://github.com/keirf/greaseweazle/blob/master/COPYING)) :
+ils peuvent être redistribués librement. GreasED est un projet indépendant : il utilise les outils
+officiels de Greaseweazle, mais n'est pas un projet officiel de Greaseweazle.
