@@ -263,8 +263,11 @@ class FenetreMesLecteurs(tk.Toplevel):
                          "fiche technique » ouvre une recherche sur le web."
                      )).pack(fill="x")
             return
-        origine = (_("fiche constructeur complétée par vous") if f.get("complete") else
-                   _("votre description") if f.get("perso") else _("fiche constructeur"))
+        # « fiche constructeur » seulement s'il y a un document du fabricant (Toshiba FDD 5623A0K, 13/12/2026)
+        sans_doc = f.get("constructeur") is False
+        origine = ((_("fiche complétée par vous") if sans_doc else _("fiche constructeur complétée par vous"))
+                   if f.get("complete") else _("votre description") if f.get("perso") else
+                   _("fiche sans document du fabricant") if sans_doc else _("fiche constructeur"))
         tk.Label(cadre, background=PAPIER, anchor="w", justify="left", wraplength=560, foreground="#3b6d11",
                  font=("TkDefaultFont", 9, "bold"),
                  text=_f("{0} ({1}) : ", f["modele"], origine) + base_lecteurs.resume(f)).pack(fill="x")

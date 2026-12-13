@@ -4499,4 +4499,8 @@ EN = {
         'Panasonic data sheet: JU-256A “3-mode” (1.0 / 1.6 / 2.0 MB unformatted), JU-257A 2-mode (1.0 / 2.0 MB); track-to-track 3 ms; 135 tpi; 5 V ±10 %; direct-drive spindle motor. The sheet gives neither the speed nor its tolerance.',
     'Nombreuses versions selon le client (JU-256A198PC, -216P, -428P…) : même mécanique, réglages de sélection éventuellement différents.':
         'Many customer variants (JU-256A198PC, -216P, -428P…): same mechanism, drive-select settings may differ.',
+    'fiche complétée par vous':
+        'sheet completed by you',
+    'fiche sans document du fabricant':
+        'sheet without a manufacturer document',
 }
