@@ -4537,8 +4537,8 @@ EN = {
         'PC 1.44 MB — 3½" high density',
     'Fabriquer une image de test…':
         'Make a test image…',
-    "Une disquette PC dont chaque secteur porte son adresse (« C05 H1 S3 ») : pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun logiciel dedans.":
-        'A PC disk whose every sector carries its address (“C05 H1 S3”): to check that a drive writes properly, or to compare two drives. Made by GreasED, with no software on it.',
+    "Une disquette PC ou Apple IIGS dont chaque secteur porte son adresse (« C05 H1 S3 ») : pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun logiciel dedans.":
+        'A PC or Apple IIGS disk whose every sector carries its address (“C05 H1 S3”): to check that a drive writes properly, or to compare two drives. Made by GreasED, with no software on it.',
     'Fabriquer une image de test':
         'Make a test image',
     "Choisissez le format de la disquette à tester. GreasED crée le fichier dans votre dossier de lecture, puis le choisit ici : il ne reste qu'à écrire, avec la confirmation habituelle. Prenez une disquette que vous pouvez effacer.":
