@@ -3086,6 +3086,8 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 sig = b""
             if sig[:8] == b"MV - CPC" or sig[:16] == b"EXTENDED CPC DSK":
                 return ""          # Amstrad CPC (DSK / EDSK) : le fichier décrit lui-même ses pistes
+        if ext.lower() == ".po" and taille == formats.octets_attendus("mac.800"):
+            return "mac.800"       # .po de 800 Ko : disquette 3½" Apple (IIGS, ProDOS), pas un 5¼" 140 Ko
         if ext in formats.PROFIL_PAR_DEFAUT:
             return formats.PROFIL_PAR_DEFAUT[ext]
         if ext in (".st", ".msa"):

@@ -4637,6 +4637,8 @@ EN = {
         'Test image created: {0}',
     'Images de test':
         'Test images',
-    "Écrire une disquette → « Fabriquer une image de test… » : une disquette PC (180 Ko à 1,44 Mo) dont chaque secteur porte son adresse, pour vérifier qu'un lecteur écrit bien ou comparer deux lecteurs. La taille de l'image est aussi comparée à celle qu'attend le format choisi.":
-        'Write a disk → “Make a test image…”: a PC disk (180 KB to 1.44 MB) whose every sector carries its address, to check that a drive writes properly or to compare two drives. The image size is also compared with what the chosen format expects.',
+    "Écrire une disquette → « Fabriquer une image de test… » : une disquette PC (180 Ko à 1,44 Mo) ou Apple IIGS (800 Ko) dont chaque secteur porte son adresse, pour vérifier qu'un lecteur écrit bien ou comparer deux lecteurs. La taille de l'image est aussi comparée à celle qu'attend le format choisi.":
+        'Write a disk → “Make a test image…”: a PC (180 KB to 1.44 MB) or Apple IIGS (800 KB) disk whose every sector carries its address, to check that a drive writes properly or to compare two drives. The image size is also compared with what the chosen format expects.',
+    'Apple IIGS 800 Ko — 3½" (volume ProDOS vide « GREASED.TEST », format mac.800)':
+        'Apple IIGS 800 KB — 3½" (empty ProDOS volume “GREASED.TEST”, mac.800 format)',
 }
