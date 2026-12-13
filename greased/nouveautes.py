@@ -35,6 +35,10 @@ def liste(version, vue=None):
              _("Nom, type de disquette, 40 ou 80 pistes, simple ou double face : ce que vous savez de chaque "
                "lecteur, au même endroit. Tapez la référence (« FD-55GFR », « MPF920 »…) : GreasED affiche la "
                "fiche constructeur, avec sa source, et remplit les réglages d'un clic.")),
+            ("•", _("Images de test"),
+             _("Écrire une disquette → « Fabriquer une image de test… » : une disquette PC (180 Ko à 1,44 Mo) dont "
+               "chaque secteur porte son adresse, pour vérifier qu'un lecteur écrit bien ou comparer deux "
+               "lecteurs. La taille de l'image est aussi comparée à celle qu'attend le format choisi.")),
             ("•", _("Vue des outils redessinée"),
              _("Pendant le bilan et les outils : la vitesse et sa courbe, la tête qui se déplace sur son rail, "
                "une règle des pistes ; la fenêtre du bilan suit exactement le même mouvement.")),

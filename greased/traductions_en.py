@@ -4605,4 +4605,38 @@ EN = {
         'File size: {0}.',
     "Taille de l'image : {0}, alors que le format « {1} » attend {2}. Ce fichier ne correspond sans doute pas à ce format : la disquette écrite serait incomplète ou illisible. Vérifiez l'ordinateur d'origine et le format.":
         'Image size: {0}, while the “{1}” format expects {2}. This file probably does not match this format: the written disk would be incomplete or unreadable. Check the source computer and the format.',
+    'PC 180 Ko — 5¼" simple face, 40 pistes (lecteurs de TRS-80, premiers PC)':
+        'PC 180 KB — 5¼" single-sided, 40 tracks (TRS-80 drives, early PCs)',
+    'PC 360 Ko — 5¼" double face, 40 pistes':
+        'PC 360 KB — 5¼" double-sided, 40 tracks',
+    'PC 160 Ko — 5¼" simple face, 40 pistes, 8 secteurs':
+        'PC 160 KB — 5¼" single-sided, 40 tracks, 8 sectors',
+    'PC 320 Ko — 5¼" double face, 40 pistes, 8 secteurs':
+        'PC 320 KB — 5¼" double-sided, 40 tracks, 8 sectors',
+    'PC 1,2 Mo — 5¼" haute densité, 80 pistes':
+        'PC 1.2 MB — 5¼" high density, 80 tracks',
+    'PC 720 Ko — 3½" double densité':
+        'PC 720 KB — 3½" double density',
+    'PC 1,44 Mo — 3½" haute densité':
+        'PC 1.44 MB — 3½" high density',
+    'Fabriquer une image de test…':
+        'Make a test image…',
+    "Une disquette PC dont chaque secteur porte son adresse (« C05 H1 S3 ») : pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun logiciel dedans.":
+        'A PC disk whose every sector carries its address (“C05 H1 S3”): to check that a drive writes properly, or to compare two drives. Made by GreasED, with no software on it.',
+    'Fabriquer une image de test':
+        'Make a test image',
+    "Choisissez le format de la disquette à tester. GreasED crée le fichier dans votre dossier de lecture, puis le choisit ici : il ne reste qu'à écrire, avec la confirmation habituelle. Prenez une disquette que vous pouvez effacer.":
+        'Choose the format of the disk to test. GreasED creates the file in your read folder, then selects it here: all that is left is to write, with the usual confirmation. Use a disk you can erase.',
+    'Image non créée':
+        'Image not created',
+    "Impossible d'écrire dans {0} : {1}":
+        'Cannot write to {0}: {1}',
+    "Créer l'image":
+        'Create the image',
+    'Image de test créée : {0}':
+        'Test image created: {0}',
+    'Images de test':
+        'Test images',
+    "Écrire une disquette → « Fabriquer une image de test… » : une disquette PC (180 Ko à 1,44 Mo) dont chaque secteur porte son adresse, pour vérifier qu'un lecteur écrit bien ou comparer deux lecteurs. La taille de l'image est aussi comparée à celle qu'attend le format choisi.":
+        'Write a disk → “Make a test image…”: a PC disk (180 KB to 1.44 MB) whose every sector carries its address, to check that a drive writes properly or to compare two drives. The image size is also compared with what the chosen format expects.',
 }
