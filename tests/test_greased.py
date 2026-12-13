@@ -1649,3 +1649,12 @@ class TestTailleImage(unittest.TestCase):
         self.assertEqual(formats.taille_incoherente(petit, "mac.800"), (143360, 819200))
         self.assertIsNone(formats.taille_incoherente(petit, "apple2.prodos.140"))
 
+    def test_images_de_test(self):
+        from greased import images_test, formats
+        for profil in images_test.GEOMETRIES:
+            donnees = images_test.contenu(profil)
+            self.assertEqual(len(donnees), formats.octets_attendus(profil), profil)
+        d = images_test.contenu("ibm.720")
+        # secteur n° 3 de la face 1 du cylindre 5 : (5 × 2 + 1) × 9 + 2
+        self.assertTrue(d[((5 * 2 + 1) * 9 + 2) * 512:].startswith(b"GreasED test 720K  C05 H1 S3 "))
+

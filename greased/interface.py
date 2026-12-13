@@ -2978,8 +2978,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         explication(f, _("Plusieurs images, une disquette chacune : GreasED vous demande d'insérer la "
                     "suivante et attend votre clic avant chaque écriture.")).pack(
             side="left", fill="x", expand=True, padx=(10, 0))
+        f = ttk.Frame(c)
+        f.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        ttk.Button(f, text=_("Fabriquer une image de test…"), command=self._image_de_test).pack(side="left")
+        explication(f, _("Une disquette PC dont chaque secteur porte son adresse (« C05 H1 S3 ») : pour vérifier "
+                    "qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun "
+                    "logiciel dedans.")).pack(side="left", fill="x", expand=True, padx=(10, 0))
         self.e_serie_cadre = ttk.Frame(c)
-        self.e_serie_cadre.grid(row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        self.e_serie_cadre.grid(row=4, column=0, columnspan=2, sticky="we", pady=(6, 0))
         self.serie = None
 
         self.e_drive = tk.StringVar()
@@ -3266,6 +3272,41 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                                 self.e_reverse.get(), self.e_hard.get(), self.e_fake.get())
 
     # -- Écriture en série ---------------------------------------------------------------------
+    def _image_de_test(self):
+        """Fabrique une image PC à secteurs étiquetés (module images_test) et la choisit pour l'écriture."""
+        from . import images_test
+        fen = tk.Toplevel(self.racine, background=CARTE)
+        fen.title(_("Fabriquer une image de test"))
+        fen.transient(self.racine)
+        cadre = ttk.Frame(fen, padding=14)
+        cadre.pack(fill="both", expand=True)
+        explication(cadre, _("Choisissez le format de la disquette à tester. GreasED crée le fichier dans votre "
+                    "dossier de lecture, puis le choisit ici : il ne reste qu'à écrire, avec la confirmation "
+                    "habituelle. Prenez une disquette que vous pouvez effacer."), wraplength=560).pack(fill="x")
+        choix = tk.StringVar(value="ibm.720")
+        for profil, libelle in images_test.libelles():
+            ttk.Radiobutton(cadre, text=libelle, value=profil, variable=choix).pack(anchor="w", pady=1)
+        resultat = {}
+
+        def creer():
+            dossier = self.l_dossier.get().strip() or os.path.expanduser("~")
+            try:
+                resultat["chemin"] = images_test.fabriquer(choix.get(), dossier)
+            except OSError as err:
+                info(fen, _("Image non créée"), _f("Impossible d'écrire dans {0} : {1}", dossier, err))
+                return
+            fen.destroy()
+
+        barre = ttk.Frame(cadre)
+        barre.pack(fill="x", pady=(12, 0))
+        ttk.Button(barre, text=_("Créer l'image"), style="Primaire.TButton", command=creer).pack(side="right")
+        ttk.Button(barre, text=_("Annuler"), command=fen.destroy).pack(side="right", padx=(0, 6))
+        fen.grab_set()
+        self.racine.wait_window(fen)
+        if resultat.get("chemin"):
+            self.e_fichier.set(resultat["chemin"])
+            self.journaliser(_f("Image de test créée : {0}", resultat["chemin"]), "ok")
+
     def _choisir_serie(self):
         fichiers = filedialog.askopenfilenames(parent=self.racine, title=_("Choisir les images de la série"),
                                                initialdir=self.config.get("dossier_ecriture") or
