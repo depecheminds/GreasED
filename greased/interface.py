@@ -4932,8 +4932,11 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._verif_index_double = False
         self._verif_lecteur_demande = self.v_drive.get()
         self._verif_lecteur = self.v_drive.get()
-        # vitesses d'avant, pour remarquer qu'un autre lecteur a pris la place (Tandon à la place du Toshiba)
-        self._verif_rpm_avant = {c: l.get("rpm") for c, l in self.lecteurs.items() if l.get("rpm")}
+        # vitesses d'avant, pour remarquer qu'un autre lecteur a pris la place (Tandon à la place du Toshiba).
+        # Pas à la nouvelle vérification automatique : la première venait de mesurer le nouveau lecteur, et la
+        # question « Est-ce toujours le … ? » ne venait jamais (Toshiba en 0 resté « Texas Peripherals », 13/12/2026).
+        if not getattr(self, "_reverification", False) or not getattr(self, "_verif_rpm_avant", None):
+            self._verif_rpm_avant = {c: l.get("rpm") for c, l in self.lecteurs.items() if l.get("rpm")}
         if self.verif_solutions is not None:
             self.verif_solutions.destroy()
             self.verif_solutions = None
@@ -5298,6 +5301,14 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             else:
                 table.pop(nouveau, None)
         execution.enregistrer_config(self.config)
+        # la vitesse de référence suit le lecteur déplacé : si ce n'était pas le bon modèle, « Est-ce toujours… ? »
+        # le remarquera à la fin de la vérification
+        avant_rpm = getattr(self, "_verif_rpm_avant", None)
+        if avant_rpm is not None:
+            if ancien in avant_rpm:
+                avant_rpm[nouveau] = avant_rpm[ancien]
+            else:
+                avant_rpm.pop(nouveau, None)
         self.journaliser(_f("Réglages de « {0} » déplacés de {1} vers {2}.", nom_avant, ancien, nouveau), "ok")
         self._afficher_lecteurs()
 
