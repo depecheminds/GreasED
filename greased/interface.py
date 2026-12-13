@@ -5303,6 +5303,12 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             else:
                 table.pop(nouveau, None)
         execution.enregistrer_config(self.config)
+        # le dernier bilan suit aussi le lecteur (il restait sur l'ancienne adresse, Toshiba de 0 à B, 13/12/2026)
+        bilan = self.lecteurs.get(ancien, {}).pop("bilan", None)
+        if bilan is not None and nouveau in self.lecteurs:
+            self.lecteurs[nouveau]["bilan"] = bilan
+            self.config["lecteurs"] = self.lecteurs
+            execution.enregistrer_config(self.config)
         # la vitesse de référence suit le lecteur déplacé : si ce n'était pas le bon modèle, « Est-ce toujours… ? »
         # le remarquera à la fin de la vérification
         avant_rpm = getattr(self, "_verif_rpm_avant", None)
