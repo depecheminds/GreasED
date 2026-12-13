@@ -39,9 +39,10 @@ def _mots(texte):
 
 def dossiers(racine):
     """Sous-dossiers de la racine (les plateformes), triés ; ceux qui commencent par « . » ou « _ » sont
-    ignorés. Lève OSError si la racine est inaccessible (NAS éteint, partage déconnecté…)."""
+    ignorés, comme les dossiers système des NAS (« #recycle », « @eaDir » sur Synology, proposés comme
+    plateforme le 13/12/2026). Lève OSError si la racine est inaccessible (NAS éteint, partage déconnecté…)."""
     with os.scandir(racine) as it:
-        noms = [e.name for e in it if e.is_dir() and not e.name.startswith((".", "_"))]
+        noms = [e.name for e in it if e.is_dir() and not e.name.startswith((".", "_", "#", "@", "$"))]
     return sorted(noms, key=str.lower)
 
 

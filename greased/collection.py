@@ -145,7 +145,7 @@ class Index:
 
         def sous_dossiers(d):
             with os.scandir(d) as it:
-                return sorted((e.name for e in it if e.is_dir() and not e.name.startswith((".", "_"))),
+                return sorted((e.name for e in it if e.is_dir() and not e.name.startswith((".", "_", "#", "@", "$"))),
                               key=str.lower)
         # (nom de plateforme, dossier) : un dossier « conteneur » (10_Plateforme…) est remplacé par ses
         # sous-dossiers, qui sont les vraies plateformes (collection choisie un niveau trop haut)
