@@ -3315,8 +3315,6 @@ EN = {
         'No description for this version.',
     'Quoi de neuf dans GreasED {0} ?':
         "What's new in GreasED {0}?",
-    "Ce résumé ne s'affiche qu'une fois. Le détail est dans le README, sur GitHub.":
-        'This summary is shown only once. The details are in the README, on GitHub.',
     "Attention : certains secteurs n'ont pas pu être décodés. La disquette est peut-être abîmée, ou protégée contre la copie (fréquent pour les jeux). Une image de secteurs et la duplication ne reproduisent pas une protection : pour ne rien perdre, gardez une archive flux .scp. « Utiliser ce format » coche donc aussi le mode archivage.":
         'Note: some sectors could not be decoded. The disk may be damaged, or copy-protected (common for games). A sector image and disk duplication cannot reproduce a protection: to lose nothing, keep a .scp flux archive. “Use this format” therefore also ticks archive mode.',
     'Examen : secteurs manquants dès les premières pistes (disquette abîmée ou protégée) ; mode archivage conseillé.':
@@ -4575,4 +4573,10 @@ EN = {
         'To check that the disk and the drive are fine: write a PC 720 KB test image (“Make a test image…”). If it passes, the problem is the Apple format on this drive.',
     'Utilisez une vraie disquette DD (un seul trou).':
         'Use a true DD disk (a single hole).',
+    'Quoi de neuf ?':
+        "What's new?",
+    'Rien de particulier à signaler pour cette version.':
+        'Nothing in particular to report for this version.',
+    "Ce résumé s'ouvre seul une seule fois : vous pouvez le relire avec le bouton « Quoi de neuf ? » de Journal et aide.":
+        "This summary opens by itself only once: you can read it again with the “What's new?” button in Log and help.",
 }
