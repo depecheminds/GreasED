@@ -4641,4 +4641,22 @@ EN = {
         'Write a disk → “Make a test image…”: a PC (180 KB to 1.44 MB) or Apple IIGS (800 KB) disk whose every sector carries its address, to check that a drive writes properly or to compare two drives. The image size is also compared with what the chosen format expects.',
     'Apple IIGS 800 Ko — 3½" (volume ProDOS vide « GREASED.TEST », format mac.800)':
         'Apple IIGS 800 KB — 3½" (empty ProDOS volume “GREASED.TEST”, mac.800 format)',
+    'D\'expérience (banc GreasED, déc. 2026) : un exemplaire de 2008 n\'écrit pas correctement le format Apple 3½" 800 Ko (mac.800, Mac et Apple IIGS) : échecs vers les pistes intérieures. D\'autres utilisateurs y arrivent avec ce modèle : cela dépend de l\'exemplaire.':
+        'From experience (GreasED bench, Dec. 2026): a 2008 unit does not write the Apple 3½" 800 KB format (mac.800, Mac and Apple IIGS) properly: failures towards the inner tracks. Other users succeed with this model: it depends on the unit.',
+    'D\'expérience (banc GreasED, déc. 2026) : écrit le format Apple 3½" 800 Ko (mac.800, Mac et Apple IIGS) : 160 pistes écrites et vérifiées, là où deux autres lecteurs 3½" échouaient.':
+        'From experience (GreasED bench, Dec. 2026): writes the Apple 3½" 800 KB format (mac.800, Mac and Apple IIGS): 160 tracks written and verified, where two other 3½" drives failed.',
+    'D\'expérience (banc GreasED, déc. 2026) : un JU-256A198PC écrit parfaitement en PC 720 Ko, mais pas le format Apple 3½" 800 Ko (mac.800) : échec dès la piste 0.':
+        'From experience (GreasED bench, Dec. 2026): a JU-256A198PC writes PC 720 KB perfectly, but not the Apple 3½" 800 KB format (mac.800): fails from track 0.',
+    'Disquette Mac ou Apple IIGS (codage GCR Apple) : la vérification échoue':
+        'Mac or Apple IIGS disk (Apple GCR encoding): verification fails',
+    'Le codage GCR à débit variable des disquettes 3½" Apple passe mal sur beaucoup de lecteurs PC, surtout sur les pistes les plus intérieures ou les plus extérieures, même quand le lecteur écrit parfaitement les formats PC. C\'est la cause la plus fréquente, avant la disquette.':
+        'The variable-rate GCR encoding of Apple 3½" disks works poorly on many PC drives, especially on the innermost or outermost tracks, even when the drive writes PC formats perfectly. It is the most frequent cause, before the disk.',
+    'Cas réels (banc GreasED, décembre 2026) : un Sony MPF920 échouait vers les pistes 64-65, un Panasonic JU-256A dès la piste 0 ; un Mitsumi D359M3 a écrit les 160 pistes sans problème.':
+        'Real cases (GreasED bench, December 2026): a Sony MPF920 failed around tracks 64-65, a Panasonic JU-256A from track 0; a Mitsumi D359M3 wrote all 160 tracks without trouble.',
+    'Essayez un autre lecteur 3½" avec la même disquette : c\'est le test qui tranche. Les lecteurs Teac et Toshiba sont réputés les plus tolérants (avis de la communauté).':
+        'Try another 3½" drive with the same disk: that is the decisive test. Teac and Toshiba drives are said to be the most tolerant (community opinion).',
+    "Pour vérifier que la disquette et le lecteur sont bons : écrivez une image de test PC 720 Ko (« Fabriquer une image de test… »). Si elle passe, c'est bien le format Apple sur ce lecteur.":
+        'To check that the disk and the drive are fine: write a PC 720 KB test image (“Make a test image…”). If it passes, the problem is the Apple format on this drive.',
+    'Utilisez une vraie disquette DD (un seul trou).':
+        'Use a true DD disk (a single hole).',
 }

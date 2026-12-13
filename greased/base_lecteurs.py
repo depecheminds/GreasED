@@ -70,16 +70,23 @@ def fiches():
                      "après la torsade, B avant."),
                    _("Broche 34 = changement de disquette (DISK CHANGE)."),
                    _("La notice Sony citée ne donne ni le temps de pas ni la tolérance de vitesse ; 300 tr/min est "
-                     "la vitesse standard des lecteurs 3½\" de PC.")]),
+                     "la vitesse standard des lecteurs 3½\" de PC."),
+                   _("D'expérience (banc GreasED, déc. 2026) : un exemplaire de 2008 n'écrit pas correctement le format "
+                     "Apple 3½\" 800 Ko (mac.800, Mac et Apple IIGS) : échecs vers les pistes intérieures. D'autres "
+                     "utilisateurs y arrivent avec ce modèle : cela dépend de l'exemplaire.")]),
         _fiche("Mitsumi D359M3", ["D359M3", "D359T"], "Mitsumi", "35", 80, 2, "DD / HD", "300", 3,
-               DATASHEET_MITSUMI, 15, 135),
+               DATASHEET_MITSUMI, 15, 135, notes=[
+                   _("D'expérience (banc GreasED, déc. 2026) : écrit le format Apple 3½\" 800 Ko (mac.800, Mac et "
+                     "Apple IIGS) : 160 pistes écrites et vérifiées, là où deux autres lecteurs 3½\" échouaient.")]),
         _fiche("Panasonic JU-256A", ["JU256A", "JU257A"], "Panasonic (Matsushita)", "35", 80, 2, "DD / HD", "300",
                3, "https://www.farnell.com/datasheets/24468.pdf", tpi=135, notes=[
                    _("Fiche Panasonic : JU-256A « 3 modes » (1,0 / 1,6 / 2,0 Mo non formatés), JU-257A 2 modes "
                      "(1,0 / 2,0 Mo) ; piste à piste 3 ms ; 135 tpi ; 5 V ±10 % ; moteur à entraînement direct. La "
                      "fiche ne donne ni la vitesse ni sa tolérance."),
                    _("Nombreuses versions selon le client (JU-256A198PC, -216P, -428P…) : même mécanique, réglages "
-                     "de sélection éventuellement différents.")]),
+                     "de sélection éventuellement différents."),
+                   _("D'expérience (banc GreasED, déc. 2026) : un JU-256A198PC écrit parfaitement en PC 720 Ko, mais "
+                     "pas le format Apple 3½\" 800 Ko (mac.800) : échec dès la piste 0.")]),
         _fiche("ALPS DF354H", ["DF354H"], "ALPS Electric", "35", 80, 2, "DD / HD", "300", 3, CATALOGUE_ALPS_DF35,
                15, 135, notes=[
                    _("Lecteur 1,44 Mo de PC. Le catalogue ALPS compte 160 pistes en tout, soit 80 par face sur "
