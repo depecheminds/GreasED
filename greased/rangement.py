@@ -161,6 +161,12 @@ def racine_trop_basse(racine, sous_dossiers=None):
     return None
 
 
+MARQUES = {"apple", "commodore", "atari", "amstrad", "thomson", "sinclair", "acorn", "ibm", "tandy", "radio",
+           "shack", "texas", "instruments", "nec", "sharp", "msx", "dragon", "oric", "exelvision", "matra",
+           "hp", "dec", "sony", "philips", "sega", "nintendo"}
+MOTS_VIDES = {"commun", "common", "divers", "misc"}
+
+
 def proposer(plateformes, *noms):
     """Dossier de plateforme le plus proche de la machine (ex. « Apple II » → « Apple-II-Commun » plutôt
     que « Apple-IIGS »). Compare les mots ; renvoie None si aucun mot en commun."""
@@ -170,7 +176,12 @@ def proposer(plateformes, *noms):
     meilleur, score = None, 0
     for p in plateformes:
         mots = _mots(p)
-        commun = len(cherches & set(mots))
+        communs = cherches & set(mots)
+        # la marque seule ne suffit pas : « Apple Macintosh » ne doit pas tomber dans « Apple-IIGS » (13/12/2026),
+        # sauf si le dossier ne porte que la marque (« Amstrad »)
+        if communs and communs <= MARQUES and set(mots) - MARQUES - MOTS_VIDES:
+            continue
+        commun = len(communs)
         # à égalité, le nom le plus court (le moins spécialisé) l'emporte
         if commun > score or (commun == score and commun and len(mots) < len(_mots(meilleur))):
             meilleur, score = p, commun
