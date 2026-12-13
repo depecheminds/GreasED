@@ -340,8 +340,10 @@ class FenetreMesLecteurs(tk.Toplevel):
         ce qui est affiché : pas besoin d'enregistrer d'abord."""
         from . import etiquettes
         app = self.app
+        inv = inventaire.lecteurs(app.config)
         liste = [etiquettes.donnees(code, *self._valeurs_saisies(code), mesure=app.lecteurs.get(code),
-                                    perso=app.config.get("modeles_perso"))
+                                    perso=app.config.get("modeles_perso"),
+                                    ecritures=inv.get(self._valeurs_saisies(code)[0], {}).get("ecritures"))
                  for code in self.champs]
         # puis tous les lecteurs de l'inventaire qui ne sont pas branchés en ce moment (12/12/2026 : neuf lecteurs
         # testés, seuls les deux derniers branchés apparaissaient)
@@ -353,7 +355,7 @@ class FenetreMesLecteurs(tk.Toplevel):
                 {"bilan": f.get("bilan")}
             liste.append(etiquettes.donnees(f.get("adresse") or "?", nom, f.get("format") or "",
                                             str(f.get("pistes") or ""), str(f.get("faces") or ""), mesure=mesure,
-                                            perso=app.config.get("modeles_perso")))
+                                            perso=app.config.get("modeles_perso"), ecritures=f.get("ecritures")))
         if not liste:
             return
         chemin = etiquettes.ouvrir(liste)

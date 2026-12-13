@@ -57,7 +57,17 @@ def bon_pour(fmt, pistes, faces, densites):
     return bons, non
 
 
-def donnees(code, nom, fmt, pistes, faces, mesure=None, perso=None):
+def ecritures_testees(ecritures):
+    """([réussis], [ratés]) : formats que GreasED a vu ce lecteur écrire et vérifier, ou échouer à le faire."""
+    from . import inventaire
+    oui, non = [], []
+    for profil, r in sorted((ecritures or {}).items()):
+        if isinstance(r, dict):
+            (oui if r.get("ok") else non).append(inventaire.libelle_format(profil))
+    return list(dict.fromkeys(oui)), [n for n in dict.fromkeys(non) if n not in oui]
+
+
+def donnees(code, nom, fmt, pistes, faces, mesure=None, perso=None, ecritures=None):
     """Contenu d'une étiquette. nom/fmt/pistes/faces : ce que l'utilisateur a indiqué (chaînes, « » si rien) ;
     mesure : ce que GreasED a mesuré pour ce lecteur (dict de la colonne de gauche) ; perso : fiches perso."""
     fiche = base_lecteurs.chercher(nom, perso) if nom else None
@@ -83,9 +93,10 @@ def donnees(code, nom, fmt, pistes, faces, mesure=None, perso=None):
     if b:
         etat = {"ok": _("bon état"), "alerte": _("à surveiller")}.get(b.get("niveau"), _("problème"))
         releve.append(_f("santé : {0} ({1})", etat, langue.date_lisible(b.get("date", ""))))
+    ecrit_oui, ecrit_non = ecritures_testees(ecritures)
     return {"code": code, "modele": nom or _f("Lecteur {0}", code), "vide": not (nom or fmt), "taille": TAILLES.get(fmt, ""),
             "caracteristiques": " · ".join(caracteristiques), "bons": bons, "non": non,
-            "releve": " · ".join(releve)}
+            "ecrit_oui": ecrit_oui, "ecrit_non": ecrit_non, "releve": " · ".join(releve)}
 
 
 def _etiquette(d, i):
@@ -97,6 +108,10 @@ def _etiquette(d, i):
         lignes.append(f'<div class="bon"><b>{e(_("Bon pour :"))}</b> {e(" ; ".join(d["bons"]))}</div>')
     if d["non"]:
         lignes.append(f'<div class="non"><b>{e(_("Pas pour :"))}</b> {e(" ; ".join(d["non"]))}</div>')
+    if d.get("ecrit_oui"):
+        lignes.append(f'<div class="bon"><b>{e(_("Écriture testée ✔ :"))}</b> {e(" ; ".join(d["ecrit_oui"]))}</div>')
+    if d.get("ecrit_non"):
+        lignes.append(f'<div class="non"><b>{e(_("Écriture testée ✘ :"))}</b> {e(" ; ".join(d["ecrit_non"]))}</div>')
     lignes.append(f'<div class="releve">{e(d["releve"])}</div>')
     taille = f'<div class="taille">{e(d["taille"] or "?")}</div>'
     coche = "" if d.get("vide") else " checked"

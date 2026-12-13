@@ -3263,9 +3263,24 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         if effacer_avant:
             effacement = commandes.effacer(self.prefixe, self.e_drive.get(), self.var_device.get(), True, "0-79", "0-1")
             return self.executer(effacement, _("Effacement de la disquette avant écriture"),
-                                 apres=lambda code, _s: self.executer(args, _("Écriture de la disquette"))
+                                 apres=lambda code, _s: self.executer(
+                                     args, _("Écriture de la disquette"),
+                                     apres=lambda c, so, n=nom: self._noter_ecriture(n, c, so))
                                  if code == 0 else None)
-        self.executer(args, _("Écriture de la disquette"))
+        self.executer(args, _("Écriture de la disquette"), apres=lambda c, so, n=nom: self._noter_ecriture(n, c, so))
+
+    def _noter_ecriture(self, profil, code, sortie):
+        """Écriture vérifiée réussie ou ratée : notée dans l'inventaire pour ce lecteur et ce format (étiquettes)."""
+        if self.e_noverify.get() or not profil or self._dernier_arret:
+            return
+        if re.search(r"All tracks verified", sortie):
+            ok = True
+        elif re.search(r"Failed to verify Track", sortie):
+            ok = False
+        else:
+            return
+        if inventaire.noter_ecriture(self.config, self.e_drive.get(), profil, ok):
+            execution.enregistrer_config(self.config)
 
     def _commande_ecriture(self, nom):
         return commandes.ecrire(self.prefixe, self.e_fichier.get(), self.e_drive.get(), nom,
@@ -3355,6 +3370,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
 
     def _apres_ecriture_serie(self, nom, sortie):
         self._serie_active = False
+        self._noter_ecriture(nom, 0, sortie)
         s = self.serie
         if self._dernier_arret:
             self._maj_cadre_serie()

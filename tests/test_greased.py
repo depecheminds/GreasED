@@ -1714,3 +1714,21 @@ class TestTailleImage(unittest.TestCase):
         # secteur n° 3 de la face 1 du cylindre 5 : (5 × 2 + 1) × 9 + 2
         self.assertTrue(d[((5 * 2 + 1) * 9 + 2) * 512:].startswith(b"GreasED test 720K  C05 H1 S3 "))
 
+
+
+class TestEcrituresTestees(unittest.TestCase):
+    def test_resultat_note_puis_etiquette(self):
+        from greased import inventaire, etiquettes
+        config = {"nom_lecteur": {"A": "Mitsumi D359M3"}, "format_lecteur": {"A": "35"}}
+        inventaire.noter_ecriture(config, "A", "mac.800", True)
+        inventaire.noter_ecriture(config, "A", "ibm.1440", False)
+        inventaire.noter_ecriture(config, "B", "ibm.720", True)      # pas de nom à B : rien n'est noté
+        fiche = inventaire.lecteurs(config)["Mitsumi D359M3"]
+        self.assertEqual(set(fiche["ecritures"]), {"mac.800", "ibm.1440"})
+        self.assertEqual(len(inventaire.lecteurs(config)), 1)
+        inventaire.noter(config, "Mitsumi D359M3", ecritures={"ibm.720": {"ok": True, "date": "2026-12-13"}})
+        self.assertEqual(len(inventaire.lecteurs(config)["Mitsumi D359M3"]["ecritures"]), 3)
+        d = etiquettes.donnees("A", "Mitsumi D359M3", "35", "80", "2", ecritures=fiche["ecritures"])
+        self.assertIn("Mac/IIGS 800 Ko", d["ecrit_oui"])
+        self.assertIn("PC 1,44 Mo", d["ecrit_non"])
+        self.assertIn("Écriture testée", etiquettes.page([d]))

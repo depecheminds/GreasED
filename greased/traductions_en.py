@@ -4659,4 +4659,16 @@ EN = {
         'To check that the disk and the drive are fine: write a PC 720 KB test image (“Make a test image…”). If it passes, the problem is the Apple format on this drive.',
     'Utilisez une vraie disquette DD (un seul trou).':
         'Use a true DD disk (a single hole).',
+    'Mac/IIGS {0} Ko':
+        'Mac/IIGS {0} KB',
+    'Mac {0} Ko':
+        'Mac {0} KB',
+    'PC {0} Ko':
+        'PC {0} KB',
+    'PC {0} Mo':
+        'PC {0} MB',
+    'Écriture testée ✔ :':
+        'Write tested ✔:',
+    'Écriture testée ✘ :':
+        'Write tested ✘:',
 }

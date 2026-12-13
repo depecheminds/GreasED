@@ -10,7 +10,7 @@ import datetime
 import json
 
 CLE = "inventaire"
-CHAMPS = ("format", "pistes", "faces", "rpm", "adresse", "bilan", "note")
+CHAMPS = ("format", "pistes", "faces", "rpm", "adresse", "bilan", "note", "ecritures")
 
 
 def lecteurs(config):
@@ -29,7 +29,11 @@ def noter(config, nom, **valeurs):
     fiche = lecteurs(config).setdefault(nom, {})
     for cle in CHAMPS:
         v = valeurs.get(cle)
-        if v not in (None, "", {}):
+        if v in (None, "", {}):
+            continue
+        if cle == "ecritures" and isinstance(v, dict):
+            fiche.setdefault(cle, {}).update(v)     # un format écrit n'efface pas les autres
+        else:
             fiche[cle] = v
     fiche["maj"] = valeurs.get("maj") or datetime.date.today().isoformat()
     return fiche
@@ -54,6 +58,42 @@ def depuis_adresse(config, code, mesure=None):
     rpm = mesure.get("rpm") if mesure.get("etat") not in (None, "absent") else None
     return noter(config, nom, format=fmt, pistes=pistes, faces=faces,
                  rpm=round(rpm, 1) if rpm else None, adresse=code, bilan=mesure.get("bilan"))
+
+
+def noter_ecriture(config, code, profil, ok):
+    """Résultat d'une écriture vérifiée, par format, pour le lecteur nommé à cette adresse : c'est ce qu'il a
+    réellement réussi ou raté, pas une déduction de sa fiche (Mitsumi D359M3 : format Apple 800 Ko réussi,
+    Sony MPF920 de 2008 et Panasonic JU-256A en échec, 13/12/2026). Sert aux étiquettes."""
+    nom = _lire(config, code)[0]
+    if not nom or not profil:
+        return None
+    return noter(config, nom, adresse=code,
+                 ecritures={profil: {"ok": bool(ok), "date": datetime.date.today().isoformat()}})
+
+
+def libelle_format(profil):
+    """Nom court d'un format pour une étiquette : « Mac/IIGS 800 Ko », « PC 720 Ko », « Apple II »…"""
+    from . import formats
+    from . import langue
+    from .langue import _f
+    p = str(profil or "")
+    if p == "mac.800":
+        return _f("Mac/IIGS {0} Ko", 800)
+    if p == "mac.400":
+        return _f("Mac {0} Ko", 400)
+    if p.startswith("apple2."):
+        return "Apple II"
+    if p.startswith("ibm."):
+        octets = formats.octets_attendus(p)
+        if octets:
+            ko = octets // 1024
+            if ko < 1000:
+                return _f("PC {0} Ko", ko)
+            return _f("PC {0} Mo", langue.nombre(ko / 1000, 2 if ko % 100 else 1))
+    for debut, nom in (("amiga.", "Amiga"), ("atarist.", "Atari ST"), ("commodore.", "Commodore")):
+        if p.startswith(debut):
+            return nom
+    return p
 
 
 def retirer(config, nom):
