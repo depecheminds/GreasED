@@ -285,7 +285,12 @@ class CarteDisque(tk.Canvas):
                 maintenant = time.monotonic()
                 ecoule = min(maintenant - (getattr(self, "_dernier_tic", None) or maintenant - 0.06), 0.25)
                 self._dernier_tic = maintenant
+                avant = self._angle
                 self._angle = (self._angle + rpm / 60 * 360 * ecoule / 8) % 360
+                # un éclair à chaque tour du disque animé : gw rpm envoie souvent ses mesures d'un coup, à la
+                # fin, et les éclairs liés aux mesures passaient inaperçus (« aucun point jaune », 13/12/2026)
+                if self._angle < avant:
+                    self._eclair()
             self._animer_tete()
         else:
             self._angle = (self._angle + 30) % 360
@@ -381,13 +386,20 @@ class CarteDisque(tk.Canvas):
         self.test["rpm"] = rpm
         self.test["mesures"] = (self.test["mesures"] + [rpm])[-30:]
         self.test["eclairs"] = self.test.get("eclairs", 0) + 1
-        # éclair du trou d'index (le capteur du lecteur est fixe : l'éclair aussi) ; un seul à la fois
+        if self._anime is None:
+            self._eclair()
+        self._maj_textes_test()
+
+    def _eclair(self):
+        """Éclair du trou d'index (le capteur du lecteur est fixe : l'éclair aussi) ; un seul à la fois, au
+        premier plan et assez long pour être vu."""
         self.delete("eclair")
         for h, (x, y) in self.centres.items():
             r = self.r_int - 2
-            self.create_oval(x - 5, y - r - 6, x + 5, y - r + 4, fill="#fde047", outline="", tags=("eclair",))
-        self.after(250, lambda: self.delete("eclair"))
-        self._maj_textes_test()
+            self.create_oval(x - 7, y - r - 8, x + 7, y - r + 6, fill="#fde047", outline="#facc15",
+                             tags=("eclair",))
+        self.tag_raise("eclair")
+        self.after(350, lambda: self.delete("eclair"))
 
     def etat_tete(self):
         """Position de la tête (0 = piste 0, 1 = dernière piste), angle du disque et nombre d'éclairs
@@ -482,7 +494,7 @@ class CarteDisque(tk.Canvas):
         if t["rpm"]:
             # mesure de vitesse : la tête ne bouge pas, on explique plutôt l'éclair jaune
             self.itemconfigure("t_tete", text=_("Point jaune : le trou d'index passe devant le capteur, "
-                                                "une fois par tour mesuré."))
+                                                "une fois par tour (au ralenti)."))
         else:
             self.itemconfigure("t_tete", text=_f('Tête : piste {0} (position demandée)', round(t["piste"])))
 
