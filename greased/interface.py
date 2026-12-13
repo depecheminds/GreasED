@@ -1452,6 +1452,16 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         presents = [c for c in self.ORDRE_LECTEURS if c in self.lecteurs and self.lecteurs[c]["etat"] != "absent"]
         return presents[0] if len(presents) == 1 else None
 
+    def _lecteur_pc_plutot(self, code):
+        """Adresse Shugart choisie qui répond sans disquette lisible, alors qu'un lecteur tourne en A ou B : c'est
+        la même nappe de PC, vue par le mauvais bout (13/12/2026). Renvoie A ou B, sinon None."""
+        if code in ("A", "B") or self.lecteurs.get(code, {}).get("etat") in (None, "absent", "disquette"):
+            return None
+        for c in ("A", "B"):
+            if self.lecteurs.get(c, {}).get("etat") == "disquette":
+                return c
+        return None
+
     def _verifier_adresse(self, variable):
         """Avant une opération : le lecteur choisi n'a pas répondu, mais un autre oui (cas réel : lecteur A
         mémorisé d'une séance précédente, seul un lecteur en B sur la nappe → « piste 0 introuvable »).
@@ -4933,6 +4943,7 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._verif_rpm = None
         self._verif_index_double = False
         self._verif_lecteur_demande = self.v_drive.get()
+        self._sondes_reessayees = set()
         self._verif_lecteur = self.v_drive.get()
         # vitesses d'avant, pour remarquer qu'un autre lecteur a pris la place (Tandon à la place du Toshiba).
         # Pas à la nouvelle vérification automatique : la première venait de mesurer le nouveau lecteur, et la
@@ -5173,8 +5184,13 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
                 self._sondes_repli = [c for c in bus if c != lecteur]
         else:
             a_tester += [c for c in bus if c != lecteur]
+            # Adresse Shugart qui répond sans faire tourner la disquette (« 2 » : le lecteur A d'une nappe PC,
+            # vu sans son ordre moteur, 13/12/2026) : essayer aussi A et B, sinon GreasED y restait coincé.
+            pc_aussi = lecteur not in ("A", "B") and self.lecteurs.get(lecteur, {}).get("etat") != "disquette"
+            if pc_aussi:
+                a_tester += autre_bus
             for c in list(self.lecteurs):
-                if c not in bus and c != self._verif_lecteur_demande:
+                if c not in bus and c != self._verif_lecteur_demande and not pc_aussi:
                     del self.lecteurs[c]       # autre type de câble : anciennes mesures sans objet
         self._sondes = a_tester
         self._adresses_essayees = bool(a_tester)
@@ -5203,11 +5219,26 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
             return self._sonde_suivante()
         self.executer(args, _f('Détection du lecteur {0}', code), apres=lambda c, s, d=code: self._sonde_seek(d, c, s))
 
+    def _sonde_reessai(self, code):
+        try:
+            args = commandes.seek(self.prefixe, code, 0, self.var_device.get())
+        except commandes.ErreurParametre:
+            return self._sonde_suivante()
+        self.executer(args, _f('Détection du lecteur {0}', code), apres=lambda c, s, d=code: self._sonde_seek(d, c, s))
+
     def _sonde_seek(self, code, retour, sortie):
         if self._dernier_arret:
             self._sondes = []
             return self._sonde_suivante()
         if retour != 0 or analyse.echec_detecte(sortie):
+            # Après un échange de lecteur, le Greaseweazle garde l'ancienne position de tête et le retour en
+            # piste 0 peut échouer jusqu'à « gw reset » (TEAC non vu en B, puis vu au second essai, 13/12/2026) :
+            # une réinitialisation et un second essai avant de conclure « aucun lecteur ».
+            if code not in getattr(self, "_sondes_reessayees", set()):
+                self._sondes_reessayees = getattr(self, "_sondes_reessayees", set()) | {code}
+                return self.executer(commandes.reset(self.prefixe, self.var_device.get()),
+                                     _f("Détection du lecteur {0} : réinitialisation", code),
+                                     apres=lambda c, s, d=code: self._sonde_reessai(d))
             self._noter_lecteur(code, "absent")
             self.journaliser(_f("Lecteur {0} : aucun lecteur branché à cette adresse (normal s'il n'y a qu'un lecteur).", code), "info")
             return self._sonde_suivante()
@@ -5399,6 +5430,17 @@ class Application(duplication.DuplicationMixin, mises_a_jour.MiseAJourMixin, ran
         self._adresses_essayees = False
         choisi = self.config.get("drive") or self.l_drive.get()
         autre = self._lecteur_unique_ailleurs(choisi)
+        pc = self._lecteur_pc_plutot(choisi) if not autre else None
+        if pc:
+            self.journaliser(_f("Le lecteur {0} répond mais ne fait pas tourner la disquette, alors qu'un lecteur "
+                                "tourne normalement en {1} : avec une nappe de PC, les lecteurs s'utilisent en A "
+                                "et B. GreasED utilise désormais {1}.", choisi, pc), "alerte")
+            self.utiliser_lecteur(pc)
+            if "erreur" in self._verif_etats.values() and not getattr(self, "_reverification", False):
+                self._reverification = True
+                self.journaliser(_f("Nouvelle vérification, cette fois sur le lecteur {0}…", pc), "info")
+                self.var_statut.set(_f("Nouvelle vérification sur le lecteur {0}…", pc))
+                return self.racine.after(300, self._relancer_verification_quand_libre)
         if autre:
             self.journaliser(_f("Aucun lecteur en {0}, un seul lecteur trouvé, en {1} : GreasED l'utilise "
                                 "désormais dans toutes les pages.", choisi, autre), "alerte")
