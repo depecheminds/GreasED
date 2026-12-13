@@ -2997,8 +2997,8 @@ EN = {
         '⚠ {0} picks up a weak signal.',
     'Causes possibles : tête encrassée ou usée, disquette simple face, ou face abîmée.':
         'Possible causes: dirty or worn head, single-sided disk, or damaged side.',
-    "Point jaune : le trou d'index passe devant le capteur, une fois par tour mesuré.":
-        'Yellow dot: the index hole passes the sensor, once per measured revolution.',
+    "Point jaune : le trou d'index passe devant le capteur, une fois par tour (au ralenti).":
+        'Yellow dot: the index hole passes the sensor, once per revolution (slowed down).',
     'Bilan de santé du lecteur':
         'Drive health check',
     'Bilan de santé':
