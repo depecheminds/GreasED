@@ -165,8 +165,9 @@ MARQUES = {"apple", "commodore", "atari", "amstrad", "thomson", "sinclair", "aco
            "shack", "texas", "instruments", "nec", "sharp", "msx", "dragon", "oric", "exelvision", "matra",
            "hp", "dec", "sony", "philips", "sega", "nintendo"}
 MOTS_VIDES = {"commun", "common", "divers", "misc"}
-# abréviations courantes dans les noms de dossiers (« Apple-Mac-68k-Commun » pour la machine « Apple Macintosh »)
-SYNONYMES = {"macintosh": ("mac",), "mac": ("macintosh",), "commodore": ("cbm",), "atarist": ("st",),
+# abréviations courantes dans les noms de dossiers (« Apple-Mac-68k-Commun » pour la machine « Apple Macintosh » :
+# les disquettes Mac 400/800 Ko de GreasED sont celles des Mac 68k, avant les PowerPC)
+SYNONYMES = {"macintosh": ("mac", "68k"), "mac": ("macintosh",), "commodore": ("cbm",), "atarist": ("st",),
              "trs": ("trs80",), "trs80": ("trs",)}
 
 
@@ -187,10 +188,15 @@ def proposer(plateformes, *noms):
         if communs and communs <= MARQUES and set(mots) - MARQUES - MOTS_VIDES:
             continue
         commun = len(communs)
-        # à égalité, le nom le plus court (le moins spécialisé) l'emporte
-        if commun > score or (commun == score and commun and len(mots) < len(_mots(meilleur))):
+        # à égalité, le moins spécialisé l'emporte : d'abord un dossier « Commun », puis le nom le plus court
+        # (« Apple-Mac-68k-Commun » plutôt que « Apple-Mac-Intel », 13/12/2026)
+        if commun > score or (commun == score and commun and _generalite(mots) < _generalite(_mots(meilleur))):
             meilleur, score = p, commun
     return meilleur
+
+
+def _generalite(mots):
+    return (0 if set(mots) & MOTS_VIDES else 1, len(mots))
 
 
 def style_titre(titre, racine=None, plateformes=(), machine=""):
