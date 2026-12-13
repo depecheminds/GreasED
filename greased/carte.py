@@ -396,7 +396,7 @@ class CarteDisque(tk.Canvas):
         self.delete("eclair")
         for h, (x, y) in self.centres.items():
             r = self.r_int - 2
-            self.create_oval(x - 7, y - r - 8, x + 7, y - r + 6, fill="#fde047", outline="#facc15",
+            self.create_oval(x - 4, y - r - 5, x + 4, y - r + 3, fill="#fde047", outline="",
                              tags=("eclair",))
         self.tag_raise("eclair")
         self.after(350, lambda: self.delete("eclair"))
