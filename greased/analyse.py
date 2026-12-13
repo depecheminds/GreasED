@@ -920,6 +920,25 @@ DEPANNAGE = [
     },
     {
         "motifs": [r"Verify Failure", r"Failed to verify Track"],
+        "et": [r"Format mac\."],
+        "titre": _("Disquette Mac ou Apple IIGS (codage GCR Apple) : la vérification échoue"),
+        "causes": [
+            _("Le codage GCR à débit variable des disquettes 3½\" Apple passe mal sur beaucoup de lecteurs PC, "
+              "surtout sur les pistes les plus intérieures ou les plus extérieures, même quand le lecteur écrit "
+              "parfaitement les formats PC. C'est la cause la plus fréquente, avant la disquette."),
+            _("Cas réels (banc GreasED, décembre 2026) : un Sony MPF920 échouait vers les pistes 64-65, un "
+              "Panasonic JU-256A dès la piste 0 ; un Mitsumi D359M3 a écrit les 160 pistes sans problème."),
+        ],
+        "actions": [
+            _("Essayez un autre lecteur 3½\" avec la même disquette : c'est le test qui tranche. Les lecteurs Teac "
+              "et Toshiba sont réputés les plus tolérants (avis de la communauté)."),
+            _("Pour vérifier que la disquette et le lecteur sont bons : écrivez une image de test PC 720 Ko "
+              "(« Fabriquer une image de test… »). Si elle passe, c'est bien le format Apple sur ce lecteur."),
+            _("Utilisez une vraie disquette DD (un seul trou)."),
+        ],
+    },
+    {
+        "motifs": [r"Verify Failure", r"Failed to verify Track"],
         "titre": _("« Verify Failure » — l'écriture n'a pas pu être vérifiée"),
         "causes": [
             _("Disquette usée, rayée ou de mauvaise qualité."),
