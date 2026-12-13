@@ -903,6 +903,8 @@ class TestRangement(unittest.TestCase):
         self.assertIsNone(rangement.proposer(["Apple-II-Commun", "Apple-IIGS"], "Apple Macintosh"))
         self.assertEqual(rangement.proposer(["Apple-IIGS", "Apple-Macintosh"], "Apple Macintosh"), "Apple-Macintosh")
         self.assertEqual(rangement.proposer(["Amstrad", "Atari-ST"], "Amstrad CPC / PCW"), "Amstrad")
+        emmanuel = ["Amstrad-464", "Apple-II-Commun", "Apple-II-Plus", "Apple-IIGS", "Apple-Mac-68k-Commun"]
+        self.assertEqual(rangement.proposer(emmanuel, "Apple Macintosh"), "Apple-Mac-68k-Commun")
 
     def test_style_titre(self):
         from greased import rangement

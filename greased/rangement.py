@@ -165,6 +165,9 @@ MARQUES = {"apple", "commodore", "atari", "amstrad", "thomson", "sinclair", "aco
            "shack", "texas", "instruments", "nec", "sharp", "msx", "dragon", "oric", "exelvision", "matra",
            "hp", "dec", "sony", "philips", "sega", "nintendo"}
 MOTS_VIDES = {"commun", "common", "divers", "misc"}
+# abréviations courantes dans les noms de dossiers (« Apple-Mac-68k-Commun » pour la machine « Apple Macintosh »)
+SYNONYMES = {"macintosh": ("mac",), "mac": ("macintosh",), "commodore": ("cbm",), "atarist": ("st",),
+             "trs": ("trs80",), "trs80": ("trs",)}
 
 
 def proposer(plateformes, *noms):
@@ -173,6 +176,8 @@ def proposer(plateformes, *noms):
     cherches = set()
     for n in noms:
         cherches.update(_mots(n))
+    for m in list(cherches):
+        cherches.update(SYNONYMES.get(m, ()))
     meilleur, score = None, 0
     for p in plateformes:
         mots = _mots(p)
