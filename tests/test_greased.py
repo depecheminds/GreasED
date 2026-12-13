@@ -995,6 +995,10 @@ class TestCollection(unittest.TestCase):
         self.assertTrue(rangement.est_conteneur("10_Plateforme"))
         self.assertTrue(rangement.est_conteneur("Platforms"))
         self.assertFalse(rangement.est_conteneur("Apple-II-Commun"))
+        # la vraie collection d'Emmanuel : « 10_Plateforme » et « 20_Machine » côte à côte (13/12/2026)
+        self.assertEqual(rangement.racine_plateformes("R", ["#recycle", "00_A-trier", "10_Plateforme",
+                                                           "20_Machine", "30_Outil", "40_Commun"]),
+                         os.path.join("R", "10_Plateforme"))
 
     def test_parcours_et_zips(self):
         from greased import collection
