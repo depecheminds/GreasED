@@ -4509,4 +4509,8 @@ EN = {
         'Drive {0} spins at {1} rpm, while the {2} sheet specifies {3} rpm: this is probably another drive, connected at the same address.',
     ' ou ':
         ' or ',
+    "Le lecteur {0} répond mais ne fait pas tourner la disquette, alors qu'un lecteur tourne normalement en {1} : avec une nappe de PC, les lecteurs s'utilisent en A et B. GreasED utilise désormais {1}.":
+        'Drive {0} answers but does not spin the disk, while a drive spins normally at {1}: with a PC cable, drives are used as A and B. GreasED now uses {1}.',
+    'Détection du lecteur {0} : réinitialisation':
+        'Detecting drive {0}: reset',
 }
