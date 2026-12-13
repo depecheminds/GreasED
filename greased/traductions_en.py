@@ -4583,4 +4583,8 @@ EN = {
         'All my drives: {0} drive(s) exported to {1}.',
     "La liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures : un lecteur nommé y entre dès qu'il passe une vérification ou un bilan. Les étiquettes la reprennent ; elle s'exporte et s'importe pour la sauvegarder.":
         'The list of all your drives, plugged in or not, with their latest measurements: a named drive is added as soon as it goes through a check or a health check. Labels use it; it can be exported and imported as a backup.',
+    'fiche complétée par vous':
+        'sheet completed by you',
+    'fiche sans document du fabricant':
+        'sheet without a manufacturer document',
 }
