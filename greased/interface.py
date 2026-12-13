@@ -6273,7 +6273,22 @@ Index
 """)
 
 
+def ramasse_miettes_principal(racine, periode_ms=2000):
+    """Le ramasse-miettes de Python se déclenche dans n'importe quel fil. S'il détruit un objet Tkinter (variable,
+    image, fenêtre) dans un fil secondaire, celui-ci attend la boucle Tk… pendant que la boucle attend ce fil :
+    GreasED se figeait au lancement d'une écriture (fichier blocage-2026-12-13_183556 : « Garbage-collecting »,
+    tkinter __del__ dans le fil qui démarrait). On le coupe et on le fait tourner ici, dans le fil de la fenêtre."""
+    import gc
+    gc.disable()
+
+    def tic():
+        gc.collect()
+        racine.after(periode_ms, tic)
+    racine.after(periode_ms, tic)
+
+
 def lancer():
     racine = tk.Tk()
+    ramasse_miettes_principal(racine)
     Application(racine)
     racine.mainloop()
