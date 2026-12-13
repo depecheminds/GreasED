@@ -1,4 +1,4 @@
-"""Disquettes de test fabriquées par GreasED : images PC dont chaque secteur porte son adresse.
+"""Disquettes de test fabriquées par GreasED : images PC et Apple IIGS dont chaque secteur porte son adresse.
 
 Chaque secteur de 512 octets répète un texte du genre « GreasED test 720K  C05 H1 S3 » : une relecture montre
 tout de suite si un secteur manque ou s'il a été lu au mauvais endroit (contrôle croisé entre lecteurs,
@@ -19,7 +19,9 @@ GEOMETRIES = {
     "ibm.720": (80, 2, 9),
     "ibm.1200": (80, 2, 15),
     "ibm.1440": (80, 2, 18),
+    "mac.800": (80, 2, None),      # zones Apple : 12, 11, 10, 9 puis 8 secteurs par piste
 }
+ZONES_APPLE = ((16, 12), (16, 11), (16, 10), (16, 9), (16, 8))
 TAILLE_SECTEUR = 512
 
 
@@ -33,15 +35,53 @@ def libelles():
         ("ibm.1200", _("PC 1,2 Mo — 5¼\" haute densité, 80 pistes")),
         ("ibm.720", _("PC 720 Ko — 3½\" double densité")),
         ("ibm.1440", _("PC 1,44 Mo — 3½\" haute densité")),
+        ("mac.800", _("Apple IIGS 800 Ko — 3½\" (volume ProDOS vide « GREASED.TEST », format mac.800)")),
     ]
 
 
 def nom_fichier(profil):
+    if profil == "mac.800":
+        return "greased-test-iigs-800k.po"
     ko = (GEOMETRIES[profil][0] * GEOMETRIES[profil][1] * GEOMETRIES[profil][2] * TAILLE_SECTEUR) // 1024
     return f"greased-test-{ko}k.img"
 
 
+def _apple_800():
+    """Volume ProDOS vide de 800 Ko, « GREASED.TEST », non démarrable ; chaque bloc libre porte son numéro et
+    sa position physique. Ordre des blocs : cylindre, face, secteur, comme les .po de 800 Ko."""
+    import struct
+    adresses, cyl = [], 0
+    for n, secs in ZONES_APPLE:
+        for c in range(cyl, cyl + n):
+            for h in range(2):
+                for s in range(secs):
+                    adresses.append((c, h, s))
+        cyl += n
+    blocs = len(adresses)
+    img = bytearray()
+    for b, (c, h, s) in enumerate(adresses):
+        texte = f"GreasED test IIGS 800K  bloc {b:04d}  C{c:02d} H{h} S{s:02d} ".encode("ascii")
+        img += (texte * (TAILLE_SECTEUR // len(texte) + 1))[:TAILLE_SECTEUR]
+    img[0:1024] = bytes(1024)                       # blocs de démarrage vides
+    for n in range(2, 6):                           # répertoire du volume, blocs 2 à 5 chaînés
+        d = bytearray(TAILLE_SECTEUR)
+        struct.pack_into("<HH", d, 0, n - 1 if n > 2 else 0, n + 1 if n < 5 else 0)
+        img[n * 512:(n + 1) * 512] = d
+    nom, k = b"GREASED.TEST", 2 * 512
+    img[k + 4] = 0xF0 | len(nom)
+    img[k + 5:k + 5 + len(nom)] = nom
+    img[k + 34], img[k + 35], img[k + 36] = 0xC3, 0x27, 0x0D
+    struct.pack_into("<HHH", img, k + 37, 0, 6, blocs)  # fichiers, bloc de la carte, nombre de blocs
+    carte = bytearray(TAILLE_SECTEUR)                # bloc 6 : bit à 1 = bloc libre ; 0 à 6 occupés
+    for n in range(7, blocs):
+        carte[n // 8] |= 0x80 >> (n % 8)
+    img[6 * 512:7 * 512] = carte
+    return bytes(img)
+
+
 def contenu(profil):
+    if profil == "mac.800":
+        return _apple_800()
     cyl, faces, secs = GEOMETRIES[profil]
     ko = cyl * faces * secs * TAILLE_SECTEUR // 1024
     morceaux = []
