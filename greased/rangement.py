@@ -134,6 +134,11 @@ def racine_plateformes(racine, sous_dossiers=None):
         except OSError:
             return racine
     conteneurs = [d for d in sous_dossiers if est_conteneur(d)]
+    if len(conteneurs) > 1:
+        # \\SKYLINER\Retro contient « 10_Plateforme » ET « 20_Machine » (documentation des machines) : la liste
+        # des plateformes restait vide (13/12/2026). Les noms en « plateforme / platform » l'emportent.
+        prioritaires = [d for d in conteneurs if re.search(r"plate-?forme|platform", d, re.I)]
+        conteneurs = prioritaires
     return os.path.join(racine, conteneurs[0]) if len(conteneurs) == 1 else racine
 
 
