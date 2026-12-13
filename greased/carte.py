@@ -289,7 +289,10 @@ class CarteDisque(tk.Canvas):
                 self._angle = (self._angle + rpm / 60 * 360 * ecoule / 8) % 360
                 # un éclair à chaque tour du disque animé : gw rpm envoie souvent ses mesures d'un coup, à la
                 # fin, et les éclairs liés aux mesures passaient inaperçus (« aucun point jaune », 13/12/2026)
-                if self._angle < avant:
+                # l'éclair est dessiné en haut du moyeu (angle 270° à l'écran) : il part quand le repère y passe,
+                # pas à 0° (le trait était « complètement ailleurs », 13/12/2026)
+                parcouru = (self._angle - avant) % 360
+                if (270 - avant) % 360 < parcouru:
                     self._eclair()
             self._animer_tete()
         else:
