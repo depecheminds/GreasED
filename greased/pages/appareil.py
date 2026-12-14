@@ -1,0 +1,694 @@
+"""Page « Appareil et outils » : réglages enregistrés, outils de dépannage, firmware."""
+
+from ..langue import _, _f
+import os
+import tkinter as tk
+from tkinter import filedialog, ttk
+from .. import flux, analyse, commandes, profils_perso, execution, formats, machines
+from .. import theme as T
+from ..composants import ACCENT, Dialogue, PAGE_VERIFICATION, aide_repliable, etape, explication, info, question, schema_repliable
+
+
+class AppareilMixin:
+    """Page « Appareil et outils » : réglages enregistrés, outils de dépannage, firmware."""
+
+    # -- Onglet Appareil et outils ------------------------------------------------------------
+    def _onglet_appareil(self):
+        p = self._page(_("Appareil et outils"), _("Vérifier l'installation, interroger l'appareil, tester un "
+                       "lecteur et mettre à jour le firmware."))
+
+        c = etape(p, 1, _("Outil Greaseweazle (gw)"))
+        self.lbl_gw = explication(c, "")
+        self.lbl_gw.grid(row=0, column=0, columnspan=2, sticky="we")
+        f = ttk.Frame(c)
+        f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        ttk.Button(f, text=_("Choisir gw…"), command=self.choisir_gw).pack(side="left")
+        ttk.Button(f, text=_("Recherche automatique"), command=self.recherche_auto).pack(side="left", padx=6)
+        ttk.Button(f, text=_("Actualiser"), command=self.localiser_gw).pack(side="left")
+        f = ttk.Frame(c)
+        f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        ttk.Button(f, text=_("Rechercher les mises à jour"), command=self.rechercher_maj).pack(side="left")
+        self.var_maj_auto = tk.BooleanVar(value=self.config.get("maj_auto", True))
+
+        def memoriser_maj():
+            self.config["maj_auto"] = self.var_maj_auto.get()
+            execution.enregistrer_config(self.config)
+        ttk.Checkbutton(f, text=_("Rechercher au démarrage (une fois par jour)"), variable=self.var_maj_auto,
+                        command=memoriser_maj).pack(side="left", padx=(12, 0))
+        aide_repliable(c, _("Comment fonctionnent les mises à jour ?"),
+                       _("GreasED demande à GitHub quelle est la dernière version de GreasED et des outils "
+                         "Greaseweazle (gw), puis compare avec celles que vous avez. S'il y a du nouveau, un "
+                         "bandeau apparaît en haut de la fenêtre ; « Télécharger… » ouvre la page dans votre "
+                         "navigateur. Rien n'est téléchargé ni installé tout seul : vous décompressez le nouveau "
+                         "zip dans un nouveau dossier, vos réglages sont conservés.\n\n"
+                         "Seule votre adresse IP est connue de GitHub lors de cette demande, comme pour toute "
+                         "page web ; aucune information sur vous ou vos disquettes n'est envoyée. Décochez la "
+                         "case pour ne jamais faire de recherche automatique.")).grid(
+            row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
+
+        c = etape(p, 2, _("Appareil Greaseweazle"))
+        ttk.Label(c, text=_("Port (facultatif) :")).grid(row=0, column=0, sticky="w", padx=(0, 8))
+        ttk.Entry(c, textvariable=self.var_device, width=24).grid(row=0, column=1, sticky="w")
+        aide_repliable(c, _("Faut-il indiquer un port ?"),
+                       _("Non, en général : laissez vide et Greaseweazle trouve l'appareil seul. Renseignez-le "
+                       "seulement si plusieurs appareils sont branchés (ex. COM3 sous Windows, visible dans "
+                       "le Gestionnaire de périphériques ; /dev/ttyACM0 sous Linux). Ce port est utilisé "
+                       "par toutes les pages.")).grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        f = ttk.Frame(c)
+        f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        b = ttk.Button(f, text=_("Détecter l'appareil"), style="Primaire.TButton", command=self.detecter)
+        b.pack(side="left")
+        self.boutons_action.append(b)
+        self.tableau_info = ttk.Treeview(c, columns=("valeur",), height=7)
+        self.tableau_info.heading("#0", text=_("Information"))
+        self.tableau_info.heading("valeur", text=_("Valeur"))
+        self.tableau_info.column("#0", width=180, stretch=False)
+        self.tableau_info.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
+
+        c = etape(p, 3, _("Lecteurs de disquettes"))
+        f0 = ttk.Frame(c)
+        f0.grid(row=0, column=0, columnspan=2, sticky="we")
+        explication(f0, _("Le test complet d'un lecteur (rotation, tête, lecture d'une piste) se fait dans "
+                    "« Vérifier l'installation », avec une disquette. Ici : « Mesurer la vitesse » fait seulement "
+                    "tourner le disque, sans déplacer la tête.")).pack(side="left", fill="x", expand=True)
+        ttk.Button(f0, text=_("✔  Vérifier l'installation…"), style="Primaire.TButton",
+                   command=lambda: self._choisir_page(PAGE_VERIFICATION)).pack(side="right", padx=(10, 0))
+        aide_repliable(c, _("Pourquoi les lecteurs ne sont-ils pas détectés automatiquement ?"),
+                       _("Greaseweazle ne peut pas lister les lecteurs : il connaît seulement les positions "
+                       "possibles sur le câble (A, B, ou 0 à 3). Un lecteur 3½\" tourne normalement à 300 "
+                       "tours/min, un lecteur 5¼\" HD à 360 tours/min ; une valeur très différente "
+                       "signale un lecteur à réviser (courroie, moteur).")).grid(
+            row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        schema_repliable(c, _("Voir le schéma de branchement")).grid(row=4, column=0, columnspan=2,
+                                                                  sticky="we", pady=(2, 0))
+        self.t_drive = tk.StringVar()
+        self._selecteur_lecteur(c, 1, self.t_drive)
+        f = ttk.Frame(c)
+        f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        for texte, cmd in ((_("Mesurer la vitesse (disquette insérée)"), self.mesurer_rpm),
+                           (_("Ramener la tête au cylindre 0"), self.tete_zero)):
+            b = ttk.Button(f, text=texte, command=cmd)
+            b.pack(side="left", padx=(0, 6))
+            self.boutons_action.append(b)
+        ttk.Button(f, text=_("⚙  Mes lecteurs…"), command=self.mes_lecteurs).pack(side="left", padx=(12, 0))
+
+        self._outils_depannage(p)
+
+        c = etape(p, 5, _("Effacer une disquette"))
+        explication(c, _("Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur "
+                    "choisi à l'étape 3. Utile avant de réutiliser une disquette pour un autre système.")).grid(
+            row=0, column=0, columnspan=2, sticky="we")
+        self.ef_hfreq = tk.BooleanVar()
+        ttk.Checkbutton(c, text=_("Effacement haute fréquence (--hfreq)"), variable=self.ef_hfreq).grid(
+            row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        aide_repliable(c, _("Quand utiliser l'effacement haute fréquence ?"),
+                       _("Par défaut, Greaseweazle efface en coupant le signal d'écriture. L'option --hfreq "
+                       "écrit à la place un signal à très haute fréquence, que certains lecteurs effacent "
+                       "mieux. Laissez-la décochée sauf si une disquette effacée garde des traces de son "
+                       "ancien contenu.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        b = ttk.Button(c, text=_("Effacer la disquette…"), style="Danger.TButton", command=self.effacer_disquette)
+        b.grid(row=3, column=0, sticky="w", pady=(8, 0))
+        self.boutons_action.append(b)
+
+        c = etape(p, 6, _("Nettoyer les têtes du lecteur"))
+        explication(c, _("Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à "
+                    "l'étape 3. À faire si les lectures échouent sur plusieurs disquettes.")).grid(
+            row=0, column=0, columnspan=2, sticky="we")
+        self.nt_passes = tk.StringVar(value="3")
+        f = ttk.Frame(c)
+        f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        ttk.Label(f, text=_("Nombre de passages :")).pack(side="left")
+        ttk.Combobox(f, textvariable=self.nt_passes, values=["1", "2", "3", "5", "8"], width=5,
+                     state="readonly").pack(side="left", padx=(8, 0))
+        aide_repliable(c, _("Comment nettoyer correctement ?"),
+                       _("Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le "
+                       "produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle "
+                       "serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes "
+                       "avant de lire une disquette.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        b = ttk.Button(c, text=_("Nettoyer les têtes…"), command=self.nettoyer_tetes)
+        b.grid(row=3, column=0, sticky="w", pady=(8, 0))
+        self.boutons_action.append(b)
+
+        c = etape(p, 7, _("Réinitialiser l'appareil"))
+        explication(c, _("Remet l'appareil dans son état de démarrage (moteurs arrêtés, lecteurs "
+                    "désélectionnés). Utile après une opération interrompue ou si un lecteur reste "
+                    "allumé.")).grid(row=0, column=0, columnspan=2, sticky="we")
+        b = ttk.Button(c, text=_("Réinitialiser"), command=self.reinitialiser)
+        b.grid(row=1, column=0, sticky="w", pady=(8, 0))
+        self.boutons_action.append(b)
+
+        c = etape(p, 8, _("Mettre à jour le firmware"))
+        explication(c, _("Installe dans l'appareil le firmware fourni avec les outils (ou téléchargé depuis "
+                    "GitHub). Risques : si le câble est débranché ou l'ordinateur s'éteint pendant "
+                    "l'opération, l'appareil peut rester en mode mise à jour ; il faudra alors relancer "
+                    "la mise à jour (sur certains modèles, en plaçant le cavalier de mise à jour). Ne mettez "
+                    "à jour que si « Détecter l'appareil » signale un firmware ancien ou si Greaseweazle le "
+                    "demande.")).grid(row=0, column=0, columnspan=2, sticky="we")
+        self.m_fichier, self.m_tag = tk.StringVar(), tk.StringVar()
+        self.m_force, self.m_boot = tk.BooleanVar(), tk.BooleanVar()
+        ttk.Label(c, text=_("Fichier .upd :")).grid(row=1, column=0, sticky="w", padx=(0, 8), pady=(8, 2))
+        f = ttk.Frame(c)
+        f.grid(row=1, column=1, sticky="we", pady=(8, 2))
+        ttk.Entry(f, textvariable=self.m_fichier).pack(side="left", fill="x", expand=True)
+        ttk.Button(f, text=_("Parcourir…"), command=self._choisir_upd).pack(side="left", padx=(6, 0))
+        explication(c, _("Facultatif : laissez vide pour utiliser la dernière version publiée (connexion "
+                    "Internet nécessaire).")).grid(row=2, column=1, sticky="we")
+        ttk.Label(c, text=_("Version précise :")).grid(row=3, column=0, sticky="w", padx=(0, 8), pady=2)
+        ttk.Entry(c, textvariable=self.m_tag, width=12).grid(row=3, column=1, sticky="w", pady=2)
+        explication(c, _("Facultatif, réservé aux cas particuliers (ex. v1.6 pour revenir à une version "
+                    "précédente).")).grid(row=4, column=1, sticky="we")
+        ttk.Checkbutton(c, text=_("Forcer même si la version est identique (--force)"),
+                        variable=self.m_force).grid(row=5, column=0, columnspan=2, sticky="w", pady=2)
+        ttk.Checkbutton(c, text=_("Mettre à jour le chargeur d'amorçage (--bootloader) — experts seulement, "
+                        "risque plus élevé"), variable=self.m_boot).grid(row=6, column=0, columnspan=2, sticky="w")
+        b = ttk.Button(c, text=_("Mettre à jour le firmware…"), style="Danger.TButton", command=self.mettre_a_jour)
+        b.grid(row=7, column=0, sticky="w", pady=(8, 0))
+        self.boutons_action.append(b)
+
+        self._etape_profils_perso(p, 9)
+
+    # -- Mes réglages (favoris de lecture) -----------------------------------------------
+    CHAMPS_FAVORI = ("l_drive", "l_dossier", "l_date", "l_serie", "l_rapport", "l_archive", "l_gotek",
+                     "l_revs", "l_retries", "l_cyl", "l_faces", "l_pas", "l_densel", "l_fake")
+
+    def _cadre_favoris(self, p):
+        c = ttk.Frame(p, style="Favoris.TFrame", padding=(14, 8))
+        c.pack(fill="x", pady=(0, 10))
+        ttk.Label(c, text=_("★  Mes réglages :"), style="Favoris.TLabel").pack(side="left")
+        self.cb_favoris = ttk.Combobox(c, state="readonly", width=30)
+        self.cb_favoris.pack(side="left", padx=(8, 6))
+        ttk.Button(c, text=_("Appliquer"), command=self.appliquer_favori).pack(side="left")
+        ttk.Button(c, text=_("Enregistrer…"), command=self.enregistrer_favori).pack(side="left", padx=6)
+        ttk.Button(c, text=_("Supprimer"), command=self.supprimer_favori).pack(side="left")
+        self.cb_favoris.bind("<<ComboboxSelected>>", lambda e: self.appliquer_favori())
+        self._maj_liste_favoris()
+
+    def _favoris(self):
+        return self.config.setdefault("favoris_lecture", {})
+
+    def _maj_liste_favoris(self):
+        noms = sorted(self._favoris(), key=str.lower)
+        self.cb_favoris.configure(values=noms)
+        if not noms:
+            self.cb_favoris.set(_("(aucun pour l'instant)"))
+
+    def enregistrer_favori(self):
+        from tkinter import simpledialog
+        fid, profil, libelle = self.l_profil_cb.etat()
+        proposition = self.cb_favoris.get() if self.cb_favoris.get() in self._favoris() else \
+            (self.l_profil_cb.cb_famille.get().split(",")[0] + " — " + libelle)[:60]
+        nom = simpledialog.askstring(
+            _("Enregistrer mes réglages"),
+            _("Nom de ces réglages (par exemple « Akai S950 vers Gotek » ou « Amiga, archive complète ») :\n\n"
+              "Seront enregistrés : le lecteur, l'ordinateur et le format, le dossier, le type d'image, les "
+              "cases cochées et les options avancées."),
+            initialvalue=proposition, parent=self.racine)
+        if not nom or not nom.strip():
+            return
+        nom = nom.strip()
+        if nom in self._favoris() and not question(self.racine, _("Remplacer ?"),
+                                                    _f("Des réglages s'appellent déjà « {0} ». Les remplacer ?", nom)):
+            return
+        valeurs = {k: getattr(self, k).get() for k in self.CHAMPS_FAVORI if hasattr(self, k)}
+        valeurs.update({"famille": fid, "profil": profil or "", "libelle": libelle, "ext": self._ext_lecture()})
+        self._favoris()[nom] = valeurs
+        execution.enregistrer_config(self.config)
+        self._maj_liste_favoris()
+        self.cb_favoris.set(nom)
+        self.journaliser(_f("Réglages « {0} » enregistrés.", nom), "ok")
+
+    def appliquer_favori(self):
+        nom = self.cb_favoris.get()
+        v = self._favoris().get(nom)
+        if not v:
+            return
+        self.l_profil_cb.restaurer(v.get("famille"), v.get("profil", ""), v.get("libelle", ""))
+        self._maj_profil_lecture(True)
+        for k in self.CHAMPS_FAVORI:
+            if k in v and hasattr(self, k):
+                getattr(self, k).set(v[k])
+        self._archive_auto = False
+        self._preset_auto = None
+        if v.get("ext") in formats.extensions_creables():
+            self.l_ext_cb.set(formats.libelle_extension(v["ext"]))
+            self._maj_ext_lecture()
+        self._maj_apercu_nom()
+        self.journaliser(_f("Réglages « {0} » appliqués : vérifiez le récapitulatif avant de lire.", nom), "info")
+
+    def supprimer_favori(self):
+        nom = self.cb_favoris.get()
+        if nom not in self._favoris():
+            return
+        if question(self.racine, _("Supprimer ?"), _f("Supprimer les réglages « {0} » ? Aucun fichier n'est touché.", nom)):
+            del self._favoris()[nom]
+            execution.enregistrer_config(self.config)
+            self._maj_liste_favoris()
+            self.cb_favoris.set("")
+
+    # -- Profils personnels (fichier diskdefs) -------------------------------------------
+    def _charger_profils_perso(self, chemin):
+        """Déclare les profils du fichier ; renvoie un texte d'état (pas de journal : appelé au démarrage)."""
+        commandes.FICHIER_PROFILS_PERSO = None
+        machines.definir_profils_perso([])
+        if not chemin:
+            return _("Aucun fichier de profils personnels.")
+        try:
+            noms = profils_perso.noms(chemin)
+        except profils_perso.ErreurProfilsPerso as err:
+            return str(err)
+        if not noms:
+            return _f("Le fichier « {0} » ne contient aucune définition « disk … ».", chemin)
+        commandes.FICHIER_PROFILS_PERSO = chemin
+        machines.definir_profils_perso(noms, chemin)
+        return _f("Fichier : {0}\n{1} profil(s) : {2}", chemin, len(noms), ", ".join(noms[:12]) + (" …" if len(noms) > 12 else ""))
+
+    def _etape_profils_perso(self, p, numero):
+        c = etape(p, numero, _("Profils personnels (usage avancé)"))
+        explication(c, _("Pour un format que Greaseweazle ne connaît pas (DEC RX50, machine rare…), vous pouvez "
+                    "écrire vos propres définitions dans un fichier texte, avec la même syntaxe que les fichiers "
+                    "diskdefs*.cfg de Greaseweazle. Ses profils apparaissent alors dans une famille « Profils "
+                    "personnels » des pages Lire, Écrire et Convertir. GreasED ne transmet ce fichier à gw "
+                    "(option --diskdefs) que lorsque vous choisissez l'un de ses profils.")).grid(
+            row=0, column=0, columnspan=2, sticky="we")
+        aide_repliable(c, _("À quoi ressemble une définition ?"),
+                       _("Exemple pour une disquette 80 pistes, 2 faces, 10 secteurs de 512 octets en MFM "
+                         "double densité, numérotés à partir de 1 :\n\n"
+                         "disk mon.format\n    cyls = 80\n    heads = 2\n    tracks * ibm.mfm\n"
+                         "        secs = 10\n        bps = 512\n        id = 1\n        rate = 250\n"
+                         "    end\nend\n\n"
+                         "Les fichiers diskdefs*.cfg fournis avec Greaseweazle (dossier data) donnent de "
+                         "nombreux modèles. Après une modification du fichier, cliquez sur « Recharger ».")).grid(
+            row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        self.lbl_perso = explication(c, self._profils_perso_message)
+        self.lbl_perso.grid(row=2, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        f = ttk.Frame(c)
+        f.grid(row=3, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        ttk.Button(f, text=_("Choisir un fichier…"), command=self._choisir_profils_perso).pack(side="left")
+        ttk.Button(f, text=_("Recharger"), command=lambda: self._appliquer_profils_perso(
+            self.config.get("diskdefs_perso", ""))).pack(side="left", padx=6)
+        ttk.Button(f, text=_("Ne plus utiliser"), command=lambda: self._appliquer_profils_perso("")).pack(side="left")
+
+    def _choisir_profils_perso(self):
+        f = filedialog.askopenfilename(parent=self.racine, title=_("Fichier de définitions de formats"),
+                                       filetypes=[(_("Définitions Greaseweazle"), "*.cfg"),
+                                                  (_("Tous les fichiers"), "*")])
+        if f:
+            self._appliquer_profils_perso(f)
+
+    def _appliquer_profils_perso(self, chemin):
+        texte = self._charger_profils_perso(chemin)
+        if chemin:
+            self.config["diskdefs_perso"] = chemin
+        else:
+            self.config.pop("diskdefs_perso", None)
+        execution.enregistrer_config(self.config)
+        self.lbl_perso.configure(text=texte)
+        self.journaliser(_("Profils personnels : ") + texte.replace("\n", " — "),
+                         "ok" if commandes.FICHIER_PROFILS_PERSO else "info")
+        self._remplir_profils()
+
+    # -- Outils de dépannage du lecteur ---------------------------------------------------
+    VITESSES_TETE = [("", _("D'origine (rétablie par « Réinitialiser »)")), ("6000", _("6 ms par pas")),
+                     ("12000", _("12 ms par pas")), ("20000", _("20 ms par pas (lecteurs fatigués)")),
+                     ("30000", _("30 ms par pas (très lent)"))]
+
+    def _outils_depannage(self, p):
+        c = etape(p, 4, _("Outils de dépannage du lecteur"))
+        explication(c, _("Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils "
+                    "utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre "
+                    "les essais.")).grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 6))
+        # Le plus simple d'abord : un encadré « Commencez par là » pour le bilan de santé
+        carte_b = tk.Frame(c, background=T.ENCART, highlightbackground=T.ENCART_BORD, highlightthickness=1)
+        carte_b.grid(row=1, column=0, columnspan=3, sticky="we", pady=(2, 10))
+        carte_b.columnconfigure(1, weight=1)
+        tk.Label(carte_b, text=_("Commencez par là"), bg=T.ENCART, fg=ACCENT,
+                 font=("TkDefaultFont", 9, "bold"), anchor="w").grid(row=0, column=0, columnspan=2, sticky="w",
+                                                                     padx=12, pady=(8, 2))
+        b = ttk.Button(carte_b, text=_("✚  Bilan de santé du lecteur"), style="Primaire.TButton",
+                       command=self.bilan_lecteur, width=30)
+        b.grid(row=1, column=0, sticky="nw", padx=12, pady=(2, 10))
+        self.boutons_action.append(b)
+        tk.Label(carte_b, text=_("Avec une disquette, sans rien écrire, environ une minute. Vérifie tout à la suite : "
+                                 "le lecteur répond, la vitesse et sa régularité, le déplacement de la tête, les deux "
+                                 "têtes de lecture et la protection. Résultat en vert, orange ou rouge, avec quoi "
+                                 "faire en clair."), bg=T.ENCART, fg=T.ENCRE_DOUCE, justify="left", anchor="w",
+                 wraplength=520).grid(row=1, column=1, sticky="we", padx=(0, 12), pady=(2, 10))
+        ttk.Label(c, text=_("Outils détaillés, pour aller plus loin :"), style="Aide.TLabel").grid(
+            row=2, column=0, columnspan=3, sticky="w", pady=(0, 2))
+        outils = [
+            (_("⟳  Exercer la tête"), lambda: self.exercer_tete(self.t_drive.get()),
+             _("Sans disquette. Dix demandes lentes de retour en piste 0. À utiliser quand la vérification "
+             "signale « tête de lecture » en échec : aide à dégripper, et permet de voir ou d'entendre si "
+             "le moteur de la tête reçoit les ordres.")),
+            (_("↔  Balayer toute la course"), self.balayer_tete,
+             _("Sans disquette. La tête va trois fois de la piste 0 à la dernière piste et revient. Écoutez : "
+             "le bruit doit être régulier sur tout le trajet. Un à-coup ou un arrêt signale un point dur "
+             "sur le rail ou la vis.")),
+            (_("⏱  Mesure longue de la vitesse"), self.mesure_longue,
+             _("Avec une disquette. Vingt mesures de la vitesse de rotation pour juger de sa régularité. "
+             "Utile quand les lectures échouent au hasard : un moteur fatigué ou une disquette qui frotte "
+             "font varier la vitesse.")),
+            (_("◉  Trouver mon lecteur"), self.trouver_lecteur,
+             _("Sans écriture, disquette conseillée. Essaie chaque adresse (A, B, puis 0 à 3) : la tête "
+             "répond-elle, le disque tourne-t-il ? Utile quand aucun lecteur n'est trouvé, ou pas celui "
+             "attendu : câble avec ou sans croisement, cavalier DS0/DS1, alimentation.")),
+            (_("⇄  Disquette ou lecteur ?"), self.disquette_ou_lecteur,
+             _("Deux lectures du signal brut dans le même lecteur : la disquette qui pose problème, puis une "
+             "disquette témoin qui se lit bien. La comparaison indique si c'est la disquette ou le lecteur "
+             "qu'il faut soupçonner.")),
+            (_("◎  Test de surface rapide"), self.test_surface,
+             _("Avec une disquette remplie, idéalement double face. Lit le signal brut au bord, au milieu et "
+             "au centre, sur les deux faces, sans rien décoder. Montre si chaque tête lit bien : une face "
+             "muette signale une tête encrassée ou défectueuse.")),
+        ]
+        for n, (texte, cmd, aide) in enumerate(outils, 3):
+            b = ttk.Button(c, text=texte, command=cmd, width=30)
+            b.grid(row=n, column=0, sticky="nw", pady=4, padx=(0, 12))
+            self.boutons_action.append(b)
+            e = explication(c, aide)
+            e.grid(row=n, column=1, columnspan=2, sticky="we", pady=4)
+        n = len(outils) + 3
+        self.d_cylmax = tk.StringVar(value="79")
+        f = ttk.Frame(c)
+        f.grid(row=n, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        ttk.Label(f, text=_("Lecteur à :")).pack(side="left")
+        cb = ttk.Combobox(f, state="readonly", width=40, values=[
+            _("80 pistes (3½\", 5¼\" haute densité)"), _("40 pistes (5¼\" double densité, 3\" Amstrad)")])
+        cb.current(0)
+        cb.pack(side="left", padx=(8, 0))
+        cb.bind("<<ComboboxSelected>>", lambda e: self.d_cylmax.set("79" if cb.current() == 0 else "39"))
+        self.d_cylmax_cb = cb
+        explication(c, _("Utilisé par « Balayer » et « Test de surface ». Dans le doute, choisissez 40 pistes : "
+                    "un lecteur 40 pistes poussé jusqu'à la piste 79 force contre sa butée.")).grid(
+            row=n + 1, column=0, columnspan=3, sticky="we")
+        n += 2
+        f = ttk.Frame(c)
+        f.grid(row=n, column=0, columnspan=3, sticky="w", pady=(10, 0))
+        ttk.Label(f, text=_("Vitesse de déplacement de la tête :")).pack(side="left")
+        self.d_vitesse = ttk.Combobox(f, state="readonly", width=40, values=[l for _ign, l in self.VITESSES_TETE])
+        self.d_vitesse.current(0)
+        self.d_vitesse.pack(side="left", padx=(8, 6))
+        b = ttk.Button(f, text=_("Appliquer"), command=self.appliquer_vitesse_tete)
+        b.pack(side="left")
+        self.boutons_action.append(b)
+        explication(c, _("Un lecteur ancien peut manquer des pas si la tête est déplacée trop vite : la "
+                    "piste 0 n'est alors pas retrouvée, ou les lectures tombent à côté. Le réglage est gardé "
+                    "par l'appareil jusqu'à sa réinitialisation ou son débranchement (gw delays --step).")
+                    ).grid(row=n + 1, column=0, columnspan=3, sticky="we")
+        # la fiche constructeur du lecteur choisi, quand « Mes lecteurs » le connaît
+        self.l_pas_fiche = ttk.Label(c, text="", style="Aide.TLabel", wraplength=900, justify="left")
+        self.l_pas_fiche.grid(row=n + 2, column=0, columnspan=3, sticky="we", pady=(4, 0))
+        self.t_drive.trace_add("write", lambda *a: self._maj_pas_fiche())
+        self._maj_pas_fiche()
+        c.columnconfigure(1, weight=1)
+
+    def _maj_pas_fiche(self):
+        if not getattr(self, "l_pas_fiche", None):
+            return
+        from .. import base_lecteurs
+        code = self.t_drive.get()
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+        fiche = base_lecteurs.chercher(nom, self.config.get("modeles_perso")) if nom else None
+        if fiche and fiche.get("pas_ms"):
+            self.l_pas_fiche.configure(text=_f(
+                "Fiche constructeur de votre {0} (lecteur {1}) : {2} ms par pas au minimum. Plus lent ne gêne "
+                "jamais ; plus rapide fait perdre des pas.", fiche["modele"], code, fiche["pas_ms"]))
+        else:
+            self.l_pas_fiche.configure(text="")
+
+    def appliquer_vitesse_tete(self):
+        if not self._gw_pret():
+            return
+        valeur = self.VITESSES_TETE[max(self.d_vitesse.current(), 0)][0]
+        if not valeur:
+            return self.reinitialiser()
+        self.executer(commandes.delais(self.prefixe, int(valeur), self.var_device.get()),
+                      _f('Vitesse de la tête : {0} ms par pas', int(valeur) // 1000))
+
+    def balayer_tete(self):
+        if not self._gw_pret():
+            return
+        self._caler_pistes_outils(self.t_drive.get())
+        lecteur, fin = self.t_drive.get(), int(self.d_cylmax.get())
+        etapes = [0] + [fin, 0] * 3
+        self._balayage = {"etapes": etapes, "n": 0, "lecteur": lecteur}
+        self._afficher_details(True)
+        self.carte.mode_test(fin, (0,), _("Balayage de la tête"))
+        self.journaliser(_f('Balayage de la tête du lecteur {0} : 0 → {1} → 0, trois fois.', lecteur, fin), "titre")
+        self._balayage_suivant()
+
+    def _balayage_suivant(self, code=0, sortie=""):
+        b = self._balayage
+        echec = bool(b["n"]) and (self._dernier_arret or code != 0 or analyse.echec_detecte(sortie))
+        if b["n"] and b["etapes"][b["n"] - 1] == 0:
+            self.carte.resultat_tete(not echec)
+        if echec:
+            self.carte.fin_test()
+            if not self._dernier_arret:
+                Dialogue(self.racine, _("Balayage interrompu"),
+                         _("La tête n'a pas pu aller jusqu'au bout du trajet. Si l'erreur parle de piste 0, "
+                         "utilisez d'abord « Exercer la tête » ; sinon, voyez le détail dans le journal."))
+            return
+        if b["n"] >= len(b["etapes"]):
+            self.carte.fin_test()
+            self.journaliser(_("✔ Balayage terminé : la tête a parcouru toute sa course."), "ok")
+            return info(self.racine, _("Balayage terminé"),
+                        _("La tête a parcouru toute sa course sans erreur. Si le bruit était régulier, la "
+                        "mécanique de la tête est en bon état."))
+        cyl = b["etapes"][b["n"]]
+        b["n"] += 1
+        self._aller_tete(cyl)
+        self.executer(commandes.seek(self.prefixe, b["lecteur"], cyl, self.var_device.get()),
+                      _f('Balayage : piste {0} ({1}/{2})', cyl, b['n'], len(b['etapes'])),
+                      apres=lambda c, s_: self.racine.after(900, lambda: self._balayage_suivant(c, s_)))
+
+    def mesure_longue(self):
+        if not self._gw_pret():
+            return
+
+        self._afficher_details(True)
+        self.carte.mode_test(int(self.d_cylmax.get()), (0,), _("Mesure de la vitesse"))
+
+        def apres(code, sortie):
+            self.carte.fin_test()
+            niveau, texte = analyse.verdict_stabilite(sortie)
+            if niveau:
+                self.journaliser(texte, niveau)
+                Dialogue(self.racine, _("Régularité de la rotation"), texte)
+        self.executer(commandes.rpm(self.prefixe, self.t_drive.get(), 20, self.var_device.get()),
+                      _("Mesure longue de la vitesse (20 tours)"), apres=apres)
+
+    def _lire_surface(self, titre, suite, points=3):
+        """Signal brut au bord, au milieu et au centre, sur les deux faces ; suite(sortie) si non arrêté."""
+        import tempfile
+        import shutil
+        self._caler_pistes_outils(self.t_drive.get())
+        fin = int(self.d_cylmax.get())
+        dossier = tempfile.mkdtemp(prefix="greased-surface-")
+        try:
+            args = commandes.lire(self.prefixe, os.path.join(dossier, "surface.scp"), self.t_drive.get(), "",
+                                  revs="1", cylindres=",".join(str(round(fin * k / (points - 1)))
+                                                               for k in range(points)),
+                                  faces="0" if self._simple_face(self.t_drive.get()) else "0-1",
+                                  device=self.var_device.get())
+        except commandes.ErreurParametre as err:
+            shutil.rmtree(dossier, ignore_errors=True)
+            return info(self.racine, _("Réglage à corriger"), str(err))
+
+        def apres(code, sortie):
+            # régularité du signal par face : distingue un enregistrement du bruit d'une tête qui ne lit rien
+            regs, histos = flux.analyser(os.path.join(dossier, "surface.scp")) if code == 0 else ({}, {})
+            self._dernier_signal = (regs, histos)          # pour le dessin du signal (bilan visuel)
+            shutil.rmtree(dossier, ignore_errors=True)
+            if regs:
+                sortie = (sortie or "") + "\n" + analyse.ligne_regularites(regs) + "\n"
+            if not self._dernier_arret:
+                suite(sortie)
+        self.executer(args, titre, apres=apres)
+
+    def test_surface(self):
+        if not self._gw_pret():
+            return
+
+        def suite(sortie):
+            niveau, texte = analyse.verdict_surface(sortie, self._simple_face(self.t_drive.get()))
+            self.journaliser(_("Test de surface : ") + texte.replace("\n", " "), niveau)
+            Dialogue(self.racine, _("Test de surface — résultat"),
+                     texte + "\n\n" + _("Ce test vérifie le matériel (les têtes de lecture), pas le contenu "
+                                          "de la disquette."), hauteur=16)
+        self._lire_surface(_("Test de surface rapide"), suite)
+
+    # -- Disquette ou lecteur ? ------------------------------------------------------------
+    def disquette_ou_lecteur(self):
+        if not self._gw_pret():
+            return
+        lecteur = self.t_drive.get()
+        if not question(self.racine, _("Disquette ou lecteur ?"),
+                        _f("Le test se fait en deux temps, dans le lecteur {0}, sans rien écrire :\n\n"
+                           "  1. la disquette qui pose problème ;\n"
+                           "  2. une disquette témoin qui se lit bien (de préférence du même type, double "
+                           "face et remplie).\n\n"
+                           "Insérez maintenant la disquette qui pose problème.", lecteur),
+                        oui=_("Commencer")):
+            return
+
+        def temoin(sortie_suspecte):
+            if not question(self.racine, _("Disquette ou lecteur ?"),
+                            _("Première lecture terminée.\n\nRetirez la disquette et insérez la disquette "
+                              "témoin, celle qui se lit bien."), oui=_("Continuer")):
+                return
+            self._lire_surface(_("Disquette ou lecteur ? (2/2 : disquette témoin)"),
+                               lambda sortie: bilan(sortie_suspecte, sortie))
+
+        def bilan(sortie_suspecte, sortie_temoin):
+            niveau, texte, coupable = analyse.comparer_surfaces(sortie_suspecte, sortie_temoin)
+            titre = {"disquette": _("Verdict : plutôt la disquette"), "lecteur": _("Verdict : plutôt le lecteur")
+                     }.get(coupable, _("Verdict : matériel en bon état"))
+            self.journaliser(titre + " — " + texte.replace("\n", " "), niveau)
+            Dialogue(self.racine, titre, texte + _("\n\nC'est une piste, pas un diagnostic certain : le test "
+                     "compare la quantité de transitions magnétiques lues, sans décoder les secteurs."), hauteur=14)
+        self._lire_surface(_("Disquette ou lecteur ? (1/2 : disquette à tester)"), temoin)
+
+    def _caler_pistes_outils(self, code):
+        """« Lecteur à 40 / 80 pistes » des outils suit la réponse déjà donnée pour ce lecteur (question
+        « 40 ou 80 pistes ? ») : un bilan de santé était allé jusqu'à la piste 79 sur un lecteur 40 pistes
+        (Tandon, 6/12/2026), contre sa butée."""
+        choix = str(self.config.get("pistes_lecteur", {}).get(code) or "").partition("@")[0]
+        fin = {"40": "39", "80": "79"}.get(choix)
+        if fin and fin != self.d_cylmax.get():
+            self.d_cylmax.set(fin)
+            if getattr(self, "d_cylmax_cb", None) is not None:
+                self.d_cylmax_cb.current(0 if fin == "79" else 1)
+            self.journaliser(_f("Lecteur {0} : {1} pistes (votre réponse mémorisée) — réglage « Lecteur à » "
+                                "des outils ajusté.", code, int(fin) + 1), "info")
+
+
+    def effacer_disquette(self):
+        if not self._gw_pret():
+            return
+        try:
+            args = commandes.effacer(self.prefixe, self.t_drive.get(), self.var_device.get(), self.ef_hfreq.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        recap = "\n".join([
+            _("Vous allez EFFACER une disquette."),
+            "",
+            _f('CONSÉQUENCE : tout le contenu de la disquette du lecteur {0} sera définitivement perdu. Cette opération ne peut pas être annulée.', self.t_drive.get()),
+            "",
+            _f('Méthode : {0}', _('haute fréquence (--hfreq)') if self.ef_hfreq.get() else _('standard')),
+            "",
+            _("Commande exécutée :"),
+            execution.texte_commande(args),
+        ])
+        if question(self.racine, _("Confirmer l'effacement"), recap, oui=_("Effacer"), danger=True,
+                    case=_("Oui, je veux effacer définitivement cette disquette.")):
+            self.executer(args, _("Effacement de la disquette"))
+
+    def nettoyer_tetes(self):
+        if not self._gw_pret():
+            return
+        try:
+            args = commandes.nettoyer(self.prefixe, self.t_drive.get(), self.var_device.get(),
+                                      self.nt_passes.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        recap = "\n".join([
+            _f('Nettoyage des têtes du lecteur {0} : {1} passage(s).', self.t_drive.get(), self.nt_passes.get()),
+            "",
+            _("Vérifiez qu'une disquette de NETTOYAGE est insérée, et non une disquette de données."),
+            "",
+            _("Commande exécutée :"),
+            execution.texte_commande(args),
+        ])
+        if question(self.racine, _("Nettoyer les têtes ?"), recap, oui=_("Nettoyer"),
+                    case=_("Une disquette de nettoyage est bien insérée.")):
+            self.executer(args, _("Nettoyage des têtes"))
+
+    def _choisir_upd(self):
+        f = filedialog.askopenfilename(parent=self.racine, title=_("Choisir le fichier de firmware"),
+                                       filetypes=[(_("Firmware Greaseweazle"), "*.upd"), (_("Tous les fichiers"), "*")])
+        if f:
+            self.m_fichier.set(f)
+
+    def detecter(self):
+        if not self._gw_pret():
+            return
+        try:
+            args = commandes.info(self.prefixe, self.var_device.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        self.executer(args, _("Détection de l'appareil"), apres=self._afficher_info)
+
+    def _afficher_info(self, code, sortie, sans_dialogue=False):
+        self.tableau_info.delete(*self.tableau_info.get_children())
+        lignes, absent = analyse.analyser_info(sortie)
+        for lib, val in lignes:
+            self.tableau_info.insert("", "end", text=lib, values=(val,))
+        d = dict(lignes)
+        self.appareil_txt = (_f('{0}, firmware {1}', d[_('Modèle')], d.get('Firmware', '?'))
+                             if not absent and _("Modèle") in d else "")
+        if not absent and _("Modèle") in d:
+            self.journaliser(_f('Appareil détecté : {0}, firmware {1}, port {2}.', d[_('Modèle')], d.get('Firmware', '?'), d.get('Port', '?')), "ok")
+        if absent:
+            self.tableau_info.insert("", "end", text=_("Appareil"), values=(_("non trouvé"),))
+            if not sans_dialogue:
+                fiche = analyse.diagnostiquer(_("Cannot find the Greaseweazle device"))[0]
+                info(self.racine, _("Appareil non trouvé"), analyse.texte_fiche(fiche))
+        self.config["device"] = self.var_device.get().strip()
+
+    def mesurer_rpm(self):
+        if not self._gw_pret():
+            return
+        try:
+            args = commandes.rpm(self.prefixe, self.t_drive.get(), 3, self.var_device.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        self.executer(args, _("Mesure de la vitesse de rotation"))
+
+    def tete_zero(self):
+        if not self._gw_pret():
+            return
+        try:
+            args = commandes.seek(self.prefixe, self.t_drive.get(), 0, self.var_device.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        self.executer(args, _("Retour de la tête au cylindre 0"))
+
+    def reinitialiser(self):
+        if not self._gw_pret():
+            return
+        try:
+            args = commandes.reset(self.prefixe, self.var_device.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        self.executer(args, _("Réinitialisation de l'appareil"))
+
+    def mettre_a_jour(self, apres=None):
+        if not self._gw_pret():
+            return
+        try:
+            args = commandes.mise_a_jour(self.prefixe, self.var_device.get(), self.m_fichier.get(),
+                                         self.m_tag.get(), self.m_force.get(), self.m_boot.get())
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        source = (self.m_fichier.get().strip() or
+                  (_f('version {0} téléchargée depuis GitHub', self.m_tag.get().strip()) if self.m_tag.get().strip()
+                   else _("dernière version, téléchargée depuis GitHub")))
+        recap = "\n".join([
+            _("Vous allez METTRE À JOUR le firmware de l'appareil Greaseweazle."),
+            "",
+            _f('Source du firmware : {0}', source),
+            _f("Chargeur d'amorçage : {0}", _('OUI — opération à risque élevé') if self.m_boot.get() else _('non')),
+            "",
+            _("CONSÉQUENCES ET RISQUES :"),
+            _("• Le programme interne de l'appareil sera remplacé."),
+            _("• Ne débranchez pas l'appareil et ne fermez pas GreasED pendant l'opération "
+            "(généralement moins d'une minute)."),
+            _("• En cas d'échec, l'appareil peut rester en mode mise à jour : relancez simplement la mise à jour."),
+            "",
+            _("Commande exécutée :"),
+            execution.texte_commande(args),
+        ])
+        if question(self.racine, _("Confirmer la mise à jour du firmware"), recap, oui=_("Mettre à jour"),
+                    danger=True, case=_("Oui, je veux mettre à jour le firmware maintenant.")):
+            self.executer(args, _("Mise à jour du firmware"), apres=apres)

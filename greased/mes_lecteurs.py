@@ -669,7 +669,7 @@ class FenetreMesFiches(tk.Toplevel):
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right")
 
     def _supprimer(self, modele, corrigee):
-        from .interface import question
+        from .composants import question
         texte = (_f("Oublier vos corrections de la fiche « {0} » ? La fiche livrée avec GreasED reste.", modele)
                  if corrigee else
                  _f("Supprimer votre fiche « {0} » ? Les lecteurs qui portent ce nom gardent leur nom, mais "
@@ -761,7 +761,7 @@ class FenetreInventaire(tk.Toplevel):
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right")
 
     def _retirer(self, nom):
-        from .interface import question
+        from .composants import question
         if not question(self, _("Tous mes lecteurs"), _f("Retirer « {0} » de la liste ? Ses réglages dans « Mes "
                                                         "lecteurs » ne changent pas.", nom), oui=_("Retirer")):
             return
@@ -771,7 +771,7 @@ class FenetreInventaire(tk.Toplevel):
 
     def _importer(self):
         from tkinter import filedialog
-        from .interface import info
+        from .composants import info
         chemin = filedialog.askopenfilename(parent=self, title=_("Importer une liste de lecteurs"),
                                             filetypes=[(_("Liste de lecteurs"), "*.json"), (_("Tous les fichiers"), "*")])
         if not chemin:

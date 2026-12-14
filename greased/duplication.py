@@ -119,7 +119,7 @@ class DuplicationMixin:
     def dupliquer_disquette(self, original_en_place=False):
         """Copie guidée : l'utilisateur n'a qu'à insérer l'original, puis la destination quand on la demande.
         Par défaut, le format est trouvé automatiquement (« Examiner la disquette »), puis la copie enchaîne."""
-        from .interface import Dialogue
+        from .composants import Dialogue
         if not self._gw_pret():
             return
         lecteur = self.l_drive.get()
@@ -178,13 +178,13 @@ class DuplicationMixin:
                                   self.l_raw.get(), self.var_device.get(), self.l_densel.get(),
                                   self.l_reverse.get(), self.l_hard.get(), self.l_fake.get())
         except commandes.ErreurParametre as err:
-            from .interface import info
+            from .composants import info
             self._dup_nettoyer()
             return info(self.racine, _("Réglage à corriger"), str(err))
         self.executer(args, titre, apres=suite)
 
     def _dup_original_lu(self, code, sortie):
-        from .interface import question
+        from .composants import question
         if self._dernier_arret or code != 0 or not os.path.exists(self._dup["original"]):
             return self._dup_fin(arrete=self._dernier_arret,
                                  message=_("L'original n'a pas pu être lu : voir le journal."))
@@ -193,7 +193,7 @@ class DuplicationMixin:
             # quelques secteurs manquent : une deuxième lecture les récupère souvent (zone fragile) ;
             # si ce sont exactement les mêmes, une protection anti-copie devient plus probable.
             self._dup["essais"] = self._dup.get("essais", 1)
-            from .interface import Dialogue
+            from .composants import Dialogue
             choix = Dialogue(self.racine, _("Dupliquer une disquette"),
                              p["resume"] + "\n\n" + _f(
                                  "Lecture n° {0}. Une nouvelle lecture récupère souvent ces secteurs quand la "
@@ -236,7 +236,7 @@ class DuplicationMixin:
         haut = analyse.niveau_broche(sortie)
         p = point_destination(self._dup.get("tourne"), haut is False)
         if p["niveau"] == ERREUR:
-            from .interface import Dialogue
+            from .composants import Dialogue
             if Dialogue(self.racine, _("Dupliquer une disquette"),
                         p["resume"] + "\n\n" + (p.get("conseil") or "") + "\n\n" +
                         _("L'original est déjà lu : corrigez la disquette de destination (ou prenez-en une "
@@ -289,7 +289,7 @@ class DuplicationMixin:
         self._dup = None        # plus de duplication en cours (les lectures normales réaffichent leurs fenêtres)
 
     def _dup_fin(self, arrete=False, message=None):
-        from .interface import FenetreBilan, info
+        from .composants import FenetreBilan, info
         d = self._dup
         self._dup_nettoyer()
         if arrete:

@@ -73,7 +73,7 @@ def construire(app, page):
             w.bind("<Leave>", lambda e, s=survol: s(e, dedans=False))
         # la largeur du texte suit celle de la carte
         def replier(e, t=(tit, txt)):
-            from .interface import doit_rereplier
+            from .composants import doit_rereplier
             largeur = max(e.width - 36, 120)
             for x in t:
                 if doit_rereplier(int(str(x.cget("wraplength")) or 0), largeur):

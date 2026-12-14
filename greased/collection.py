@@ -355,7 +355,7 @@ class CollectionMixin:
     def _onglet_collection(self):
         import tkinter as tk
         from tkinter import ttk
-        from .interface import explication
+        from .composants import explication
         p = ttk.Frame(self.onglets, padding=(26, 20, 26, 12))
         self.onglets.add(p, text=_("Ma collection"))
         ttk.Label(p, text=_("Ma collection"), style="Page.TLabel").pack(anchor="w")
@@ -501,7 +501,7 @@ class CollectionMixin:
             self._col_travail["arret"] = True       # deuxième clic : arrêter
             return
         prec = int(self._col_index.meta("vus", 0) or 0) if self._col_index else 0
-        from .interface import Dialogue
+        from .composants import Dialogue
         if not prec and not Dialogue(self.racine, _("Créer l'index de la collection"), _f(
                 "GreasED va parcourir tout le dossier :\n{0}\n\n"
                 "Étape 1 — parcours des dossiers : chaque fichier est listé (sans être ouvert) pour repérer les "
@@ -681,7 +681,7 @@ class CollectionMixin:
         ou fichier déplacé. Jamais plus de quelques secondes d'attente."""
         if not l:
             return False
-        from .interface import info
+        from .composants import info
         ok = existe_vite(l["chemin"])
         if ok:
             return True
@@ -796,7 +796,7 @@ class CollectionMixin:
         Renvoie ("serie", [images extraites]), ("une", image extraite), None (zip à une seule image : chemin
         habituel) ou False (annulé)."""
         from . import archives
-        from .interface import ChoixDansListe, info
+        from .composants import ChoixDansListe, info
         try:
             noms = archives.images(l["chemin"])
         except (OSError, zipfile.BadZipFile):
@@ -818,7 +818,7 @@ class CollectionMixin:
             return False
 
     def _col_ouvrir(self):
-        from .interface import ouvrir_dossier
+        from .composants import ouvrir_dossier
         l = self._col_choisie()
         if l and self._col_joignable(l):
             ouvrir_dossier(os.path.dirname(l["chemin"]))

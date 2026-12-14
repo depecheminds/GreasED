@@ -133,7 +133,7 @@ class MiseAJourMixin:
         self._maj_en_cours = False
         if greased is None and gw is None:
             if manuelle:
-                from .interface import info
+                from .composants import info
                 info(self.racine, _("Mises à jour"),
                      _("Impossible de joindre GitHub pour le moment (pas de connexion Internet, pare-feu ou "
                        "service indisponible). Rien n'a changé : réessayez plus tard, ou consultez la page "
@@ -157,7 +157,7 @@ class MiseAJourMixin:
         for m in messages:
             self.journaliser(m, "info")
         if manuelle and not messages:
-            from .interface import info
+            from .composants import info
             lignes = [_f("GreasED {0} : c'est la dernière version.", VERSION)]
             if gw and installee_gw:
                 lignes.append(_f("Outils Greaseweazle {0} : c'est la dernière version.", installee_gw))
@@ -181,7 +181,7 @@ class MiseAJourMixin:
         tk.Label(b, text="⬆", font=(self.police, 12, "bold"), fg=T.ACCENT, bg=T.ENCART).pack(side="left", padx=(0, 10))
         lab = tk.Label(b, text=texte, font=(self.police, 10), fg=T.ENCRE, bg=T.ENCART, justify="left", anchor="w")
         lab.pack(side="left", fill="x", expand=True)
-        from .interface import replier_auto
+        from .composants import replier_auto
         replier_auto(lab)
 
         def fermer(ignorer=False):
@@ -208,7 +208,7 @@ class MiseAJourMixin:
             self._cadre_maj.pack(fill="x", before=self._avant_maj)
 
     def _notes_maj(self, release):
-        from .interface import info
+        from .composants import info
         from .langue import _, _f
         notes = resume_notes(release.get("notes"))
         info(self.racine, _f("Nouveautés de la version {0}", release["version"]),

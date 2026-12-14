@@ -328,7 +328,7 @@ class RangementMixin:
         return fichiers, base
 
     def ranger_disquette(self):
-        from .interface import info
+        from .composants import info
         from .langue import _
         fichiers, base = self._fichiers_a_ranger()
         if not fichiers:
@@ -349,7 +349,7 @@ class RangementMixin:
 
     def _choisir_racine_collection(self, ensuite):
         from tkinter import filedialog
-        from .interface import Dialogue
+        from .composants import Dialogue
         from .langue import _, _f
         if Dialogue(self.racine, _("Dossier de votre collection"), _(
                 "Choisissez le dossier qui contient un sous-dossier par plateforme (Apple II, Amiga, "
@@ -382,7 +382,7 @@ class RangementMixin:
     def _fenetre_rangement(self, racine, liste, err, fichiers, base):
         import tkinter as tk
         from tkinter import ttk
-        from .interface import Dialogue, CARTE
+        from .composants import Dialogue, CARTE
         from .langue import _, _f
         self.var_statut.set("")
         if err is not None:
@@ -527,7 +527,7 @@ class RangementMixin:
         _en_fond(self.racine, lambda: ranger(etapes, deplacer, signaler), fin)
 
     def _fin_rangement(self, dest, resultats, err, deplacer):
-        from .interface import Dialogue, ouvrir_dossier
+        from .composants import Dialogue, ouvrir_dossier
         from .langue import _, _f
         if err is not None:
             self.var_statut.set(_("Rangement : échec."))

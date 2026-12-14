@@ -768,12 +768,13 @@ class TestTraduction(unittest.TestCase):
         from greased.traductions_en import EN
         dossier = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "greased")
         litteraux = set()
-        for nom in os.listdir(dossier):
-            if nom.endswith(".py") and nom != "traductions_en.py":
-                with open(os.path.join(dossier, nom), encoding="utf-8") as f:
-                    for n in ast.walk(ast.parse(f.read())):
-                        if isinstance(n, ast.Constant) and isinstance(n.value, str):
-                            litteraux.add(n.value)
+        for racine, _d, noms in os.walk(dossier):          # greased/ et ses sous-dossiers (pages/, 0.25)
+            for nom in noms:
+                if nom.endswith(".py") and nom != "traductions_en.py":
+                    with open(os.path.join(racine, nom), encoding="utf-8") as f:
+                        for n in ast.walk(ast.parse(f.read())):
+                            if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                                litteraux.add(n.value)
         self.assertEqual([k[:60] for k in EN if k not in litteraux], [])
 
     def test_couverture(self):
