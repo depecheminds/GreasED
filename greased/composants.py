@@ -661,3 +661,32 @@ Firmware
 Index
   Impulsion envoyée une fois par tour par le lecteur ; sans elle, Greaseweazle ne peut rien lire.
 """)
+
+# Ajouté en 0.25 (demande du 14/12/2026, d'après un article d'Emmanuel sur le Disk II) : texte à part, pour que
+# la traduction du glossaire existant ne change pas.
+GLOSSAIRE_PROTECTION = _("""Protection contre la copie : pourquoi une image de secteurs ne suffit pas
+  Une piste ne contient pas que les données des secteurs. Autour, il y a des marques de
+  synchronisation, des en-têtes (numéro de piste et de secteur), des sommes de contrôle et des
+  espaces entre les secteurs. Une image de secteurs ne garde que les données : à l'écriture, tout
+  le reste est recréé « à la norme ».
+  Les protections des logiciels du commerce se cachaient justement dans ce reste : un secteur
+  illisible exprès, deux secteurs portant le même numéro, une piste plus longue que la normale,
+  un délai précis entre deux secteurs, des données placées entre deux pistes (Apple II), des bits
+  « faibles » qui ne se lisent pas pareil à chaque tour. Au démarrage, le programme vérifie que
+  la particularité est là ; une copie « propre » ne l'a pas, et il refuse de démarrer.
+
+Trois niveaux de copie
+  • Image de secteurs (.img, .st, .do…) : les données seules. Suffit pour les disquettes de travail.
+  • Image de pistes (.hfe, .ipf) : chaque piste telle qu'elle a été codée. Garde beaucoup de protections.
+  • Archive flux (.scp) : le signal brut lu par la tête, sur plusieurs tours. La copie la plus fidèle.
+  Pour un original du commerce, faites toujours une archive flux (mode archivage), même si l'image de
+  secteurs paraît complète : 560 secteurs sur 560 n'empêchent pas un écran noir au démarrage.
+
+Limites à connaître
+  • Une archive flux conserve la disquette ; elle ne garantit pas qu'un lecteur PC saura en réécrire
+    une copie qui démarre.
+  • Avec un lecteur 80 pistes, une disquette 40 pistes (Apple II, PC 360 Ko…) est lue une piste sur
+    deux : ce qui est écrit entre les pistes n'est pas encore archivé par GreasED (prévu dans une
+    version suivante). Les quarts de piste de certaines protections Apple II ne sont pas accessibles
+    à un lecteur PC.
+""")
