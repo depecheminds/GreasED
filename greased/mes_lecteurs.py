@@ -105,7 +105,9 @@ class FenetreMesLecteurs(tk.Toplevel):
         bas.pack(side="bottom", fill="x", pady=(14, 0))
         zone.pack(side="left", fill="both", expand=True)
         interieur.update_idletasks()
-        hauteur_max = max(300, self.winfo_screenheight() - 330)
+        # place laissée au titre, au texte d'intro et au bas de fenêtre (deux lignes depuis le 15/12/2026) :
+        # mesurée plus bas ; 430 px en attendant (Annuler / Enregistrer sortaient de l'écran)
+        hauteur_max = max(260, self.winfo_screenheight() - 430)
         zone.configure(width=interieur.winfo_reqwidth(), height=min(interieur.winfo_reqheight(), hauteur_max))
 
         def recalculer(_e=None):
@@ -139,9 +141,16 @@ class FenetreMesLecteurs(tk.Toplevel):
         ttk.Button(valider, text=_("Annuler"), command=self.destroy).pack(side="right", padx=(0, 8))
         self.bind("<Escape>", lambda e: self.destroy())
         self.update_idletasks()
+        # hauteur réelle autour de la zone des cartes : la zone prend ce qui reste de l'écran (marge 80 px)
+        autour = self.winfo_reqheight() - zone.winfo_reqheight()
+        # et pas plus de 520 px : la liste défile, inutile de prendre tout l'écran (demande du 15/12/2026)
+        hauteur_max = max(260, min(520, self.winfo_screenheight() - autour - 80))
+        recalculer()
+        self.update_idletasks()
         fen = app.racine
         x = fen.winfo_rootx() + max((fen.winfo_width() - self.winfo_reqwidth()) // 2, 0)
         y = fen.winfo_rooty() + max((fen.winfo_height() - self.winfo_reqheight()) // 5, 0)
+        y = max(0, min(y, self.winfo_screenheight() - self.winfo_reqheight() - 50))   # jamais sous le bas de l'écran
         self.geometry(f"+{x}+{y}")
         self.grab_set()
         if focus in self.saisies:
