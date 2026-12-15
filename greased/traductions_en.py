@@ -4687,6 +4687,4 @@ EN = {
         '◉  Drive not found?',
     "« Lecteur pas trouvé ? » essaie toutes les adresses (A, B, puis 0 à 3), sans écrire : pour un lecteur branché qui n'apparaît pas dans la colonne de gauche.":
         '“Drive not found?” tries every address (A, B, then 0 to 3) without writing anything: for a connected drive that does not show up in the left column.',
-    '⏏  Mes lecteurs…':
-        '⏏  My drives…',
 }

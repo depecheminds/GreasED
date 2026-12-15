@@ -46,6 +46,10 @@ PAGE_VERIFICATION = 5
 PAGE_ACCUEIL = 6
 PAGE_COLLECTION = 7
 PAGE_LECTEURS = 8
+# Icône dessinée de chaque page dans la barre latérale (clé de icones.NAVIGATION)
+ICONES_NAVIGATION = {PAGE_ACCUEIL: "accueil", PAGE_VERIFICATION: "verifier", PAGE_LIRE: "lire",
+                     PAGE_ECRIRE: "ecrire", PAGE_CONVERTIR: "convertir", PAGE_COLLECTION: "collection",
+                     PAGE_LECTEURS: "lecteurs", PAGE_APPAREIL: "appareil", PAGE_JOURNAL: "journal"}
 # Ordre d'affichage dans la barre latérale : une page par objet réel (0.25). Un texte est un titre de groupe,
 # None un trait de séparation. Règle pour une nouvelle fonction : « elle agit sur quoi ? »
 ORDRE_NAVIGATION = [PAGE_ACCUEIL, PAGE_VERIFICATION,

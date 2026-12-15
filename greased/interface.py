@@ -18,7 +18,7 @@ from .carte import CarteDisque
 
 from .composants import (ACCENT, BANDEAU, BORD, CARTE, CONSOLE, COULEURS, CadreDefilant, ChoixDansListe, DANGER,
                          DANGER_SURVOL, Dialogue, ENCRE, FOND, FenetreBilan, GRIS, LATERAL, LATERAL_ACTIF,
-                         ORDRE_NAVIGATION, PAGES, PAGE_ACCUEIL, PAGE_COLLECTION, PAGE_ECRIRE, PAGE_LECTEURS, PAGE_VERIFICATION, TITRE,
+                         ICONES_NAVIGATION, ORDRE_NAVIGATION, PAGES, PAGE_ACCUEIL, PAGE_COLLECTION, PAGE_ECRIRE, PAGE_LECTEURS, PAGE_VERIFICATION, TITRE,
                          explication, info, question)
 from .pages import lire as pages_lire, ecrire as pages_ecrire, convertir as pages_convertir, appareil as pages_appareil, bilan as pages_bilan, verification as pages_verification, journal as pages_journal
 
@@ -402,7 +402,8 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
                 w.configure(background=fond)
             barre.configure(background=T.ORANGE if sel else LATERAL)
             lab.configure(foreground=T.SUR_ORANGE if sel else T.COQUE_TEXTE,
-                          font=(self.police, 11, "bold" if sel else "normal"))
+                          font=(self.police, 11, "bold" if sel else "normal"),
+                          image=self._icones_nav[i]["actif" if sel else "normal"])
 
     def _construire(self):
         P = self.police
@@ -438,6 +439,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         # écran bas (≤ 1000 px) : menu resserré, sinon le bas de la colonne (lecteurs, « Lecteur pas trouvé ? »)
         # sortait de l'écran une fois « Mes lecteurs » ajouté au menu (12/12/2026)
         self._pady_nav = 10 if self.racine.winfo_screenheight() > 1000 else 6
+        self._icones_nav = {}
         for i in ORDRE_NAVIGATION:
             if i is None:
                 tk.Frame(lateral, background=T.COQUE_LIGNE, height=1).pack(fill="x", padx=18, pady=6)
@@ -446,13 +448,17 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
                 tk.Label(lateral, text=i.upper(), font=(P, 7, "bold"), fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL,
                          anchor="w", padx=18).pack(fill="x", pady=(8 if self._pady_nav > 6 else 5, 1))
                 continue
-            icone, nom = PAGES[i]
+            _icone, nom = PAGES[i]
+            from . import icones
+            self._icones_nav[i] = {etat: tk.PhotoImage(master=lateral, data=donnees)
+                                   for etat, donnees in icones.NAVIGATION[ICONES_NAVIGATION[i]].items()}
             ligne = tk.Frame(lateral, background=LATERAL, cursor="hand2")
             ligne.pack(fill="x", pady=1)
             barre = tk.Frame(ligne, background=LATERAL, width=4)
             barre.pack(side="left", fill="y")
-            lab = tk.Label(ligne, text=f"  {icone}   {nom}", anchor="w", font=(P, 11),
-                           fg=T.COQUE_TEXTE, bg=LATERAL, padx=10, pady=self._pady_nav, cursor="hand2")
+            lab = tk.Label(ligne, text="  " + nom, image=self._icones_nav[i]["normal"], compound="left",
+                           anchor="w", font=(P, 11),
+                           fg=T.COQUE_TEXTE, bg=LATERAL, padx=16, pady=self._pady_nav, cursor="hand2")
             lab.pack(side="left", fill="x", expand=True)
             for w in (ligne, lab):
                 w.bind("<Button-1>", lambda e, n=i: self._choisir_page(n))
@@ -558,7 +564,8 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         fond = T.COQUE_SURVOL if dedans else LATERAL
         for w in (ligne, lab, barre):
             w.configure(background=fond)
-        lab.configure(foreground="white" if dedans else T.COQUE_TEXTE)
+        lab.configure(foreground="white" if dedans else T.COQUE_TEXTE,
+                      image=self._icones_nav[index]["survol" if dedans else "normal"])
 
     # -- Sélecteurs communs -----------------------------------------------------------
     def _selecteur_lecteur(self, cadre, ligne, variable):
@@ -676,7 +683,9 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
                  anchor="w", padx=18).pack(side="left")
         # « Mes lecteurs » toujours visible, même quand le bas de la colonne est coupé (introuvable, 11/12/2026)
         # ⏏ comme l'entrée « Lecteurs » de la barre (⚙ désigne désormais l'appareil Greaseweazle, 15/12/2026)
-        engrenage = tk.Label(entete, text="⏏", font=(P, 12), fg=T.ORANGE_PALE, bg=LATERAL, cursor="hand2", padx=14)
+        from . import icones
+        self._icone_entete = tk.PhotoImage(master=entete, data=icones.NAVIGATION["lecteurs"]["normal"])
+        engrenage = tk.Label(entete, image=self._icone_entete, bg=LATERAL, cursor="hand2", padx=14)
         engrenage.pack(side="right")
         engrenage.bind("<Button-1>", lambda e: self._choisir_page(PAGE_LECTEURS))
         presents = [c for c in self.ORDRE_LECTEURS if c in self.lecteurs and self.lecteurs[c]["etat"] != "absent"]
