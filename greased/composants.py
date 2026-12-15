@@ -546,11 +546,27 @@ class Dialogue(tk.Toplevel):
                        relief="flat", background=CARTE, font="TkDefaultFont", highlightthickness=0)
         zone.insert("1.0", texte)
         zone.configure(state="disabled")
+        defil = ttk.Scrollbar(zone_cadre, orient="vertical", command=zone.yview)
+        zone.configure(yscrollcommand=defil.set)
         if voulu > max_lignes:
-            defil = ttk.Scrollbar(zone_cadre, orient="vertical", command=zone.yview)
-            zone.configure(yscrollcommand=defil.set)
             defil.pack(side="right", fill="y")
         zone.pack(side="left", fill="both", expand=True)
+
+        def ajuster():
+            # nombre de lignes réellement affichées une fois le texte replié (l'estimation était trop basse
+            # sous Windows : la fin du texte restait cachée, 15/12/2026)
+            try:
+                zone.update_idletasks()
+                n = zone.count("1.0", "end", "displaylines")
+                n = int(n[0] if isinstance(n, tuple) else n or 0)
+            except (tk.TclError, TypeError, ValueError):
+                return
+            if hauteur:
+                return
+            zone.configure(height=max(4, min(n + 1, max_lignes)))
+            if n + 1 > max_lignes and not defil.winfo_ismapped():
+                defil.pack(side="right", fill="y", before=zone)
+        self.after_idle(ajuster)
         self.var_coche = tk.BooleanVar(value=False)
         barre = ttk.Frame(cadre)
         barre.pack(fill="x", pady=(10, 0))
