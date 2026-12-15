@@ -987,8 +987,6 @@ EN = {
         'Use drive {0} on every page',
     "Utilisez un câble USB qui transporte les données : certains câbles ne servent qu'à la charge.":
         'Use a USB cable that carries data: some cables are for charging only.',
-    "Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes avant de lire une disquette.":
-        'Use a cleaning disk (fabric disk) slightly moistened with the intended fluid or isopropyl alcohol, never a data disk: it would be scratched. 3 passes are usually enough; let it dry for a few minutes before reading a disk.',
     'Utilisé : {0}\nVersion des outils : {1} — {2} profils disponibles.{3}':
         'In use: {0}\nTools version: {1} — {2} profiles available.{3}',
     'Utilisé : {0}\nVérification de la version…':
@@ -4759,4 +4757,48 @@ EN = {
         '(text shortened: paste the rest with “Copy the text”)',
     'Page de partage ouverte dans le navigateur : relisez-la avant de valider.':
         'Sharing page opened in the browser: review it before submitting.',
+    '{0} lecture(s) depuis le dernier nettoyage':
+        '{0} read(s) since the last cleaning',
+    '{0} lecture(s), nettoyage non noté':
+        '{0} read(s), no cleaning recorded',
+    'Pendant la lecture : un sifflement aigu ou un raclement signale une tête qui arrache la couche magnétique. Cliquez aussitôt « Arrêter », puis nettoyez les têtes.':
+        'During the read: a high-pitched squeal or a scraping noise means the head is tearing off the magnetic coating. Click “Stop” at once, then clean the heads.',
+    'Dernier nettoyage des têtes de ce lecteur : {0}, {1} lecture(s) depuis.':
+        'Last head cleaning of this drive: {0}, {1} read(s) since.',
+    'Beaucoup de secteurs illisibles : si cette disquette est vieille, moisie ou si elle a crissé, nettoyez les têtes du lecteur {0} avant la suivante.':
+        'Many unreadable sectors: if this disk is old, mouldy or squealed, clean the heads of drive {0} before the next one.',
+    "Aucun nettoyage des têtes de ce lecteur n'a été noté dans GreasED.":
+        'No head cleaning of this drive has been recorded in GreasED.',
+    'Avant de lire des disquettes anciennes':
+        'Before reading old disks',
+    'Nettoyer les têtes avant la disquette suivante ?':
+        'Clean the heads before the next disk?',
+    "Cette lecture a laissé beaucoup de secteurs illisibles. La disquette est peut-être simplement abîmée, mais si elle est ancienne, tachée ou si elle a crissé pendant la lecture, elle a pu encrasser la tête du lecteur. Une tête encrassée raye les disquettes saines : nettoyez-la avant d'insérer la suivante.\n\nRegardez aussi la surface de cette disquette (volet ouvert) : des anneaux ou des rayures circulaires confirment un frottement.":
+        'This read left many unreadable sectors. The disk may simply be damaged, but if it is old, stained or squealed during the read, it may have fouled the drive head. A fouled head scratches healthy disks: clean it before inserting the next one.\n\nAlso look at the surface of this disk (shutter open): rings or circular scratches confirm rubbing.',
+    "Ce rappel s'affiche une fois par jour, avant la première lecture.":
+        'This reminder appears once a day, before the first read.',
+    'Si vous lisez des disquettes anciennes, prenez une minute pour les regarder avant de les insérer. Une disquette moisie encrasse la tête du lecteur, et la tête encrassée raye ensuite les disquettes saines.':
+        'If you are reading old disks, take a minute to look at them before inserting them. A mouldy disk fouls the drive head, and the fouled head then scratches healthy disks.',
+    'Pour chaque disquette :':
+        'For each disk:',
+    '  • ouvrez le volet (3½") ou regardez par la fenêtre de la pochette (5¼"), et faites tourner le disque à la main par le moyeu ;':
+        '  • open the shutter (3½") or look through the window of the jacket (5¼"), and turn the disk by hand by its hub;',
+    '  • cherchez des points noirs ou blancs, un voile blanchâtre, des anneaux, une surface terne ou collante, une odeur de moisi ;':
+        '  • look for black or white dots, a whitish haze, rings, a dull or sticky surface, a musty smell;',
+    '  • au moindre doute, ne la lisez pas dans votre bon lecteur : mettez-la de côté (ou utilisez un lecteur sacrifiable), et manipulez-la avec des gants.':
+        '  • if in any doubt, do not read it in your good drive: set it aside (or use a sacrificial drive), and handle it with gloves.',
+    "Têtes du lecteur : propres ? Si le dernier nettoyage est ancien, ou si une disquette douteuse est passée depuis, nettoyez-les d'abord (disquette de nettoyage en tissu, jamais abrasive).":
+        'Drive heads: clean? If the last cleaning is old, or if a doubtful disk has gone through since, clean them first (fabric cleaning disk, never an abrasive one).',
+    'Ne plus me le rappeler':
+        "Don't remind me again",
+    "Nettoyer les têtes d'abord":
+        'Clean the heads first',
+    "C'est vérifié, lire":
+        'Checked, read',
+    'Nettoyer les têtes':
+        'Clean the heads',
+    'Têtes du lecteur {0} nettoyées : le compteur de lectures repart de zéro.':
+        'Heads of drive {0} cleaned: the read counter starts again from zero.',
+    "Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes avant de lire une disquette. N'utilisez pas de disquette de nettoyage abrasive (surface rugueuse) : elle use les têtes. Après une disquette moisie ou qui crisse, nettoyez avant la disquette suivante : les dépôts sur la tête rayent les disquettes saines. Pour les disquettes douteuses, gardez si possible un lecteur sacrifiable.":
+        'Use a cleaning disk (fabric disk) slightly moistened with the intended fluid or isopropyl alcohol, never a data disk: it would be scratched. 3 passes are usually enough; let it dry a few minutes before reading a disk. Do not use an abrasive cleaning disk (rough surface): it wears the heads. After a mouldy or squealing disk, clean before the next disk: deposits on the head scratch healthy disks. For doubtful disks, keep a sacrificial drive if possible.',
 }

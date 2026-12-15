@@ -176,7 +176,10 @@ class AppareilMixin:
                        _("Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le "
                        "produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle "
                        "serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes "
-                       "avant de lire une disquette.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
+                       "avant de lire une disquette. N'utilisez pas de disquette de nettoyage abrasive (surface "
+                       "rugueuse) : elle use les têtes. Après une disquette moisie ou qui crisse, nettoyez avant "
+                       "la disquette suivante : les dépôts sur la tête rayent les disquettes saines. Pour les "
+                       "disquettes douteuses, gardez si possible un lecteur sacrifiable.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
         b = Bouton(c, icone="nettoyer", text=_("Nettoyer les têtes…"), command=self.nettoyer_tetes)
         b.grid(row=3, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
@@ -671,7 +674,15 @@ class AppareilMixin:
         ])
         if question(self.racine, _("Nettoyer les têtes ?"), recap, oui=_("Nettoyer"),
                     case=_("Une disquette de nettoyage est bien insérée.")):
-            self.executer(args, _("Nettoyage des têtes"))
+            lecteur = self.t_drive.get()
+            self.executer(args, _("Nettoyage des têtes"),
+                          apres=lambda code, _s, l=lecteur: self._nettoyage_fini(l, code))
+
+    def _nettoyage_fini(self, lecteur, code):
+        from .. import inventaire
+        if code == 0 and inventaire.noter_nettoyage(self.config, lecteur):
+            execution.enregistrer_config(self.config)
+            self.journaliser(_f("Têtes du lecteur {0} nettoyées : le compteur de lectures repart de zéro.", lecteur), "ok")
 
     def _choisir_upd(self):
         f = filedialog.askopenfilename(parent=self.racine, title=_("Choisir le fichier de firmware"),

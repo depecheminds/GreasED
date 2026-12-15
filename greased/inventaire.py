@@ -10,7 +10,8 @@ import datetime
 import json
 
 CLE = "inventaire"
-CHAMPS = ("format", "pistes", "faces", "rpm", "adresse", "bilan", "note", "ecritures", "lectures", "nb_lectures")
+CHAMPS = ("format", "pistes", "faces", "rpm", "adresse", "bilan", "note", "ecritures", "lectures", "nb_lectures", "depuis_nettoyage",
+          "nettoyage")
 
 
 def lecteurs(config):
@@ -81,6 +82,7 @@ def noter_lecture(config, code, profil, trouves=None, attendus=None):
         return None
     fiche = lecteurs(config).setdefault(nom, {})
     fiche["nb_lectures"] = int(fiche.get("nb_lectures") or 0) + 1
+    fiche["depuis_nettoyage"] = int(fiche.get("depuis_nettoyage") or 0) + 1
     if profil and attendus:
         par_format = fiche.setdefault("lectures", {})
         avant = par_format.get(profil) or {}
@@ -91,6 +93,17 @@ def noter_lecture(config, code, profil, trouves=None, attendus=None):
             "nb": int(avant.get("nb") or 0) + 1,
             "completes": int(avant.get("completes") or 0) + (1 if complete else 0),
         }
+    return noter(config, nom, adresse=code)
+
+
+def noter_nettoyage(config, code):
+    """Nettoyage des têtes terminé pour le lecteur nommé à cette adresse : le compteur repart de zéro."""
+    nom = _lire(config, code)[0]
+    if not nom:
+        return None
+    fiche = lecteurs(config).setdefault(nom, {})
+    fiche["depuis_nettoyage"] = 0
+    fiche["nettoyage"] = datetime.date.today().isoformat()
     return noter(config, nom, adresse=code)
 
 

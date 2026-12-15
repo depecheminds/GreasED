@@ -466,6 +466,8 @@ class LectureMixin:
             return
         if numero_serie is None and not self._verifier_adresse(self.l_drive):
             return
+        if numero_serie is None and not self._rappel_disquettes_anciennes():
+            return
         nom = self.l_profil_cb.get()
         if nom is None:
             return self._proposer_examen_lecture(numero_serie)
@@ -535,7 +537,9 @@ class LectureMixin:
             recap[6:6] = [_("⚠ À vérifier avant de lancer :")] + ["  • " + a for a in alertes] + [""]
         recap += ["", _("Conseil : ouvrez le volet (ou regardez par la fenêtre de la pochette) avant de lire. Des "
                         "taches ou un voile blanchâtre signalent de la moisissure : ne lisez pas cette disquette "
-                        "telle quelle, elle encrasserait la tête et pourrait contaminer les suivantes.")]
+                        "telle quelle, elle encrasserait la tête et pourrait contaminer les suivantes."),
+                  _("Pendant la lecture : un sifflement aigu ou un raclement signale une tête qui arrache la "
+                    "couche magnétique. Cliquez aussitôt « Arrêter », puis nettoyez les têtes.")]
         base_tapee = formats.sans_extension(self.l_nom.get().strip(), ext)
         if numero is None and not self.l_gotek.get() and not self.l_date.get() \
                 and os.path.splitext(os.path.basename(image))[0] != base_tapee:
@@ -644,6 +648,7 @@ class LectureMixin:
         if sup and ctx.get("lecteur"):
             self._noter_lecteur(ctx["lecteur"], "disquette", sup=sup)
         self._noter_lecture(ctx)
+        self.racine.after(300, lambda c=ctx: self._conseil_nettoyage(c))
         if sup:
             ctx["support"] = analyse.texte_support(sup) + f" ({sup['raison']})"
             self.journaliser(_("Disquette : ") + analyse.texte_support(sup) + ".", "info")
@@ -672,6 +677,95 @@ class LectureMixin:
                              serie=bool(ctx["numero"]))
         if ctx["numero"]:
             self._apres_serie(ctx["numero"], ctx.get("sortie", ""), echec=ctx["echec"])
+
+    # -- Protection des lecteurs contre les disquettes moisies (0.25) -------------------------------------
+    # Sources : Herb Johnson (retrotechnology.com, « Dirty diskettes ») ; bibliothèques de Harvard et de
+    # l'université du Michigan (2018, 2026). Le danger vient d'UNE disquette (moisie, ou qui perd son oxyde) :
+    # elle encrasse la tête, qui raye ensuite les disquettes saines. Aucune source ne donne de nombre de lectures
+    # entre deux nettoyages : rappel une fois par jour, et conseil après une lecture très mauvaise.
+    def _rappel_disquettes_anciennes(self):
+        """Une fois par jour, avant la première lecture : check-list de la disquette et état des têtes.
+        Renvoie False si l'utilisateur préfère nettoyer d'abord ou ferme la fenêtre."""
+        if self.config.get("rappel_disquettes") is False:
+            return True
+        aujourd_hui = datetime.date.today().isoformat()
+        if self.config.get("rappel_disquettes_vu") == aujourd_hui:
+            return True
+        from .. import inventaire
+        nom = inventaire._lire(self.config, self.l_drive.get())[0]
+        fiche = inventaire.lecteurs(self.config).get(nom) or {}
+        etat_tetes = ""
+        if fiche.get("nettoyage"):
+            etat_tetes = _f("Dernier nettoyage des têtes de ce lecteur : {0}, {1} lecture(s) depuis.",
+                            langue.date_lisible(fiche["nettoyage"], courte=True), fiche.get("depuis_nettoyage") or 0)
+        elif nom:
+            etat_tetes = _("Aucun nettoyage des têtes de ce lecteur n'a été noté dans GreasED.")
+        texte = "\n".join([
+            _("Si vous lisez des disquettes anciennes, prenez une minute pour les regarder avant de les insérer. "
+              "Une disquette moisie encrasse la tête du lecteur, et la tête encrassée raye ensuite les disquettes "
+              "saines."),
+            "",
+            _("Pour chaque disquette :"),
+            _("  • ouvrez le volet (3½\") ou regardez par la fenêtre de la pochette (5¼\"), et faites tourner le "
+              "disque à la main par le moyeu ;"),
+            _("  • cherchez des points noirs ou blancs, un voile blanchâtre, des anneaux, une surface terne ou "
+              "collante, une odeur de moisi ;"),
+            _("  • au moindre doute, ne la lisez pas dans votre bon lecteur : mettez-la de côté (ou utilisez un "
+              "lecteur sacrifiable), et manipulez-la avec des gants."),
+            "",
+            _("Têtes du lecteur : propres ? Si le dernier nettoyage est ancien, ou si une disquette douteuse est "
+              "passée depuis, nettoyez-les d'abord (disquette de nettoyage en tissu, jamais abrasive)."),
+        ] + (["", etat_tetes] if etat_tetes else []) + [
+            "",
+            _("Ce rappel s'affiche une fois par jour, avant la première lecture."),
+        ])
+        choix = Dialogue(self.racine, _("Avant de lire des disquettes anciennes"), texte,
+                         boutons=((_("Ne plus me le rappeler"), "jamais"), (_("Nettoyer les têtes d'abord"), "nettoyer"),
+                                  (_("C'est vérifié, lire"), "lire"))).resultat
+        if choix == "jamais":
+            self.config["rappel_disquettes"] = False
+        if choix in ("jamais", "lire"):
+            self.config["rappel_disquettes_vu"] = aujourd_hui
+            execution.enregistrer_config(self.config)
+            return True
+        if choix == "nettoyer":
+            self._aller_au_nettoyage(self.l_drive.get())
+        return False
+
+    def _aller_au_nettoyage(self, lecteur):
+        """Page Lecteurs, étape « Nettoyer les têtes », avec ce lecteur choisi."""
+        from ..composants import PAGE_LECTEURS
+        self._choisir_page(PAGE_LECTEURS)
+        if lecteur and hasattr(self, "t_drive"):
+            self.t_drive.set(lecteur)
+        cd = self.onglets.nametowidget(self.onglets.tabs()[PAGE_LECTEURS])
+        self.racine.after(100, lambda: cd.canvas.yview_moveto(1.0))
+
+    def _conseil_nettoyage(self, ctx):
+        """Lecture très mauvaise (beaucoup de secteurs illisibles) : la disquette a peut-être encrassé la tête."""
+        manque = analyse.secteurs_illisibles(ctx.get("sortie", ""))
+        if not manque:
+            return
+        n, total = manque
+        if total and n < max(10, total * 0.05):
+            return
+        if not total and n < 10:
+            return
+        lecteur = ctx.get("lecteur")
+        self.journaliser(_f("Beaucoup de secteurs illisibles : si cette disquette est vieille, moisie ou si elle a "
+                            "crissé, nettoyez les têtes du lecteur {0} avant la suivante.", lecteur), "alerte")
+        if ctx.get("numero"):
+            return                      # série : le message du journal suffit, la série a son propre dialogue
+        choix = Dialogue(self.racine, _("Nettoyer les têtes avant la disquette suivante ?"),
+                         _("Cette lecture a laissé beaucoup de secteurs illisibles. La disquette est peut-être "
+                           "simplement abîmée, mais si elle est ancienne, tachée ou si elle a crissé pendant la "
+                           "lecture, elle a pu encrasser la tête du lecteur. Une tête encrassée raye les disquettes "
+                           "saines : nettoyez-la avant d'insérer la suivante.\n\n"
+                           "Regardez aussi la surface de cette disquette (volet ouvert) : des anneaux ou des "
+                           "rayures circulaires confirment un frottement."),
+                         boutons=((_("Plus tard"), False), (_("Nettoyer les têtes"), True))).resultat
+        if choix:
+            self._aller_au_nettoyage(lecteur)
 
     def _noter_lecture(self, ctx):
         """Base de compatibilité (0.25) : résultat de la lecture pour ce lecteur et ce format, dans l'inventaire.

@@ -841,6 +841,11 @@ class FenetreInventaire(tk.Toplevel):
             if b:
                 morceaux.append(_f("santé : {0} ({1})", etats.get(b.get("niveau"), _("problème")),
                                    langue.date_lisible(b.get("date", ""), courte=True)))
+            if f.get("depuis_nettoyage") is not None:
+                # protection des disquettes (0.25) : lectures faites depuis le dernier nettoyage des têtes
+                morceaux.append(_f("{0} lecture(s) depuis le dernier nettoyage", f["depuis_nettoyage"])
+                                if f.get("nettoyage") else _f("{0} lecture(s), nettoyage non noté",
+                                                              f["depuis_nettoyage"]))
             tk.Label(col, text=" · ".join(m for m in morceaux if m), background=PAPIER, fg="#6b7280",
                      anchor="w").pack(fill="x")
             Bouton(ligne, icone="supprimer", text=_("Retirer"), command=lambda n=nom: self._retirer(n)).pack(side="right")
