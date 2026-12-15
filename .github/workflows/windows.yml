@@ -46,6 +46,9 @@ jobs:
         run: |
           $v = (Select-String -Path greased\__init__.py -Pattern '^VERSION = "(.+)"').Matches[0].Groups[1].Value
           "version=$v" >> $env:GITHUB_OUTPUT
+          # builds d'essai : le numéro du commit dans le nom, pour ne pas confondre deux essais (15/12/2026)
+          $suffixe = if ("${{ github.ref_name }}" -eq "main") { "" } else { "-essai-" + "${{ github.sha }}".Substring(0, 7) }
+          "suffixe=$suffixe" >> $env:GITHUB_OUTPUT
           gh release view "v$v" --repo $env:GITHUB_REPOSITORY *> $null
           $nouvelle = if ($LASTEXITCODE -eq 0) { "non" } else { "oui" }
           "nouvelle=$nouvelle" >> $env:GITHUB_OUTPUT
@@ -96,7 +99,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: GreasED-windows-${{ steps.version.outputs.version }}
+          name: GreasED-windows-${{ steps.version.outputs.version }}${{ steps.version.outputs.suffixe }}
           path: |
             ${{ steps.zip.outputs.nom }}
             ${{ steps.zip.outputs.nom }}.sha256
