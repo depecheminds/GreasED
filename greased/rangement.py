@@ -455,7 +455,8 @@ class RangementMixin:
         ttk.Checkbutton(c, text=_("Déplacer : supprimer les fichiers de cet ordinateur une fois la copie vérifiée"),
                         variable=v_dep).grid(row=8, column=0, columnspan=3, sticky="w", pady=(10, 0))
 
-        apercu = tk.Text(c, height=6, width=90, wrap="none", relief="flat", background="#f8fafc",
+        # retour à la ligne : un chemin long était coupé à droite (constaté le 13/12/2026)
+        apercu = tk.Text(c, height=6, width=90, wrap="char", relief="flat", background="#f8fafc",
                          font=(getattr(self, "police_mono", "TkFixedFont"), 9))
         apercu.grid(row=9, column=0, columnspan=3, sticky="we", pady=(10, 0))
 
@@ -476,6 +477,14 @@ class RangementMixin:
                 lignes = [_f("Dossier : {0}", dest)] + [f"  {os.path.basename(s)}  →  {os.path.basename(d)}"
                                                         for s, d in et]
                 apercu.insert("1.0", "\n".join(lignes))
+            # hauteur ajustée au texte replié (entre 3 et 12 lignes), pour tout voir sans défiler
+            try:
+                apercu.update_idletasks()
+                n = apercu.count("1.0", "end", "displaylines")
+                n = n[0] if isinstance(n, tuple) else n
+                apercu.configure(height=max(3, min(12, int(n or 6))))
+            except tk.TclError:
+                pass
             apercu.configure(state="disabled")
             b_ok.state(["!disabled"] if dest else ["disabled"])
 

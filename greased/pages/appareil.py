@@ -118,9 +118,11 @@ class AppareilMixin:
         f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
         Bouton(f, text=_("⏏  Mes lecteurs : modèle, fiche technique…"), style="Primaire.TButton",
                    command=self.mes_lecteurs).pack(side="left")
-        ttk.Button(f, text=_("Tous mes lecteurs…"), command=lambda: self.mes_lecteurs(inventaire=True)).pack(
+        Bouton(f, text=_("Tous mes lecteurs…"), icone="presse_papiers",
+               command=lambda: self.mes_lecteurs(inventaire=True)).pack(
             side="left", padx=(8, 0))
-        ttk.Button(f, text=_("Étiquettes à imprimer…"), command=lambda: self.mes_lecteurs(etiquettes=True)).pack(
+        Bouton(f, text=_("Étiquettes à imprimer…"), icone="etiquette",
+               command=lambda: self.mes_lecteurs(etiquettes=True)).pack(
             side="left", padx=(8, 0))
 
         c = etape(p, 2, _("Lecteurs branchés"))
@@ -143,9 +145,10 @@ class AppareilMixin:
         self._selecteur_lecteur(c, 1, self.t_drive)
         f = ttk.Frame(c)
         f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        for texte, cmd in ((_("Mesurer la vitesse (disquette insérée)"), self.mesurer_rpm),
-                           (_("Ramener la tête au cylindre 0"), self.tete_zero)):
-            b = ttk.Button(f, text=texte, command=cmd)
+        # mêmes icônes que les outils détaillés : vitesse = chronomètre, tête vers la piste 0 = flèche bleue
+        for texte, cmd, ic in ((_("Mesurer la vitesse (disquette insérée)"), self.mesurer_rpm, "chrono"),
+                               (_("Ramener la tête au cylindre 0"), self.tete_zero, "exercer")):
+            b = Bouton(f, text=texte, command=cmd, icone=ic)
             b.pack(side="left", padx=(0, 6))
             self.boutons_action.append(b)
         b = Bouton(f, text=_("◉  Lecteur pas trouvé ?"), command=self.trouver_lecteur)

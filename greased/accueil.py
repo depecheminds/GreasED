@@ -110,7 +110,8 @@ def maj_lecteurs(app):
     ligne.pack(fill="x")
     tk.Label(ligne, text=_("Lecteur utilisé :"), font=(P, 10, "bold"), fg=T.ENCRE, bg=T.ETIQUETTE).pack(side="left")
     # « Mes lecteurs » visible dès l'accueil, à côté des lecteurs (introuvable sinon, 12/12/2026)
-    app._icone_mes_lecteurs = tk.PhotoImage(master=ligne, data=icones.NAVIGATION["lecteurs"]["actif"])
+    from .composants import image_bouton
+    app._icone_mes_lecteurs = image_bouton("lecteur", ligne)      # même icône que les boutons « Mes lecteurs »
     mes = tk.Label(ligne, text="  " + _("Mes lecteurs…"), image=app._icone_mes_lecteurs, compound="left",
                    font=(P, 10), fg=T.ENCRE, bg="white", padx=12, pady=5, cursor="hand2", highlightthickness=1, highlightbackground=T.ORANGE)
     mes.pack(side="right")

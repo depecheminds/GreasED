@@ -830,7 +830,9 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         """Lance « Trouver mon lecteur » depuis la colonne des lecteurs, quand aucun lecteur n'y figure (introuvable
         ailleurs le 6/12/2026 ; mangé en bas de colonne quand il y avait des lecteurs, 15/12/2026)."""
         # Un vrai bouton (un lien gris puis orange passait inaperçu, constaté le 6/12/2026).
-        bouton = tk.Label(parent, text=_("Lecteur pas trouvé ?"), font=(self.police, 9, "bold"), fg="white",
+        from .composants import image_bouton
+        bouton = tk.Label(parent, text="  " + _("Lecteur pas trouvé ?"), image=image_bouton("loupe_blanche", parent),
+                          compound="left", font=(self.police, 9, "bold"), fg="white",
                           bg=ACCENT, activebackground=ACCENT, padx=10, pady=5, cursor="hand2")
         bouton.pack(fill="x", padx=12, pady=(8, 0))
         bouton.bind("<Button-1>", lambda e: self.racine.after_idle(self.trouver_lecteur))
