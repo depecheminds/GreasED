@@ -564,9 +564,16 @@ class Dialogue(tk.Toplevel):
             if hauteur:
                 return
             zone.configure(height=max(4, min(n + 1, max_lignes)))
-            if n + 1 > max_lignes and not defil.winfo_ismapped():
-                defil.pack(side="right", fill="y", before=zone)
+            if n + 1 > max_lignes:
+                if not defil.winfo_ismapped():
+                    defil.pack(side="right", fill="y", before=zone)
+            elif defil.winfo_ismapped():
+                defil.pack_forget()
+        # deux mesures : tout de suite, puis une fois la fenêtre à sa largeur définitive (sous Windows, la
+        # première mesure se fait sur une zone encore étroite et compte trop de lignes, 15/12/2026)
         self.after_idle(ajuster)
+        self.after(150, ajuster)
+        self.after(400, ajuster)
         self.var_coche = tk.BooleanVar(value=False)
         barre = ttk.Frame(cadre)
         barre.pack(fill="x", pady=(10, 0))
