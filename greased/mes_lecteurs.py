@@ -104,7 +104,7 @@ class FenetreMesLecteurs(tk.Toplevel):
                      text=_f("Adresse(s) qui n'ont pas répondu à la dernière vérification : {0}. Si aucun lecteur "
                              "n'y est branché, vous pouvez les oublier (le lecteur reste dans « Tous mes lecteurs »).",
                              ", ".join(absents))).pack(side="left", padx=10, pady=8, fill="x", expand=True)
-            ttk.Button(self._bandeau_absents, text=_("Oublier ces adresses…"),
+            Bouton(self._bandeau_absents, icone="supprimer", text=_("Oublier ces adresses…"),
                        command=lambda a=list(absents): self._oublier_plusieurs(a)).pack(side="right", padx=10, pady=8)
         zone = tk.Canvas(cadre, background=FOND, highlightthickness=0, borderwidth=0)
         barre = ttk.Scrollbar(cadre, orient="vertical", command=zone.yview)
@@ -216,7 +216,7 @@ class FenetreMesLecteurs(tk.Toplevel):
         self.etoiles[code] = etoile
         cb_nom.bind("<<ComboboxSelected>>", lambda e, c=code: self._choisi_dans_liste(c))
         cb_nom.bind("<KeyRelease>", lambda e, cb=cb_nom: self._filtrer(cb))
-        ttk.Button(ligne, text=_("Fiche technique"),
+        Bouton(ligne, icone="fiches", text=_("Fiche technique"),
                    command=lambda c=code: self._ouvrir_fiche(c)).pack(side="left", padx=(8, 0))
         # Fiche du modèle : base livrée avec GreasED (sources constructeur) ou modèle déjà décrit par l'utilisateur
         fiche = tk.Frame(carte, background=PAPIER)
@@ -360,7 +360,7 @@ class FenetreMesLecteurs(tk.Toplevel):
                      font=("TkDefaultFont", 8), text="• " + n).pack(fill="x")
         bas = tk.Frame(cadre, background=PAPIER)
         bas.pack(fill="x", pady=(4, 0))
-        ttk.Button(bas, text=_("Appliquer cette fiche"), command=lambda: self._appliquer(code, f)).pack(side="left")
+        Bouton(bas, icone="appliquer", text=_("Appliquer cette fiche"), command=lambda: self._appliquer(code, f)).pack(side="left")
         if f.get("source"):
             lien = tk.Label(bas, text=_("Source"), background=PAPIER, foreground="#c2540a", cursor="hand2",
                             font=("TkDefaultFont", 8, "underline"))
@@ -580,7 +580,7 @@ class FenetreFiche(tk.Toplevel):
         bas.pack(fill="x", pady=(16, 0))
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right")
         if f:
-            ttk.Button(bas, text=_("Appliquer à ce lecteur"), style="Primaire.TButton",
+            Bouton(bas, icone="appliquer", text=_("Appliquer à ce lecteur"), style="Primaire.TButton",
                        command=lambda: (self.mes._appliquer(self.code, f), self.destroy())).pack(side="right", padx=(0, 8))
         Bouton(bas, text=_("✎  Compléter ou corriger") if f else _("✎  Créer la fiche"),
                    command=self._modifier).pack(side="right", padx=(0, 8))
@@ -642,11 +642,11 @@ class FenetreFiche(tk.Toplevel):
         self.t_notes.pack(fill="x")
         bas = tk.Frame(cadre, background=FOND)
         bas.pack(fill="x", pady=(14, 0))
-        ttk.Button(bas, text=_("Enregistrer la fiche"), style="Primaire.TButton",
+        Bouton(bas, icone="appliquer", text=_("Enregistrer la fiche"), style="Primaire.TButton",
                    command=self._enregistrer).pack(side="right")
         ttk.Button(bas, text=_("Annuler"), command=self._afficher).pack(side="right", padx=(0, 8))
         if self.fiche and self.fiche.get("perso"):
-            ttk.Button(bas, text=_("Revenir à la fiche d'origine") if self.fiche.get("complete")
+            Bouton(bas, icone="reinit", text=_("Revenir à la fiche d'origine") if self.fiche.get("complete")
                        else _("Supprimer ma fiche"), command=self._oublier).pack(side="left")
 
     def _valeurs(self):
@@ -752,7 +752,7 @@ class FenetreMesFiches(tk.Toplevel):
             tk.Label(col, text=modele, font=("TkDefaultFont", 10, "bold"), background=PAPIER, anchor="w").pack(fill="x")
             tk.Label(col, text=_("correction d'une fiche livrée avec GreasED") if corrigee
                      else _("fiche créée par vous"), background=PAPIER, fg="#6b7280", anchor="w").pack(fill="x")
-            ttk.Button(ligne, text=_("Revenir à l'origine") if corrigee else _("Supprimer"),
+            Bouton(ligne, icone="reinit", text=_("Revenir à l'origine") if corrigee else _("Supprimer"),
                        command=lambda m=modele, c=corrigee: self._supprimer(m, c)).pack(side="right")
         bas = tk.Frame(self.cadre, background=FOND)
         bas.pack(fill="x", pady=(14, 0))
@@ -843,11 +843,11 @@ class FenetreInventaire(tk.Toplevel):
                                    langue.date_lisible(b.get("date", ""), courte=True)))
             tk.Label(col, text=" · ".join(m for m in morceaux if m), background=PAPIER, fg="#6b7280",
                      anchor="w").pack(fill="x")
-            ttk.Button(ligne, text=_("Retirer"), command=lambda n=nom: self._retirer(n)).pack(side="right")
+            Bouton(ligne, icone="supprimer", text=_("Retirer"), command=lambda n=nom: self._retirer(n)).pack(side="right")
         bas = tk.Frame(self.cadre, background=FOND)
         bas.pack(fill="x", pady=(14, 0))
-        ttk.Button(bas, text=_("Importer…"), command=self._importer).pack(side="left")
-        ttk.Button(bas, text=_("Exporter…"), command=self._exporter).pack(side="left", padx=(8, 0))
+        Bouton(bas, icone="importer", text=_("Importer…"), command=self._importer).pack(side="left")
+        Bouton(bas, icone="exporter", text=_("Exporter…"), command=self._exporter).pack(side="left", padx=(8, 0))
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right")
 
     def _retirer(self, nom):

@@ -6,6 +6,7 @@ from tkinter import ttk
 
 from .langue import _, _f
 from .pochette import FORMATS, NOMS, Pochette, SignalFaces
+from .composants import Bouton
 
 FOND = "#ffffff"
 COULEURS = {"ok": "#3b6d11", "alerte": "#854f0b", "erreur": "#a32d2d", "non_teste": "#5f5e5a", "info": "#185fa5"}
@@ -170,7 +171,7 @@ class FenetreDepartBilan(tk.Toplevel):
             "double face (n'importe laquelle).")).pack(fill="x", pady=(14, 0))
         bas = tk.Frame(cadre, background=FOND)
         bas.pack(fill="x", pady=(16, 0))
-        self.b_go = ttk.Button(bas, text="", style="Primaire.TButton", command=self._ok)
+        self.b_go = Bouton(bas, icone="bilan", text="", style="Primaire.TButton", command=self._ok)
         self.b_go.pack(side="right")
         ttk.Button(bas, text=_("Annuler"), command=self.destroy).pack(side="right", padx=(0, 8))
         self.bind("<Escape>", lambda e: self.destroy())
@@ -197,7 +198,7 @@ class FenetreDepartBilan(tk.Toplevel):
     def _choisir_lecteur(self, code):
         self.choisi = code
         self._surligner(self.cartes, code)
-        self.b_go.configure(text=_f("Tester le lecteur {0}  →", code))
+        self.b_go.configure(text=" " + _f("Tester le lecteur {0}  →", code))
         memo = (self.formats.get(code) or "").rstrip("r")
         if memo in FORMATS:
             self._choisir_type(memo)
@@ -305,11 +306,11 @@ class FenetreBilanDirect(tk.Toplevel):
         self.l_synthese = tk.Label(bas, text=_("Bilan en cours… rien n'est écrit sur la disquette."),
                                    background=FOND, anchor="w", font=("TkDefaultFont", 10, "bold"))
         self.l_synthese.pack(side="left", fill="x", expand=True)
-        self.b_rapport = ttk.Button(bas, text=_("Compte rendu détaillé"), command=self._ouvrir_rapport,
+        self.b_rapport = Bouton(bas, icone="journal", text=_("Compte rendu détaillé"), command=self._ouvrir_rapport,
                                     state="disabled")
         self.b_rapport.pack(side="right")
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right", padx=(0, 8))
-        self.b_simple = ttk.Button(bas, text=_("Mon lecteur est simple face"))
+        self.b_simple = Bouton(bas, icone="lecteur", text=_("Mon lecteur est simple face"))
         self.bas = bas
         self._pret = True
         self._placer(parent)

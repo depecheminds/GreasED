@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 from .. import inventaire, analyse, commandes, execution, formats
 from .. import serie as serie_ecr
-from ..composants import CARTE, Dialogue, GRIS, SelecteurProfil, aide_repliable, etape, explication, info, question, schema_repliable
+from ..composants import Bouton, CARTE, Dialogue, GRIS, SelecteurProfil, aide_repliable, etape, explication, info, question, schema_repliable
 
 
 class EcritureMixin:
@@ -26,7 +26,7 @@ class EcritureMixin:
         f = ttk.Frame(c)
         f.grid(row=0, column=0, columnspan=2, sticky="we")
         ttk.Entry(f, textvariable=self.e_fichier).pack(side="left", fill="x", expand=True)
-        ttk.Button(f, text=_("Parcourir…"), command=self._choisir_fichier_ecriture).pack(side="left", padx=(6, 0))
+        Bouton(f, icone="dossier", text=_("Parcourir…"), command=self._choisir_fichier_ecriture).pack(side="left", padx=(6, 0))
         self.e_fichier_aide = explication(c, _("Formats acceptés : toutes les images que Greaseweazle sait "
                                           "lire (.scp, .hfe, .img, .adf, .st, .d64…). Un .ipf exige en "
                                           "plus la bibliothèque CAPS."))
@@ -34,13 +34,13 @@ class EcritureMixin:
         self.e_fichier.trace_add("write", lambda *a: self._fichier_ecriture_change())
         f = ttk.Frame(c)
         f.grid(row=2, column=0, columnspan=2, sticky="we", pady=(8, 0))
-        ttk.Button(f, text=_("Écrire une série d'images…"), command=self._choisir_serie).pack(side="left")
+        Bouton(f, icone="ecrire", text=_("Écrire une série d'images…"), command=self._choisir_serie).pack(side="left")
         explication(f, _("Plusieurs images, une disquette chacune : GreasED vous demande d'insérer la "
                     "suivante et attend votre clic avant chaque écriture.")).pack(
             side="left", fill="x", expand=True, padx=(10, 0))
         f = ttk.Frame(c)
         f.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
-        ttk.Button(f, text=_("Fabriquer une image de test…"), command=self._image_de_test).pack(side="left")
+        Bouton(f, icone="image_test", text=_("Fabriquer une image de test…"), command=self._image_de_test).pack(side="left")
         explication(f, _("Une disquette PC ou Apple IIGS dont chaque secteur porte son adresse (« C05 H1 S3 ») : "
                     "pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun "
                     "logiciel dedans.")).pack(side="left", fill="x", expand=True, padx=(10, 0))
@@ -104,7 +104,7 @@ class EcritureMixin:
                     "une copie. Avant d'écrire, GreasED récapitule tout et vous demande de confirmer "
                     "l'effacement.")).grid(row=0, column=0, columnspan=2, sticky="we")
         boutons, self.e_resume = self._cd_courant.pied()
-        b = ttk.Button(boutons, text=_("Écrire sur la disquette  →"), style="Danger.TButton",
+        b = Bouton(boutons, icone="ecrire", text=_("Écrire sur la disquette  →"), style="Danger.TButton",
                        command=self.lancer_ecriture)
         b.pack(side="right")
         self.boutons_action.append(b)
@@ -377,7 +377,7 @@ class EcritureMixin:
 
         barre = ttk.Frame(cadre)
         barre.pack(fill="x", pady=(12, 0))
-        ttk.Button(barre, text=_("Créer l'image"), style="Primaire.TButton", command=creer).pack(side="right")
+        Bouton(barre, icone="image_test", text=_("Créer l'image"), style="Primaire.TButton", command=creer).pack(side="right")
         ttk.Button(barre, text=_("Annuler"), command=fen.destroy).pack(side="right", padx=(0, 6))
         fen.grab_set()
         self.racine.wait_window(fen)
@@ -415,7 +415,7 @@ class EcritureMixin:
                 ["…"] if debut + 12 < len(lignes) else [])
         ttk.Label(self.e_serie_cadre, text="\n".join(lignes), style="Aide.TLabel", justify="left").pack(anchor="w")
         self._maj_fichier_ecriture()
-        ttk.Button(self.e_serie_cadre, text=_("Annuler la série"), command=self._annuler_serie).pack(anchor="w", pady=(4, 0))
+        Bouton(self.e_serie_cadre, icone="arreter", text=_("Annuler la série"), command=self._annuler_serie).pack(anchor="w", pady=(4, 0))
 
     def _ecrire_serie(self, nom):
         self.e_fichier.set(self.serie.courant())

@@ -60,7 +60,7 @@ class VerificationMixin:
         boutons, self.verif_bilan = self._cd_courant.pied()
         self.verif_bilan.configure(text=_("Branchez l'appareil, insérez une disquette, puis lancez la vérification."),
                                    font=(self.police, 10, "bold"))
-        b = ttk.Button(boutons, text=_("Lancer la vérification  →"), style="Primaire.TButton",
+        b = Bouton(boutons, icone="verifier", text=_("Lancer la vérification  →"), style="Primaire.TButton",
                        command=self.lancer_verification)
         b.pack(side="right")
         self.boutons_action.append(b)
@@ -195,7 +195,7 @@ class VerificationMixin:
         if schema or autre:
             ttk.Label(c, text=_("Schéma de branchement"), font=(self.police, 10, "bold")).pack(anchor="w", pady=(10, 4))
             schemas.SchemaNappe(c, lecteur_actif=autre or self._verif_lecteur_demande).pack(anchor="w")
-        ttk.Button(c, text=_("Relancer la vérification"), command=self.lancer_verification).pack(anchor="w", pady=(10, 0))
+        Bouton(c, icone="verifier", text=_("Relancer la vérification"), command=self.lancer_verification).pack(anchor="w", pady=(10, 0))
         self.racine.after(200, self._defiler_vers_solutions)
         self.racine.after(600, self._defiler_vers_solutions)
 

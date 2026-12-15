@@ -22,12 +22,12 @@ class AppareilMixin:
         self.lbl_gw.grid(row=0, column=0, columnspan=2, sticky="we")
         f = ttk.Frame(c)
         f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        ttk.Button(f, text=_("Choisir gw…"), command=self.choisir_gw).pack(side="left")
-        ttk.Button(f, text=_("Recherche automatique"), command=self.recherche_auto).pack(side="left", padx=6)
-        ttk.Button(f, text=_("Actualiser"), command=self.localiser_gw).pack(side="left")
+        Bouton(f, icone="dossier", text=_("Choisir gw…"), command=self.choisir_gw).pack(side="left")
+        Bouton(f, icone="loupe", text=_("Recherche automatique"), command=self.recherche_auto).pack(side="left", padx=6)
+        Bouton(f, icone="actualiser", text=_("Actualiser"), command=self.localiser_gw).pack(side="left")
         f = ttk.Frame(c)
         f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(10, 0))
-        ttk.Button(f, text=_("Rechercher les mises à jour"), command=self.rechercher_maj).pack(side="left")
+        Bouton(f, icone="actualiser", text=_("Rechercher les mises à jour"), command=self.rechercher_maj).pack(side="left")
         self.var_maj_auto = tk.BooleanVar(value=self.config.get("maj_auto", True))
 
         def memoriser_maj():
@@ -56,7 +56,7 @@ class AppareilMixin:
                        "par toutes les pages.")).grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
         f = ttk.Frame(c)
         f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        b = ttk.Button(f, text=_("Détecter l'appareil"), style="Primaire.TButton", command=self.detecter)
+        b = Bouton(f, icone="loupe", text=_("Détecter l'appareil"), style="Primaire.TButton", command=self.detecter)
         b.pack(side="left")
         self.boutons_action.append(b)
         self.tableau_info = ttk.Treeview(c, columns=("valeur",), height=7)
@@ -69,7 +69,7 @@ class AppareilMixin:
         explication(c, _("Remet l'appareil dans son état de démarrage (moteurs arrêtés, lecteurs "
                     "désélectionnés). Utile après une opération interrompue ou si un lecteur reste "
                     "allumé.")).grid(row=0, column=0, columnspan=2, sticky="we")
-        b = ttk.Button(c, text=_("Réinitialiser"), command=self.reinitialiser)
+        b = Bouton(c, icone="reinit", text=_("Réinitialiser"), command=self.reinitialiser)
         b.grid(row=1, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
@@ -86,7 +86,7 @@ class AppareilMixin:
         f = ttk.Frame(c)
         f.grid(row=1, column=1, sticky="we", pady=(8, 2))
         ttk.Entry(f, textvariable=self.m_fichier).pack(side="left", fill="x", expand=True)
-        ttk.Button(f, text=_("Parcourir…"), command=self._choisir_upd).pack(side="left", padx=(6, 0))
+        Bouton(f, icone="dossier", text=_("Parcourir…"), command=self._choisir_upd).pack(side="left", padx=(6, 0))
         explication(c, _("Facultatif : laissez vide pour utiliser la dernière version publiée (connexion "
                     "Internet nécessaire).")).grid(row=2, column=1, sticky="we")
         ttk.Label(c, text=_("Version précise :")).grid(row=3, column=0, sticky="w", padx=(0, 8), pady=2)
@@ -97,7 +97,7 @@ class AppareilMixin:
                         variable=self.m_force).grid(row=5, column=0, columnspan=2, sticky="w", pady=2)
         ttk.Checkbutton(c, text=_("Mettre à jour le chargeur d'amorçage (--bootloader) — experts seulement, "
                         "risque plus élevé"), variable=self.m_boot).grid(row=6, column=0, columnspan=2, sticky="w")
-        b = ttk.Button(c, text=_("Mettre à jour le firmware…"), style="Danger.TButton", command=self.mettre_a_jour)
+        b = Bouton(c, icone="puce", text=_("Mettre à jour le firmware…"), style="Danger.TButton", command=self.mettre_a_jour)
         b.grid(row=7, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
@@ -175,7 +175,7 @@ class AppareilMixin:
                        "produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle "
                        "serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes "
                        "avant de lire une disquette.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
-        b = ttk.Button(c, text=_("Nettoyer les têtes…"), command=self.nettoyer_tetes)
+        b = Bouton(c, icone="nettoyer", text=_("Nettoyer les têtes…"), command=self.nettoyer_tetes)
         b.grid(row=3, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
@@ -196,7 +196,7 @@ class AppareilMixin:
                        "écrit à la place un signal à très haute fréquence, que certains lecteurs effacent "
                        "mieux. Laissez-la décochée sauf si une disquette effacée garde des traces de son "
                        "ancien contenu.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
-        b = ttk.Button(c, text=_("Effacer la disquette…"), style="Danger.TButton", command=self.effacer_disquette)
+        b = Bouton(c, icone="effacer", text=_("Effacer la disquette…"), style="Danger.TButton", command=self.effacer_disquette)
         b.grid(row=3, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
@@ -211,9 +211,9 @@ class AppareilMixin:
         ttk.Label(c, text=_("★  Mes réglages :"), style="Favoris.TLabel").pack(side="left")
         self.cb_favoris = ttk.Combobox(c, state="readonly", width=30)
         self.cb_favoris.pack(side="left", padx=(8, 6))
-        ttk.Button(c, text=_("Appliquer"), command=self.appliquer_favori).pack(side="left")
-        ttk.Button(c, text=_("Enregistrer…"), command=self.enregistrer_favori).pack(side="left", padx=6)
-        ttk.Button(c, text=_("Supprimer"), command=self.supprimer_favori).pack(side="left")
+        Bouton(c, icone="appliquer", text=_("Appliquer"), command=self.appliquer_favori).pack(side="left")
+        Bouton(c, icone="exporter", text=_("Enregistrer…"), command=self.enregistrer_favori).pack(side="left", padx=6)
+        Bouton(c, icone="supprimer", text=_("Supprimer"), command=self.supprimer_favori).pack(side="left")
         self.cb_favoris.bind("<<ComboboxSelected>>", lambda e: self.appliquer_favori())
         self._maj_liste_favoris()
 
@@ -317,10 +317,10 @@ class AppareilMixin:
         self.lbl_perso.grid(row=2, column=0, columnspan=2, sticky="we", pady=(8, 0))
         f = ttk.Frame(c)
         f.grid(row=3, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        ttk.Button(f, text=_("Choisir un fichier…"), command=self._choisir_profils_perso).pack(side="left")
-        ttk.Button(f, text=_("Recharger"), command=lambda: self._appliquer_profils_perso(
+        Bouton(f, icone="dossier", text=_("Choisir un fichier…"), command=self._choisir_profils_perso).pack(side="left")
+        Bouton(f, icone="actualiser", text=_("Recharger"), command=lambda: self._appliquer_profils_perso(
             self.config.get("diskdefs_perso", ""))).pack(side="left", padx=6)
-        ttk.Button(f, text=_("Ne plus utiliser"), command=lambda: self._appliquer_profils_perso("")).pack(side="left")
+        Bouton(f, icone="supprimer", text=_("Ne plus utiliser"), command=lambda: self._appliquer_profils_perso("")).pack(side="left")
 
     def _choisir_profils_perso(self):
         f = filedialog.askopenfilename(parent=self.racine, title=_("Fichier de définitions de formats"),
@@ -418,7 +418,7 @@ class AppareilMixin:
         self.d_vitesse = ttk.Combobox(f, state="readonly", width=40, values=[l for _ign, l in self.VITESSES_TETE])
         self.d_vitesse.current(0)
         self.d_vitesse.pack(side="left", padx=(8, 6))
-        b = ttk.Button(f, text=_("Appliquer"), command=self.appliquer_vitesse_tete)
+        b = Bouton(f, icone="appliquer", text=_("Appliquer"), command=self.appliquer_vitesse_tete)
         b.pack(side="left")
         self.boutons_action.append(b)
         explication(c, _("Un lecteur ancien peut manquer des pas si la tête est déplacée trop vite : la "

@@ -214,11 +214,12 @@ GLYPHES_ICONES = {"⟳": "exercer", "↺": "reinit", "↔": "balayer", "⏱": "c
 _IMAGES_BOUTONS = {}
 
 
-def image_bouton(nom, maitre):
+def image_bouton(nom, maitre, pastille=False):
     from . import icones
-    cle = (nom, str(maitre.winfo_toplevel().tk))
+    cle = (nom, pastille, str(maitre.winfo_toplevel().tk))
     if cle not in _IMAGES_BOUTONS:
-        _IMAGES_BOUTONS[cle] = tk.PhotoImage(master=maitre, data=icones.BOUTONS[nom])
+        donnees = (icones.BOUTONS_PASTILLE if pastille else icones.BOUTONS)[nom]
+        _IMAGES_BOUTONS[cle] = tk.PhotoImage(master=maitre, data=donnees)
     return _IMAGES_BOUTONS[cle]
 
 
@@ -236,7 +237,9 @@ class Bouton(ttk.Button):
         texte, auto = sans_glyphe(text or "")
         icone = icone or auto
         if icone:
-            kw.setdefault("image", image_bouton(icone, parent))
+            # sur un bouton orange ou rouge, l'icône est posée sur une pastille claire (sinon elle disparaît)
+            fonce = any(m in str(kw.get("style", "")) for m in ("Primaire", "Danger"))
+            kw.setdefault("image", image_bouton(icone, parent, pastille=fonce))
             kw.setdefault("compound", "left")
             texte = " " + texte
         super().__init__(parent, text=texte, **kw)
@@ -462,7 +465,7 @@ class FenetreBilan(tk.Toplevel):
             self.clipboard_append(rapport)
             b_copier.configure(text=_("Copié ✔"))
         ttk.Button(barre, text=_("Fermer"), command=self.destroy).pack(side="right", padx=(6, 0))
-        b_copier = ttk.Button(barre, text=_("Copier le compte rendu"), command=copier)
+        b_copier = Bouton(barre, icone="copier", text=_("Copier le compte rendu"), command=copier)
         b_copier.pack(side="right")
         self.bind("<Escape>", lambda e: self.destroy())
         self.update_idletasks()

@@ -382,7 +382,7 @@ class RangementMixin:
     def _fenetre_rangement(self, racine, liste, err, fichiers, base):
         import tkinter as tk
         from tkinter import ttk
-        from .composants import Dialogue, CARTE
+        from .composants import Bouton, Dialogue, CARTE
         from .langue import _, _f
         self.var_statut.set("")
         if err is not None:
@@ -419,7 +419,7 @@ class RangementMixin:
 
         ttk.Label(c, text=_("Collection :")).grid(row=1, column=0, sticky="w", padx=(0, 8))
         ttk.Label(c, text=racine).grid(row=1, column=1, sticky="w")
-        ttk.Button(c, text=_("Changer…"), command=lambda: (fen.destroy(), self._choisir_racine_collection(
+        Bouton(c, icone="dossier", text=_("Changer…"), command=lambda: (fen.destroy(), self._choisir_racine_collection(
             lambda: self.ranger_disquette()))).grid(row=1, column=2, sticky="e")
 
         ttk.Label(c, text=_("Plateforme :")).grid(row=2, column=0, sticky="w", padx=(0, 8), pady=(8, 0))
@@ -499,7 +499,7 @@ class RangementMixin:
             ctx["titre_range"] = v_titre.get()
             fen.destroy()
             self._executer_rangement(dest, et, v_dep.get())
-        b_ok = ttk.Button(barre, text=_("Ranger"), style="Primaire.TButton", command=lancer)
+        b_ok = Bouton(barre, icone="collection", text=_("Ranger"), style="Primaire.TButton", command=lancer)
         b_ok.pack(side="right")
         ttk.Button(barre, text=_("Annuler"), command=fen.destroy).pack(side="right", padx=(0, 6))
         for v in (v_plat, v_sous, v_titre):

@@ -418,7 +418,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         tk.Label(nom, text="ED", font=(P, 17, "bold"), fg=T.ORANGE, bg=BANDEAU, padx=0).pack(side="left")
         tk.Label(titres, text=_("Sauvegarde et écriture de disquettes avec Greaseweazle"),
                  font=(P, 8), fg=T.COQUE_TEXTE_PALE, bg=BANDEAU).pack(anchor="w")
-        ttk.Button(haut, text=_("Choisir gw…"), style="Sombre.TButton", command=self.choisir_gw).pack(side="right")
+        Bouton(haut, icone="dossier", text=_("Choisir gw…"), style="Sombre.TButton", command=self.choisir_gw).pack(side="right")
         # afficheur LCD : état de l'appareil, lecteur choisi, opération en cours
         cadre_lcd = tk.Frame(haut, background=T.LCD_CADRE, padx=3, pady=3)
         cadre_lcd.pack(side="left", fill="x", expand=True, padx=(22, 16))
@@ -831,7 +831,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         ailleurs le 6/12/2026 ; mangé en bas de colonne quand il y avait des lecteurs, 15/12/2026)."""
         # Un vrai bouton (un lien gris puis orange passait inaperçu, constaté le 6/12/2026).
         from .composants import image_bouton
-        bouton = tk.Label(parent, text="  " + _("Lecteur pas trouvé ?"), image=image_bouton("loupe_blanche", parent),
+        bouton = tk.Label(parent, text="  " + _("Lecteur pas trouvé ?"), image=image_bouton("loupe", parent, pastille=True),
                           compound="left", font=(self.police, 9, "bold"), fg="white",
                           bg=ACCENT, activebackground=ACCENT, padx=10, pady=5, cursor="hand2")
         bouton.pack(fill="x", padx=12, pady=(8, 0))

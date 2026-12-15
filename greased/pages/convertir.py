@@ -24,7 +24,7 @@ class ConversionMixin:
         f = ttk.Frame(c)
         f.grid(row=0, column=0, columnspan=2, sticky="we")
         ttk.Entry(f, textvariable=self.c_entree).pack(side="left", fill="x", expand=True)
-        ttk.Button(f, text=_("Parcourir…"), command=self._choisir_entree_conversion).pack(side="left", padx=(6, 0))
+        Bouton(f, icone="dossier", text=_("Parcourir…"), command=self._choisir_entree_conversion).pack(side="left", padx=(6, 0))
         self.c_entree.trace_add("write", lambda *a: self._maj_conversion())
 
         c = etape(p, 2, _("Fichier de sortie"))
@@ -38,7 +38,7 @@ class ConversionMixin:
         f = ttk.Frame(c)
         f.grid(row=0, column=1, sticky="we", pady=2)
         ttk.Entry(f, textvariable=self.c_dossier).pack(side="left", fill="x", expand=True)
-        ttk.Button(f, text=_("Parcourir…"), command=lambda: self._choisir_dossier(self.c_dossier)).pack(side="left", padx=(6, 0))
+        Bouton(f, icone="dossier", text=_("Parcourir…"), command=lambda: self._choisir_dossier(self.c_dossier)).pack(side="left", padx=(6, 0))
         ttk.Label(c, text=_("Nom du fichier :")).grid(row=1, column=0, sticky="w", padx=(0, 8))
         ttk.Entry(c, textvariable=self.c_nom).grid(row=1, column=1, sticky="we", pady=2)
         ttk.Label(c, text=_("Type d'image :")).grid(row=2, column=0, sticky="w", padx=(0, 8))
@@ -66,7 +66,7 @@ class ConversionMixin:
         self._champs_pistes(a, 0, self.c_cyl, self.c_faces, self.c_pas)
 
         boutons, self.c_resume = self._cd_courant.pied()
-        b = ttk.Button(boutons, text=_("Convertir  →"), style="Primaire.TButton", command=self.lancer_conversion)
+        b = Bouton(boutons, icone="convertir", text=_("Convertir  →"), style="Primaire.TButton", command=self.lancer_conversion)
         b.pack(side="right")
         self.boutons_action.append(b)
         for v in (self.c_nom, self.c_dossier):

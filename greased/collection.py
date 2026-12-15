@@ -368,8 +368,8 @@ class CollectionMixin:
         haut.pack(fill="x")
         self.col_racine = ttk.Label(haut, text="")
         self.col_racine.pack(side="left")
-        ttk.Button(haut, text=_("Changer…"), command=self._col_changer_racine).pack(side="left", padx=(8, 0))
-        self.col_bouton_maj = ttk.Button(haut, text=_("Mettre à jour l'index"), style="Primaire.TButton",
+        Bouton(haut, icone="dossier", text=_("Changer…"), command=self._col_changer_racine).pack(side="left", padx=(8, 0))
+        self.col_bouton_maj = Bouton(haut, icone="actualiser", text=_("Mettre à jour l'index"), style="Primaire.TButton",
                                          command=self.col_mettre_a_jour)
         self.col_bouton_maj.pack(side="right")
         self.col_etat = ttk.Label(p, text="", style="Aide.TLabel")
@@ -433,7 +433,7 @@ class CollectionMixin:
         self.col_detail.pack(fill="x")
         boutons = ttk.Frame(fiche)
         boutons.pack(fill="x", pady=(6, 0))
-        self.col_b_ecrire = ttk.Button(boutons, text=_("Écrire sur une disquette…"), style="Primaire.TButton",
+        self.col_b_ecrire = Bouton(boutons, icone="ecrire", text=_("Écrire sur une disquette…"), style="Primaire.TButton",
                                        command=self._col_ecrire)
         self.col_b_ecrire.pack(side="left")
         self.col_b_conv = Bouton(boutons, text=_("⇄  Convertir…"), command=self._col_convertir)

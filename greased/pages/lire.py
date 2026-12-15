@@ -69,7 +69,7 @@ class LectureMixin:
         f = ttk.Frame(c)
         f.grid(row=0, column=1, sticky="we", pady=2)
         ttk.Entry(f, textvariable=self.l_dossier).pack(side="left", fill="x", expand=True)
-        ttk.Button(f, text=_("Parcourir…"), command=lambda: self._choisir_dossier(self.l_dossier)).pack(side="left", padx=(6, 0))
+        Bouton(f, icone="dossier", text=_("Parcourir…"), command=lambda: self._choisir_dossier(self.l_dossier)).pack(side="left", padx=(6, 0))
         ttk.Label(c, text=_("Nom du fichier :")).grid(row=1, column=0, sticky="w", padx=(0, 8))
         ttk.Entry(c, textvariable=self.l_nom).grid(row=1, column=1, sticky="we", pady=2)
         ttk.Label(c, text=_("Type d'image :")).grid(row=2, column=0, sticky="w", padx=(0, 8))
@@ -155,7 +155,7 @@ class LectureMixin:
         self._champ_index_fictif(a, 10, self.l_fake)
 
         boutons, self.l_resume = self._cd_courant.pied()
-        b = ttk.Button(boutons, text=_("Lire la disquette  →"), style="Primaire.TButton", command=self.lancer_lecture)
+        b = Bouton(boutons, icone="lire", text=_("Lire la disquette  →"), style="Primaire.TButton", command=self.lancer_lecture)
         b.pack(side="right")
         self.boutons_action.append(b)
         self.l_drive.trace_add("write", lambda *a: self._maj_apercu_nom())
@@ -180,7 +180,7 @@ class LectureMixin:
             fill="x", padx=14)
         boutons = tk.Frame(self.suite, background="#f0fdf4")
         boutons.pack(fill="x", padx=14, pady=(6, 12))
-        ttk.Button(boutons, text=_("Ranger dans ma collection…"), style="Primaire.TButton",
+        Bouton(boutons, icone="collection", text=_("Ranger dans ma collection…"), style="Primaire.TButton",
                    command=self.ranger_disquette).pack(side="left", padx=(0, 6))
         Bouton(boutons, text=_("↗  Ouvrir le dossier"),
                    command=lambda: ouvrir_dossier(os.path.dirname(self._fichier_lu))).pack(side="left")
@@ -191,7 +191,7 @@ class LectureMixin:
                                            command=self._suite_ecrire)
         self.bouton_suite_ecr.pack(side="left")
         Bouton(boutons, text=_("✉  Signaler le résultat…"), command=self.signaler_resultat).pack(side="right")
-        self.bouton_suite_conseil = ttk.Button(boutons, text="", style="Primaire.TButton",
+        self.bouton_suite_conseil = Bouton(boutons, icone="convertir", text="", style="Primaire.TButton",
                                                command=self._suite_conseil)
         self.bouton_suite_deviner = Bouton(boutons, text=_("🔍  Deviner le format…"),
                                                command=lambda: self.deviner_format(self._fichier_lu))
@@ -746,7 +746,7 @@ class LectureMixin:
         for b in (self.bouton_suite_conv, self.bouton_suite_ecr):
             b.state(["!disabled"] if existe else ["disabled"])
         if conseil:
-            self.bouton_suite_conseil.configure(text=_f("Créer l'image {0} conseillée…", conseil.extension))
+            self.bouton_suite_conseil.configure(text=" " + _f("Créer l'image {0} conseillée…", conseil.extension))
             self.bouton_suite_conseil.pack(side="left", padx=(6, 0))
         else:
             self.bouton_suite_conseil.pack_forget()

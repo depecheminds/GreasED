@@ -168,7 +168,6 @@ class MiseAJourMixin:
     def _bandeau_maj(self, cle, texte, release, page):
         import tkinter as tk
         import webbrowser
-        from tkinter import ttk
         from . import theme as T
         from .langue import _
         ancien = self._bandeaux_maj.pop(cle, None)
@@ -199,11 +198,12 @@ class MiseAJourMixin:
             self.journaliser(_("Page de téléchargement ouverte dans le navigateur. Une fois le zip téléchargé, "
                                "décompressez-le dans un nouveau dossier ; vos réglages sont conservés."), "info")
 
-        for texte_b, cmd, style in ((_("Télécharger…"), ouvrir, "PetitPrimaire.TButton"),
-                                    (_("Nouveautés"), lambda: self._notes_maj(release), "Petit.TButton"),
-                                    (_("Plus tard"), fermer, "Petit.TButton"),
-                                    (_("Ignorer cette version"), lambda: fermer(True), "Petit.TButton")):
-            ttk.Button(b, text=texte_b, command=cmd, style=style).pack(side="right", padx=(6, 0))
+        from .composants import Bouton
+        for texte_b, cmd, style, ic in ((_("Télécharger…"), ouvrir, "PetitPrimaire.TButton", "importer"),
+                                        (_("Nouveautés"), lambda: self._notes_maj(release), "Petit.TButton", "info"),
+                                        (_("Plus tard"), fermer, "Petit.TButton", None),
+                                        (_("Ignorer cette version"), lambda: fermer(True), "Petit.TButton", None)):
+            Bouton(b, text=texte_b, command=cmd, style=style, icone=ic).pack(side="right", padx=(6, 0))
         if not self._cadre_maj.winfo_ismapped():
             self._cadre_maj.pack(fill="x", before=self._avant_maj)
 
