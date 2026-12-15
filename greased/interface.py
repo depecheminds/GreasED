@@ -727,7 +727,9 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
                          font=(self.police, 8), anchor="w").pack(fill="x")
         tk.Label(p, text=_("Clic : utiliser ce lecteur partout."), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET,
                  bg=LATERAL, anchor="w", justify="left", padx=18, wraplength=190).pack(fill="x", pady=(2, 0))
-        self._lien_lecteur_pas_trouve(p, aide=False)     # la colonne déborde sinon (11/12/2026)
+        # Quand des lecteurs sont trouvés, le bouton « Lecteur pas trouvé ? » était mangé en bas de la colonne
+        # (15/12/2026). Il n'apparaît ici que s'il n'y a aucun lecteur ; sinon il est sur la page Lecteurs,
+        # étape 2 « Lecteurs branchés », à côté de « Mesurer la vitesse ».
         accueil.maj_lecteurs(self)
         self._maj_lcd()
 
@@ -815,8 +817,8 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         self._afficher_lecteurs()
 
     def _lien_lecteur_pas_trouve(self, parent, aide=True):
-        """Le bouton « Trouver mon lecteur » est tout en bas de la page Lecteurs : on ne le trouvait pas
-        (constaté le 6/12/2026). Ce lien le lance depuis la colonne des lecteurs."""
+        """Lance « Trouver mon lecteur » depuis la colonne des lecteurs, quand aucun lecteur n'y figure (introuvable
+        ailleurs le 6/12/2026 ; mangé en bas de colonne quand il y avait des lecteurs, 15/12/2026)."""
         # Un vrai bouton (un lien gris puis orange passait inaperçu, constaté le 6/12/2026).
         bouton = tk.Label(parent, text=_("Lecteur pas trouvé ?"), font=(self.police, 9, "bold"), fg="white",
                           bg=ACCENT, activebackground=ACCENT, padx=10, pady=5, cursor="hand2")

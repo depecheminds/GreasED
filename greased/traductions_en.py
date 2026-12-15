@@ -4685,4 +4685,8 @@ EN = {
         'Use “Choose gw…” at the top right; see also the Greaseweazle device page.',
     'Utilisez « Mettre à jour le firmware » dans Appareil Greaseweazle.':
         'Use “Update the firmware” in Greaseweazle device.',
+    '◉  Lecteur pas trouvé ?':
+        '◉  Drive not found?',
+    "« Lecteur pas trouvé ? » essaie toutes les adresses (A, B, puis 0 à 3), sans écrire : pour un lecteur branché qui n'apparaît pas dans la colonne de gauche.":
+        '“Drive not found?” tries every address (A, B, then 0 to 3) without writing anything: for a connected drive that does not show up in the left column.',
 }

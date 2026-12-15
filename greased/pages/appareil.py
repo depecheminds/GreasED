@@ -148,6 +148,12 @@ class AppareilMixin:
             b = ttk.Button(f, text=texte, command=cmd)
             b.pack(side="left", padx=(0, 6))
             self.boutons_action.append(b)
+        b = ttk.Button(f, text=_("◉  Lecteur pas trouvé ?"), command=self.trouver_lecteur)
+        b.pack(side="left", padx=(12, 0))
+        self.boutons_action.append(b)
+        explication(c, _("« Lecteur pas trouvé ? » essaie toutes les adresses (A, B, puis 0 à 3), sans écrire : "
+                    "pour un lecteur branché qui n'apparaît pas dans la colonne de gauche.")).grid(
+            row=5, column=0, columnspan=2, sticky="we", pady=(6, 0))
 
         self._outils_depannage(p, 3)
 
