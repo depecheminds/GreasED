@@ -16,7 +16,7 @@ from . import (accueil, archives, collection, duplication, mises_a_jour, nouveau
 from . import theme as T
 from .carte import CarteDisque
 
-from .composants import (ACCENT, Bouton, BANDEAU, BORD, CARTE, CONSOLE, COULEURS, CadreDefilant, ChoixDansListe, DANGER,
+from .composants import (ACCENT, Bouton, sans_glyphe, BANDEAU, BORD, CARTE, CONSOLE, COULEURS, CadreDefilant, ChoixDansListe, DANGER,
                          DANGER_SURVOL, Dialogue, ENCRE, FOND, FenetreBilan, GRIS, LATERAL, LATERAL_ACTIF,
                          ICONES_NAVIGATION, ORDRE_NAVIGATION, PAGES, PAGE_ACCUEIL, PAGE_COLLECTION, PAGE_ECRIRE, PAGE_LECTEURS, PAGE_VERIFICATION, TITRE,
                          explication, info, question)
@@ -498,7 +498,8 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         bas.pack(side="bottom", fill="x")
         ligne = ttk.Frame(bas, style="Fond.TFrame")
         ligne.pack(fill="x")
-        self.bouton_details = ttk.Button(ligne, text="", width=24, command=self.basculer_details)
+        # icône Journal, comme l'entrée « Journal et aide » de la barre (15/12/2026)
+        self.bouton_details = Bouton(ligne, icone="journal", text="", width=24, command=self.basculer_details)
         self.bouton_details.pack(side="left", padx=(0, 10))
         ttk.Label(ligne, textvariable=self.var_statut, style="Statut.TLabel").pack(side="left")
         self.bouton_arreter = Bouton(ligne, text=_("■  Arrêter"), command=self.arreter, state="disabled")
@@ -548,10 +549,10 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         self.details_visibles = visible
         if visible:
             self.zone_details.pack(fill="both", expand=True, pady=(6, 0))
-            self.bouton_details.configure(text=_("▾  Masquer le journal"))
+            self.bouton_details.configure(text=" " + sans_glyphe(_("▾  Masquer le journal"))[0])
         else:
             self.zone_details.pack_forget()
-            self.bouton_details.configure(text=_("▸  Journal et carte"))
+            self.bouton_details.configure(text=" " + sans_glyphe(_("▸  Journal et carte"))[0])
 
     def basculer_details(self):
         self._afficher_details(not self.details_visibles)

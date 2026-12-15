@@ -228,6 +228,8 @@ def sans_glyphe(texte):
     for g, nom in GLYPHES_ICONES.items():
         if texte.startswith(g):
             return texte[len(g):].lstrip(" \ufe0f"), nom
+    if texte[:1] in "▸▾":                      # triangle d'affichage : remplacé par l'icône du bouton
+        return texte[1:].lstrip(), None
     return texte, None
 
 
