@@ -4683,4 +4683,14 @@ EN = {
         '◉  Drive not found?',
     "« Lecteur pas trouvé ? » essaie toutes les adresses (A, B, puis 0 à 3), sans écrire : pour un lecteur branché qui n'apparaît pas dans la colonne de gauche.":
         '“Drive not found?” tries every address (A, B, then 0 to 3) without writing anything: for a connected drive that does not show up in the left column.',
+    'Oublier cette adresse':
+        'Forget this address',
+    "Oublier l'adresse {0} ? Aucun lecteur n'y a répondu lors de la dernière vérification.":
+        'Forget address {0}? No drive answered there at the last check.',
+    "« {0} » reste dans « Tous mes lecteurs », avec ses mesures et ses écritures testées : seule l'adresse est oubliée.":
+        '“{0}” stays in “All my drives”, with its measurements and tested writes: only the address is forgotten.',
+    'Oublier':
+        'Forget',
+    'Mes lecteurs : adresse {0} oubliée.':
+        'My drives: address {0} forgotten.',
 }

@@ -154,6 +154,12 @@ class FenetreMesLecteurs(tk.Toplevel):
         badge.grid(row=0, column=0, rowspan=4, padx=(12, 14), pady=12, sticky="n")
         tk.Label(carte, text=_f("Lecteur {0}", code), background=PAPIER, anchor="w",
                  font=("TkDefaultFont", 12, "bold")).grid(row=0, column=1, sticky="w", pady=(10, 0))
+        if l.get("etat") in (None, "absent"):
+            # adresse gardée d'un ancien branchement (TEAC vu en 1 et 2 par l'adressage Shugart, 15/12/2026)
+            lien = tk.Label(carte, text=_("Oublier cette adresse"), background=PAPIER, foreground="#c2540a",
+                            cursor="hand2", font=("TkDefaultFont", 9, "underline"))
+            lien.grid(row=0, column=4, sticky="e", padx=(0, 12), pady=(10, 0))
+            lien.bind("<Button-1>", lambda e, c=code, w=carte: self._oublier(c, w))
         mesure = app._description_lecteur(l, code) if l else _("pas détecté lors de la dernière vérification")
         if l.get("bilan"):
             b = l["bilan"]
@@ -201,6 +207,29 @@ class FenetreMesLecteurs(tk.Toplevel):
         v_nom.trace_add("write", maj)
         self.fiches[code] = (fiche, None)
         self._maj_fiche(code)
+
+    def _oublier(self, code, carte):
+        """Retire une adresse qui ne répond plus : ses réglages disparaissent, le lecteur reste dans
+        « Tous mes lecteurs » (son modèle, ses mesures, ses écritures testées)."""
+        from .composants import question
+        nom = self.champs[code][0].get().strip()
+        texte = _f("Oublier l'adresse {0} ? Aucun lecteur n'y a répondu lors de la dernière vérification.", code)
+        if nom:
+            texte += "\n\n" + _f("« {0} » reste dans « Tous mes lecteurs », avec ses mesures et ses écritures "
+                                  "testées : seule l'adresse est oubliée.", nom)
+        if not question(self, _("Oublier cette adresse"), texte, oui=_("Oublier")):
+            return
+        app = self.app
+        for cle in ("nom_lecteur", "format_lecteur", "pistes_lecteur", "faces_lecteur"):
+            app.config.get(cle, {}).pop(code, None)
+        if (app.lecteurs.get(code) or {}).get("etat") in (None, "absent"):
+            app.lecteurs.pop(code, None)
+        execution.enregistrer_config(app.config)
+        for d in (self.champs, self.fiches, getattr(self, "saisies", {}), getattr(self, "etoiles", {})):
+            d.pop(code, None)
+        carte.destroy()
+        app.journaliser(_f("Mes lecteurs : adresse {0} oubliée.", code), "info")
+        app._afficher_lecteurs()
 
     def _favoris(self):
         return list(self.app.config.get("modeles_favoris") or [])
