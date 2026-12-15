@@ -465,10 +465,10 @@ class BilanMixin:
         meilleur = lecteurs[0] if lecteurs else (repondent[0] if repondent else None)
         texte = verdict + "\n\n" + conseil + "\n\n" + "\n".join(detail)
         self.var_statut.set(verdict)
-        self.journaliser(_("Trouver mon lecteur : ") + verdict, "ok" if tournent else "alerte" if repondent else "erreur")
+        self.journaliser(_("Lecteur pas trouvé ? : ") + verdict, "ok" if tournent else "alerte" if repondent else "erreur")
         for ligne in detail[1:]:
             self.journaliser(ligne.strip(), "info")
-        titre = _("Trouver mon lecteur — résultat")
+        titre = _("Lecteur pas trouvé ? — résultat")
         if meilleur:
             choix_possibles = lecteurs[:3] if lecteurs else [meilleur]
             question_txt = (_f("Utiliser {0} dans toutes les pages de GreasED ?", meilleur) if len(choix_possibles) == 1

@@ -2805,8 +2805,6 @@ EN = {
         'Finding the drive: address {0}, does the head respond?',
     'Recherche du lecteur : adresse {0}, le disque tourne-t-il ?':
         'Finding the drive: address {0}, is the disk spinning?',
-    '◉  Trouver mon lecteur':
-        '◉  Find my drive',
     "Sans écriture, disquette conseillée. Essaie chaque adresse (A, B, puis 0 à 3) : la tête répond-elle, le disque tourne-t-il ? Utile quand aucun lecteur n'est trouvé, ou pas celui attendu : câble avec ou sans croisement, cavalier DS0/DS1, alimentation.":
         'No writing, a disk is recommended. Tries each address (A, B, then 0 to 3): does the head respond, does the disk spin? Useful when no drive is found, or not the expected one: cable with or without twist, DS0/DS1 jumper, power.',
     '⇄  Disquette ou lecteur ?':
@@ -2821,8 +2819,8 @@ EN = {
         'Disk or drive? (2/2: reference disk)',
     'Verdict : matériel en bon état':
         'Verdict: hardware in good shape',
-    'Trouver mon lecteur — résultat':
-        'Find my drive — result',
+    'Lecteur pas trouvé ? — résultat':
+        'Drive not found? — result',
     'Commencer':
         'Start',
     'Première lecture terminée.\n\nRetirez la disquette et insérez la disquette témoin, celle qui se lit bien.':
@@ -2863,8 +2861,8 @@ EN = {
         '  {0}: the drive responds and the disk spins',
     '  {0} : pas de lecteur à cette adresse (normal)':
         '  {0}: no drive at this address (normal)',
-    'Trouver mon lecteur : ':
-        'Find my drive: ',
+    'Lecteur pas trouvé ? : ':
+        'Drive not found?: ',
     "Ce lecteur est réglé « à l'ancienne » (on dit adressage Shugart), comme sur Amiga, Atari ou PC-98 : cela fonctionne très bien, il suffit d'utiliser ce numéro.":
         'This drive is set up “the old way” (called Shugart addressing), as on Amiga, Atari or PC-98: it works perfectly well, just use this number.',
     'Utiliser {0} dans toutes les pages de GreasED ?':
@@ -2879,10 +2877,10 @@ EN = {
         'This profile is double density. In a 3½" 1.44 MB drive, use a DD (720 KB) disk or cover the HD hole with tape: written to an HD disk, this format often fails verification.',
     'Le profil personnel « {0} » remplit {1} % de la piste : il reste très peu de place entre les secteurs, et la vérification peut échouer sur un lecteur qui tourne un peu vite.':
         'The personal profile “{0}” fills {1} % of the track: there is very little room between sectors, and verification may fail on a drive that spins slightly fast.',
-    "Repère : lecteur de PC sur nappe droite (sans torsade) → B ; lecteur d'Amiga, d'Atari ou ancien réglé sur DS0 → 0. L'outil « Trouver mon lecteur » essaie toutes les adresses.":
-        'Rule of thumb: PC drive on a straight cable (no twist) → B; Amiga, Atari or older drive set to DS0 → 0. The “Find my drive” tool tries every address.',
-    "Si aucune lettre ne fonctionne, la nappe est souvent à l'envers : la broche 1 de l'appareil doit aller à la broche 1 du lecteur. « Trouver mon lecteur » essaie toutes les adresses.":
-        'If no letter works, the ribbon cable is often reversed: pin 1 of the device must go to pin 1 of the drive. “Find my drive” tries every address.',
+    "Repère : lecteur de PC sur nappe droite (sans torsade) → B ; lecteur d'Amiga, d'Atari ou ancien réglé sur DS0 → 0. L'outil « Lecteur pas trouvé ? » essaie toutes les adresses.":
+        'Rule of thumb: PC drive on a straight cable (no twist) → B; Amiga, Atari or older drive set to DS0 → 0. The “Drive not found?” tool tries every address.',
+    "Si aucune lettre ne fonctionne, la nappe est souvent à l'envers : la broche 1 de l'appareil doit aller à la broche 1 du lecteur. « Lecteur pas trouvé ? » essaie toutes les adresses.":
+        'If no letter works, the ribbon cable is often reversed: pin 1 of the device must go to pin 1 of the drive. “Drive not found?” tries every address.',
     'Format double densité écrit sur une disquette HD dans un lecteur 1,44 Mo : le lecteur voit le trou HD et passe en haute densité. Cause très fréquente avec les formats de micros 8 bits.':
         'Double-density format written to an HD disk in a 1.44 MB drive: the drive sees the HD hole and switches to high density. A very common cause with 8-bit computer formats.',
     "Profil ne correspondant pas au contenu de l'image, ou profil personnel trop rempli (trop de secteurs pour la piste).":
@@ -2913,8 +2911,8 @@ EN = {
         'When available, prefer a sector image (.adf, .img, .st…): every track is then verified.',
     "Contrôlez le résultat : « Examiner la disquette » doit reconnaître le format attendu, ou relisez la disquette et essayez l'image dans un émulateur.":
         'Check the result: “Examine the disk” should recognise the expected format, or read the disk back and try the image in an emulator.',
-    "Si rien n'a changé, lancez « Trouver mon lecteur » : un lecteur d'Amiga ou d'Atari se trouve souvent en 0, pas en A.":
-        'If nothing changed, run “Find my drive”: an Amiga or Atari drive is often at 0, not A.',
+    "Si rien n'a changé, lancez « Lecteur pas trouvé ? » : un lecteur d'Amiga ou d'Atari se trouve souvent en 0, pas en A.":
+        'If nothing changed, run “Drive not found?”: an Amiga or Atari drive is often at 0, not A.',
     "Vérification désactivée : l'écriture n'a pas été relue.":
         'Verification disabled: the write was not read back.',
     "{0} pistes vérifiées, {1} pistes impossibles à vérifier avec ce type d'image.":
@@ -3027,8 +3025,8 @@ EN = {
         '{0} rpm (expected: {1}), steadiness {2}.',
     'Le lecteur ne répond pas, ou sa tête ne retrouve pas la piste 0.':
         'The drive does not respond, or its head cannot find track 0.',
-    "Vérifiez l'alimentation et le sens de la nappe, puis lancez « Trouver mon lecteur ». Si la tête est grippée, « Exercer la tête » peut aider.":
-        'Check the power supply and the ribbon cable orientation, then run “Find my drive”. If the head is stuck, “Exercise the head” may help.',
+    "Vérifiez l'alimentation et le sens de la nappe, puis lancez « Lecteur pas trouvé ? ». Si la tête est grippée, « Exercer la tête » peut aider.":
+        'Check the power supply and the ribbon cable orientation, then run “Drive not found?”. If the head is stuck, “Exercise the head” may help.',
     "La tête n'a pas pu faire l'aller-retour complet.":
         'The head could not complete the round trip.',
     'Lancez « Balayer toute la course » en écoutant le lecteur : un à-coup signale un point dur. Nettoyez et graissez légèrement les rails de la tête.':
@@ -3091,8 +3089,8 @@ EN = {
         'Connection order, so nothing gets damaged:\n  1. ribbon cable between the device and the drive;\n  2. USB cable to the computer;\n  3. the drive\'s power supply, if it has a separate one.\nTo disconnect, do the reverse. If the device drops out when the disk spins up, power the drive separately (5 V, and 12 V for a 5¼").',
     "Câble droit (sans torsade) : un lecteur de PC répond en B. Lecteur d'Amiga, d'Atari":
         'Straight cable (no twist): a PC drive responds as B. Amiga or Atari drive,',
-    'ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Trouver mon lecteur ».':
-        'or one set to DS0: choose “0”. If unsure: “Find my drive”.',
+    'ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Lecteur pas trouvé ? ».':
+        'or one set to DS0: choose “0”. If unsure: “Drive not found?”.',
     'Port occupé (Linux)':
         'Port busy (Linux)',
     'Image DSK : une piste ne peut pas être écrite':

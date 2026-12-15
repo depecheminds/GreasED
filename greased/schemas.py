@@ -86,7 +86,7 @@ class SchemaNappe(tk.Canvas):
                     GRIS, "w")
         self._texte(14, 306, _("Câble droit (sans torsade) : un lecteur de PC répond en B. Lecteur d'Amiga, d'Atari"),
                     8, False, GRIS, "w")
-        self._texte(14, 322, _("ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Trouver mon lecteur »."),
+        self._texte(14, 322, _("ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Lecteur pas trouvé ? »."),
                     8, False, GRIS, "w")
 
 

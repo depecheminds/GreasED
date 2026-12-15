@@ -379,10 +379,6 @@ class AppareilMixin:
              _("Avec une disquette. Vingt mesures de la vitesse de rotation pour juger de sa régularité. "
              "Utile quand les lectures échouent au hasard : un moteur fatigué ou une disquette qui frotte "
              "font varier la vitesse.")),
-            (_("◉  Trouver mon lecteur"), self.trouver_lecteur,
-             _("Sans écriture, disquette conseillée. Essaie chaque adresse (A, B, puis 0 à 3) : la tête "
-             "répond-elle, le disque tourne-t-il ? Utile quand aucun lecteur n'est trouvé, ou pas celui "
-             "attendu : câble avec ou sans croisement, cavalier DS0/DS1, alimentation.")),
             (_("⇄  Disquette ou lecteur ?"), self.disquette_ou_lecteur,
              _("Deux lectures du signal brut dans le même lecteur : la disquette qui pose problème, puis une "
              "disquette témoin qui se lit bien. La comparaison indique si c'est la disquette ou le lecteur "

@@ -22,7 +22,7 @@ def point_reponse(reussi, sortie):
         return point("reponse", titre, OK, _("Le lecteur obéit aux ordres et sa tête retrouve la piste 0."))
     return point("reponse", titre, ERREUR,
                  _("Le lecteur ne répond pas, ou sa tête ne retrouve pas la piste 0."),
-                 _("Vérifiez l'alimentation et le sens de la nappe, puis lancez « Trouver mon lecteur ». "
+                 _("Vérifiez l'alimentation et le sens de la nappe, puis lancez « Lecteur pas trouvé ? ». "
                    "Si la tête est grippée, « Exercer la tête » peut aider."))
 
 

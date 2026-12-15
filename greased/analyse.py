@@ -856,7 +856,7 @@ DEPANNAGE = [
             _("Lancez « Vérifier l'installation » : elle essaie aussi l'autre lecteur et montre le schéma "
             "de branchement (A en bout de nappe après la torsade, B au milieu)."),
             _("Repère : lecteur de PC sur nappe droite (sans torsade) → B ; lecteur d'Amiga, d'Atari ou "
-              "ancien réglé sur DS0 → 0. L'outil « Trouver mon lecteur » essaie toutes les adresses."),
+              "ancien réglé sur DS0 → 0. L'outil « Lecteur pas trouvé ? » essaie toutes les adresses."),
         ],
     },
     {
@@ -874,7 +874,7 @@ DEPANNAGE = [
             _("Écoutez si la tête se déplace au lancement ; nettoyez et lubrifiez légèrement les rails si besoin."),
             _("Essayez de ralentir le déplacement de la tête (bouton dans « Vérifier l'installation »)."),
             _("Si aucune lettre ne fonctionne, la nappe est souvent à l'envers : la broche 1 de l'appareil "
-              "doit aller à la broche 1 du lecteur. « Trouver mon lecteur » essaie toutes les adresses."),
+              "doit aller à la broche 1 du lecteur. « Lecteur pas trouvé ? » essaie toutes les adresses."),
         ],
     },
     {
@@ -983,7 +983,7 @@ DEPANNAGE = [
               "vérifiée."),
             _("Contrôlez le résultat : « Examiner la disquette » doit reconnaître le format attendu, ou relisez "
               "la disquette et essayez l'image dans un émulateur."),
-            _("Si rien n'a changé, lancez « Trouver mon lecteur » : un lecteur d'Amiga ou d'Atari se trouve "
+            _("Si rien n'a changé, lancez « Lecteur pas trouvé ? » : un lecteur d'Amiga ou d'Atari se trouve "
               "souvent en 0, pas en A."),
         ],
     },
