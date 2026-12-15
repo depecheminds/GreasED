@@ -4,7 +4,7 @@ from ..langue import _, _f
 import os
 import tkinter as tk
 from tkinter import filedialog, ttk
-from .. import flux, analyse, commandes, profils_perso, execution, formats, machines
+from .. import VERSION, flux, analyse, commandes, profils_perso, execution, formats, machines
 from .. import theme as T
 from ..composants import Bouton, ACCENT, Dialogue, PAGE_VERIFICATION, aide_repliable, etape, explication, info, question, schema_repliable
 
@@ -121,6 +121,8 @@ class AppareilMixin:
         Bouton(f, text=_("Tous mes lecteurs…"), icone="presse_papiers",
                command=lambda: self.mes_lecteurs(inventaire=True)).pack(
             side="left", padx=(8, 0))
+        Bouton(f, text=_("Partager mes résultats…"), icone="enveloppe", command=self.partager_resultats).pack(
+            side="right")
         Bouton(f, text=_("Étiquettes à imprimer…"), icone="etiquette",
                command=lambda: self.mes_lecteurs(etiquettes=True)).pack(
             side="left", padx=(8, 0))
@@ -179,6 +181,42 @@ class AppareilMixin:
         b.grid(row=3, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
+
+    def partager_resultats(self):
+        """Base de compatibilité (0.25) : ce que vos lecteurs ont réellement lu et écrit, à partager."""
+        import urllib.parse
+        import webbrowser
+        from .. import compatibilite
+        texte = compatibilite.texte(self.config, VERSION, self.version_gw)
+        if not texte:
+            return info(self.racine, _("Partager mes résultats"),
+                        _("Aucun résultat pour l'instant. GreasED note ce que chaque lecteur nommé réussit ou rate : "
+                          "les écritures vérifiées et les lectures terminées. Lisez ou écrivez quelques disquettes, "
+                          "puis revenez ici."))
+        n = len({l[0] for l in compatibilite.resultats(self.config)})
+        choix = Dialogue(self.racine, _("Partager mes résultats"),
+                         _("Vos résultats aident les autres à choisir un lecteur pour un format donné (par exemple : "
+                           "quel lecteur 3½\" écrit le format Apple 800 Ko). Ils alimenteront le tableau de "
+                           "compatibilité de GreasED.\n\n"
+                           "Seul le modèle du lecteur est envoyé, tel qu'il figure dans la base de GreasED : ni le "
+                           "nom que vous lui avez donné, ni chemin, ni nom de fichier. Rien ne part tout seul :\n"
+                           "• « Ouvrir sur GitHub » ouvre une page préremplie que vous relisez et validez vous-même "
+                           "(compte GitHub gratuit nécessaire) ;\n"
+                           "• « Copier le texte » le place dans le presse-papiers pour un e-mail ou un groupe.\n\n"
+                           "Texte préparé :\n\n") + texte,
+                         boutons=((_("Annuler"), None), (_("Copier le texte"), "copier"),
+                                  (_("Ouvrir sur GitHub"), "github"))).resultat
+        if choix == "copier":
+            self._copier(texte)
+        elif choix == "github":
+            titre = _f("[Compatibilité] résultats de {0} lecteur(s)", n)
+            corps = texte
+            while len(urllib.parse.quote(corps)) > 6000 and "\n" in corps:
+                corps = corps[:corps.rindex("\n")]
+            if corps != texte:
+                corps += "\n[…] " + _("(texte raccourci : collez le reste avec « Copier le texte »)")
+            webbrowser.open(self.URL_ISSUES + "?" + urllib.parse.urlencode({"title": titre, "body": corps}))
+            self.journaliser(_("Page de partage ouverte dans le navigateur : relisez-la avant de valider."), "info")
 
     def _section_effacer(self, p, numero, variable):
         """« Effacer » est une opération sur une disquette : page Écrire (0.25), avec le lecteur de cette page."""

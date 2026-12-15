@@ -10,7 +10,7 @@ import datetime
 import json
 
 CLE = "inventaire"
-CHAMPS = ("format", "pistes", "faces", "rpm", "adresse", "bilan", "note", "ecritures")
+CHAMPS = ("format", "pistes", "faces", "rpm", "adresse", "bilan", "note", "ecritures", "lectures", "nb_lectures")
 
 
 def lecteurs(config):
@@ -31,7 +31,7 @@ def noter(config, nom, **valeurs):
         v = valeurs.get(cle)
         if v in (None, "", {}):
             continue
-        if cle == "ecritures" and isinstance(v, dict):
+        if cle in ("ecritures", "lectures") and isinstance(v, dict):
             fiche.setdefault(cle, {}).update(v)     # un format écrit n'efface pas les autres
         else:
             fiche[cle] = v
@@ -69,6 +69,29 @@ def noter_ecriture(config, code, profil, ok):
         return None
     return noter(config, nom, adresse=code,
                  ecritures={profil: {"ok": bool(ok), "date": datetime.date.today().isoformat()}})
+
+
+def noter_lecture(config, code, profil, trouves=None, attendus=None):
+    """Résultat d'une lecture terminée pour le lecteur nommé à cette adresse (base de compatibilité, 0.25).
+    Par format : dernier résultat (secteurs trouvés sur attendus), nombre de lectures et de lectures complètes.
+    Toute lecture, même sans format (flux brut), compte dans « nb_lectures » du lecteur : c'est le compteur qui
+    servira au rappel de nettoyage des têtes."""
+    nom = _lire(config, code)[0]
+    if not nom:
+        return None
+    fiche = lecteurs(config).setdefault(nom, {})
+    fiche["nb_lectures"] = int(fiche.get("nb_lectures") or 0) + 1
+    if profil and attendus:
+        par_format = fiche.setdefault("lectures", {})
+        avant = par_format.get(profil) or {}
+        complete = trouves is not None and trouves >= attendus
+        par_format[profil] = {
+            "ok": complete, "trouves": trouves, "attendus": attendus,
+            "date": datetime.date.today().isoformat(),
+            "nb": int(avant.get("nb") or 0) + 1,
+            "completes": int(avant.get("completes") or 0) + (1 if complete else 0),
+        }
+    return noter(config, nom, adresse=code)
 
 
 def libelle_format(profil):

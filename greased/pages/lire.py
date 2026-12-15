@@ -6,7 +6,7 @@ import os
 import re
 import tkinter as tk
 from tkinter import ttk
-from .. import VERSION, BUILD, langue, analyse, commandes, geometrie, profils_perso, execution, formats, machines, rapport, schemas, identification
+from .. import VERSION, BUILD, langue, analyse, commandes, geometrie, profils_perso, execution, formats, machines, rapport, schemas, identification, inventaire
 from ..composants import Bouton, PAGE_CONVERTIR, PAGE_ECRIRE, PAGE_LECTEURS, PAGE_LIRE, CadreDefilant, Dialogue, SelecteurProfil, aide_repliable, etape, explication, info, ouvrir_dossier, question, replier_auto, schema_repliable
 
 
@@ -643,6 +643,7 @@ class LectureMixin:
             self._signaler_secteurs_marques(ctx["image"], ctx.get("sortie_conv") or ctx.get("sortie", ""))
         if sup and ctx.get("lecteur"):
             self._noter_lecteur(ctx["lecteur"], "disquette", sup=sup)
+        self._noter_lecture(ctx)
         if sup:
             ctx["support"] = analyse.texte_support(sup) + f" ({sup['raison']})"
             self.journaliser(_("Disquette : ") + analyse.texte_support(sup) + ".", "info")
@@ -671,6 +672,24 @@ class LectureMixin:
                              serie=bool(ctx["numero"]))
         if ctx["numero"]:
             self._apres_serie(ctx["numero"], ctx.get("sortie", ""), echec=ctx["echec"])
+
+    def _noter_lecture(self, ctx):
+        """Base de compatibilité (0.25) : résultat de la lecture pour ce lecteur et ce format, dans l'inventaire.
+        Rien n'est noté pour une lecture arrêtée ou en échec (lecteur absent, pas d'index…) : ce serait un
+        problème de branchement, pas de compatibilité."""
+        if ctx.get("arret") or ctx.get("echec") or not ctx.get("lecteur"):
+            return
+        sortie = ctx.get("sortie", "")
+        trouves = attendus = None
+        for m in re.finditer(r"Found (\d+) sectors of (\d+)", sortie):
+            trouves, attendus = int(m.group(1)), int(m.group(2))
+        if trouves is None:
+            manque = analyse.secteurs_illisibles(sortie)
+            if manque and manque[1]:
+                attendus = int(manque[1]); trouves = attendus - int(manque[0])
+        profil = ctx.get("profil") if attendus else None
+        if inventaire.noter_lecture(self.config, ctx["lecteur"], profil, trouves, attendus):
+            execution.enregistrer_config(self.config)
 
     def _ecrire_rapport(self, ctx):
         sortie = ctx.get("sortie", "")

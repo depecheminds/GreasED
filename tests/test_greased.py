@@ -757,7 +757,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel", "machine", "mes_lecteurs", "base_lecteurs")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel", "machine", "mes_lecteurs", "base_lecteurs", "compatibilite", "inventaire")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
@@ -1724,6 +1724,35 @@ class TestTailleImage(unittest.TestCase):
         # secteur n° 3 de la face 1 du cylindre 5 : (5 × 2 + 1) × 9 + 2
         self.assertTrue(d[((5 * 2 + 1) * 9 + 2) * 512:].startswith(b"GreasED test 720K  C05 H1 S3 "))
 
+
+
+class TestLecturesNotees(unittest.TestCase):
+    def test_lecture_par_format_et_compteur(self):
+        from greased import inventaire
+        config = {"nom_lecteur": {"B": "TEAC FD-55GFR"}}
+        inventaire.noter_lecture(config, "B", "apple2.appledos.140", 560, 560)
+        inventaire.noter_lecture(config, "B", "apple2.appledos.140", 552, 560)
+        inventaire.noter_lecture(config, "B", None)                   # flux brut : compté, sans format
+        inventaire.noter_lecture(config, "A", "ibm.720", 1440, 1440)  # pas de nom à A : rien n'est noté
+        fiche = inventaire.lecteurs(config)["TEAC FD-55GFR"]
+        self.assertEqual(fiche["nb_lectures"], 3)
+        l = fiche["lectures"]["apple2.appledos.140"]
+        self.assertEqual((l["nb"], l["completes"], l["ok"], l["trouves"], l["attendus"]), (2, 1, False, 552, 560))
+        self.assertEqual(len(inventaire.lecteurs(config)), 1)
+
+
+class TestPartageCompatibilite(unittest.TestCase):
+    def test_modele_de_la_base_seulement(self):
+        from greased import inventaire, compatibilite
+        config = {"nom_lecteur": {"A": "Mitsumi D359M3", "B": "Lecteur de tonton Gérard"}}
+        inventaire.noter_ecriture(config, "A", "mac.800", True)
+        inventaire.noter_lecture(config, "B", "ibm.720", 1440, 1440)
+        t = compatibilite.texte(config, "0.25.0", "1.23")
+        self.assertIn("Mitsumi D359M3", t)
+        self.assertIn("`mac.800`", t)
+        self.assertNotIn("Gérard", t)                 # nom saisi librement : jamais envoyé
+        self.assertIn("modèle inconnu", t)
+        self.assertIsNone(compatibilite.texte({}, "0.25.0", "1.23"))
 
 
 class TestEcrituresTestees(unittest.TestCase):

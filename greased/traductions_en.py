@@ -4721,4 +4721,42 @@ EN = {
         'Addresses that no longer answer',
     "Dans « Mes lecteurs », un bandeau signale les adresses où plus aucun lecteur ne répond (après un changement de câble, par exemple) et les oublie d'un clic. Le lecteur reste dans « Tous mes lecteurs ».":
         'In “My drives”, a banner lists the addresses where no drive answers any more (after changing a cable, for example) and forgets them in one click. The drive stays in “All my drives”.',
+    'Résultats de compatibilité des lecteurs (GreasED)':
+        'Drive compatibility results (GreasED)',
+    'GreasED {0} · Greaseweazle (outils) {1}':
+        'GreasED {0} · Greaseweazle (tools) {1}',
+    'Essai':
+        'Test',
+    'Profil gw':
+        'gw profile',
+    'Date':
+        'Date',
+    'écriture vérifiée':
+        'verified write',
+    'lecture':
+        'read',
+    '{0}/{1} secteurs':
+        '{0}/{1} sectors',
+    '{0} lecture(s) complète(s) sur {1}':
+        '{0} complete read(s) out of {1}',
+    'modèle inconnu':
+        'unknown model',
+    "Un résultat concerne un exemplaire de lecteur : il n'engage pas forcément tout le modèle.":
+        'A result concerns one unit of a drive: it does not necessarily apply to the whole model.',
+    "« modèle inconnu » : lecteur absent de la base de GreasED ; son nom n'est pas envoyé. Indiquez la référence exacte (étiquette du lecteur) si vous le souhaitez.":
+        '“unknown model”: drive not in the GreasED database; its name is not sent. Add the exact reference (drive label) if you wish.',
+    'Partager mes résultats…':
+        'Share my results…',
+    'Partager mes résultats':
+        'Share my results',
+    "Aucun résultat pour l'instant. GreasED note ce que chaque lecteur nommé réussit ou rate : les écritures vérifiées et les lectures terminées. Lisez ou écrivez quelques disquettes, puis revenez ici.":
+        'No results yet. GreasED records what each named drive succeeds or fails at: verified writes and completed reads. Read or write a few disks, then come back here.',
+    'Vos résultats aident les autres à choisir un lecteur pour un format donné (par exemple : quel lecteur 3½" écrit le format Apple 800 Ko). Ils alimenteront le tableau de compatibilité de GreasED.\n\nSeul le modèle du lecteur est envoyé, tel qu\'il figure dans la base de GreasED : ni le nom que vous lui avez donné, ni chemin, ni nom de fichier. Rien ne part tout seul :\n• « Ouvrir sur GitHub » ouvre une page préremplie que vous relisez et validez vous-même (compte GitHub gratuit nécessaire) ;\n• « Copier le texte » le place dans le presse-papiers pour un e-mail ou un groupe.\n\nTexte préparé :\n\n':
+        'Your results help others choose a drive for a given format (for example: which 3½" drive writes the Apple 800 KB format). They will feed the GreasED compatibility table.\n\nOnly the drive model is sent, as it appears in the GreasED database: not the name you gave it, no path, no file name. Nothing is sent on its own:\n• “Open on GitHub” opens a pre-filled page that you review and submit yourself (free GitHub account required);\n• “Copy the text” puts it on the clipboard for an e-mail or a group.\n\nPrepared text:\n\n',
+    '[Compatibilité] résultats de {0} lecteur(s)':
+        '[Compatibility] results for {0} drive(s)',
+    '(texte raccourci : collez le reste avec « Copier le texte »)':
+        '(text shortened: paste the rest with “Copy the text”)',
+    'Page de partage ouverte dans le navigateur : relisez-la avant de valider.':
+        'Sharing page opened in the browser: review it before submitting.',
 }
