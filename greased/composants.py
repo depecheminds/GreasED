@@ -34,7 +34,7 @@ PAGES = [
     ("⤓", _("Lire une disquette")),
     ("⤒", _("Écrire une disquette")),
     ("⇄", _("Convertir une image")),
-    ("⚙", _("Appareil Greaseweazle")),
+    ("⚙", "Greaseweazle"),          # nom court dans la barre (coupé sinon, 15/12) ; titre de la page : « Appareil Greaseweazle »
     ("☰", _("Journal et aide")),
     ("✔", _("Vérifier l'installation")),
     ("⌂", _("Accueil")),
