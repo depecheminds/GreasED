@@ -6,7 +6,7 @@ import os
 import tkinter as tk
 from tkinter import filedialog, ttk
 from .. import VERSION, BUILD, langue, analyse, commandes, geometrie, profils_perso, execution, machines
-from ..composants import CONSOLE, COULEURS, Dialogue, GLOSSAIRE, explication, info, ouvrir_dossier
+from ..composants import Bouton, CONSOLE, COULEURS, Dialogue, GLOSSAIRE, explication, info, ouvrir_dossier
 
 
 class JournalMixin:
@@ -30,7 +30,7 @@ class JournalMixin:
         ttk.Button(barre, text=_("Copier les détails de la dernière erreur"),
                    command=self.copier_erreur).pack(side="left", padx=6)
         ttk.Button(barre, text=_("Enregistrer…"), command=self.enregistrer_journal).pack(side="left")
-        ttk.Button(barre, text=_("✉  Signaler un résultat…"), style="Primaire.TButton",
+        Bouton(barre, text=_("✉  Signaler un résultat…"), style="Primaire.TButton",
                    command=self.signaler_resultat).pack(side="left", padx=6)
         ttk.Button(barre, text=_("Quoi de neuf ?"), command=self._revoir_quoi_de_neuf).pack(side="left")
         ttk.Button(barre, text=_("Vider"), command=self.effacer_journal).pack(side="right")

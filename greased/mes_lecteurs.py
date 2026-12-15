@@ -13,6 +13,7 @@ import urllib.parse
 from . import base_lecteurs, execution, inventaire, langue
 from .langue import _, _f
 from .schemas import BadgeDisquette
+from .composants import Bouton
 
 PAPIER, CADRE, FOND = "#fbf8f3", "#e4ddd2", "#ffffff"
 
@@ -122,15 +123,20 @@ class FenetreMesLecteurs(tk.Toplevel):
 
         zone.configure(yscrollincrement=24)   # la molette (gérée pour toute l'application) avance de 3 × 24 px
         self._zone_cartes = zone
-        ttk.Button(bas, text="📋 " + _f("Tous mes lecteurs ({0})…", len(inventaire.lecteurs(app.config))),
-                   command=lambda: FenetreInventaire(self)).pack(side="left")
-        ttk.Button(bas, text="🏷 " + _("Étiquettes à imprimer…"), command=self._etiquettes).pack(side="left",
-                                                                                          padx=(8, 0))
+        # deux lignes : les outils, puis Annuler / Enregistrer (« Mes fiches » touchait « Annuler », 15/12/2026)
+        outils = tk.Frame(bas, background=FOND)
+        outils.pack(fill="x")
+        Bouton(outils, text="📋 " + _f("Tous mes lecteurs ({0})…", len(inventaire.lecteurs(app.config))),
+               command=lambda: FenetreInventaire(self)).pack(side="left")
+        Bouton(outils, text="🏷 " + _("Étiquettes à imprimer…"), command=self._etiquettes).pack(side="left", padx=(8, 0))
         if app.config.get("modeles_perso"):
-            ttk.Button(bas, text="🗂 " + _("Mes fiches…"), command=lambda: FenetreMesFiches(self)).pack(side="left",
-                                                                                            padx=(8, 0))
-        ttk.Button(bas, text=_("Enregistrer"), style="Primaire.TButton", command=self._enregistrer).pack(side="right")
-        ttk.Button(bas, text=_("Annuler"), command=self.destroy).pack(side="right", padx=(0, 8))
+            Bouton(outils, text="🗂 " + _("Mes fiches…"), command=lambda: FenetreMesFiches(self)).pack(side="left",
+                                                                                                padx=(8, 0))
+        tk.Frame(bas, background=CADRE, height=1).pack(fill="x", pady=10)
+        valider = tk.Frame(bas, background=FOND)
+        valider.pack(fill="x")
+        ttk.Button(valider, text=_("Enregistrer"), style="Primaire.TButton", command=self._enregistrer).pack(side="right")
+        ttk.Button(valider, text=_("Annuler"), command=self.destroy).pack(side="right", padx=(0, 8))
         self.bind("<Escape>", lambda e: self.destroy())
         self.update_idletasks()
         fen = app.racine
@@ -532,7 +538,7 @@ class FenetreFiche(tk.Toplevel):
         if f:
             ttk.Button(bas, text=_("Appliquer à ce lecteur"), style="Primaire.TButton",
                        command=lambda: (self.mes._appliquer(self.code, f), self.destroy())).pack(side="right", padx=(0, 8))
-        ttk.Button(bas, text=_("✎  Compléter ou corriger") if f else _("✎  Créer la fiche"),
+        Bouton(bas, text=_("✎  Compléter ou corriger") if f else _("✎  Créer la fiche"),
                    command=self._modifier).pack(side="right", padx=(0, 8))
         liens = tk.Frame(cadre, background=FOND)
         liens.pack(fill="x", pady=(8, 0))

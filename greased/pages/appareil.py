@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 from .. import flux, analyse, commandes, profils_perso, execution, formats, machines
 from .. import theme as T
-from ..composants import ACCENT, Dialogue, PAGE_VERIFICATION, aide_repliable, etape, explication, info, question, schema_repliable
+from ..composants import Bouton, ACCENT, Dialogue, PAGE_VERIFICATION, aide_repliable, etape, explication, info, question, schema_repliable
 
 
 class AppareilMixin:
@@ -116,7 +116,7 @@ class AppareilMixin:
             row=0, column=0, columnspan=2, sticky="we")
         f = ttk.Frame(c)
         f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        ttk.Button(f, text=_("⏏  Mes lecteurs : modèle, fiche technique…"), style="Primaire.TButton",
+        Bouton(f, text=_("⏏  Mes lecteurs : modèle, fiche technique…"), style="Primaire.TButton",
                    command=self.mes_lecteurs).pack(side="left")
         ttk.Button(f, text=_("Tous mes lecteurs…"), command=lambda: self.mes_lecteurs(inventaire=True)).pack(
             side="left", padx=(8, 0))
@@ -129,7 +129,7 @@ class AppareilMixin:
         explication(f0, _("Le test complet d'un lecteur (rotation, tête, lecture d'une piste) se fait dans "
                     "« Vérifier l'installation », avec une disquette. Ici : « Mesurer la vitesse » fait seulement "
                     "tourner le disque, sans déplacer la tête.")).pack(side="left", fill="x", expand=True)
-        ttk.Button(f0, text=_("✔  Vérifier l'installation…"), style="Primaire.TButton",
+        Bouton(f0, text=_("✔  Vérifier l'installation…"), style="Primaire.TButton",
                    command=lambda: self._choisir_page(PAGE_VERIFICATION)).pack(side="right", padx=(10, 0))
         aide_repliable(c, _("Pourquoi les lecteurs ne sont-ils pas détectés automatiquement ?"),
                        _("Greaseweazle ne peut pas lister les lecteurs : il connaît seulement les positions "
@@ -148,7 +148,7 @@ class AppareilMixin:
             b = ttk.Button(f, text=texte, command=cmd)
             b.pack(side="left", padx=(0, 6))
             self.boutons_action.append(b)
-        b = ttk.Button(f, text=_("◉  Lecteur pas trouvé ?"), command=self.trouver_lecteur)
+        b = Bouton(f, text=_("◉  Lecteur pas trouvé ?"), command=self.trouver_lecteur)
         b.pack(side="left", padx=(12, 0))
         self.boutons_action.append(b)
         explication(c, _("« Lecteur pas trouvé ? » essaie toutes les adresses (A, B, puis 0 à 3), sans écrire : "
@@ -355,7 +355,7 @@ class AppareilMixin:
         tk.Label(carte_b, text=_("Commencez par là"), bg=T.ENCART, fg=ACCENT,
                  font=("TkDefaultFont", 9, "bold"), anchor="w").grid(row=0, column=0, columnspan=2, sticky="w",
                                                                      padx=12, pady=(8, 2))
-        b = ttk.Button(carte_b, text=_("✚  Bilan de santé du lecteur"), style="Primaire.TButton",
+        b = Bouton(carte_b, text=_("✚  Bilan de santé du lecteur"), style="Primaire.TButton",
                        command=self.bilan_lecteur, width=30)
         b.grid(row=1, column=0, sticky="nw", padx=12, pady=(2, 10))
         self.boutons_action.append(b)
@@ -379,7 +379,7 @@ class AppareilMixin:
              _("Avec une disquette. Vingt mesures de la vitesse de rotation pour juger de sa régularité. "
              "Utile quand les lectures échouent au hasard : un moteur fatigué ou une disquette qui frotte "
              "font varier la vitesse.")),
-            (_("⇄  Disquette ou lecteur ?"), self.disquette_ou_lecteur,
+            (_("◉  Disquette ou lecteur ?"), self.disquette_ou_lecteur,
              _("Deux lectures du signal brut dans le même lecteur : la disquette qui pose problème, puis une "
              "disquette témoin qui se lit bien. La comparaison indique si c'est la disquette ou le lecteur "
              "qu'il faut soupçonner.")),
@@ -389,7 +389,7 @@ class AppareilMixin:
              "muette signale une tête encrassée ou défectueuse.")),
         ]
         for n, (texte, cmd, aide) in enumerate(outils, 3):
-            b = ttk.Button(c, text=texte, command=cmd, width=30)
+            b = Bouton(c, text=texte, command=cmd, width=30)
             b.grid(row=n, column=0, sticky="nw", pady=4, padx=(0, 12))
             self.boutons_action.append(b)
             e = explication(c, aide)

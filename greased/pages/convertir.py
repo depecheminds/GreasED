@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 from .. import commandes, execution, formats, identification
 from .. import theme as T
-from ..composants import SelecteurProfil, etape, explication, info, question, replier_auto
+from ..composants import Bouton, SelecteurProfil, etape, explication, info, question, replier_auto
 
 
 class ConversionMixin:
@@ -51,7 +51,7 @@ class ConversionMixin:
         self.c_profil_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_conversion())
         self.c_aide = explication(c, "")
         self.c_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
-        self.c_bouton_deviner = ttk.Button(c, text=_("🔍  Deviner le format de l'archive"),
+        self.c_bouton_deviner = Bouton(c, text=_("🔍  Deviner le format de l'archive"),
                                            command=lambda: self.deviner_format(self.c_entree.get().strip()))
         self.c_bouton_deviner.grid(row=2, column=0, sticky="w", pady=(8, 0))
         explication(c, _("Pour une archive .scp dont on ignore l'origine : GreasED essaie les formats courants "

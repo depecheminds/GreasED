@@ -203,6 +203,45 @@ def schema_repliable(parent, question, lecteur_actif=None):
     return cadre
 
 
+# -- Boutons avec icône dessinée (15/12/2026) -------------------------------------------------------------
+# Les boutons mélangeaient symboles Unicode et emojis Windows, chacun dans son style. Un texte qui commence
+# par l'un de ces symboles reçoit l'icône dessinée de la même famille que la barre latérale ; le symbole est
+# retiré du texte affiché (il reste dans les textes à traduire, qui ne changent pas).
+GLYPHES_ICONES = {"⟳": "exercer", "↺": "reinit", "↔": "balayer", "⏱": "chrono", "🔍": "loupe", "◉": "loupe",
+                  "◎": "cible", "🐢": "tortue", "✚": "bilan", "✎": "crayon", "✉": "enveloppe", "↗": "dossier",
+                  "■": "arreter", "📋": "presse_papiers", "🏷": "etiquette", "🗂": "fiches", "⤒": "ecrire",
+                  "⤓": "lire", "✔": "verifier", "⇄": "convertir", "⏏": "lecteur"}
+_IMAGES_BOUTONS = {}
+
+
+def image_bouton(nom, maitre):
+    from . import icones
+    cle = (nom, str(maitre.winfo_toplevel().tk))
+    if cle not in _IMAGES_BOUTONS:
+        _IMAGES_BOUTONS[cle] = tk.PhotoImage(master=maitre, data=icones.BOUTONS[nom])
+    return _IMAGES_BOUTONS[cle]
+
+
+def sans_glyphe(texte):
+    """(texte sans son symbole de tête, nom de l'icône) ; (texte, None) s'il n'y en a pas."""
+    for g, nom in GLYPHES_ICONES.items():
+        if texte.startswith(g):
+            return texte[len(g):].lstrip(" \ufe0f"), nom
+    return texte, None
+
+
+class Bouton(ttk.Button):
+    """ttk.Button dont le symbole de tête est remplacé par une icône dessinée ; icone= pour l'imposer."""
+    def __init__(self, parent, text="", icone=None, **kw):
+        texte, auto = sans_glyphe(text or "")
+        icone = icone or auto
+        if icone:
+            kw.setdefault("image", image_bouton(icone, parent))
+            kw.setdefault("compound", "left")
+            texte = " " + texte
+        super().__init__(parent, text=texte, **kw)
+
+
 def etape(parent, numero, titre):
     cadre = ttk.LabelFrame(parent, text=f"  {numero}  ·  {titre}  ", padding=(14, 8, 14, 10),
                            style="Carte.TLabelframe")

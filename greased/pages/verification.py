@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import ttk
 from .. import inventaire, langue, analyse, commandes, execution, schemas
 from .. import theme as T
-from ..composants import ACCENT, CARTE, Dialogue, ENCRE, GRIS, aide_repliable, etape, explication, info, question, replier_auto, schema_repliable
+from ..composants import Bouton, ACCENT, CARTE, Dialogue, ENCRE, GRIS, aide_repliable, etape, explication, info, question, replier_auto, schema_repliable
 
 
 class VerificationMixin:
@@ -182,13 +182,13 @@ class VerificationMixin:
             if cle == "tete":
                 b = ttk.Frame(c)
                 b.pack(anchor="w", pady=(6, 2))
-                ttk.Button(b, text=_("↺  Réinitialiser l'appareil et revérifier"),
+                Bouton(b, text=_("↺  Réinitialiser l'appareil et revérifier"),
                            command=self._verif_reset).pack(side="left")
-                ttk.Button(b, text=_("🐢  Ralentir la tête (20 ms par pas) et revérifier"),
+                Bouton(b, text=_("🐢  Ralentir la tête (20 ms par pas) et revérifier"),
                            command=self._verif_ralentir).pack(side="left", padx=(6, 0))
                 b2 = ttk.Frame(c)
                 b2.pack(anchor="w", pady=(0, 2))
-                ttk.Button(b2, text=_("⟳  Exercer la tête (10 essais lents)"),
+                Bouton(b2, text=_("⟳  Exercer la tête (10 essais lents)"),
                            command=self.exercer_tete).pack(side="left")
                 explication(c, _("Le ralentissement est gardé par l'appareil jusqu'à sa réinitialisation ou "
                             "son débranchement (commande gw delays --step 20000).")).pack(fill="x", anchor="w")

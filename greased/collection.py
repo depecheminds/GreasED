@@ -355,6 +355,7 @@ class CollectionMixin:
     def _onglet_collection(self):
         import tkinter as tk
         from tkinter import ttk
+        from .composants import Bouton
         from .composants import explication
         p = ttk.Frame(self.onglets, padding=(26, 20, 26, 12))
         self.onglets.add(p, text=_("Ma collection"))
@@ -435,9 +436,9 @@ class CollectionMixin:
         self.col_b_ecrire = ttk.Button(boutons, text=_("Écrire sur une disquette…"), style="Primaire.TButton",
                                        command=self._col_ecrire)
         self.col_b_ecrire.pack(side="left")
-        self.col_b_conv = ttk.Button(boutons, text=_("⇄  Convertir…"), command=self._col_convertir)
+        self.col_b_conv = Bouton(boutons, text=_("⇄  Convertir…"), command=self._col_convertir)
         self.col_b_conv.pack(side="left", padx=6)
-        self.col_b_dossier = ttk.Button(boutons, text=_("↗  Ouvrir le dossier"), command=self._col_ouvrir)
+        self.col_b_dossier = Bouton(boutons, text=_("↗  Ouvrir le dossier"), command=self._col_ouvrir)
         self.col_b_dossier.pack(side="left")
         for b in (self.col_b_ecrire, self.col_b_conv, self.col_b_dossier):
             b.state(["disabled"])

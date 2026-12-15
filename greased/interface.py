@@ -16,7 +16,7 @@ from . import (accueil, archives, collection, duplication, mises_a_jour, nouveau
 from . import theme as T
 from .carte import CarteDisque
 
-from .composants import (ACCENT, BANDEAU, BORD, CARTE, CONSOLE, COULEURS, CadreDefilant, ChoixDansListe, DANGER,
+from .composants import (ACCENT, Bouton, BANDEAU, BORD, CARTE, CONSOLE, COULEURS, CadreDefilant, ChoixDansListe, DANGER,
                          DANGER_SURVOL, Dialogue, ENCRE, FOND, FenetreBilan, GRIS, LATERAL, LATERAL_ACTIF,
                          ICONES_NAVIGATION, ORDRE_NAVIGATION, PAGES, PAGE_ACCUEIL, PAGE_COLLECTION, PAGE_ECRIRE, PAGE_LECTEURS, PAGE_VERIFICATION, TITRE,
                          explication, info, question)
@@ -501,7 +501,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         self.bouton_details = ttk.Button(ligne, text="", width=24, command=self.basculer_details)
         self.bouton_details.pack(side="left", padx=(0, 10))
         ttk.Label(ligne, textvariable=self.var_statut, style="Statut.TLabel").pack(side="left")
-        self.bouton_arreter = ttk.Button(ligne, text=_("■  Arrêter"), command=self.arreter, state="disabled")
+        self.bouton_arreter = Bouton(ligne, text=_("■  Arrêter"), command=self.arreter, state="disabled")
         self.bouton_arreter.pack(side="right")
         ttk.Label(ligne, textvariable=self.var_progression, style="Compteur.TLabel").pack(side="right", padx=12)
         self.barre = ttk.Progressbar(bas, mode="determinate", maximum=1000)

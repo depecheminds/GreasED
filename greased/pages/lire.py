@@ -7,7 +7,7 @@ import re
 import tkinter as tk
 from tkinter import ttk
 from .. import VERSION, BUILD, langue, analyse, commandes, geometrie, profils_perso, execution, formats, machines, rapport, schemas, identification
-from ..composants import PAGE_CONVERTIR, PAGE_ECRIRE, PAGE_LECTEURS, PAGE_LIRE, CadreDefilant, Dialogue, SelecteurProfil, aide_repliable, etape, explication, info, ouvrir_dossier, question, replier_auto, schema_repliable
+from ..composants import Bouton, PAGE_CONVERTIR, PAGE_ECRIRE, PAGE_LECTEURS, PAGE_LIRE, CadreDefilant, Dialogue, SelecteurProfil, aide_repliable, etape, explication, info, ouvrir_dossier, question, replier_auto, schema_repliable
 
 
 class LectureMixin:
@@ -45,7 +45,7 @@ class LectureMixin:
                        ).grid(row=2, column=0, columnspan=2, sticky="we", pady=(6, 0))
         f = ttk.Frame(c)
         f.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
-        b = ttk.Button(f, text=_("🔍  Examiner la disquette"), command=self.examiner_disquette)
+        b = Bouton(f, text=_("🔍  Examiner la disquette"), command=self.examiner_disquette)
         b.pack(side="left")
         self.boutons_action.append(b)
         explication(f, _("Lit seulement quelques pistes (quelques secondes), devine le format et, si possible, "
@@ -182,18 +182,18 @@ class LectureMixin:
         boutons.pack(fill="x", padx=14, pady=(6, 12))
         ttk.Button(boutons, text=_("Ranger dans ma collection…"), style="Primaire.TButton",
                    command=self.ranger_disquette).pack(side="left", padx=(0, 6))
-        ttk.Button(boutons, text=_("↗  Ouvrir le dossier"),
+        Bouton(boutons, text=_("↗  Ouvrir le dossier"),
                    command=lambda: ouvrir_dossier(os.path.dirname(self._fichier_lu))).pack(side="left")
-        self.bouton_suite_conv = ttk.Button(boutons, text=_("⇄  Convertir ce fichier…"),
+        self.bouton_suite_conv = Bouton(boutons, text=_("⇄  Convertir ce fichier…"),
                                             command=self._suite_convertir)
         self.bouton_suite_conv.pack(side="left", padx=6)
-        self.bouton_suite_ecr = ttk.Button(boutons, text=_("⤒  L'écrire sur une autre disquette…"),
+        self.bouton_suite_ecr = Bouton(boutons, text=_("⤒  L'écrire sur une autre disquette…"),
                                            command=self._suite_ecrire)
         self.bouton_suite_ecr.pack(side="left")
-        ttk.Button(boutons, text=_("✉  Signaler le résultat…"), command=self.signaler_resultat).pack(side="right")
+        Bouton(boutons, text=_("✉  Signaler le résultat…"), command=self.signaler_resultat).pack(side="right")
         self.bouton_suite_conseil = ttk.Button(boutons, text="", style="Primaire.TButton",
                                                command=self._suite_conseil)
-        self.bouton_suite_deviner = ttk.Button(boutons, text=_("🔍  Deviner le format…"),
+        self.bouton_suite_deviner = Bouton(boutons, text=_("🔍  Deviner le format…"),
                                                command=lambda: self.deviner_format(self._fichier_lu))
         self._fichier_lu = ""
         self._suite_ident = None
