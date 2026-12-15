@@ -110,10 +110,10 @@ def maj_lecteurs(app):
     ligne.pack(fill="x")
     tk.Label(ligne, text=_("Lecteur utilisé :"), font=(P, 10, "bold"), fg=T.ENCRE, bg=T.ETIQUETTE).pack(side="left")
     # « Mes lecteurs » visible dès l'accueil, à côté des lecteurs (introuvable sinon, 12/12/2026)
-    mes = tk.Label(ligne, text=_("⚙  Mes lecteurs : modèle, fiche technique…"), font=(P, 10), fg=T.ENCRE,
+    mes = tk.Label(ligne, text=_("⏏  Mes lecteurs…"), font=(P, 10), fg=T.ENCRE,
                    bg="white", padx=12, pady=5, cursor="hand2", highlightthickness=1, highlightbackground=T.ORANGE)
     mes.pack(side="right")
-    mes.bind("<Button-1>", lambda e: app.racine.after_idle(app.mes_lecteurs))
+    mes.bind("<Button-1>", lambda e: app._choisir_page(PAGE_LECTEURS))
     if not presents:
         tk.Label(ligne, text=_f("{0} (aucun lecteur détecté pour l'instant : « Vérifier l'installation »)",
                                 courant), font=(P, 9), fg=T.GRIS, bg=T.ETIQUETTE).pack(side="left", padx=8)

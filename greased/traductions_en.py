@@ -4109,8 +4109,6 @@ EN = {
         'One head only: each side of the 3" disk is read separately, by turning it over.',
     'Alimentation 5 V et 12 V (sauf EME-157 : 5 V seulement).':
         '5 V and 12 V supply (except EME-157: 5 V only).',
-    '⚙  Mes lecteurs : modèle, fiche technique…':
-        '⚙  My drives: model, datasheet…',
     'Modèles connus qui correspondent — cliquez pour choisir :':
         'Known models that match — click to choose:',
     "Modèle absent de la base de GreasED (ouvrez la liste ▾ pour voir ceux qu'elle connaît). Indiquez ce que vous savez ci-dessus : ce sera retenu pour ce modèle, et « Chercher la fiche technique » ouvre une recherche sur le web.":
@@ -4689,4 +4687,6 @@ EN = {
         '◉  Drive not found?',
     "« Lecteur pas trouvé ? » essaie toutes les adresses (A, B, puis 0 à 3), sans écrire : pour un lecteur branché qui n'apparaît pas dans la colonne de gauche.":
         '“Drive not found?” tries every address (A, B, then 0 to 3) without writing anything: for a connected drive that does not show up in the left column.',
+    '⏏  Mes lecteurs…':
+        '⏏  My drives…',
 }
