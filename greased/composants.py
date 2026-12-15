@@ -34,17 +34,24 @@ PAGES = [
     ("⤓", _("Lire une disquette")),
     ("⤒", _("Écrire une disquette")),
     ("⇄", _("Convertir une image")),
-    ("⚙", _("Appareil et outils")),
+    ("⚙", _("Appareil Greaseweazle")),
     ("☰", _("Journal et aide")),
     ("✔", _("Vérifier l'installation")),
     ("⌂", _("Accueil")),
     ("☷", _("Ma collection")),
+    ("⏏", _("Lecteurs")),
 ]
-# Ordre d'affichage dans la barre latérale (indices des pages ci-dessus)
-ORDRE_NAVIGATION = [6, 5, 0, 1, 2, 7, 3, 4]
+PAGE_LIRE, PAGE_ECRIRE, PAGE_CONVERTIR, PAGE_APPAREIL, PAGE_JOURNAL = 0, 1, 2, 3, 4
 PAGE_VERIFICATION = 5
 PAGE_ACCUEIL = 6
 PAGE_COLLECTION = 7
+PAGE_LECTEURS = 8
+# Ordre d'affichage dans la barre latérale : une page par objet réel (0.25). Un texte est un titre de groupe,
+# None un trait de séparation. Règle pour une nouvelle fonction : « elle agit sur quoi ? »
+ORDRE_NAVIGATION = [PAGE_ACCUEIL, PAGE_VERIFICATION,
+                    _("Disquettes et images"), PAGE_LIRE, PAGE_ECRIRE, PAGE_CONVERTIR, PAGE_COLLECTION,
+                    _("Matériel"), PAGE_LECTEURS, PAGE_APPAREIL,
+                    None, PAGE_JOURNAL]
 
 
 # --- Petits composants réutilisables ---------------------------------------------

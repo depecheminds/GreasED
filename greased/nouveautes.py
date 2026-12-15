@@ -80,7 +80,7 @@ def liste(version, vue=None):
             ("•", _("Afficheur d'état"),
              _("En haut de la fenêtre : lecteur choisi, appareil prêt, progression de l'opération.")),
             ("•", _("Nouvelles versions signalées"),
-             _("Un bandeau vous prévient quand une mise à jour existe (désactivable dans Appareil et outils).")),
+             _("Un bandeau vous prévient quand une mise à jour existe (désactivable dans Appareil Greaseweazle).")),
             ("•", _("Images dans un .zip"),
              _("Écrire ou convertir directement depuis l'archive, sans décompresser.")),
             ("•", _("Nouveau look"),

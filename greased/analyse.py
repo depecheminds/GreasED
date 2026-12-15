@@ -1124,7 +1124,7 @@ DEPANNAGE = [
         "motifs": [r"Firmware Update Mode", r"firmware version .* is unsupported"],
         "titre": _("Problème de firmware"),
         "causes": [_("Firmware trop ancien pour ces outils, ou appareil resté en mode mise à jour.")],
-        "actions": [_("Utilisez « Mettre à jour le firmware » dans Appareil et outils.")],
+        "actions": [_("Utilisez « Mettre à jour le firmware » dans Appareil Greaseweazle.")],
     },
     {
         "motifs": [r"Out of range for format"],

@@ -103,7 +103,7 @@ class VerificationMixin:
         ], True),
         "lecture": (_("La piste n'a pas pu être lue"), [
             _("Essayez une autre disquette, en bon état."),
-            _("Nettoyez les têtes du lecteur (page Appareil et outils → Nettoyer les têtes)."),
+            _("Nettoyez les têtes du lecteur (page Lecteurs → Nettoyer les têtes)."),
             _("Vérifiez que le lecteur correspond au type de disquette (3½\" ou 5¼\")."),
         ], False),
     }
@@ -327,7 +327,7 @@ class VerificationMixin:
         self._silencieux = True
         if self.prefixe is None:
             self._verif("gw", "erreur", _("Greaseweazle (gw) est introuvable. ") +
-                        _("Utilisez « Choisir gw… » en haut à droite ; voir aussi la page Appareil et outils."))
+                        _("Utilisez « Choisir gw… » en haut à droite ; voir aussi la page Appareil Greaseweazle."))
             return self._fin_verif()
         self._verif("gw", "ok", _f('Greaseweazle {0} trouvé et opérationnel.', self.version_gw or '?'))
         self._verif("appareil", "cours", _("Interrogation de l'appareil…"))

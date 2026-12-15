@@ -1,4 +1,4 @@
-"""Page « Appareil et outils » : réglages enregistrés, outils de dépannage, firmware."""
+"""Pages « Appareil Greaseweazle » (outil gw, carte, firmware, profils) et « Lecteurs » (fiches, bilan, outils)."""
 
 from ..langue import _, _f
 import os
@@ -10,12 +10,12 @@ from ..composants import ACCENT, Dialogue, PAGE_VERIFICATION, aide_repliable, et
 
 
 class AppareilMixin:
-    """Page « Appareil et outils » : réglages enregistrés, outils de dépannage, firmware."""
+    """Pages « Appareil Greaseweazle » (outil gw, carte, firmware, profils) et « Lecteurs » (fiches, bilan, outils)."""
 
-    # -- Onglet Appareil et outils ------------------------------------------------------------
+    # -- Page Appareil Greaseweazle ------------------------------------------------------------
     def _onglet_appareil(self):
-        p = self._page(_("Appareil et outils"), _("Vérifier l'installation, interroger l'appareil, tester un "
-                       "lecteur et mettre à jour le firmware."))
+        p = self._page(_("Appareil Greaseweazle"), _("L'outil gw, la carte Greaseweazle, son firmware et vos "
+                       "profils de format personnels. Les lecteurs de disquettes ont leur propre page : Lecteurs."))
 
         c = etape(p, 1, _("Outil Greaseweazle (gw)"))
         self.lbl_gw = explication(c, "")
@@ -65,71 +65,7 @@ class AppareilMixin:
         self.tableau_info.column("#0", width=180, stretch=False)
         self.tableau_info.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
 
-        c = etape(p, 3, _("Lecteurs de disquettes"))
-        f0 = ttk.Frame(c)
-        f0.grid(row=0, column=0, columnspan=2, sticky="we")
-        explication(f0, _("Le test complet d'un lecteur (rotation, tête, lecture d'une piste) se fait dans "
-                    "« Vérifier l'installation », avec une disquette. Ici : « Mesurer la vitesse » fait seulement "
-                    "tourner le disque, sans déplacer la tête.")).pack(side="left", fill="x", expand=True)
-        ttk.Button(f0, text=_("✔  Vérifier l'installation…"), style="Primaire.TButton",
-                   command=lambda: self._choisir_page(PAGE_VERIFICATION)).pack(side="right", padx=(10, 0))
-        aide_repliable(c, _("Pourquoi les lecteurs ne sont-ils pas détectés automatiquement ?"),
-                       _("Greaseweazle ne peut pas lister les lecteurs : il connaît seulement les positions "
-                       "possibles sur le câble (A, B, ou 0 à 3). Un lecteur 3½\" tourne normalement à 300 "
-                       "tours/min, un lecteur 5¼\" HD à 360 tours/min ; une valeur très différente "
-                       "signale un lecteur à réviser (courroie, moteur).")).grid(
-            row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
-        schema_repliable(c, _("Voir le schéma de branchement")).grid(row=4, column=0, columnspan=2,
-                                                                  sticky="we", pady=(2, 0))
-        self.t_drive = tk.StringVar()
-        self._selecteur_lecteur(c, 1, self.t_drive)
-        f = ttk.Frame(c)
-        f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        for texte, cmd in ((_("Mesurer la vitesse (disquette insérée)"), self.mesurer_rpm),
-                           (_("Ramener la tête au cylindre 0"), self.tete_zero)):
-            b = ttk.Button(f, text=texte, command=cmd)
-            b.pack(side="left", padx=(0, 6))
-            self.boutons_action.append(b)
-        ttk.Button(f, text=_("⚙  Mes lecteurs…"), command=self.mes_lecteurs).pack(side="left", padx=(12, 0))
-
-        self._outils_depannage(p)
-
-        c = etape(p, 5, _("Effacer une disquette"))
-        explication(c, _("Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur "
-                    "choisi à l'étape 3. Utile avant de réutiliser une disquette pour un autre système.")).grid(
-            row=0, column=0, columnspan=2, sticky="we")
-        self.ef_hfreq = tk.BooleanVar()
-        ttk.Checkbutton(c, text=_("Effacement haute fréquence (--hfreq)"), variable=self.ef_hfreq).grid(
-            row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
-        aide_repliable(c, _("Quand utiliser l'effacement haute fréquence ?"),
-                       _("Par défaut, Greaseweazle efface en coupant le signal d'écriture. L'option --hfreq "
-                       "écrit à la place un signal à très haute fréquence, que certains lecteurs effacent "
-                       "mieux. Laissez-la décochée sauf si une disquette effacée garde des traces de son "
-                       "ancien contenu.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
-        b = ttk.Button(c, text=_("Effacer la disquette…"), style="Danger.TButton", command=self.effacer_disquette)
-        b.grid(row=3, column=0, sticky="w", pady=(8, 0))
-        self.boutons_action.append(b)
-
-        c = etape(p, 6, _("Nettoyer les têtes du lecteur"))
-        explication(c, _("Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à "
-                    "l'étape 3. À faire si les lectures échouent sur plusieurs disquettes.")).grid(
-            row=0, column=0, columnspan=2, sticky="we")
-        self.nt_passes = tk.StringVar(value="3")
-        f = ttk.Frame(c)
-        f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
-        ttk.Label(f, text=_("Nombre de passages :")).pack(side="left")
-        ttk.Combobox(f, textvariable=self.nt_passes, values=["1", "2", "3", "5", "8"], width=5,
-                     state="readonly").pack(side="left", padx=(8, 0))
-        aide_repliable(c, _("Comment nettoyer correctement ?"),
-                       _("Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le "
-                       "produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle "
-                       "serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes "
-                       "avant de lire une disquette.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
-        b = ttk.Button(c, text=_("Nettoyer les têtes…"), command=self.nettoyer_tetes)
-        b.grid(row=3, column=0, sticky="w", pady=(8, 0))
-        self.boutons_action.append(b)
-
-        c = etape(p, 7, _("Réinitialiser l'appareil"))
+        c = etape(p, 3, _("Réinitialiser l'appareil"))
         explication(c, _("Remet l'appareil dans son état de démarrage (moteurs arrêtés, lecteurs "
                     "désélectionnés). Utile après une opération interrompue ou si un lecteur reste "
                     "allumé.")).grid(row=0, column=0, columnspan=2, sticky="we")
@@ -137,7 +73,7 @@ class AppareilMixin:
         b.grid(row=1, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
-        c = etape(p, 8, _("Mettre à jour le firmware"))
+        c = etape(p, 4, _("Mettre à jour le firmware"))
         explication(c, _("Installe dans l'appareil le firmware fourni avec les outils (ou téléchargé depuis "
                     "GitHub). Risques : si le câble est débranché ou l'ordinateur s'éteint pendant "
                     "l'opération, l'appareil peut rester en mode mise à jour ; il faudra alors relancer "
@@ -165,7 +101,96 @@ class AppareilMixin:
         b.grid(row=7, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
-        self._etape_profils_perso(p, 9)
+        self._etape_profils_perso(p, 5)
+
+
+    # -- Page Lecteurs (0.25) : tout ce qui agit sur un lecteur de disquettes ---------------------
+    def _onglet_lecteurs(self):
+        p = self._page(_("Lecteurs"), _("Vos lecteurs de disquettes : fiches, inventaire et étiquettes, bilan de "
+                       "santé, outils de dépannage et nettoyage des têtes. Rien n'est écrit sur une disquette ici, "
+                       "sauf avec une disquette de nettoyage."))
+        c = etape(p, 1, _("Mes lecteurs"))
+        explication(c, _("Le modèle de chaque lecteur, sa fiche technique et sa source, et la liste de tous vos "
+                    "lecteurs, branchés ou non, avec leurs dernières mesures et les formats qu'ils ont réellement "
+                    "écrits. Les étiquettes à coller sur les boîtiers en sont tirées.")).grid(
+            row=0, column=0, columnspan=2, sticky="we")
+        f = ttk.Frame(c)
+        f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        ttk.Button(f, text=_("⏏  Mes lecteurs : modèle, fiche technique…"), style="Primaire.TButton",
+                   command=self.mes_lecteurs).pack(side="left")
+        ttk.Button(f, text=_("Tous mes lecteurs…"), command=lambda: self.mes_lecteurs(inventaire=True)).pack(
+            side="left", padx=(8, 0))
+        ttk.Button(f, text=_("Étiquettes à imprimer…"), command=lambda: self.mes_lecteurs(etiquettes=True)).pack(
+            side="left", padx=(8, 0))
+
+        c = etape(p, 2, _("Lecteurs branchés"))
+        f0 = ttk.Frame(c)
+        f0.grid(row=0, column=0, columnspan=2, sticky="we")
+        explication(f0, _("Le test complet d'un lecteur (rotation, tête, lecture d'une piste) se fait dans "
+                    "« Vérifier l'installation », avec une disquette. Ici : « Mesurer la vitesse » fait seulement "
+                    "tourner le disque, sans déplacer la tête.")).pack(side="left", fill="x", expand=True)
+        ttk.Button(f0, text=_("✔  Vérifier l'installation…"), style="Primaire.TButton",
+                   command=lambda: self._choisir_page(PAGE_VERIFICATION)).pack(side="right", padx=(10, 0))
+        aide_repliable(c, _("Pourquoi les lecteurs ne sont-ils pas détectés automatiquement ?"),
+                       _("Greaseweazle ne peut pas lister les lecteurs : il connaît seulement les positions "
+                       "possibles sur le câble (A, B, ou 0 à 3). Un lecteur 3½\" tourne normalement à 300 "
+                       "tours/min, un lecteur 5¼\" HD à 360 tours/min ; une valeur très différente "
+                       "signale un lecteur à réviser (courroie, moteur).")).grid(
+            row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        schema_repliable(c, _("Voir le schéma de branchement")).grid(row=4, column=0, columnspan=2,
+                                                                  sticky="we", pady=(2, 0))
+        self.t_drive = tk.StringVar()
+        self._selecteur_lecteur(c, 1, self.t_drive)
+        f = ttk.Frame(c)
+        f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        for texte, cmd in ((_("Mesurer la vitesse (disquette insérée)"), self.mesurer_rpm),
+                           (_("Ramener la tête au cylindre 0"), self.tete_zero)):
+            b = ttk.Button(f, text=texte, command=cmd)
+            b.pack(side="left", padx=(0, 6))
+            self.boutons_action.append(b)
+
+        self._outils_depannage(p, 3)
+
+        c = etape(p, 4, _("Nettoyer les têtes du lecteur"))
+        explication(c, _("Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à "
+                    "l'étape 2. À faire si les lectures échouent sur plusieurs disquettes.")).grid(
+            row=0, column=0, columnspan=2, sticky="we")
+        self.nt_passes = tk.StringVar(value="3")
+        f = ttk.Frame(c)
+        f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        ttk.Label(f, text=_("Nombre de passages :")).pack(side="left")
+        ttk.Combobox(f, textvariable=self.nt_passes, values=["1", "2", "3", "5", "8"], width=5,
+                     state="readonly").pack(side="left", padx=(8, 0))
+        aide_repliable(c, _("Comment nettoyer correctement ?"),
+                       _("Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le "
+                       "produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle "
+                       "serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes "
+                       "avant de lire une disquette.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        b = ttk.Button(c, text=_("Nettoyer les têtes…"), command=self.nettoyer_tetes)
+        b.grid(row=3, column=0, sticky="w", pady=(8, 0))
+        self.boutons_action.append(b)
+
+
+    def _section_effacer(self, p, numero, variable):
+        """« Effacer » est une opération sur une disquette : page Écrire (0.25), avec le lecteur de cette page."""
+        self._ef_drive = variable
+        c = etape(p, numero, _("Effacer une disquette (sans y écrire d'image)"))
+        explication(c, _("Facultatif. Efface magnétiquement toutes les pistes de la disquette insérée dans le "
+                    "lecteur choisi à l'étape 2, sans rien écrire ensuite. Utile avant de réutiliser une disquette "
+                    "pour un autre système. Pour écrire une image, inutile : l'écriture remplace tout.")).grid(
+            row=0, column=0, columnspan=2, sticky="we")
+        self.ef_hfreq = tk.BooleanVar()
+        ttk.Checkbutton(c, text=_("Effacement haute fréquence (--hfreq)"), variable=self.ef_hfreq).grid(
+            row=1, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        aide_repliable(c, _("Quand utiliser l'effacement haute fréquence ?"),
+                       _("Par défaut, Greaseweazle efface en coupant le signal d'écriture. L'option --hfreq "
+                       "écrit à la place un signal à très haute fréquence, que certains lecteurs effacent "
+                       "mieux. Laissez-la décochée sauf si une disquette effacée garde des traces de son "
+                       "ancien contenu.")).grid(row=2, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        b = ttk.Button(c, text=_("Effacer la disquette…"), style="Danger.TButton", command=self.effacer_disquette)
+        b.grid(row=3, column=0, sticky="w", pady=(8, 0))
+        self.boutons_action.append(b)
+
 
     # -- Mes réglages (favoris de lecture) -----------------------------------------------
     CHAMPS_FAVORI = ("l_drive", "l_dossier", "l_date", "l_serie", "l_rapport", "l_archive", "l_gotek",
@@ -312,10 +337,10 @@ class AppareilMixin:
                      ("12000", _("12 ms par pas")), ("20000", _("20 ms par pas (lecteurs fatigués)")),
                      ("30000", _("30 ms par pas (très lent)"))]
 
-    def _outils_depannage(self, p):
-        c = etape(p, 4, _("Outils de dépannage du lecteur"))
+    def _outils_depannage(self, p, numero=4):
+        c = etape(p, numero, _("Outils de dépannage du lecteur"))
         explication(c, _("Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils "
-                    "utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre "
+                    "utilisent le lecteur choisi à l'étape 2. Ouvrez « Journal et carte » en bas pour suivre "
                     "les essais.")).grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 6))
         # Le plus simple d'abord : un encadré « Commencez par là » pour le bilan de santé
         carte_b = tk.Frame(c, background=T.ENCART, highlightbackground=T.ENCART_BORD, highlightthickness=1)
@@ -567,13 +592,14 @@ class AppareilMixin:
         if not self._gw_pret():
             return
         try:
-            args = commandes.effacer(self.prefixe, self.t_drive.get(), self.var_device.get(), self.ef_hfreq.get())
+            lecteur = self._ef_drive.get()
+            args = commandes.effacer(self.prefixe, lecteur, self.var_device.get(), self.ef_hfreq.get())
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         recap = "\n".join([
             _("Vous allez EFFACER une disquette."),
             "",
-            _f('CONSÉQUENCE : tout le contenu de la disquette du lecteur {0} sera définitivement perdu. Cette opération ne peut pas être annulée.', self.t_drive.get()),
+            _f('CONSÉQUENCE : tout le contenu de la disquette du lecteur {0} sera définitivement perdu. Cette opération ne peut pas être annulée.', lecteur),
             "",
             _f('Méthode : {0}', _('haute fréquence (--hfreq)') if self.ef_hfreq.get() else _('standard')),
             "",

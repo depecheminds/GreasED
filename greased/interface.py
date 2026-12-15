@@ -18,7 +18,7 @@ from .carte import CarteDisque
 
 from .composants import (ACCENT, BANDEAU, BORD, CARTE, CONSOLE, COULEURS, CadreDefilant, ChoixDansListe, DANGER,
                          DANGER_SURVOL, Dialogue, ENCRE, FOND, FenetreBilan, GRIS, LATERAL, LATERAL_ACTIF,
-                         ORDRE_NAVIGATION, PAGES, PAGE_ACCUEIL, PAGE_COLLECTION, PAGE_VERIFICATION, TITRE,
+                         ORDRE_NAVIGATION, PAGES, PAGE_ACCUEIL, PAGE_COLLECTION, PAGE_ECRIRE, PAGE_LECTEURS, PAGE_VERIFICATION, TITRE,
                          explication, info, question)
 from .pages import lire as pages_lire, ecrire as pages_ecrire, convertir as pages_convertir, appareil as pages_appareil, bilan as pages_bilan, verification as pages_verification, journal as pages_journal
 
@@ -382,12 +382,17 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
 
     def _maj_navigation(self, _evt=None):
         actif = self.onglets.index("current")
+        if actif == PAGE_LECTEURS and getattr(self, "_pastille_lecteurs", None):
+            self._pastille_lecteurs.destroy()
+            self._pastille_lecteurs = None
+            self.config["page_lecteurs_vue"] = True
+            execution.enregistrer_config(self.config)
         if actif == PAGE_COLLECTION and getattr(self, "_pastille_collection", None):
             self._pastille_collection.destroy()
             self._pastille_collection = None
             self.config["collection_vue"] = True
             execution.enregistrer_config(self.config)
-        if actif == 1 and hasattr(self, "e_drive") and self.execution is None:
+        if actif == PAGE_ECRIRE and hasattr(self, "e_drive") and self.execution is None:
             # en arrivant sur « Écrire » : l'état affiché correspond à la disquette insérée maintenant
             self.racine.after(200, lambda: self._verifier_protection(self.e_drive.get()))
         for i, (ligne, barre, lab) in self.navigation.items():
@@ -434,6 +439,13 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         # sortait de l'écran une fois « Mes lecteurs » ajouté au menu (12/12/2026)
         self._pady_nav = 10 if self.racine.winfo_screenheight() > 1000 else 6
         for i in ORDRE_NAVIGATION:
+            if i is None:
+                tk.Frame(lateral, background=T.COQUE_LIGNE, height=1).pack(fill="x", padx=18, pady=6)
+                continue
+            if isinstance(i, str):              # titre de groupe (0.25)
+                tk.Label(lateral, text=i.upper(), font=(P, 7, "bold"), fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL,
+                         anchor="w", padx=18).pack(fill="x", pady=(8 if self._pady_nav > 6 else 5, 1))
+                continue
             icone, nom = PAGES[i]
             ligne = tk.Frame(lateral, background=LATERAL, cursor="hand2")
             ligne.pack(fill="x", pady=1)
@@ -453,10 +465,11 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
                                                      bg=T.ORANGE, padx=5, pady=1)
                 self._pastille_collection.pack(side="right", padx=(0, 10))
                 self._pastille_collection.bind("<Button-1>", lambda e: self._choisir_page(PAGE_COLLECTION))
-            if i == PAGE_COLLECTION:
-                self._entree_mes_lecteurs(lateral)
-            if i == PAGE_VERIFICATION:
-                tk.Frame(lateral, background=T.COQUE_LIGNE, height=1).pack(fill="x", padx=18, pady=6)
+            if i == PAGE_LECTEURS and not self.config.get("page_lecteurs_vue"):
+                self._pastille_lecteurs = tk.Label(ligne, text=_("NOUVEAU"), font=(P, 7, "bold"), fg=T.SUR_ORANGE,
+                                                   bg=T.ORANGE, padx=5, pady=1)
+                self._pastille_lecteurs.pack(side="right", padx=(0, 10))
+                self._pastille_lecteurs.bind("<Button-1>", lambda e: self._choisir_page(PAGE_LECTEURS))
         self._selecteur_langue(lateral)
         tk.Label(lateral, text=_f('GreasED {0}', VERSION) + (_f(' · essai {0}', BUILD) if BUILD else ""), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL,
                  anchor="w", padx=18, pady=(0)).pack(side="bottom", fill="x", pady=(0, 12))
@@ -511,6 +524,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         self._onglet_verification()
         self._onglet_accueil()
         self._onglet_collection()
+        self._onglet_lecteurs()
         self.onglets.bind("<<NotebookTabChanged>>", self._maj_navigation)
         if self.config.get("accueil_au_demarrage", True):
             self.onglets.select(PAGE_ACCUEIL)       # « par où je commence ? »
@@ -777,29 +791,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
             menu.grab_release()
         return "break"
 
-    def _entree_mes_lecteurs(self, lateral):
-        """« Mes lecteurs » au rang des pages de la barre latérale : la fenêtre passait inaperçue derrière un
-        engrenage et un lien (12/12/2026). Elle s'ouvre par-dessus la page en cours, sans la quitter."""
-        P = self.police
-        ligne = tk.Frame(lateral, background=LATERAL, cursor="hand2")
-        ligne.pack(fill="x", pady=1)
-        barre = tk.Frame(ligne, background=LATERAL, width=4)
-        barre.pack(side="left", fill="y")
-        lab = tk.Label(ligne, text="  ⏏   " + _("Mes lecteurs"), anchor="w", font=(P, 11),
-                       fg=T.COQUE_TEXTE, bg=LATERAL, padx=10, pady=self._pady_nav, cursor="hand2")
-        lab.pack(side="left", fill="x", expand=True)
-        elements = [ligne, barre, lab]
-        if not self.config.get("mes_lecteurs_vu"):
-            self._pastille_lecteurs = tk.Label(ligne, text=_("NOUVEAU"), font=(P, 7, "bold"), fg=T.SUR_ORANGE,
-                                               bg=T.ORANGE, padx=5, pady=1, cursor="hand2")
-            self._pastille_lecteurs.pack(side="right", padx=(0, 10))
-            self._pastille_lecteurs.bind("<Button-1>", lambda e: self.racine.after_idle(self.mes_lecteurs))
-        for w in (ligne, lab):
-            w.bind("<Button-1>", lambda e: self.racine.after_idle(self.mes_lecteurs))
-            w.bind("<Enter>", lambda e: [x.configure(background=T.COQUE_SURVOL) for x in elements])
-            w.bind("<Leave>", lambda e: [x.configure(background=LATERAL) for x in elements])
-
-    def mes_lecteurs(self, focus=None, fiche=False):
+    def mes_lecteurs(self, focus=None, fiche=False, inventaire=False, etiquettes=False):
         from . import mes_lecteurs
         if not self.config.get("mes_lecteurs_vu"):
             self.config["mes_lecteurs_vu"] = True
@@ -807,7 +799,11 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
             p = getattr(self, "_pastille_lecteurs", None)
             if p is not None and p.winfo_exists():
                 p.destroy()
-        mes_lecteurs.FenetreMesLecteurs(self, focus=focus, fiche=fiche)
+        fen = mes_lecteurs.FenetreMesLecteurs(self, focus=focus, fiche=fiche)
+        if inventaire:
+            mes_lecteurs.FenetreInventaire(fen)
+        if etiquettes:
+            fen._etiquettes()
 
     def _choisir_taille_lecteur(self, code, f):
         formats = self.config.setdefault("format_lecteur", {})
@@ -819,7 +815,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         self._afficher_lecteurs()
 
     def _lien_lecteur_pas_trouve(self, parent, aide=True):
-        """Le bouton « Trouver mon lecteur » est tout en bas de la page Appareil et outils : on ne le trouvait pas
+        """Le bouton « Trouver mon lecteur » est tout en bas de la page Lecteurs : on ne le trouvait pas
         (constaté le 6/12/2026). Ce lien le lance depuis la colonne des lecteurs."""
         # Un vrai bouton (un lien gris puis orange passait inaperçu, constaté le 6/12/2026).
         bouton = tk.Label(parent, text=_("Lecteur pas trouvé ?"), font=(self.police, 9, "bold"), fg="white",
@@ -894,7 +890,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
                 Dialogue(self.racine, _("Protection en écriture"),
                          _f("Greaseweazle n'a pas donné l'état de la protection pour le lecteur {0}. Un "
                             "firmware ancien ne connaît pas cette commande : la mise à jour du firmware "
-                            "(page Appareil et outils) peut l'ajouter.", code)
+                            "(page Appareil Greaseweazle) peut l'ajouter.", code)
                          + "\n\n" + _("Commande :") + " " + execution.texte_commande(args)
                          + "\n" + _("Réponse :") + " " + ((sortie or "").strip() or _("(aucune)")), hauteur=12)
             if suite:
@@ -1112,7 +1108,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         if self.prefixe is None:
             self._etat_gw(_("Greaseweazle introuvable — cliquez sur « Choisir gw… »"), "erreur")
             self.lbl_gw.configure(text=desc)
-            self.journaliser(_("Greaseweazle (gw) est introuvable. Voir l'onglet Appareil et outils."), "erreur")
+            self.journaliser(_("Greaseweazle (gw) est introuvable. Voir la page Appareil Greaseweazle."), "erreur")
             return
         self._etat_gw(_("Vérification de Greaseweazle…"), "attente")
         self.lbl_gw.configure(text=_f('Utilisé : {0}\nVérification de la version…', desc))
@@ -1246,7 +1242,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         if self.execution and question(self.racine, _("Arrêter l'opération ?"),
                                        _("L'opération en cours va être interrompue. Si une écriture était en "
                                        "cours, la disquette sera incomplète. Pensez ensuite à "
-                                       "« Réinitialiser » l'appareil (onglet Appareil et outils)."),
+                                       "« Réinitialiser » l'appareil (page Appareil Greaseweazle)."),
                                        oui=_("Arrêter"), non=_("Continuer")):
             self.execution.arreter()
             self.journaliser(_("Arrêt demandé par l'utilisateur."), "alerte")

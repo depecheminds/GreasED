@@ -341,10 +341,21 @@ class FenetreMesLecteurs(tk.Toplevel):
         from . import etiquettes
         app = self.app
         inv = inventaire.lecteurs(app.config)
+        # une étiquette par lecteur réel, pas par adresse : un lecteur vu un jour à une autre adresse (TEAC
+        # vu par l'adresse Shugart 1 le 13/12) donnait deux étiquettes identiques (constaté le 15/12/2026).
+        # À nom égal, on garde l'adresse où le lecteur répond en ce moment, sinon la première.
+        retenus = {}
+        for code in self.champs:
+            nom = (self._valeurs_saisies(code)[0] or "").strip()
+            cle = nom.lower() or "#" + code
+            branche = (app.lecteurs.get(code) or {}).get("etat") not in (None, "absent")
+            if cle not in retenus or (branche and not retenus[cle][1]):
+                retenus[cle] = (code, branche)
+        codes = [c for c in self.champs if any(c == r[0] for r in retenus.values())]
         liste = [etiquettes.donnees(code, *self._valeurs_saisies(code), mesure=app.lecteurs.get(code),
                                     perso=app.config.get("modeles_perso"),
                                     ecritures=inv.get(self._valeurs_saisies(code)[0], {}).get("ecritures"))
-                 for code in self.champs]
+                 for code in codes]
         # puis tous les lecteurs de l'inventaire qui ne sont pas branchés en ce moment (12/12/2026 : neuf lecteurs
         # testés, seuls les deux derniers branchés apparaissaient)
         deja = {d["modele"] for d in liste if not d.get("vide")}
@@ -484,7 +495,7 @@ class FenetreFiche(tk.Toplevel):
             if f.get("pas_ms"):
                 tk.Label(cadre, background="#fff8ee", anchor="w", justify="left", wraplength=480, padx=10, pady=6,
                          text=_f("Réglage conseillé : la tête ne doit pas être déplacée plus vite que {0} ms par "
-                                 "pas (Appareil et outils → « Vitesse de déplacement de la tête »). Plus lent ne "
+                                 "pas (Lecteurs → « Vitesse de déplacement de la tête »). Plus lent ne "
                                  "gêne jamais.", f["pas_ms"])).pack(fill="x", pady=(12, 0))
         bas = tk.Frame(cadre, background=FOND)
         bas.pack(fill="x", pady=(16, 0))

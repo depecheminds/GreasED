@@ -135,8 +135,6 @@ EN = {
         'Greaseweazle device connected',
     'Appareil détecté : {0}, firmware {1}, port {2}.':
         'Device detected: {0}, firmware {1}, port {2}.',
-    'Appareil et outils':
-        'Device and tools',
     'Appareil non trouvé':
         'Device not found',
     'Appareil non trouvé. Voir « 3 · Solutions à vérifier ».':
@@ -179,8 +177,6 @@ EN = {
         'Other formats tried: ',
     'Autres problèmes courants\n\n':
         'Other common problems\n\n',
-    'Avec un câble PC à torsade, le lecteur branché sur le connecteur au bout de la nappe (après la partie croisée) est A ; celui du milieu est B. Avec un câble droit, ou un lecteur Amiga/Mac adapté, utilisez 0 ou 1. En cas de doute, essayez A puis vérifiez avec « Mesurer la vitesse » (page Appareil et outils).':
-        'With a PC cable with a twist, the drive on the connector at the end of the ribbon (after the crossed section) is A; the one in the middle is B. With a straight cable, or an adapted Amiga/Mac drive, use 0 or 1. If unsure, try A and then check with “Measure the speed” (Device and tools page).',
     'Avec un profil et une archive .scp : conserve tout le flux lu, y compris pendant les nouvelles tentatives, au lieu de garder seulement la meilleure lecture.':
         'With a profile and a .scp archive: keeps all the flux read, including during retries, instead of only the best read.',
     'Avec une disquette remplie, idéalement double face. Lit le signal brut au bord, au milieu et au centre, sur les deux faces, sans rien décoder. Montre si chaque tête lit bien : une face muette signale une tête encrassée ou défectueuse.':
@@ -365,8 +361,6 @@ EN = {
         'Detecting drive {0}: disk type',
     "Efface aussi les pistes que l'image ne contient pas, pour ne laisser aucune trace de l'ancien contenu.":
         'Also erases the tracks the image does not contain, so that no trace of the old content remains.',
-    "Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur choisi à l'étape 3. Utile avant de réutiliser une disquette pour un autre système.":
-        'Magnetically erases all the tracks of the disk in the drive chosen in step 3. Useful before reusing a disk for another system.',
     'Effacement de la disquette':
         'Erasing the disk',
     'Effacement haute fréquence (--hfreq)':
@@ -379,8 +373,6 @@ EN = {
         'Erase the disk…',
     'Effacer les pistes vides (--erase-empty)':
         'Erase empty tracks (--erase-empty)',
-    'Effacer une disquette':
-        'Erase a disk',
     "Enregistre les transitions magnétiques brutes telles que la tête les a lues, sur plusieurs rotations. C'est la copie la plus fidèle, adaptée à l'archivage et aux disquettes protégées ou abîmées. Les fichiers sont gros, et on peut les convertir plus tard en image de secteurs.":
         'Records the raw magnetic transitions exactly as the head read them, over several revolutions. This is the most faithful copy, suited to archiving and to protected or damaged disks. The files are large, and they can be converted later into a sector image.',
     'Enregistrement impossible':
@@ -419,8 +411,6 @@ EN = {
         'Optional: leave empty to use the latest published version (Internet connection required).',
     'Facultatif, réservé aux cas particuliers (ex. v1.6 pour revenir à une version précédente).':
         'Optional, for special cases only (e.g. v1.6 to go back to an earlier version).',
-    "Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à l'étape 3. À faire si les lectures échouent sur plusieurs disquettes.":
-        'Moves the head back and forth over a cleaning disk, in the drive chosen in step 3. Do this if reads fail on several disks.',
     'Faut-il indiquer un port ?':
         'Do I need to enter a port?',
     'Fermez tout autre logiciel qui pourrait utiliser le port (autre fenêtre de GreasED, terminal série…).':
@@ -483,8 +473,6 @@ EN = {
         'GreasED — a front end for Greaseweazle',
     'Greaseweazle (gw) est introuvable. ':
         'Greaseweazle (gw) cannot be found. ',
-    "Greaseweazle (gw) est introuvable. Voir l'onglet Appareil et outils.":
-        'Greaseweazle (gw) cannot be found. See the Device and tools tab.',
     "Greaseweazle (l'outil « gw ») est introuvable.\n\nPour l'installer :\n• Windows : téléchargez l'archive Windows des outils depuis\n  https://github.com/keirf/Greaseweazle/releases et décompressez-la EN ENTIER.\n  gw.exe ne fonctionne pas seul : il a besoin des fichiers qui l'accompagnent\n  (python3xx.dll, dossier lib…). Laissez-le dans son dossier, puis cliquez sur\n  « Choisir gw… » et sélectionnez ce gw.exe.\n• Linux / macOS : installez les outils avec pip, par exemple\n  « pipx install git+https://github.com/keirf/greaseweazle@latest »,\n  puis vérifiez que la commande gw fonctionne dans un terminal.\n  Sous Linux, installez aussi la règle udev indiquée dans le wiki\n  pour pouvoir accéder à l'appareil sans être administrateur.":
         'Greaseweazle (the “gw” tool) cannot be found.\n\nTo install it:\n• Windows: download the Windows archive of the tools from\n  https://github.com/keirf/Greaseweazle/releases and extract ALL of it.\n  gw.exe does not work on its own: it needs the files that come with it\n  (python3xx.dll, lib folder…). Leave it in its folder, then click\n  “Choose gw…” and select that gw.exe.\n• Linux / macOS: install the tools with pip, for example\n  “pipx install git+https://github.com/keirf/greaseweazle@latest”,\n  then check that the gw command works in a terminal.\n  On Linux, also install the udev rule given in the wiki\n  so you can access the device without being an administrator.',
     'Greaseweazle (outils)':
@@ -559,8 +547,6 @@ EN = {
         'The --raw option only makes sense with a flux archive (.scp, .raw).',
     "L'opération a échoué.":
         'The operation failed.',
-    "L'opération en cours va être interrompue. Si une écriture était en cours, la disquette sera incomplète. Pensez ensuite à « Réinitialiser » l'appareil (onglet Appareil et outils).":
-        'The current operation will be stopped. If a write was in progress, the disk will be incomplete. Remember to “Reset” the device afterwards (Device and tools tab).',
     'La disquette est-elle bien enfoncée ? En 5¼", le levier est-il fermé ?':
         'Is the disk fully inserted? On a 5¼" drive, is the lever closed?',
     "La disquette n° {0} a été lue.\n\nRetirez-la, insérez la disquette n° {1}, puis cliquez sur « Lire la suivante ».\n\nLes réglages restent identiques ; le récapitulatif n'est plus affiché pour les disquettes suivantes.":
@@ -661,8 +647,6 @@ EN = {
         'Drive {0} selected on every page.',
     'Lecteur à :':
         'Drive type:',
-    'Lecteurs de disquettes':
-        'Floppy drives',
     "Lecture d'une piste":
         'Reading a track',
     'Lecture de la disquette':
@@ -731,8 +715,6 @@ EN = {
         'Clean the drive heads',
     'Nettoyer les têtes…':
         'Clean the heads…',
-    'Nettoyez les têtes du lecteur (page Appareil et outils → Nettoyer les têtes).':
-        'Clean the drive heads (Device and tools page → Clean the heads).',
     'Nom de fichier invalide':
         'Invalid file name',
     'Nom de port invalide. Exemples valides : COM3 (Windows), /dev/ttyACM0 (Linux), /dev/cu.usbmodem1 (macOS). Laissez vide pour la détection automatique.':
@@ -973,8 +955,6 @@ EN = {
         'Quick surface test',
     'Test de surface — résultat':
         'Surface test — result',
-    "Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre les essais.":
-        'Tests that write nothing, to understand why a drive is not working. They use the drive chosen in step 3. Open “Log and map” at the bottom to follow the attempts.',
     'Thomson MO/TO':
         'Thomson MO/TO',
     'Tous les fichiers':
@@ -1009,8 +989,6 @@ EN = {
         'Use a USB cable that carries data: some cables are for charging only.',
     "Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes avant de lire une disquette.":
         'Use a cleaning disk (fabric disk) slightly moistened with the intended fluid or isopropyl alcohol, never a data disk: it would be scratched. 3 passes are usually enough; let it dry for a few minutes before reading a disk.',
-    'Utilisez « Choisir gw… » en haut à droite ; voir aussi la page Appareil et outils.':
-        'Use “Choose gw…” at the top right; see also the Device and tools page.',
     'Utilisé : {0}\nVersion des outils : {1} — {2} profils disponibles.{3}':
         'In use: {0}\nTools version: {1} — {2} profiles available.{3}',
     'Utilisé : {0}\nVérification de la version…':
@@ -1087,8 +1065,6 @@ EN = {
         'Check finished.',
     "Vérifier l'installation":
         'Check the setup',
-    "Vérifier l'installation, interroger l'appareil, tester un lecteur et mettre à jour le firmware.":
-        'Check the setup, query the device, test a drive and update the firmware.',
     "Vérifiez l'alimentation : un bloc trop faible peut faire tourner le disque mais pas déplacer la tête. Utilisez une alimentation d'au moins 1 A.":
         'Check the power supply: a weak supply can spin the disk but not move the head. Use a supply rated at least 1 A.',
     "Vérifiez le connecteur, le sens de la nappe (fil rouge = broche 1) et l'alimentation du lecteur. Un seul lecteur sur la nappe pendant les tests.":
@@ -1631,8 +1607,6 @@ EN = {
         'Click “Refresh” to reload the list of available profiles.',
     'Firmware trop ancien pour ces outils, ou appareil resté en mode mise à jour.':
         'Firmware too old for these tools, or the device stayed in update mode.',
-    'Utilisez « Mettre à jour le firmware » dans Appareil et outils.':
-        'Use “Update the firmware” in Device and tools.',
     "La disquette ou l'image contient plus de pistes que le profil choisi n'en décrit.":
         'The disk or image contains more tracks than the chosen profile describes.',
     'Vérifiez le profil ; ces pistes sont souvent vides et peuvent être ignorées.':
@@ -2559,8 +2533,6 @@ EN = {
         'Stop using',
     'Définitions Greaseweazle':
         'Greaseweazle definitions',
-    "Le profil personnel « {0} » vient d'un fichier de profils qui n'est plus disponible. Choisissez-le de nouveau dans « Appareil et outils ».":
-        'The personal profile “{0}” comes from a profiles file that is no longer available. Choose it again in “Device and tools”.',
     'Epson PF-10 : lecture des cylindres 0 à 39 avec un pas de tête de 2 (disquette 40 pistes dans un lecteur 80 pistes). Voir les options avancées pour modifier.':
         'Epson PF-10: reading cylinders 0 to 39 with a head step of 2 (40-track disk in an 80-track drive). See the advanced options to change this.',
     'profil personnel':
@@ -2875,8 +2847,6 @@ EN = {
         'Write protection',
     'Réponse :':
         'Answer:',
-    "Greaseweazle n'a pas donné l'état de la protection pour le lecteur {0}. Un firmware ancien ne connaît pas cette commande : la mise à jour du firmware (page Appareil et outils) peut l'ajouter.":
-        'Greaseweazle did not report the write-protect state for drive {0}. Older firmware does not know this command: updating the firmware (Device and tools page) may add it.',
     'écriture bloquée':
         'write-protected',
     'Aucun lecteur trouvé.':
@@ -3331,8 +3301,6 @@ EN = {
         'At the top of the window: selected drive, device ready, progress of the operation.',
     'Nouvelles versions signalées':
         'New versions announced',
-    'Un bandeau vous prévient quand une mise à jour existe (désactivable dans Appareil et outils).':
-        'A banner tells you when an update exists (can be turned off in Device and tools).',
     'Images dans un .zip':
         'Images in a .zip',
     "Écrire ou convertir directement depuis l'archive, sans décompresser.":
@@ -4067,8 +4035,6 @@ EN = {
         'No drive known yet: run “Check installation”.',
     'Mesuré : ':
         'Measured: ',
-    '⚙  Mes lecteurs…':
-        '⚙  My drives…',
     'Clic : utiliser ce lecteur partout.':
         'Click: use this drive everywhere.',
     "Une tête qui ne lit que du bruit est repérée, avec la bonne explication (lecteur simple face, disquette écrite d'un seul côté, tête sale) ; le bilan suit votre réponse « 40 ou 80 pistes ». Une vitesse impossible, ou deux lecteurs qui se gênent sur la même nappe, sont signalés au lieu d'être affichés comme une vitesse.":
@@ -4219,8 +4185,6 @@ EN = {
         'Unnamed drive',
     'À savoir':
         'Good to know',
-    'Réglage conseillé : la tête ne doit pas être déplacée plus vite que {0} ms par pas (Appareil et outils → « Vitesse de déplacement de la tête »). Plus lent ne gêne jamais.':
-        'Recommended setting: the head must not be moved faster than {0} ms per step (Device and tools → “Head movement speed”). Slower never hurts.',
     "Revenir à la fiche d'origine":
         'Back to the original datasheet',
     'Supprimer ma fiche':
@@ -4675,4 +4639,50 @@ EN = {
         'Nothing in particular to report for this version.',
     "Ce résumé s'ouvre seul une seule fois : vous pouvez le relire avec le bouton « Quoi de neuf ? » de Journal et aide.":
         "This summary opens by itself only once: you can read it again with the “What's new?” button in Log and help.",
+    'Disquettes et images':
+        'Disks and images',
+    'Matériel':
+        'Hardware',
+    'Lecteurs':
+        'Drives',
+    'Lecteurs branchés':
+        'Connected drives',
+    'Tous mes lecteurs…':
+        'All my drives…',
+    '⏏  Mes lecteurs : modèle, fiche technique…':
+        '⏏  My drives: model, data sheet…',
+    "Effacer une disquette (sans y écrire d'image)":
+        'Erase a disk (without writing an image)',
+    "Facultatif. Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur choisi à l'étape 2, sans rien écrire ensuite. Utile avant de réutiliser une disquette pour un autre système. Pour écrire une image, inutile : l'écriture remplace tout.":
+        'Optional. Magnetically erases every track of the disk in the drive chosen in step 2, without writing anything afterwards. Useful before reusing a disk for another system. Not needed to write an image: writing replaces everything.',
+    "Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à l'étape 2. À faire si les lectures échouent sur plusieurs disquettes.":
+        'Moves the head back and forth over a cleaning disk, in the drive chosen in step 2. Do this if reads fail on several disks.',
+    "Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils utilisent le lecteur choisi à l'étape 2. Ouvrez « Journal et carte » en bas pour suivre les essais.":
+        'Tests that write nothing, to understand why a drive does not work. They use the drive chosen in step 2. Open “Log and map” at the bottom to follow the tests.',
+    "L'outil gw, la carte Greaseweazle, son firmware et vos profils de format personnels. Les lecteurs de disquettes ont leur propre page : Lecteurs.":
+        'The gw tool, the Greaseweazle board, its firmware and your personal format profiles. Floppy drives have their own page: Drives.',
+    "Vos lecteurs de disquettes : fiches, inventaire et étiquettes, bilan de santé, outils de dépannage et nettoyage des têtes. Rien n'est écrit sur une disquette ici, sauf avec une disquette de nettoyage.":
+        'Your floppy drives: data sheets, inventory and labels, health check, troubleshooting tools and head cleaning. Nothing is written to a disk here, except with a cleaning disk.',
+    "Le modèle de chaque lecteur, sa fiche technique et sa source, et la liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures et les formats qu'ils ont réellement écrits. Les étiquettes à coller sur les boîtiers en sont tirées.":
+        "Each drive's model, its data sheet and source, and the list of all your drives, connected or not, with their latest measurements and the formats they have actually written. The labels for the drive cases are made from it.",
+    'Avec un câble PC à torsade, le lecteur branché sur le connecteur au bout de la nappe (après la partie croisée) est A ; celui du milieu est B. Avec un câble droit, ou un lecteur Amiga/Mac adapté, utilisez 0 ou 1. En cas de doute, essayez A puis vérifiez avec « Mesurer la vitesse » (page Lecteurs).':
+        'With a twisted PC cable, the drive on the connector at the end of the cable (after the twisted part) is A; the one in the middle is B. With a straight cable, or an adapted Amiga/Mac drive, use 0 or 1. If in doubt, try A and check with “Measure speed” (Drives page).',
+    'Greaseweazle (gw) est introuvable. Voir la page Appareil Greaseweazle.':
+        'Greaseweazle (gw) cannot be found. See the Greaseweazle device page.',
+    "Greaseweazle n'a pas donné l'état de la protection pour le lecteur {0}. Un firmware ancien ne connaît pas cette commande : la mise à jour du firmware (page Appareil Greaseweazle) peut l'ajouter.":
+        'Greaseweazle did not report the write-protect state for drive {0}. An old firmware does not know this command: a firmware update (Greaseweazle device page) can add it.',
+    "L'opération en cours va être interrompue. Si une écriture était en cours, la disquette sera incomplète. Pensez ensuite à « Réinitialiser » l'appareil (page Appareil Greaseweazle).":
+        'The current operation will be stopped. If a write was in progress, the disk will be incomplete. Afterwards, remember to “Reset” the device (Greaseweazle device page).',
+    "Le profil personnel « {0} » vient d'un fichier de profils qui n'est plus disponible. Choisissez-le de nouveau dans « Appareil Greaseweazle ».":
+        'The personal profile “{0}” comes from a profile file that is no longer available. Choose it again in “Greaseweazle device”.',
+    'Nettoyez les têtes du lecteur (page Lecteurs → Nettoyer les têtes).':
+        'Clean the drive heads (Drives page → Clean the heads).',
+    'Réglage conseillé : la tête ne doit pas être déplacée plus vite que {0} ms par pas (Lecteurs → « Vitesse de déplacement de la tête »). Plus lent ne gêne jamais.':
+        'Recommended setting: the head should not be stepped faster than {0} ms per step (Drives → “Head movement speed”). Slower never hurts.',
+    'Un bandeau vous prévient quand une mise à jour existe (désactivable dans Appareil Greaseweazle).':
+        'A banner tells you when an update is available (can be turned off in Greaseweazle device).',
+    'Utilisez « Choisir gw… » en haut à droite ; voir aussi la page Appareil Greaseweazle.':
+        'Use “Choose gw…” at the top right; see also the Greaseweazle device page.',
+    'Utilisez « Mettre à jour le firmware » dans Appareil Greaseweazle.':
+        'Use “Update the firmware” in Greaseweazle device.',
 }

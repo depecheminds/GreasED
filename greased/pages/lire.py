@@ -7,7 +7,7 @@ import re
 import tkinter as tk
 from tkinter import ttk
 from .. import VERSION, BUILD, langue, analyse, commandes, geometrie, profils_perso, execution, formats, machines, rapport, schemas, identification
-from ..composants import CadreDefilant, Dialogue, SelecteurProfil, aide_repliable, etape, explication, info, ouvrir_dossier, question, replier_auto, schema_repliable
+from ..composants import PAGE_CONVERTIR, PAGE_ECRIRE, PAGE_LECTEURS, PAGE_LIRE, CadreDefilant, Dialogue, SelecteurProfil, aide_repliable, etape, explication, info, ouvrir_dossier, question, replier_auto, schema_repliable
 
 
 class LectureMixin:
@@ -26,7 +26,7 @@ class LectureMixin:
                        _("Avec un câble PC à torsade, le lecteur branché sur le connecteur au bout de la "
                        "nappe (après la partie croisée) est A ; celui du milieu est B. Avec un câble "
                        "droit, ou un lecteur Amiga/Mac adapté, utilisez 0 ou 1. En cas de doute, essayez "
-                       "A puis vérifiez avec « Mesurer la vitesse » (page Appareil et outils).")
+                       "A puis vérifiez avec « Mesurer la vitesse » (page Lecteurs).")
                        ).grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
         schema_repliable(c, _("Voir le schéma de branchement")).grid(row=2, column=0, columnspan=2,
                                                                   sticky="we", pady=(2, 0))
@@ -1184,7 +1184,7 @@ class LectureMixin:
             if d.get("examen"):
                 self._fin_examen()
             if choix == "bilan":
-                self._choisir_page(3)
+                self._choisir_page(PAGE_LECTEURS)
                 self.racine.after(150, self.bilan_lecteur)
             elif choix == "convertir":
                 self._preparer_conversion(d["scp"], profil, ext)
@@ -1253,7 +1253,7 @@ class LectureMixin:
         self.l_profil_cb.set("")
         self.l_ext_cb.set(formats.libelle_extension(".scp"))
         self._maj_ext_lecture()
-        self._choisir_page(0)
+        self._choisir_page(PAGE_LIRE)
         self.journaliser(_("Page Lire préparée pour une archive flux .scp : vérifiez le nom, puis cliquez "
                            "sur « Lire la disquette »."), "ok")
 
@@ -1324,7 +1324,7 @@ class LectureMixin:
             self.c_trouve.configure(text=_f("✔ Format trouvé : {0}. Le formulaire est rempli : il reste à "
                                             "cliquer sur « Convertir ».", nom_format or profil))
         if aller:
-            self.onglets.select(2)
+            self.onglets.select(PAGE_CONVERTIR)
 
     def _suite_convertir(self):
         f = self._fichier_lu
@@ -1335,12 +1335,12 @@ class LectureMixin:
         if p:
             self.c_profil_cb.set(p)
         self._maj_conversion()
-        self.onglets.select(2)
+        self.onglets.select(PAGE_CONVERTIR)
 
     def _suite_ecrire(self):
         self._annuler_serie()
         self.e_fichier.set(self._fichier_lu)
-        self.onglets.select(1)
+        self.onglets.select(PAGE_ECRIRE)
 
     def _apres_serie(self, numero, sortie, echec=False):
         if echec or self._dernier_echec:

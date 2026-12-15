@@ -102,7 +102,7 @@ class EcritureMixin:
         explication(c, _("Vérifiez que la disquette n'est pas protégée en écriture et qu'elle ne contient "
                     "rien d'important. Conseil : lisez-la d'abord vers un fichier .scp pour en garder "
                     "une copie. Avant d'écrire, GreasED récapitule tout et vous demande de confirmer "
-                    "l'effacement.")).grid(row=0, column=0, sticky="we")
+                    "l'effacement.")).grid(row=0, column=0, columnspan=2, sticky="we")
         boutons, self.e_resume = self._cd_courant.pied()
         b = ttk.Button(boutons, text=_("Écrire sur la disquette  →"), style="Danger.TButton",
                        command=self.lancer_ecriture)
@@ -110,6 +110,7 @@ class EcritureMixin:
         self.boutons_action.append(b)
         self.e_drive.trace_add("write", lambda *a: self._maj_fichier_ecriture())
         self.e_compris.trace_add("write", lambda *a: self._maj_fichier_ecriture())
+        self._section_effacer(p, 5, self.e_drive)
 
     def _choisir_fichier_ecriture(self):
         f = filedialog.askopenfilename(parent=self.racine, title=_("Choisir l'image à écrire"),

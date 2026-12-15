@@ -770,7 +770,7 @@ class CollectionMixin:
                 return
             self._annuler_serie()
             self.e_fichier.set(f)
-        self.onglets.select(1)
+        self.onglets.select(1)   # PAGE_ECRIRE (module sans tkinter : pas d'import de composants)
         if self.e_profil_cb.get() is not None:
             # La page Écrire lit d'abord l'onglet de protection de la disquette (commande gw) : attendre la fin
             # de cette lecture, sinon « Une opération est déjà en cours » (constaté le 6/12/2026).
@@ -789,7 +789,7 @@ class CollectionMixin:
                                else os.path.expanduser("~"))
             self.c_nom.set(os.path.splitext(os.path.basename(f))[0])
             self._maj_conversion()
-            self.onglets.select(2)
+            self.onglets.select(2)   # PAGE_CONVERTIR
 
     def _col_serie_zip(self, l):
         """Zip contenant plusieurs disquettes : liste à choisir, avec « Écrire les N disquettes à la suite ».
