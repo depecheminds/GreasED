@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreasED — sauvegarder et écrire vos disquettes avec Greaseweazle</title>
+<meta name="description" content="GreasED : interface en français et en anglais pour Greaseweazle. Lire, écrire et ranger les disquettes de vos ordinateurs et instruments anciens, sans taper une seule commande. Gratuit, licence MIT.">
+<meta property="og:title" content="GreasED — vos disquettes de 1987 ne vivront pas éternellement">
+<meta property="og:description" content="Interface en français et en anglais pour Greaseweazle. Gratuit, licence MIT, Windows 10 et 11.">
+<meta property="og:image" content="https://depecheminds.github.io/GreasED/captures/1-lire.jpg">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+  :root { --fond:#1d2026; --fond2:#23272f; --carte:#2a2e36; --bord:#3d434d; --texte:#c9ced6; --blanc:#fff;
+          --orange:#ff7a1a; --orange2:#ff9a4d; --bleu:#1f9ac9; --jaune:#f4c430; --vert:#4ade80; --lcd:#9fb36a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { font-family:"Segoe UI", system-ui, -apple-system, sans-serif; background:var(--fond); color:var(--texte); line-height:1.55; }
+  a { color:var(--orange2); }
+  /* une seule langue visible */
+  html[lang="fr"] [lang="en"]:not(html), html[lang="en"] [lang="fr"]:not(html) { display:none !important; }
+  .bande { height:10px; background:repeating-linear-gradient(90deg,var(--orange) 0 120px,var(--bleu) 120px 240px,var(--jaune) 240px 360px); }
+  .large { max-width:1120px; margin:0 auto; padding:0 24px; }
+  header { position:sticky; top:0; z-index:5; background:rgba(29,32,38,.96); border-bottom:1px solid var(--bord); }
+  header .large { display:flex; align-items:center; gap:18px; height:64px; }
+  .marque { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .marque img { width:38px; height:38px; }
+  .marque b { font-size:26px; font-weight:900; color:var(--blanc); letter-spacing:-.02em; }
+  .marque b span { color:var(--orange); }
+  nav { display:flex; gap:20px; margin-left:auto; }
+  nav a { color:var(--texte); text-decoration:none; font-size:15px; font-weight:600; }
+  nav a:hover { color:var(--blanc); }
+  .langues { display:flex; border:1px solid var(--bord); border-radius:6px; overflow:hidden; }
+  .langues button { background:none; border:0; color:var(--texte); font:inherit; font-size:13px; font-weight:700; padding:5px 10px; cursor:pointer; }
+  html[lang="fr"] .langues .fr, html[lang="en"] .langues .en { background:var(--orange); color:var(--fond); }
+  .lcd { display:inline-block; background:var(--lcd); color:#1d2410; border:4px solid #0f1114; border-radius:6px;
+         font-family:Consolas,"DejaVu Sans Mono",monospace; font-weight:700; font-size:16px; padding:8px 14px; letter-spacing:.04em;
+         box-shadow:inset 0 0 14px rgba(0,0,0,.25); }
+  .hero { padding:56px 0 40px; }
+  .hero .large { display:grid; grid-template-columns:1fr 1.15fr; gap:44px; align-items:center; }
+  h1 { font-size:52px; line-height:1.04; color:var(--blanc); font-weight:800; letter-spacing:-.025em; margin:6px 0 18px; }
+  h1 em { font-style:normal; color:var(--orange); }
+  .accroche { font-size:19px; }
+  .accroche b { color:var(--blanc); }
+  .boutons { display:flex; gap:14px; flex-wrap:wrap; margin-top:26px; align-items:center; }
+  .bouton { background:var(--orange); color:var(--fond); font-weight:900; font-size:19px; padding:14px 24px; border-radius:8px;
+            text-decoration:none; box-shadow:0 5px 0 #b4520c; }
+  .bouton:active { transform:translateY(3px); box-shadow:0 2px 0 #b4520c; }
+  .bouton2 { color:var(--blanc); font-weight:700; text-decoration:none; border:1px solid var(--bord); padding:12px 18px; border-radius:8px; }
+  .petit { font-size:14px; color:#9aa3af; margin-top:12px; }
+  .capture { border-radius:10px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.1); }
+  .capture img { display:block; width:100%; height:auto; }
+  .machines { display:flex; flex-wrap:wrap; gap:8px; margin-top:26px; }
+  .machines span { background:var(--carte); border:1px solid var(--bord); color:#e6e8eb; border-radius:6px; padding:4px 11px; font-size:15px; font-weight:600; }
+  .machines span.m { border-color:var(--jaune); color:var(--jaune); }
+  section { padding:56px 0; }
+  section.alt { background:var(--fond2); border-top:1px solid var(--bord); border-bottom:1px solid var(--bord); }
+  h2 { font-size:34px; color:var(--blanc); letter-spacing:-.02em; margin-bottom:8px; }
+  .chapeau { font-size:18px; margin-bottom:30px; max-width:780px; }
+  .etiquette { display:inline-block; background:var(--orange); color:var(--fond); font-weight:900; font-size:13px; letter-spacing:.1em;
+               text-transform:uppercase; padding:4px 10px; border-radius:5px; margin-bottom:12px; }
+  .fonctions { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .fonction { background:var(--carte); border-radius:10px; padding:20px; border-top:5px solid var(--orange); }
+  .fonction:nth-child(3n+2) { border-top-color:var(--bleu); }
+  .fonction:nth-child(3n) { border-top-color:var(--jaune); }
+  .fonction h3 { color:var(--blanc); font-size:19px; margin-bottom:6px; }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:34px; align-items:center; margin-top:44px; }
+  .duo h3 { color:var(--blanc); font-size:24px; margin-bottom:10px; }
+  .duo p + p { margin-top:10px; }
+  .galerie { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .galerie figure { background:var(--carte); border-radius:10px; overflow:hidden; }
+  .galerie a { display:block; }
+  .galerie img { display:block; width:100%; aspect-ratio:1240/900; object-fit:cover; object-position:top; }
+  .galerie figcaption { padding:10px 14px; font-size:15px; }
+  .galerie figcaption b { color:var(--blanc); }
+  .etapes { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; counter-reset:e; }
+  .etape { background:#fbf8f1; color:#22252b; border-radius:10px; padding:22px; border-left:10px solid var(--orange); }
+  .etape:nth-child(2) { border-left-color:var(--bleu); } .etape:nth-child(3) { border-left-color:var(--jaune); }
+  .etape h3 { font-size:21px; margin-bottom:6px; }
+  .etape h3::before { counter-increment:e; content:counter(e) ". "; color:var(--orange); }
+  .etape p { color:#5f584c; }
+  .colonnes { display:grid; grid-template-columns:1fr 1fr; gap:30px; }
+  .colonnes h3 { color:var(--blanc); font-size:22px; margin-bottom:10px; }
+  .colonnes ul { padding-left:20px; }
+  .colonnes li + li { margin-top:8px; }
+  .colonnes b { color:var(--blanc); }
+  footer { padding:34px 0 44px; border-top:1px solid var(--bord); font-size:15px; }
+  footer .large { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+
+  /* --- disquette animée --- */
+  .scene { position:relative; display:flex; justify-content:center; }
+  .scene svg { width:100%; max-width:470px; height:auto; filter:drop-shadow(0 26px 50px rgba(0,0,0,.6)); }
+  .scene .lcd { position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:15px; }
+  .ruban { display:none; }
+  .preuve { margin-top:46px; }
+  .hero .large + .large { display:block; }
+  /* --- Noël (1er décembre → 6 janvier, activé par le script) --- */
+  #neige { position:fixed; inset:0; pointer-events:none; z-index:20; display:none; }
+  .noel #neige { display:block; }
+  .fete { display:none; background:linear-gradient(90deg,#7a1020,#a3172b 50%,#7a1020); color:#fff; text-align:center;
+          font-weight:700; font-size:15px; padding:9px 16px; letter-spacing:.01em; }
+  .fete b { color:#ffd76a; }
+  .noel .fete { display:block; }
+  .noel .bande { background:repeating-linear-gradient(90deg,#c8102e 0 120px,#1e7a3c 120px 240px,#e8b923 240px 360px); }
+  .noel .ruban { display:inline; }
+  .noel .etiquette.noel-seul { display:inline-block; }
+  .noel-seul { display:none; }
+  .noel .noel-seul { display:block; }
+  .cadeau { background:linear-gradient(135deg,#2a1418,#1f2a22); border:1px solid #6b2a33; border-radius:12px; padding:22px 26px;
+            display:flex; gap:22px; align-items:center; margin-top:30px; }
+  .cadeau .ico { font-size:44px; line-height:1; }
+  .cadeau h3 { color:#ffd76a; font-size:21px; margin-bottom:4px; }
+  @media (prefers-reduced-motion: reduce) { #neige { display:none !important; } }
+  @media (max-width: 860px) {
+    .hero .large, .duo, .colonnes { grid-template-columns:1fr; }
+    .fonctions, .galerie, .etapes { grid-template-columns:1fr; }
+    h1 { font-size:36px; }
+    nav { display:none; }
+    .langues { margin-left:auto; }
+  }
+</style>
+</head>
+<body>
+<canvas id="neige" aria-hidden="true"></canvas>
+<div class="fete"><span lang="fr">🎄 Joyeux Noël ! Les disquettes de vos jeux d'enfance méritent <b>une seconde vie</b> : sauvez-les pendant les fêtes.</span><span lang="en">🎄 Merry Christmas! The floppies of your childhood games deserve <b>a second life</b>: save them over the holidays.</span></div>
+<div class="bande"></div>
+<header><div class="large">
+  <a class="marque" href="#"><img src="img/logo.png" alt=""><b>Greas<span>ED</span></b></a>
+  <nav>
+    <a href="#nouveau"><span lang="fr">Nouveautés</span><span lang="en">What's new</span></a>
+    <a href="#captures"><span lang="fr">Captures</span><span lang="en">Screenshots</span></a>
+    <a href="#installer"><span lang="fr">Installer</span><span lang="en">Install</span></a>
+    <a href="#licence"><span lang="fr">Licence</span><span lang="en">Licence</span></a>
+  </nav>
+  <div class="langues" role="group" aria-label="Langue / Language">
+    <button class="fr" type="button" onclick="langue('fr')">FR</button><button class="en" type="button" onclick="langue('en')">EN</button>
+  </div>
+</div></header>
+
+<div class="hero"><div class="large">
+  <div>
+    <div class="etiquette"><span lang="fr">Version 0.24 · nouveau</span><span lang="en">Version 0.24 · new</span></div>
+    <h1 lang="fr">Vos disquettes de 1987<br><em>ne vivront pas éternellement.</em></h1>
+    <h1 lang="en">Your 1987 floppies<br><em>won't last forever.</em></h1>
+    <p class="accroche" lang="fr">Sauvez-les maintenant, <b>sans taper une seule commande</b>. GreasED pilote votre Greaseweazle pas à pas, en français, et vous montre chaque piste, chaque secteur, chaque problème, avec ce qu'il faut faire.</p>
+    <p class="accroche" lang="en">Save them now, <b>without typing a single command</b>. GreasED drives your Greaseweazle step by step and shows you every track, every sector, every problem, along with what to do about it.</p>
+    <div class="boutons">
+      <a class="bouton" href="https://github.com/depecheminds/GreasED/releases/latest"><span lang="fr">Télécharger gratuitement →</span><span lang="en">Free download →</span></a>
+      <a class="bouton2" href="https://github.com/depecheminds/GreasED"><span lang="fr">Voir sur GitHub</span><span lang="en">View on GitHub</span></a>
+    </div>
+    <p class="petit" lang="fr">Version 0.24 · Windows 10 et 11 · outils Greaseweazle inclus · licence MIT</p>
+    <p class="petit" lang="en">Version 0.24 · Windows 10 and 11 · Greaseweazle tools included · MIT licence</p>
+  </div>
+  <div class="scene">
+    <svg viewBox="0 0 400 420" role="img" aria-label="Disquette 5¼ pouces lue piste par piste / 5¼-inch floppy read track by track">
+      <defs>
+        <linearGradient id="pochette" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2e35"/><stop offset="1" stop-color="#15171b"/></linearGradient>
+        <radialGradient id="media" cx=".5" cy=".5" r=".5"><stop offset=".3" stop-color="#3a2a1e"/><stop offset="1" stop-color="#1c140e"/></radialGradient>
+      </defs>
+      <rect x="10" y="10" width="380" height="380" rx="10" fill="url(#pochette)" stroke="#44484f" stroke-width="2"/>
+      <rect x="168" y="208" width="64" height="172" rx="32" fill="#0b0c0e"/>
+      <g id="disque">
+        <circle cx="200" cy="200" r="150" fill="url(#media)"/>
+        <g id="pistes"></g>
+        <circle cx="200" cy="200" r="46" fill="#0b0c0e"/>
+        <circle cx="200" cy="200" r="58" fill="none" stroke="#5a5e66" stroke-width="10" opacity=".55"/>
+        <circle id="trou" cx="200" cy="128" r="4.5" fill="#0b0c0e"/>
+      </g>
+      <circle cx="200" cy="200" r="34" fill="#1d2026" stroke="#555a62" stroke-width="2"/>
+      <rect x="150" y="128" width="9" height="9" rx="2" fill="#0b0c0e"/>
+      <circle id="index" cx="154.5" cy="132.5" r="7" fill="#ffd23f" opacity="0"/>
+      <rect x="14" y="14" width="150" height="58" rx="4" fill="#f4efe1"/>
+      <text x="24" y="38" font-family="Segoe UI, sans-serif" font-size="17" font-weight="800" fill="#22252b">Greas<tspan fill="#ff7a1a">ED</tspan></text>
+      <text x="24" y="60" font-family="Consolas, monospace" font-size="12" fill="#6b6458">APPLE II · 1987</text>
+      <g class="ruban">
+        <rect x="191" y="10" width="18" height="380" fill="#c8102e" opacity=".85"/>
+        <rect x="10" y="191" width="380" height="18" fill="#c8102e" opacity=".85"/>
+        <path d="M200 200 C 162 160, 136 180, 160 204 C 172 216, 190 208, 200 200 Z" fill="#e3263f"/>
+        <path d="M200 200 C 238 160, 264 180, 240 204 C 228 216, 210 208, 200 200 Z" fill="#e3263f"/>
+        <circle cx="200" cy="200" r="9" fill="#a50d24"/>
+      </g>
+      <rect id="tete" x="190" y="352" width="20" height="26" rx="3" fill="#c9ced6" stroke="#0b0c0e" stroke-width="2"/>
+    </svg>
+    <div class="lcd" id="lcd">A: 5¼" · DD · PISTE 00 · 0/560</div>
+  </div>
+</div>
+<div class="large">
+  <div class="capture preuve">
+    <img lang="fr" src="captures/1-lire.jpg" alt="GreasED : lecture d'une disquette terminée, carte des pistes et des secteurs" width="1240" height="900" loading="lazy">
+    <img lang="en" src="captures/en/1-lire.jpg" alt="GreasED: a finished disk read, map of tracks and sectors" width="1240" height="900" loading="lazy">
+  </div>
+  <div class="machines">
+    <span>Amiga</span><span>Atari ST</span><span>Apple II</span><span>Macintosh</span><span>Commodore 64</span><span>Amstrad CPC</span><span>MSX</span><span>BBC Micro</span><span>TRS-80</span><span>Thomson</span><span>PC</span><span class="m">Akai</span><span class="m">Ensoniq</span><span class="m">E-mu</span><span>…</span>
+  </div>
+</div></div>
+
+<section class="alt" id="nouveau"><div class="large">
+  <div class="etiquette"><span lang="fr">Nouveau dans la 0.24</span><span lang="en">New in 0.24</span></div>
+  <h2 lang="fr">Comprendre son lecteur, et ranger sa collection</h2>
+  <h2 lang="en">Understand your drive, and organise your collection</h2>
+  <p class="chapeau" lang="fr">Tout a été essayé sur du vrai matériel, lecteur par lecteur : TEAC, Toshiba, Tandon en 5¼", Sony, Mitsumi et Panasonic en 3½".</p>
+  <p class="chapeau" lang="en">Everything was tested on real hardware, drive by drive: TEAC, Toshiba and Tandon 5¼", Sony, Mitsumi and Panasonic 3½".</p>
+  <div class="fonctions">
+    <div class="fonction"><h3 lang="fr">Bilan de santé en direct</h3><h3 lang="en">Live health check</h3>
+      <p lang="fr">En 1 ou 2 minutes, sans rien écrire : moteur, vitesse, tête, les deux faces. Vert, orange ou rouge, et « Que faire ? » quand quelque chose cloche.</p>
+      <p lang="en">In 1 or 2 minutes, writing nothing: motor, speed, head, both sides. Green, orange or red, and “What to do?” when something is wrong.</p></div>
+    <div class="fonction"><h3 lang="fr">La fiche de votre lecteur</h3><h3 lang="en">Your drive's datasheet</h3>
+      <p lang="fr">Tapez sa référence (FD-55GFR, MPF920…) : la fiche technique s'affiche avec sa source, et un clic règle le type de disquette, les pistes et les faces. Rien d'inventé.</p>
+      <p lang="en">Type its model (FD-55GFR, MPF920…): the datasheet appears with its source, and one click sets the disk type, tracks and sides. Nothing made up.</p></div>
+    <div class="fonction"><h3 lang="fr">Images de test</h3><h3 lang="en">Test images</h3>
+      <p lang="fr">Une disquette PC ou Apple IIGS 800 Ko où chaque secteur porte son adresse. En une écriture, vous savez si votre lecteur écrit vraiment.</p>
+      <p lang="en">A PC or Apple IIGS 800 KB disk where every sector carries its address. One write tells you whether your drive really writes.</p></div>
+    <div class="fonction"><h3 lang="fr">Ma collection</h3><h3 lang="en">My collection</h3>
+      <p lang="fr">Toutes vos images au même endroit, même sur un NAS et dans les .zip. La machine est devinée d'après le fichier lui-même.</p>
+      <p lang="en">All your images in one place, even on a NAS and inside .zip files. The machine is guessed from the file itself.</p></div>
+    <div class="fonction"><h3 lang="fr">Ranger en un clic</h3><h3 lang="en">File it in one click</h3>
+      <p lang="fr">Une disquette lue ? Un clic, et l'archive, l'image et le rapport sont copiés dans le bon dossier, copie vérifiée. Rien n'est jamais écrasé.</p>
+      <p lang="en">Just read a disk? One click copies the archive, image and report into the right folder, with a verified copy. Nothing is ever overwritten.</p></div>
+    <div class="fonction"><h3 lang="fr">Mac et Apple IIGS</h3><h3 lang="en">Mac and Apple IIGS</h3>
+      <p lang="fr">Leurs disquettes 800 Ko passent mal sur beaucoup de lecteurs PC. GreasED le dit quand la vérification échoue, et propose quoi essayer.</p>
+      <p lang="en">Their 800 KB disks work poorly on many PC drives. GreasED says so when verification fails, and suggests what to try.</p></div>
+  </div>
+
+  <div class="duo">
+    <div class="capture"><img lang="fr" src="captures/13-bilan-direct.jpg" alt="Bilan de santé en direct du lecteur" width="1006" height="705"><img lang="en" src="captures/en/13-bilan-direct.jpg" alt="Live drive health check" width="1006" height="705"></div>
+    <div>
+      <h3 lang="fr">Votre lecteur passe une visite médicale</h3><h3 lang="en">Your drive gets a check-up</h3>
+      <p lang="fr">Chaque étape se déroule sur le dessin de votre disquette, 5¼", 3½" ou 3" : le trou d'index s'allume à chaque tour, la tête suit la piste demandée.</p>
+      <p lang="en">Each step plays out on a drawing of your disk, 5¼", 3½" or 3": the index hole lights up on every turn, the head follows the requested track.</p>
+      <p lang="fr">GreasED ne se laisse pas tromper par un lecteur simple face, une vitesse impossible ou deux lecteurs qui se gênent sur la nappe.</p>
+      <p lang="en">GreasED is not fooled by a single-sided drive, an impossible speed or two drives disturbing each other on the cable.</p>
+    </div>
+  </div>
+  <div class="duo">
+    <div>
+      <h3 lang="fr">Votre lecteur écrit-il vraiment ?</h3><h3 lang="en">Does your drive really write?</h3>
+      <p lang="fr">« Fabriquer une image de test… » crée une disquette dont chaque secteur porte son adresse, par exemple « C05 H1 S3 ». Vous l'écrivez, GreasED la relit, et vous savez.</p>
+      <p lang="en">“Make a test image…” creates a disk where every sector carries its address, for example “C05 H1 S3”. You write it, GreasED reads it back, and you know.</p>
+      <p lang="fr">Ces images sont fabriquées par GreasED : aucun logiciel dedans, rien à télécharger ailleurs.</p>
+      <p lang="en">These images are made by GreasED: no software inside, nothing to download elsewhere.</p>
+    </div>
+    <div class="capture"><img lang="fr" src="img/image-test-fr.jpg" alt="Fenêtre Fabriquer une image de test" width="624" height="352"><img lang="en" src="img/image-test-en.jpg" alt="Make a test image window" width="624" height="352"></div>
+  </div>
+  <div class="duo">
+    <div class="capture"><img lang="fr" src="img/ranger-fr.jpg" alt="Ranger dans ma collection" width="756" height="493"><img lang="en" src="img/ranger-en.jpg" alt="File in my collection" width="756" height="493"></div>
+    <div>
+      <h3 lang="fr">Toute la collection, rangée en un clic</h3><h3 lang="en">The whole collection, filed in one click</h3>
+      <p lang="fr">GreasED suit votre façon de ranger : dossier de plateforme, sous-dossier des originaux, noms avec tirets. Il ignore les dossiers système du NAS et ne propose une plateforme que sur un vrai point commun.</p>
+      <p lang="en">GreasED follows the way you organise things: platform folder, originals subfolder, hyphenated names. It ignores NAS system folders and only suggests a platform on a real match.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="captures"><div class="large">
+  <h2 lang="fr">Toujours en clair, toujours expliqué</h2><h2 lang="en">Always clear, always explained</h2>
+  <p class="chapeau" lang="fr">Chaque choix est expliqué au moment où il compte. Rien n'est écrit sur une disquette sans votre confirmation.</p>
+  <p class="chapeau" lang="en">Every choice is explained when it matters. Nothing is written to a disk without your confirmation.</p>
+  <div class="galerie">
+    <figure><a lang="fr" href="captures/0-choix-guide.jpg"><img src="captures/0-choix-guide.jpg" alt="Choix guidé du format" loading="lazy"></a><a lang="en" href="captures/en/0-choix-guide.jpg"><img src="captures/en/0-choix-guide.jpg" alt="Guided format choice" loading="lazy"></a>
+      <figcaption><b lang="fr">Le bon format, guidé</b><b lang="en">The right format, guided</b> <span lang="fr">— choisissez la machine, GreasED explique.</span><span lang="en">— pick the machine, GreasED explains.</span></figcaption></figure>
+    <figure><a lang="fr" href="captures/2-ecrire.jpg"><img src="captures/2-ecrire.jpg" alt="Écrire une disquette" loading="lazy"></a><a lang="en" href="captures/en/2-ecrire.jpg"><img src="captures/en/2-ecrire.jpg" alt="Write a disk" loading="lazy"></a>
+      <figcaption><b lang="fr">Écrire une disquette</b><b lang="en">Write a disk</b> <span lang="fr">— avertissement et récapitulatif avant d'écrire.</span><span lang="en">— warning and summary before writing.</span></figcaption></figure>
+    <figure><a lang="fr" href="captures/12-collection.jpg"><img src="captures/12-collection.jpg" alt="Ma collection" loading="lazy"></a><a lang="en" href="captures/en/12-collection.jpg"><img src="captures/en/12-collection.jpg" alt="My collection" loading="lazy"></a>
+      <figcaption><b lang="fr">Ma collection</b><b lang="en">My collection</b> <span lang="fr">— même sur un NAS.</span><span lang="en">— even on a NAS.</span></figcaption></figure>
+    <figure><a lang="fr" href="captures/14-mes-lecteurs.jpg"><img src="captures/14-mes-lecteurs.jpg" alt="Mes lecteurs" loading="lazy"></a><a lang="en" href="captures/en/14-mes-lecteurs.jpg"><img src="captures/en/14-mes-lecteurs.jpg" alt="My drives" loading="lazy"></a>
+      <figcaption><b lang="fr">Mes lecteurs</b><b lang="en">My drives</b> <span lang="fr">— nom, type, pistes et faces.</span><span lang="en">— name, type, tracks and sides.</span></figcaption></figure>
+    <figure><a lang="fr" href="captures/8-depannage.jpg"><img src="captures/8-depannage.jpg" alt="Outils de dépannage" loading="lazy"></a><a lang="en" href="captures/en/8-depannage.jpg"><img src="captures/en/8-depannage.jpg" alt="Troubleshooting tools" loading="lazy"></a>
+      <figcaption><b lang="fr">Outils de dépannage</b><b lang="en">Troubleshooting tools</b> <span lang="fr">— vitesse mesurée en direct.</span><span lang="en">— live speed measurement.</span></figcaption></figure>
+    <figure><a lang="fr" href="captures/7-musique.jpg"><img src="captures/7-musique.jpg" alt="Instruments de musique" loading="lazy"></a><a lang="en" href="captures/en/7-musique.jpg"><img src="captures/en/7-musique.jpg" alt="Music instruments" loading="lazy"></a>
+      <figcaption><b lang="fr">Instruments de musique</b><b lang="en">Music instruments</b> <span lang="fr">— échantillonneurs Akai, Ensoniq, E-mu…</span><span lang="en">— Akai, Ensoniq, E-mu samplers…</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="alt" id="installer"><div class="large">
+  <h2 lang="fr">Prêt en trois étapes</h2><h2 lang="en">Ready in three steps</h2>
+  <p class="chapeau" lang="fr">Python est inutile : tout est dans le zip, outils Greaseweazle compris.</p>
+  <p class="chapeau" lang="en">No Python needed: everything is in the zip, Greaseweazle tools included.</p>
+  <div class="etapes">
+    <div class="etape"><h3 lang="fr">Téléchargez</h3><h3 lang="en">Download</h3>
+      <p lang="fr"><a href="https://github.com/depecheminds/GreasED/releases/latest">GreasED-v0.24.0-windows.zip</a>, sur la page des versions.</p>
+      <p lang="en"><a href="https://github.com/depecheminds/GreasED/releases/latest">GreasED-v0.24.0-windows.zip</a>, on the releases page.</p></div>
+    <div class="etape"><h3 lang="fr">Décompressez</h3><h3 lang="en">Extract</h3>
+      <p lang="fr">Tout le zip, dans un nouveau dossier.</p><p lang="en">The whole zip, into a new folder.</p></div>
+    <div class="etape"><h3 lang="fr">Lancez GreasED.exe</h3><h3 lang="en">Run GreasED.exe</h3>
+      <p lang="fr">Branchez le Greaseweazle : « Vérifier l'installation » vous guide.</p><p lang="en">Plug in the Greaseweazle: “Check the setup” guides you.</p></div>
+  </div>
+  <div class="cadeau noel-seul">
+    <div class="ico">🎁</div>
+    <div>
+      <h3 lang="fr">Une idée pour les fêtes</h3><h3 lang="en">A holiday idea</h3>
+      <p lang="fr">Ressortez la boîte à disquettes du grenier, sauvez-les avec GreasED, et faites rejouer la famille aux jeux de votre enfance sur la vraie machine. C'est gratuit, et ça n'a pas de prix.</p>
+      <p lang="en">Dig the floppy box out of the attic, save the disks with GreasED, and get the family playing your childhood games on the real machine. It's free, and priceless.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="licence"><div class="large colonnes">
+  <div>
+    <h3 lang="fr">Mises à jour</h3><h3 lang="en">Updates</h3>
+    <ul lang="fr">
+      <li>GreasED signale lui-même les nouvelles versions au démarrage, une fois par jour au plus. <b>Rien ne s'installe tout seul.</b></li>
+      <li>Pour mettre à jour : décompressez le nouveau zip dans un nouveau dossier. Vos réglages sont conservés.</li>
+      <li>Le firmware du Greaseweazle se met à jour à part, toujours après confirmation.</li>
+    </ul>
+    <ul lang="en">
+      <li>GreasED announces new versions itself at startup, at most once a day. <b>Nothing installs on its own.</b></li>
+      <li>To update: extract the new zip into a new folder. Your settings are kept.</li>
+      <li>The Greaseweazle firmware is updated separately, always after confirmation.</li>
+    </ul>
+  </div>
+  <div>
+    <h3 lang="fr">Licence</h3><h3 lang="en">Licence</h3>
+    <ul lang="fr">
+      <li><b>GreasED est sous licence MIT</b> : gratuit pour tout usage, y compris dans un club, un musée ou une entreprise. Vous pouvez le copier, le modifier et le redistribuer en gardant la mention de copyright et le fichier <a href="https://github.com/depecheminds/GreasED/blob/main/LICENSE">LICENSE</a>.</li>
+      <li>Fourni tel quel, sans garantie : faites une copie d'une disquette importante avant d'écrire dessus.</li>
+      <li><b>Greaseweazle</b> (outils <code>gw</code> inclus, firmware) est l'œuvre de Keir Fraser, dans le domaine public. GreasED est un projet indépendant qui utilise ses outils officiels.</li>
+    </ul>
+    <ul lang="en">
+      <li><b>GreasED is MIT-licensed</b>: free for any use, including in a club, a museum or a company. You may copy, modify and redistribute it as long as you keep the copyright notice and the <a href="https://github.com/depecheminds/GreasED/blob/main/LICENSE">LICENSE</a> file.</li>
+      <li>Provided as is, without warranty: make a copy of an important disk before writing to it.</li>
+      <li><b>Greaseweazle</b> (bundled <code>gw</code> tools, firmware) is by Keir Fraser, public domain. GreasED is an independent project that uses its official tools.</li>
+    </ul>
+  </div>
+</div></section>
+
+<footer><div class="large">
+  <div><span lang="fr">GreasED, par Emmanuel D.</span><span lang="en">GreasED, by Emmanuel D.</span> · <a href="https://github.com/depecheminds/GreasED">GitHub</a> · <a href="https://github.com/depecheminds/GreasED/issues"><span lang="fr">Signaler un résultat ou un problème</span><span lang="en">Report a result or a problem</span></a></div>
+  <div><a href="https://github.com/keirf/greaseweazle">Greaseweazle</a> <span lang="fr">par Keir Fraser</span><span lang="en">by Keir Fraser</span></div>
+</div></footer>
+
+<script>
+  function langue(l) {
+    document.documentElement.lang = l;
+    try { localStorage.setItem("greased-langue", l); } catch (e) {}
+  }
+  (function () {
+    var l = null;
+    try { l = localStorage.getItem("greased-langue"); } catch (e) {}
+    if (!l) { l = (navigator.language || "fr").toLowerCase().indexOf("fr") === 0 ? "fr" : "en"; }
+    document.documentElement.lang = l;
+  })();
+  // --- disquette animée : lecture piste par piste ---
+  (function () {
+    var NS = "http://www.w3.org/2000/svg", g = document.getElementById("pistes"), n = 35, rmin = 66, rmax = 146, cercles = [];
+    for (var i = 0; i < n; i++) {
+      var c = document.createElementNS(NS, "circle"), r = rmax - i * (rmax - rmin) / (n - 1);
+      c.setAttribute("cx", 200); c.setAttribute("cy", 200); c.setAttribute("r", r);
+      c.setAttribute("fill", "none"); c.setAttribute("stroke", "#5b4636"); c.setAttribute("stroke-width", 1.6);
+      g.appendChild(c); cercles.push(c);
+    }
+    var disque = document.getElementById("disque"), tete = document.getElementById("tete"), idx = document.getElementById("index"),
+        lcd = document.getElementById("lcd"), lent = window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        angle = 0, piste = 0, t0 = null, pause = 0;
+    function texte() {
+      var fr = document.documentElement.lang !== "en";
+      if (piste >= n) return fr ? 'A: 5¼" · DD · 560/560 SECTEURS · ✔ LUE' : 'A: 5¼" · DD · 560/560 SECTORS · ✔ READ';
+      return "";
+    }
+    function image(t) {
+      if (t0 === null) t0 = t;
+      var dt = t - t0; t0 = t;
+      angle = (angle + dt * 0.3) % 360;
+      disque.setAttribute("transform", "rotate(" + angle + " 200 200)");
+      idx.setAttribute("opacity", (angle > 172 && angle < 196) ? 1 : 0);
+      if (pause > 0) { pause -= dt; if (pause <= 0) { piste = 0; cercles.forEach(function (c) { c.setAttribute("stroke", "#5b4636"); c.setAttribute("stroke-width", 1.6); }); } }
+      else if (piste < n) {
+        piste += dt / 260; piste = Math.min(piste, n);
+        var k = Math.floor(piste); for (var j = 0; j < k; j++) { cercles[j].setAttribute("stroke", j === 17 ? "#f4c430" : "#4ade80"); cercles[j].setAttribute("stroke-width", 2.2); }
+        if (piste >= n) pause = 4000;
+      }
+      var r = rmax - Math.min(piste, n - 1) * (rmax - rmin) / (n - 1);
+      tete.setAttribute("y", 200 + r - 13);
+      var fr = document.documentElement.lang !== "en";
+      lcd.textContent = piste < n ? 'A: 5¼" · DD · ' + (fr ? "PISTE " : "TRACK ") + ("0" + Math.floor(piste)).slice(-2) + " · " + (Math.floor(piste) * 16) + "/560" : texte();
+      requestAnimationFrame(image);
+    }
+    if (lent) { piste = n; cercles.forEach(function (c, j) { c.setAttribute("stroke", j === 17 ? "#f4c430" : "#4ade80"); }); lcd.textContent = texte(); tete.setAttribute("y", 200 + rmin - 13); }
+    else requestAnimationFrame(image);
+  })();
+
+  // --- Noël : du 1er décembre au 6 janvier ---
+  (function () {
+    var d = new Date(), m = d.getMonth(), j = d.getDate();
+    if (!(m === 11 || (m === 0 && j <= 6))) return;
+    document.body.classList.add("noel");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var cv = document.getElementById("neige"), cx = cv.getContext("2d"), flocons = [];
+    function taille() { cv.width = innerWidth; cv.height = innerHeight; }
+    taille(); addEventListener("resize", taille);
+    for (var i = 0; i < 70; i++) flocons.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.4, v: .3 + Math.random() * .8, o: Math.random() * 6 });
+    function tomber() {
+      cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = "rgba(255,255,255,.75)";
+      flocons.forEach(function (f) {
+        f.y += f.v; f.o += .01; f.x += Math.sin(f.o) * .35;
+        if (f.y > cv.height + 5) { f.y = -5; f.x = Math.random() * cv.width; }
+        cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+      });
+      requestAnimationFrame(tomber);
+    }
+    tomber();
+  })();
+</script>
+</body>
+</html>
