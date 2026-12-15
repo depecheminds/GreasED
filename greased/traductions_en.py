@@ -4699,8 +4699,10 @@ EN = {
         'Forget these addresses…',
     "Oublier les adresses {0} ? Aucun lecteur n'y a répondu lors de la dernière vérification.":
         'Forget addresses {0}? No drive answered there at the last check.',
-    '{0} reste(nt) dans « Tous mes lecteurs », avec leurs mesures et leurs écritures testées : seules les adresses sont oubliées.':
-        '{0} stay(s) in “All my drives”, with measurements and tested writes: only the addresses are forgotten.',
+    '{0} restent dans « Tous mes lecteurs », avec leurs mesures et leurs écritures testées : seules les adresses sont oubliées.':
+        '{0} stay in “All my drives”, with their measurements and tested writes: only the addresses are forgotten.',
     'Oublier ces adresses':
         'Forget these addresses',
+    '{0} reste dans « Tous mes lecteurs », avec ses mesures et ses écritures testées : seules les adresses sont oubliées.':
+        '{0} stays in “All my drives”, with its measurements and tested writes: only the addresses are forgotten.',
 }

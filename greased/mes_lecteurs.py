@@ -244,8 +244,11 @@ class FenetreMesLecteurs(tk.Toplevel):
         texte = _f("Oublier les adresses {0} ? Aucun lecteur n'y a répondu lors de la dernière vérification.",
                    ", ".join(codes))
         if noms:
-            texte += "\n\n" + _f("{0} reste(nt) dans « Tous mes lecteurs », avec leurs mesures et leurs écritures "
-                                  "testées : seules les adresses sont oubliées.", ", ".join(noms))
+            modele = (_("{0} reste dans « Tous mes lecteurs », avec ses mesures et ses écritures testées : seules "
+                        "les adresses sont oubliées.") if len(noms) == 1 else
+                      _("{0} restent dans « Tous mes lecteurs », avec leurs mesures et leurs écritures testées : "
+                        "seules les adresses sont oubliées."))
+            texte += "\n\n" + modele.format(", ".join(noms))
         if not question(self, _("Oublier ces adresses"), texte, oui=_("Oublier")):
             return
         for c in codes:
