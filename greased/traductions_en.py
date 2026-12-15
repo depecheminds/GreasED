@@ -2805,8 +2805,6 @@ EN = {
         'Finding the drive: address {0}, does the head respond?',
     'Recherche du lecteur : adresse {0}, le disque tourne-t-il ?':
         'Finding the drive: address {0}, is the disk spinning?',
-    "Sans écriture, disquette conseillée. Essaie chaque adresse (A, B, puis 0 à 3) : la tête répond-elle, le disque tourne-t-il ? Utile quand aucun lecteur n'est trouvé, ou pas celui attendu : câble avec ou sans croisement, cavalier DS0/DS1, alimentation.":
-        'No writing, a disk is recommended. Tries each address (A, B, then 0 to 3): does the head respond, does the disk spin? Useful when no drive is found, or not the expected one: cable with or without twist, DS0/DS1 jumper, power.',
     '⇄  Disquette ou lecteur ?':
         '⇄  Disk or drive?',
     "Deux lectures du signal brut dans le même lecteur : la disquette qui pose problème, puis une disquette témoin qui se lit bien. La comparaison indique si c'est la disquette ou le lecteur qu'il faut soupçonner.":
