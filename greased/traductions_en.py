@@ -4693,4 +4693,14 @@ EN = {
         'Forget',
     'Mes lecteurs : adresse {0} oubliée.':
         'My drives: address {0} forgotten.',
+    "Adresse(s) qui n'ont pas répondu à la dernière vérification : {0}. Si aucun lecteur n'y est branché, vous pouvez les oublier (le lecteur reste dans « Tous mes lecteurs »).":
+        'Address(es) that did not answer at the last check: {0}. If no drive is connected there, you can forget them (the drive stays in “All my drives”).',
+    'Oublier ces adresses…':
+        'Forget these addresses…',
+    "Oublier les adresses {0} ? Aucun lecteur n'y a répondu lors de la dernière vérification.":
+        'Forget addresses {0}? No drive answered there at the last check.',
+    '{0} reste(nt) dans « Tous mes lecteurs », avec leurs mesures et leurs écritures testées : seules les adresses sont oubliées.':
+        '{0} stay(s) in “All my drives”, with measurements and tested writes: only the addresses are forgotten.',
+    'Oublier ces adresses':
+        'Forget these addresses',
 }

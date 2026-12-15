@@ -94,6 +94,18 @@ class FenetreMesLecteurs(tk.Toplevel):
         # la fenêtre dépassait l'écran et coupait les modèles proposés (« toshiba », 12/12/2026).
         branches = [c for c in codes if app.lecteurs.get(c, {}).get("etat") not in (None, "absent")]
         codes = branches + [c for c in codes if c not in branches]
+        absents = [c for c in codes if c not in branches]
+        if absents and branches:
+            # bandeau en haut : les cartes des adresses fantômes étaient cachées en bas de la liste (15/12/2026)
+            self._bandeau_absents = tk.Frame(cadre, background="#fff4e5", highlightthickness=1,
+                                             highlightbackground="#f5c28a")
+            self._bandeau_absents.pack(fill="x", pady=(0, 10))
+            tk.Label(self._bandeau_absents, background="#fff4e5", anchor="w", justify="left", wraplength=470,
+                     text=_f("Adresse(s) qui n'ont pas répondu à la dernière vérification : {0}. Si aucun lecteur "
+                             "n'y est branché, vous pouvez les oublier (le lecteur reste dans « Tous mes lecteurs »).",
+                             ", ".join(absents))).pack(side="left", padx=10, pady=8, fill="x", expand=True)
+            ttk.Button(self._bandeau_absents, text=_("Oublier ces adresses…"),
+                       command=lambda a=list(absents): self._oublier_plusieurs(a)).pack(side="right", padx=10, pady=8)
         zone = tk.Canvas(cadre, background=FOND, highlightthickness=0, borderwidth=0)
         barre = ttk.Scrollbar(cadre, orient="vertical", command=zone.yview)
         interieur = tk.Frame(zone, background=FOND)
@@ -144,7 +156,8 @@ class FenetreMesLecteurs(tk.Toplevel):
         # hauteur réelle autour de la zone des cartes : la zone prend ce qui reste de l'écran (marge 80 px)
         autour = self.winfo_reqheight() - zone.winfo_reqheight()
         # et pas plus de 520 px : la liste défile, inutile de prendre tout l'écran (demande du 15/12/2026)
-        hauteur_max = max(260, min(520, self.winfo_screenheight() - autour - 80))
+        hauteur_max = max(260, min(460 if getattr(self, "_bandeau_absents", None) else 520,
+                                    self.winfo_screenheight() - autour - 80))
         recalculer()
         self.update_idletasks()
         fen = app.racine
@@ -164,6 +177,8 @@ class FenetreMesLecteurs(tk.Toplevel):
         nom, fmt, pistes, faces = lire(app.config, code)
         carte = tk.Frame(parent, background=PAPIER, highlightthickness=1, highlightbackground=CADRE)
         carte.pack(fill="x", pady=4)
+        self._cartes = getattr(self, "_cartes", {})
+        self._cartes[code] = carte
         taille = app._taille_lecteur(code, l) if l else TAILLE_TYPE.get(fmt)
         badge = BadgeDisquette(carte, taille, l.get("densite") or "?", fond=PAPIER, cote=52)
         badge.grid(row=0, column=0, rowspan=4, padx=(12, 14), pady=12, sticky="n")
@@ -223,7 +238,23 @@ class FenetreMesLecteurs(tk.Toplevel):
         self.fiches[code] = (fiche, None)
         self._maj_fiche(code)
 
-    def _oublier(self, code, carte):
+    def _oublier_plusieurs(self, codes):
+        from .composants import question
+        noms = sorted({self.champs[c][0].get().strip() for c in codes if c in self.champs} - {""})
+        texte = _f("Oublier les adresses {0} ? Aucun lecteur n'y a répondu lors de la dernière vérification.",
+                   ", ".join(codes))
+        if noms:
+            texte += "\n\n" + _f("{0} reste(nt) dans « Tous mes lecteurs », avec leurs mesures et leurs écritures "
+                                  "testées : seules les adresses sont oubliées.", ", ".join(noms))
+        if not question(self, _("Oublier ces adresses"), texte, oui=_("Oublier")):
+            return
+        for c in codes:
+            carte = self._cartes.get(c)
+            self._oublier(c, carte, confirmer=False)
+        if getattr(self, "_bandeau_absents", None):
+            self._bandeau_absents.destroy()
+
+    def _oublier(self, code, carte, confirmer=True):
         """Retire une adresse qui ne répond plus : ses réglages disparaissent, le lecteur reste dans
         « Tous mes lecteurs » (son modèle, ses mesures, ses écritures testées)."""
         from .composants import question
@@ -232,7 +263,7 @@ class FenetreMesLecteurs(tk.Toplevel):
         if nom:
             texte += "\n\n" + _f("« {0} » reste dans « Tous mes lecteurs », avec ses mesures et ses écritures "
                                   "testées : seule l'adresse est oubliée.", nom)
-        if not question(self, _("Oublier cette adresse"), texte, oui=_("Oublier")):
+        if confirmer and not question(self, _("Oublier cette adresse"), texte, oui=_("Oublier")):
             return
         app = self.app
         for cle in ("nom_lecteur", "format_lecteur", "pistes_lecteur", "faces_lecteur"):
@@ -242,7 +273,8 @@ class FenetreMesLecteurs(tk.Toplevel):
         execution.enregistrer_config(app.config)
         for d in (self.champs, self.fiches, getattr(self, "saisies", {}), getattr(self, "etoiles", {})):
             d.pop(code, None)
-        carte.destroy()
+        if carte is not None:
+            carte.destroy()
         app.journaliser(_f("Mes lecteurs : adresse {0} oubliée.", code), "info")
         app._afficher_lecteurs()
 
