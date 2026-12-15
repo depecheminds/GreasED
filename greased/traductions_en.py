@@ -4407,8 +4407,6 @@ EN = {
         'Labels to print…',
     'Étiquettes des lecteurs ouvertes dans le navigateur ({0}).':
         'Drive labels opened in the browser ({0}).',
-    "Dans « Mes lecteurs », « Étiquettes à imprimer… » prépare une étiquette par lecteur (format DYMO 99012, 36 × 89 mm) : modèle, caractéristiques, ce qu'il lit et ne lit pas, adresse et dernière mesure. À coller sur le boîtier, pour choisir le bon lecteur d'un coup d'œil.":
-        'In “My drives”, “Labels to print…” prepares one label per drive (DYMO 99012 format, 36 × 89 mm): model, specifications, what it reads and does not read, address and last measurement. Stick it on the case to pick the right drive at a glance.',
     "Les adresses 0, 1 et 2 répondent toutes, à la même vitesse ({0} tours/min) : c'est un seul lecteur dont toutes les sélections sont fermées (cavaliers DS0 à DS3, courant sur les lecteurs récupérés dans un TRS-80 ou une machine ancienne). GreasED le garde en {1}. Seul sur la nappe, il fonctionne ainsi ; pour le brancher avec un autre lecteur, ne laissez fermée qu'une seule sélection.":
         'Addresses 0, 1 and 2 all answer, at the same speed ({0} rpm): it is a single drive with all its selects closed (jumpers DS0 to DS3, common on drives taken from a TRS-80 or an old machine). GreasED keeps it as {1}. Alone on the cable it works this way; to connect it with another drive, leave only one select closed.',
     'Est-ce toujours le {0} ?':
@@ -4705,4 +4703,22 @@ EN = {
         'Forget these addresses',
     '{0} reste dans « Tous mes lecteurs », avec ses mesures et ses écritures testées : seules les adresses sont oubliées.':
         '{0} stays in “All my drives”, with its measurements and tested writes: only the addresses are forgotten.',
+    'Une barre de gauche rangée par objet':
+        'A left bar organised by object',
+    "Deux groupes : « Disquettes et images » (Lire, Écrire, Convertir, Ma collection) et « Matériel » (Lecteurs, Greaseweazle). L'ancienne page « Appareil et outils » est partagée en deux : tout ce qui concerne vos lecteurs est sur la page Lecteurs, la carte et son firmware sur la page Greaseweazle. « Effacer une disquette » se trouve maintenant à la fin de la page Écrire.":
+        'Two groups: “Disks and images” (Read, Write, Convert, My collection) and “Hardware” (Drives, Greaseweazle). The former “Device and tools” page is split in two: everything about your drives is on the Drives page, the board and its firmware on the Greaseweazle page. “Erase a disk” is now at the end of the Write page.',
+    'La page Lecteurs':
+        'The Drives page',
+    'Fiches et inventaire, étiquettes, lecteurs branchés, « Lecteur pas trouvé ? », bilan de santé, outils de dépannage et nettoyage des têtes : tout ce qui touche à un lecteur, au même endroit.':
+        'Data sheets and inventory, labels, connected drives, “Drive not found?”, health check, troubleshooting tools and head cleaning: everything about a drive, in one place.',
+    'Des icônes en couleur':
+        'Colour icons',
+    "Chaque fonction a désormais son icône, la même partout : dans la barre de gauche et sur les boutons. Un coup d'œil suffit pour reconnaître Lire, Écrire, Convertir ou le bilan.":
+        'Each function now has its own icon, the same everywhere: in the left bar and on the buttons. A glance is enough to recognise Read, Write, Convert or the health check.',
+    "Page Lecteurs → « Étiquettes à imprimer… » : une étiquette par lecteur (format DYMO 99012, 36 × 89 mm), avec son modèle, ce qu'il lit, son adresse, sa dernière mesure et les formats qu'il a réellement écrits avec succès. Un même lecteur ne donne plus qu'une étiquette.":
+        'Drives page → “Labels to print…”: one label per drive (DYMO 99012, 36 × 89 mm), with its model, what it reads, its address, its latest measurement and the formats it has actually written successfully. A given drive now gives a single label.',
+    'Les adresses qui ne répondent plus':
+        'Addresses that no longer answer',
+    "Dans « Mes lecteurs », un bandeau signale les adresses où plus aucun lecteur ne répond (après un changement de câble, par exemple) et les oublie d'un clic. Le lecteur reste dans « Tous mes lecteurs ».":
+        'In “My drives”, a banner lists the addresses where no drive answers any more (after changing a cable, for example) and forgets them in one click. The drive stays in “All my drives”.',
 }

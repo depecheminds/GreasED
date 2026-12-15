@@ -367,7 +367,8 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
 
     def _revoir_quoi_de_neuf(self):
         """Le résumé ne s'ouvre seul qu'une fois : ce bouton permet de le relire (demande du 13/12/2026)."""
-        texte = nouveautes.texte(VERSION) or _("Rien de particulier à signaler pour cette version.")
+        # seulement cette version (les précédentes rallongeaient la fenêtre au-delà de l'écran, 15/12/2026)
+        texte = nouveautes.texte(VERSION, VERSION) or _("Rien de particulier à signaler pour cette version.")
         Dialogue(self.racine, _f("Quoi de neuf dans GreasED {0} ?", VERSION), texte,
                  boutons=((_("Fermer"), False),))
 

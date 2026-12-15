@@ -12,15 +12,30 @@ def liste(version, vue=None):
     vue : dernière version vue par l'utilisateur. Qui passe de la 0.22 à la 0.24 voit aussi la 0.23."""
     if mises_a_jour.numeros(version) == (0, 25):
         nouveau = [
+            ("•", _("Une barre de gauche rangée par objet"),
+             _("Deux groupes : « Disquettes et images » (Lire, Écrire, Convertir, Ma collection) et « Matériel » "
+               "(Lecteurs, Greaseweazle). L'ancienne page « Appareil et outils » est partagée en deux : tout ce qui "
+               "concerne vos lecteurs est sur la page Lecteurs, la carte et son firmware sur la page Greaseweazle. "
+               "« Effacer une disquette » se trouve maintenant à la fin de la page Écrire.")),
+            ("•", _("La page Lecteurs"),
+             _("Fiches et inventaire, étiquettes, lecteurs branchés, « Lecteur pas trouvé ? », bilan de santé, "
+               "outils de dépannage et nettoyage des têtes : tout ce qui touche à un lecteur, au même endroit.")),
+            ("•", _("Des icônes en couleur"),
+             _("Chaque fonction a désormais son icône, la même partout : dans la barre de gauche et sur les "
+               "boutons. Un coup d'œil suffit pour reconnaître Lire, Écrire, Convertir ou le bilan.")),
             ("•", _("Étiquettes des lecteurs"),
-             _("Dans « Mes lecteurs », « Étiquettes à imprimer… » prépare une étiquette par lecteur (format DYMO "
-               "99012, 36 × 89 mm) : modèle, caractéristiques, ce qu'il lit et ne lit pas, adresse et dernière "
-               "mesure. À coller sur le boîtier, pour choisir le bon lecteur d'un coup d'œil.")),
+             _("Page Lecteurs → « Étiquettes à imprimer… » : une étiquette par lecteur (format DYMO 99012, "
+               "36 × 89 mm), avec son modèle, ce qu'il lit, son adresse, sa dernière mesure et les formats qu'il a "
+               "réellement écrits avec succès. Un même lecteur ne donne plus qu'une étiquette.")),
+            ("•", _("Tous mes lecteurs"),
+             _("La liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures : un lecteur "
+               "nommé y entre dès qu'il passe une vérification ou un bilan. Les étiquettes la reprennent ; "
+               "elle s'exporte et s'importe pour la sauvegarder.")),
+            ("•", _("Les adresses qui ne répondent plus"),
+             _("Dans « Mes lecteurs », un bandeau signale les adresses où plus aucun lecteur ne répond (après "
+               "un changement de câble, par exemple) et les oublie d'un clic. Le lecteur reste dans « Tous mes "
+               "lecteurs ».")),
         ]
-        nouveau.append(("•", _("Tous mes lecteurs"),
-                        _("La liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures : un lecteur "
-                          "nommé y entre dès qu'il passe une vérification ou un bilan. Les étiquettes la reprennent ; "
-                          "elle s'exporte et s'importe pour la sauvegarder.")))
         if not vue or mises_a_jour.plus_recente("0.24.0", vue):
             nouveau += liste("0.24.0", vue)
         return nouveau

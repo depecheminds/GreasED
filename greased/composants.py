@@ -537,11 +537,20 @@ class Dialogue(tk.Toplevel):
         # hauteur : lignes de texte, y compris celles que le retour à la ligne automatique crée
         # (largeur exprimée en caractères « 0 » : un texte courant en loge environ 10 % de plus)
         lignes = sum(max(1, math.ceil(len(l) / (largeur * 1.1))) for l in texte.split("\n"))
-        zone = tk.Text(cadre, wrap="word", width=largeur, height=hauteur or min(max(lignes + 1, 4), 30),
+        # jamais plus haut que l'écran : au-delà, le texte défile (Quoi de neuf 0.25 coupé, 15/12/2026)
+        max_lignes = max(8, (parent.winfo_screenheight() - 330) // 19)
+        voulu = hauteur or min(max(lignes + 1, 4), 30)
+        zone_cadre = tk.Frame(cadre, background=CARTE)
+        zone_cadre.pack(fill="both", expand=True)
+        zone = tk.Text(zone_cadre, wrap="word", width=largeur, height=min(voulu, max_lignes),
                        relief="flat", background=CARTE, font="TkDefaultFont", highlightthickness=0)
         zone.insert("1.0", texte)
         zone.configure(state="disabled")
-        zone.pack(fill="both", expand=True)
+        if voulu > max_lignes:
+            defil = ttk.Scrollbar(zone_cadre, orient="vertical", command=zone.yview)
+            zone.configure(yscrollcommand=defil.set)
+            defil.pack(side="right", fill="y")
+        zone.pack(side="left", fill="both", expand=True)
         self.var_coche = tk.BooleanVar(value=False)
         barre = ttk.Frame(cadre)
         barre.pack(fill="x", pady=(10, 0))
