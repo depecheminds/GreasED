@@ -27,7 +27,7 @@ class AppareilMixin:
         Bouton(f, icone="actualiser", text=_("Actualiser"), command=self.localiser_gw).pack(side="left")
         f = ttk.Frame(c)
         f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(10, 0))
-        Bouton(f, icone="actualiser", text=_("Rechercher les mises à jour"), command=self.rechercher_maj).pack(side="left")
+        Bouton(f, icone="mise_a_jour", text=_("Rechercher les mises à jour"), command=self.rechercher_maj).pack(side="left")
         self.var_maj_auto = tk.BooleanVar(value=self.config.get("maj_auto", True))
 
         def memoriser_maj():
