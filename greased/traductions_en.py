@@ -2806,7 +2806,7 @@ EN = {
     'Recherche du lecteur : adresse {0}, le disque tourne-t-il ?':
         'Finding the drive: address {0}, is the disk spinning?',
     '◉  Disquette ou lecteur ?':
-        '⇄  Disk or drive?',
+        '◉  Disk or drive?',
     "Deux lectures du signal brut dans le même lecteur : la disquette qui pose problème, puis une disquette témoin qui se lit bien. La comparaison indique si c'est la disquette ou le lecteur qu'il faut soupçonner.":
         'Two raw-signal reads in the same drive: the problem disk, then a reference disk that reads well. The comparison tells whether the disk or the drive should be suspected.',
     'Disquette ou lecteur ?':
