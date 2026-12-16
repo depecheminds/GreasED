@@ -257,6 +257,25 @@ def disquette_auto(profil):
     return ", ".join(morceaux)
 
 
+def cylindres_scp(chemin):
+    """Nombre de cylindres enregistrés dans une archive .scp, lu dans son en-tête (pistes de d[6] à d[7],
+    table d'adresses à partir de 0x10, piste = cylindre × 2 + face) ; None si inconnu. Rien n'est décodé.
+    Sert à départager « Deviner le format » (16/12/2026) ; volontairement pas utilisé pour l'écriture."""
+    try:
+        with open(chemin, "rb") as f:
+            tete = f.read(16 + 4 * 168)
+    except OSError:
+        return None
+    if tete[:3] != b"SCP" or len(tete) < 16:
+        return None
+    faces_seules = tete[9] in (1, 2)
+    pleines = [t for t in range(tete[6], min(tete[7], 167) + 1)
+               if 20 + 4 * t <= len(tete) and int.from_bytes(tete[16 + 4 * t:20 + 4 * t], "little")]
+    if not pleines:
+        return None
+    return pleines[-1] + 1 if faces_seules else pleines[-1] // 2 + 1
+
+
 def cylindres_image(chemin):
     """Nombre de cylindres d'une image qui porte sa propre géométrie (.dmk, .hfe, .imd, .d88), lu dans
     l'en-tête du fichier ; None si inconnu. Sert à régler seul le pas de tête quand on écrit,

@@ -1042,8 +1042,15 @@ class LectureMixin:
 
         def suivant(i=0):
             if i >= len(egaux):
-                # meilleur décodage complet (secteurs trouvés / attendus) ; en cas d'égalité, l'ordre initial
-                meilleur = max(d["complets"], key=lambda c: c[0]) if d["complets"] else None
+                # meilleur décodage complet (secteurs trouvés / attendus) ; à égalité, le profil dont le nombre
+                # de cylindres est celui de l'archive (PC 360 Ko pris pour 720 Ko : gw ne compte que les
+                # pistes présentes, les deux faisaient 100 %, constaté le 16/12/2026), puis l'ordre initial
+                cyl_archive = formats.cylindres_scp(d["scp"])
+
+                def accord(c):
+                    geo = formats.geometrie(c[1][2])
+                    return 1 if cyl_archive and geo and geo[0] == cyl_archive else 0
+                meilleur = max(d["complets"], key=lambda c: (round(c[0], 3), accord(c))) if d["complets"] else None
                 if not meilleur:
                     return self._devine_fin(scores[0], None, scores)
                 _t, sc, sortie, s = meilleur

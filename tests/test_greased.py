@@ -1731,6 +1731,18 @@ class TestTailleImage(unittest.TestCase):
 
 
 
+class TestCylindresScp(unittest.TestCase):
+    def test_entete(self):
+        import struct
+        d = os.path.join(tempfile.mkdtemp(), "a.scp")
+        tete = bytearray(16 + 4 * 168); tete[:3] = b"SCP"; tete[7] = 79
+        for t in range(80):
+            struct.pack_into("<I", tete, 16 + 4 * t, 1000 + t)
+        open(d, "wb").write(tete)
+        self.assertEqual(formats.cylindres_scp(d), 40)       # PC 360 Ko : 40 cylindres, 2 faces
+        self.assertIsNone(formats.cylindres_scp(__file__))
+
+
 class TestLecturesNotees(unittest.TestCase):
     def test_lecture_par_format_et_compteur(self):
         from greased import inventaire
