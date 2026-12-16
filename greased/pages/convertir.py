@@ -7,8 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 from .. import analyse, commandes, execution, formats, identification
 from .. import theme as T
-from ..composants import (Bouton, SelecteurProfil, aide_repliable, etape, explication, info, question,
-                          replier_auto)
+from ..composants import Bouton, SelecteurProfil, etape, explication, info, question, replier_auto
 
 
 class ConversionMixin:
@@ -63,26 +62,6 @@ class ConversionMixin:
         self.c_aide.grid(row=4, column=0, columnspan=2, sticky="we", pady=(6, 0))
         replier_auto(self.c_trouve)
 
-        # -- Récupérer davantage de secteurs d'une archive flux (0.25, avancé de la 0.26) -------------------
-        c = etape(p, 4, _("Récupérer davantage de secteurs (archive flux)"))
-        explication(c, _("Pour une archive .scp d'une disquette qui avait des secteurs illisibles. Greaseweazle "
-                    "retrouve le rythme des données grâce à une « boucle de suivi » (PLL) : réglée souple, elle suit "
-                    "une disquette dont la vitesse varie ; réglée stable, elle ignore les parasites d'un support "
-                    "sale ou moisi. GreasED redécode l'archive avec plusieurs réglages et garde l'image la plus "
-                    "complète. La disquette ne tourne plus : tout se fait à partir de l'archive.")).grid(
-            row=0, column=0, columnspan=2, sticky="we")
-        aide_repliable(c, _("Ce qu'il faut savoir"),
-                       _("Greaseweazle essaie déjà deux réglages tout seul (le réglage par défaut, puis un réglage "
-                         "prudent s'il manque des secteurs). Chaque essai de GreasED s'y ajoute : le gain est réel "
-                         "sur certaines disquettes, nul sur d'autres. Les secteurs vraiment effacés ou rayés ne "
-                         "reviennent pas. Durée : quelques secondes à une minute par essai, 5 essais. Utilise les "
-                         "étapes 1 à 3 (archive, fichier de sortie, profil) ; seule l'image la plus complète est "
-                         "gardée.")).grid(row=1, column=0, columnspan=2, sticky="we", pady=(4, 0))
-        self.c_bouton_redecoder = Bouton(c, icone="loupe", text=_("Essayer plusieurs réglages…"),
-                                         command=self.redecoder_archive)
-        self.c_bouton_redecoder.grid(row=2, column=0, sticky="w", pady=(8, 0))
-        self.boutons_action.append(self.c_bouton_redecoder)
-
         a = self._cadre_avance(p)
         self.c_cyl, self.c_faces, self.c_pas = tk.StringVar(), tk.StringVar(), tk.StringVar(value="1")
         self._champs_pistes(a, 0, self.c_cyl, self.c_faces, self.c_pas)
@@ -91,6 +70,12 @@ class ConversionMixin:
         b = Bouton(boutons, icone="convertir", text=_("Convertir  →"), style="Primaire.TButton", command=self.lancer_conversion)
         b.pack(side="right")
         self.boutons_action.append(b)
+        # variante de « Convertir » pour une archive flux : à côté de lui (l'étape 4 tout en bas n'était pas
+        # logique, 16/12/2026) ; actif seulement archive flux → image de secteurs
+        self.c_bouton_redecoder = Bouton(boutons, icone="loupe", text=_("Essayer plusieurs réglages…"),
+                                         command=self.redecoder_archive)
+        self.c_bouton_redecoder.pack(side="right", padx=(0, 8))
+        self.boutons_action.append(self.c_bouton_redecoder)
         for v in (self.c_nom, self.c_dossier):
             v.trace_add("write", lambda *a: self._maj_conversion())
 
@@ -107,6 +92,15 @@ class ConversionMixin:
             self.c_trouve.configure(text="")     # nouveau fichier : l'ancien format trouvé ne vaut plus
             self.c_dossier.set(dossier)          # le résultat va à côté de l'archive, pas dans le dossier temporaire
             self.c_nom.set(os.path.splitext(os.path.basename(f))[0])
+
+    def _proposer_redecodage(self, n):
+        if question(self.racine, _("Récupérer davantage de secteurs ?"),
+                    _f("{0} secteur(s) n'ont pas pu être décodés. GreasED peut redécoder l'archive avec plusieurs "
+                       "réglages de Greaseweazle et garder l'image la plus complète : la disquette n'est pas relue, "
+                       "quelques secondes à une minute par essai. Le gain est réel sur certaines disquettes, nul "
+                       "sur d'autres (secteurs vraiment abîmés).", n),
+                    oui=_("Essayer plusieurs réglages"), non=_("Non merci")):
+            self.redecoder_archive()
 
     def _proposer_deviner(self):
         """« Je ne sais pas » avec une archive flux : c'est exactement le cas où deviner le format sert."""
@@ -142,6 +136,13 @@ class ConversionMixin:
             if cs in (formats.SECTEURS, formats.SECTEURS_PLUS) and cd == formats.FLUX:
                 lignes.append(_("Rappel : convertir des secteurs en flux ne récupère aucune information "
                               "perdue (protections, défauts)."))
+        redecodable = cs == formats.FLUX and cd in (formats.SECTEURS, formats.SECTEURS_PLUS)
+        if redecodable:
+            lignes.append(_("La disquette avait des secteurs illisibles ? « Essayer plusieurs réglages… », à côté de "
+                            "« Convertir », redécode l'archive avec plusieurs réglages de Greaseweazle et garde "
+                            "l'image la plus complète, sans relire la disquette."))
+        if hasattr(self, "c_bouton_redecoder") and not self.execution:
+            self.c_bouton_redecoder.state(["!disabled"] if redecodable else ["disabled"])
         self.c_aide.configure(text="\n".join(lignes) or _("Choisissez le fichier d'entrée."))
         if hasattr(self, "c_resume"):
             e = os.path.basename(self.c_entree.get().strip())
@@ -210,6 +211,11 @@ class ConversionMixin:
             return info(self.racine, _("Réglage à corriger"), str(err))
         recap = [_("GreasED va redécoder l'archive avec plusieurs réglages et garder l'image la plus complète. "
                    "L'archive n'est pas modifiée ; aucune disquette n'est lue."), "",
+                 _("Greaseweazle retrouve le rythme des données grâce à une « boucle de suivi » (PLL) : réglée "
+                   "souple, elle suit une disquette dont la vitesse varie ; réglée stable, elle ignore les "
+                   "parasites d'un support sale ou moisi. Greaseweazle essaie déjà deux réglages tout seul : "
+                   "chaque essai s'y ajoute. Le gain est réel sur certaines disquettes, nul sur d'autres ; les "
+                   "secteurs vraiment effacés ou rayés ne reviennent pas."), "",
                  _f("Archive : {0}", entree), _f("Image gardée : {0}", sortie), _f("Profil : {0}", nom), "",
                  _("Réglages essayés :")] + [f"  {i}. {l}" for i, (_a, _t, l) in enumerate(commandes_essais, 1)]
         recap += ["", _("Première commande :"), execution.texte_commande(commandes_essais[0][0])]
@@ -330,9 +336,13 @@ class ConversionMixin:
         if question(self.racine, _("Récapitulatif de la conversion"), "\n".join(recap), oui=_("Convertir")):
             self.config["ext_conversion"] = ext
 
-            def apres(code, sortie, image=args[-1]):
+            def apres(code, sortie, image=args[-1], entree=args[-2]):
                 if self._dernier_echec:
                     return
+                manque = analyse.secteurs_illisibles(sortie)
+                if manque and manque[0] and formats.categorie(formats.extension(entree)) == formats.FLUX:
+                    # la question « peut-on récupérer plus ? » se pose ici, à la fin de la conversion
+                    self.racine.after(300, lambda n=manque[0]: self._proposer_redecodage(n))
                 self._signaler_secteurs_marques(image, sortie)
                 ident = identification.identifier(image)
                 if ident:

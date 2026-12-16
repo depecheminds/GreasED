@@ -32,7 +32,7 @@ def liste(version, vue=None):
                "nommé y entre dès qu'il passe une vérification ou un bilan. Les étiquettes la reprennent ; "
                "elle s'exporte et s'importe pour la sauvegarder.")),
             ("•", _("Récupérer davantage de secteurs d'une archive"),
-             _("Page Convertir, étape 4 : GreasED redécode une archive .scp avec plusieurs réglages de "
+             _("Page Convertir, « Essayer plusieurs réglages… » : GreasED redécode une archive .scp avec plusieurs réglages de "
                "Greaseweazle et garde l'image la plus complète. Utile pour une disquette fragile : elle ne "
                "tourne qu'une fois, tout le reste se fait à partir de l'archive.")),
             ("•", _("Protéger vos lecteurs des disquettes moisies"),
