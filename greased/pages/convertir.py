@@ -49,17 +49,18 @@ class ConversionMixin:
         c = etape(p, 3, _("Profil de format"))
         self.c_profil_cb = SelecteurProfil(c)
         self.c_profil_cb.grid(row=0, column=0, columnspan=2, sticky="we")
-        self.c_profil_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_conversion())
-        self.c_aide = explication(c, "")
-        self.c_aide.grid(row=1, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        self.c_profil_cb.bind("<<ComboboxSelected>>", lambda e: (self._maj_conversion(), self._proposer_deviner()))
+        # le bouton juste sous les listes : plus bas, on ne le voyait pas (constaté le 16/12/2026)
         self.c_bouton_deviner = Bouton(c, text=_("🔍  Deviner le format de l'archive"),
                                            command=lambda: self.deviner_format(self.c_entree.get().strip()))
-        self.c_bouton_deviner.grid(row=2, column=0, sticky="w", pady=(8, 0))
+        self.c_bouton_deviner.grid(row=1, column=0, sticky="w", pady=(8, 0))
         explication(c, _("Pour une archive .scp dont on ignore l'origine : GreasED essaie les formats courants "
                     "sur les premières pistes et identifie le contenu. Rien n'est modifié.")).grid(
-            row=3, column=0, columnspan=2, sticky="we", pady=(2, 0))
+            row=2, column=0, columnspan=2, sticky="we", pady=(2, 0))
         self.c_trouve = ttk.Label(c, text="", style="Aide.TLabel", foreground=T.ACCENT, justify="left")
-        self.c_trouve.grid(row=4, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        self.c_trouve.grid(row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        self.c_aide = explication(c, "")
+        self.c_aide.grid(row=4, column=0, columnspan=2, sticky="we", pady=(6, 0))
         replier_auto(self.c_trouve)
 
         # -- Récupérer davantage de secteurs d'une archive flux (0.25, avancé de la 0.26) -------------------
@@ -106,6 +107,17 @@ class ConversionMixin:
             self.c_trouve.configure(text="")     # nouveau fichier : l'ancien format trouvé ne vaut plus
             self.c_dossier.set(dossier)          # le résultat va à côté de l'archive, pas dans le dossier temporaire
             self.c_nom.set(os.path.splitext(os.path.basename(f))[0])
+
+    def _proposer_deviner(self):
+        """« Je ne sais pas » avec une archive flux : c'est exactement le cas où deviner le format sert."""
+        entree = self.c_entree.get().strip()
+        if self.c_profil_cb.get() == "" and formats.categorie(formats.extension(entree)) == formats.FLUX \
+                and os.path.exists(entree):
+            if question(self.racine, _("Deviner le format ?"),
+                        _("Vous ne connaissez pas le format de cette archive. GreasED peut le deviner : il essaie "
+                          "les formats courants sur les premières pistes et identifie le contenu (quelques "
+                          "secondes, rien n'est modifié)."), oui=_("Deviner le format"), non=_("Non merci")):
+                self.deviner_format(entree)
 
     def _ext_conversion(self):
         return self.c_ext_cb.get().split(" ")[0] if self.c_ext_cb.get() else ".img"

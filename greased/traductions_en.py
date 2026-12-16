@@ -4883,4 +4883,10 @@ EN = {
         'Copy protection explained',
     "Journal et aide → Comprendre les termes : pourquoi une image de secteurs ne reproduit pas une protection, et pourquoi faire une archive flux d'un original du commerce.":
         'Log and help → Understanding the terms: why a sector image does not reproduce a protection, and why to make a flux archive of a commercial original.',
+    'Deviner le format ?':
+        'Guess the format?',
+    "Vous ne connaissez pas le format de cette archive. GreasED peut le deviner : il essaie les formats courants sur les premières pistes et identifie le contenu (quelques secondes, rien n'est modifié).":
+        "You don't know the format of this archive. GreasED can guess it: it tries the common formats on the first tracks and identifies the content (a few seconds, nothing is modified).",
+    'Deviner le format':
+        'Guess the format',
 }
