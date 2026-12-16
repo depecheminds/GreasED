@@ -1731,6 +1731,21 @@ class TestTailleImage(unittest.TestCase):
 
 
 
+class TestProtectionProbable(unittest.TestCase):
+    def grille(self, pistes_vides=(), trous=()):
+        lignes = ["Cyl-> 0         1         2         3    ", "H. S: 01234567890123456789012345678901234"]
+        for k in range(16):
+            lignes.append(f"0.{k:2d}: " + "".join("X" if c in pistes_vides or (c, k) in trous else "."
+                                                 for c in range(35)))
+        return "\n".join(lignes)
+
+    def test_pistes_entieres_ou_secteurs_epars(self):
+        self.assertTrue(analyse.protection_probable(self.grille(pistes_vides=range(3, 35))))
+        epars = [(c, (c * 7) % 16) for c in range(0, 35, 2)] + [(c, (c * 3) % 16) for c in range(1, 35, 3)]
+        self.assertFalse(analyse.protection_probable(self.grille(trous=epars)))
+        self.assertFalse(analyse.protection_probable("rien"))
+
+
 class TestCylindresScp(unittest.TestCase):
     def test_entete(self):
         import struct

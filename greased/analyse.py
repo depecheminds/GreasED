@@ -1289,3 +1289,17 @@ def flux_minimum(sortie):
     """Plus petit nombre de transitions lues sur une piste (lignes « Tn.h: Raw Flux (N flux… »), ou None."""
     nombres = [int(n) for n in re.findall(r"^T\d+\.\d+: (?:Raw )?Flux \((\d+) flux", sortie or "", re.M)]
     return min(nombres) if nombres else None
+
+
+def protection_probable(sortie):
+    """Vrai si les secteurs manquants tiennent presque tous dans des pistes entièrement illisibles, alors que
+    les autres pistes sont complètes. Une tête sale ou une surface abîmée donnent au contraire des secteurs
+    perdus un peu partout. Simple indice, tiré de la grille de Greaseweazle : rien n'est décodé."""
+    grille = grille_secteurs(sortie)
+    if not grille:
+        return False
+    vides = [v for v in grille.values() if v and not any(v)]
+    partielles = [v for v in grille.values() if v and any(v) and not all(v)]
+    manquants = sum(v.count(False) for v in grille.values())
+    dans_vides = sum(len(v) for v in vides)
+    return bool(vides) and manquants > 0 and dans_vides / manquants >= 0.9 and len(partielles) <= 2

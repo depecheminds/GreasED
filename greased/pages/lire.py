@@ -752,6 +752,13 @@ class LectureMixin:
         if not total and n < 10:
             return
         lecteur = ctx.get("lecteur")
+        if analyse.protection_probable(ctx.get("sortie", "")):
+            # Pistes entières illisibles, les autres parfaites : signature d'une protection (marqueurs changés,
+            # format maison…), pas d'une tête sale. Exemple publié : un jeu Apple II protégé donne 496 secteurs
+            # illisibles sur 560 avec une lecture standard (16/12/2026). Pas de conseil de nettoyage ici.
+            return self.journaliser(_("Pistes entières illisibles, les autres parfaites : c'est la marque habituelle "
+                                      "d'une protection contre la copie, pas d'une disquette sale. Gardez l'archive "
+                                      "flux (.scp) : c'est elle qui conserve la protection."), "alerte")
         self.journaliser(_f("Beaucoup de secteurs illisibles : si cette disquette est vieille, moisie ou si elle a "
                             "crissé, nettoyez les têtes du lecteur {0} avant la suivante.", lecteur), "alerte")
         if ctx.get("numero"):
