@@ -60,3 +60,9 @@ GreasED, ou une [Issue](https://github.com/depecheminds/GreasED/issues) sur GitH
 - le type de disquette et la machine d'origine ;
 - ce qui a marché ou non, en lecture et en écriture ;
 - si possible, le journal de GreasED (bouton « Copier »).
+
+## Lecteurs non compatibles
+
+Les lecteurs **ZIP, Jaz, SuperDisk LS-120 ou SyQuest** ne peuvent pas se brancher sur Greaseweazle. Greaseweazle utilise la nappe 34 broches d'un lecteur de disquettes ordinaire et décode lui-même le signal magnétique. Ces lecteurs-là décodent tout à l'intérieur et ne livrent que des données, en SCSI, sur le port parallèle, en IDE ou en USB.
+
+Pour sauvegarder leurs disques, branchez le lecteur sur un PC et faites une image brute du disque entier avec un outil d'imagerie de disque. Si un lecteur ZIP claque de façon répétée, arrêtez aussitôt : un lecteur abîmé peut endommager le disque, et un disque abîmé le lecteur suivant.

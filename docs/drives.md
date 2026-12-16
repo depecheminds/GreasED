@@ -59,3 +59,9 @@ an [Issue](https://github.com/depecheminds/GreasED/issues) on GitHub. Please giv
 - the disk type and the original machine;
 - what worked or not, for reading and writing;
 - if possible, the GreasED log (“Copy” button).
+
+## Drives that are not compatible
+
+**ZIP, Jaz, SuperDisk LS-120 or SyQuest** drives cannot be connected to a Greaseweazle. Greaseweazle uses the 34-pin cable of an ordinary floppy drive and decodes the magnetic signal itself. These drives decode everything internally and only deliver data, over SCSI, the parallel port, IDE or USB.
+
+To back up their disks, connect the drive to a PC and make a raw image of the whole disk with a disk imaging tool. If a ZIP drive keeps clicking, stop at once: a damaged drive can damage the disk, and a damaged disk the next drive.

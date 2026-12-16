@@ -662,6 +662,17 @@ Index
   Impulsion envoyée une fois par tour par le lecteur ; sans elle, Greaseweazle ne peut rien lire.
 """)
 
+# Ajouté en 0.25 (question d'Emmanuel du 16/12/2026) : ce que Greaseweazle ne peut pas lire, et pourquoi.
+GLOSSAIRE_INCOMPATIBLES = _("""Lecteurs ZIP, Jaz, SuperDisk LS-120, SyQuest… : pas compatibles
+  Greaseweazle se branche sur la nappe 34 broches d'un lecteur de disquettes ordinaire : il reçoit le
+  signal magnétique brut et le décode lui-même. Les lecteurs ZIP, Jaz, LS-120 ou SyQuest décodent tout
+  à l'intérieur et ne livrent que des données (SCSI, port parallèle, IDE ou USB) : rien à brancher sur
+  Greaseweazle.
+  Pour les sauvegarder : branchez le lecteur sur un PC (USB, IDE ou SCSI) et faites une image brute du
+  disque entier avec un outil d'imagerie de disque. Si un lecteur ZIP claque de façon répétée, arrêtez
+  aussitôt : un lecteur abîmé peut endommager le disque, et un disque abîmé le lecteur suivant.
+""")
+
 # Ajouté en 0.25 (demande du 14/12/2026, d'après un article d'Emmanuel sur le Disk II) : texte à part, pour que
 # la traduction du glossaire existant ne change pas.
 GLOSSAIRE_PROTECTION = _("""Protection contre la copie : pourquoi une image de secteurs ne suffit pas
