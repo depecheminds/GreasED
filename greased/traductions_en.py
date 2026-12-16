@@ -4803,4 +4803,84 @@ EN = {
         'Use a cleaning disk (fabric disk) slightly moistened with the intended fluid or isopropyl alcohol, never a data disk: it would be scratched. 3 passes are usually enough; let it dry a few minutes before reading a disk. Do not use an abrasive cleaning disk (rough surface): it wears the heads. After a mouldy or squealing disk, clean before the next disk: deposits on the head scratch healthy disks. For doubtful disks, keep a sacrificial drive if possible.',
     "Protection contre la copie : pourquoi une image de secteurs ne suffit pas\n  Une piste ne contient pas que les données des secteurs. Autour, il y a des marques de\n  synchronisation, des en-têtes (numéro de piste et de secteur), des sommes de contrôle et des\n  espaces entre les secteurs. Une image de secteurs ne garde que les données : à l'écriture, tout\n  le reste est recréé « à la norme ».\n  Les protections des logiciels du commerce se cachaient justement dans ce reste : un secteur\n  illisible exprès, deux secteurs portant le même numéro, une piste plus longue que la normale,\n  un délai précis entre deux secteurs, des données placées entre deux pistes (Apple II), des bits\n  « faibles » qui ne se lisent pas pareil à chaque tour. Au démarrage, le programme vérifie que\n  la particularité est là ; une copie « propre » ne l'a pas, et il refuse de démarrer.\n\nTrois niveaux de copie\n  • Image de secteurs (.img, .st, .do…) : les données seules. Suffit pour les disquettes de travail.\n  • Image de pistes (.hfe, .ipf) : chaque piste telle qu'elle a été codée. Garde beaucoup de protections.\n  • Archive flux (.scp) : le signal brut lu par la tête, sur plusieurs tours. La copie la plus fidèle.\n  Pour un original du commerce, faites toujours une archive flux (mode archivage), même si l'image de\n  secteurs paraît complète : 560 secteurs sur 560 n'empêchent pas un écran noir au démarrage.\n\nLimites à connaître\n  • Une archive flux conserve la disquette ; elle ne garantit pas qu'un lecteur PC saura en réécrire\n    une copie qui démarre.\n  • Avec un lecteur 80 pistes, une disquette 40 pistes (Apple II, PC 360 Ko…) est lue une piste sur\n    deux : ce qui est écrit entre les pistes n'est pas encore archivé par GreasED (prévu dans une\n    version suivante). Les quarts de piste de certaines protections Apple II ne sont pas accessibles\n    à un lecteur PC.\n":
         'Copy protection: why a sector image is not enough\n  A track holds more than the sector data. Around it there are sync marks, headers (track and\n  sector numbers), checksums and gaps between sectors. A sector image keeps only the data: when it\n  is written, everything else is recreated "by the book".\n  Commercial software hid its protection precisely in that rest: a deliberately unreadable sector,\n  two sectors with the same number, a track longer than normal, a precise delay between two\n  sectors, data placed between two tracks (Apple II), "weak" bits that read differently on each\n  revolution. At start-up the program checks that the peculiarity is there; a "clean" copy lacks\n  it, and the program refuses to start.\n\nThree levels of copy\n  • Sector image (.img, .st, .do…): the data only. Enough for working disks.\n  • Track image (.hfe, .ipf): each track as it was encoded. Keeps many protections.\n  • Flux archive (.scp): the raw signal read by the head, over several revolutions. The most faithful copy.\n  For a commercial original, always make a flux archive (archive mode), even if the sector image looks\n  complete: 560 sectors out of 560 do not prevent a black screen at start-up.\n\nLimits to know\n  • A flux archive preserves the disk; it does not guarantee that a PC drive can write back a copy\n    that boots.\n  • With an 80-track drive, a 40-track disk (Apple II, PC 360 KB…) is read every other track: what is\n    written between the tracks is not archived by GreasED yet (planned for a later version). The\n    quarter tracks used by some Apple II protections are out of reach of a PC drive.\n',
+    'Récupérer davantage de secteurs (archive flux)':
+        'Recover more sectors (flux archive)',
+    'Première commande :':
+        'First command:',
+    'Redécodage {0}/{1} : {2}':
+        'Re-decoding {0}/{1}: {2}',
+    'Image gardée : {0}':
+        'Image kept: {0}',
+    'Redécodage : {0}/{1} secteurs ({2}).':
+        'Re-decoding: {0}/{1} sectors ({2}).',
+    'Récupérer davantage de secteurs':
+        'Recover more sectors',
+    'Essayer plusieurs réglages…':
+        'Try several settings…',
+    'Réglages de Greaseweazle (défaut, puis prudent)':
+        'Greaseweazle settings (default, then cautious)',
+    'Très souple : suit une vitesse qui varie beaucoup':
+        'Very flexible: follows a speed that varies a lot',
+    'Intermédiaire':
+        'Intermediate',
+    'Très stable : ignore davantage les parasites':
+        'Very stable: ignores more noise',
+    'Filtre anti-parasites (impulsions très courtes ignorées)':
+        'Noise filter (very short pulses ignored)',
+    'moins de {0} µs':
+        'under {0} µs',
+    "Choisissez à l'étape 1 une archive flux (.scp, .raw…) : c'est elle qui contient le signal brut que l'on peut redécoder. Une image de secteurs (.img, .st…) ne contient plus que les données déjà décodées.":
+        'Choose a flux archive (.scp, .raw…) in step 1: it holds the raw signal that can be decoded again. A sector image (.img, .st…) only contains data that has already been decoded.',
+    'Image de secteurs nécessaire':
+        'Sector image needed',
+    "Choisissez à l'étape 2 un type d'image de secteurs (.img, .st, .adf, .po…) : c'est le nombre de secteurs récupérés qui permet de comparer les réglages.":
+        'Choose a sector image type (.img, .st, .adf, .po…) in step 2: the number of recovered sectors is what compares the settings.',
+    "Choisissez à l'étape 3 le format de la disquette d'origine (ou « Deviner le format »).":
+        'Choose the format of the original disk in step 3 (or “Guess the format”).',
+    "GreasED va redécoder l'archive avec plusieurs réglages et garder l'image la plus complète. L'archive n'est pas modifiée ; aucune disquette n'est lue.":
+        'GreasED will decode the archive again with several settings and keep the most complete image. The archive is not modified; no disk is read.',
+    'Archive : {0}':
+        'Archive: {0}',
+    'Réglages essayés :':
+        'Settings tried:',
+    'Lancer les essais':
+        'Start the trials',
+    "Aucun essai n'a abouti. Regardez le journal : le profil choisi ne correspond peut-être pas à l'archive (essayez « Deviner le format »).":
+        'No trial succeeded. Look at the log: the chosen profile may not match the archive (try “Guess the format”).',
+    '{0} : {1}/{2} secteurs':
+        '{0}: {1}/{2} sectors',
+    'gardé':
+        'kept',
+    'Résultat des essais :':
+        'Results of the trials:',
+    'Image complète : tous les secteurs ont été retrouvés.':
+        'Complete image: all sectors were recovered.',
+    'Les réglages supplémentaires ont récupéré {0} secteur(s) de plus que ceux de Greaseweazle.':
+        "The extra settings recovered {0} more sector(s) than Greaseweazle's own.",
+    "Aucun réglage n'a fait mieux que ceux de Greaseweazle : les secteurs manquants sont probablement abîmés sur la disquette elle-même.":
+        "No setting did better than Greaseweazle's own: the missing sectors are probably damaged on the disk itself.",
+    'En combinant les meilleurs essais piste par piste, {0} secteur(s) de plus seraient lisibles : cette combinaison est prévue dans une prochaine version.':
+        'By combining the best trials track by track, {0} more sector(s) would be readable: this combination is planned for a future version.',
+    'Essais interrompus : seuls les essais terminés sont comparés.':
+        'Trials interrupted: only completed trials are compared.',
+    "Pour une archive .scp d'une disquette qui avait des secteurs illisibles. Greaseweazle retrouve le rythme des données grâce à une « boucle de suivi » (PLL) : réglée souple, elle suit une disquette dont la vitesse varie ; réglée stable, elle ignore les parasites d'un support sale ou moisi. GreasED redécode l'archive avec plusieurs réglages et garde l'image la plus complète. La disquette ne tourne plus : tout se fait à partir de l'archive.":
+        'For a .scp archive of a disk that had unreadable sectors. Greaseweazle recovers the rhythm of the data with a “tracking loop” (PLL): set flexible, it follows a disk whose speed varies; set stable, it ignores the noise of a dirty or mouldy surface. GreasED decodes the archive again with several settings and keeps the most complete image. The disk no longer spins: everything is done from the archive.',
+    "Ce qu'il faut savoir":
+        'What to know',
+    "Greaseweazle essaie déjà deux réglages tout seul (le réglage par défaut, puis un réglage prudent s'il manque des secteurs). Chaque essai de GreasED s'y ajoute : le gain est réel sur certaines disquettes, nul sur d'autres. Les secteurs vraiment effacés ou rayés ne reviennent pas. Durée : quelques secondes à une minute par essai, 5 essais. Utilise les étapes 1 à 3 (archive, fichier de sortie, profil) ; seule l'image la plus complète est gardée.":
+        'Greaseweazle already tries two settings on its own (the default one, then a cautious one if sectors are missing). Each GreasED trial adds to them: the gain is real on some disks, nil on others. Sectors that are really erased or scratched do not come back. Duration: a few seconds to a minute per trial, 5 trials. Uses steps 1 to 3 (archive, output file, profile); only the most complete image is kept.',
+    "Récupérer davantage de secteurs d'une archive":
+        'Recover more sectors from an archive',
+    "Page Convertir, étape 4 : GreasED redécode une archive .scp avec plusieurs réglages de Greaseweazle et garde l'image la plus complète. Utile pour une disquette fragile : elle ne tourne qu'une fois, tout le reste se fait à partir de l'archive.":
+        'Convert page, step 4: GreasED decodes a .scp archive again with several Greaseweazle settings and keeps the most complete image. Useful for a fragile disk: it spins only once, everything else is done from the archive.',
+    'Protéger vos lecteurs des disquettes moisies':
+        'Protect your drives from mouldy disks',
+    'Une fois par jour, avant la première lecture, un rappel pour inspecter les disquettes anciennes et vérifier les têtes. Après une lecture très mauvaise, GreasED propose de nettoyer les têtes avant la disquette suivante. « Tous mes lecteurs » compte les lectures depuis le dernier nettoyage.':
+        'Once a day, before the first read, a reminder to inspect old disks and check the heads. After a very bad read, GreasED offers to clean the heads before the next disk. “All my drives” counts the reads since the last cleaning.',
+    'Page Lecteurs : ce que vos lecteurs ont réellement lu et écrit, prêt à partager (page GitHub préremplie ou texte à copier). Seul le modèle du lecteur est envoyé. Ces témoignages alimentent le tableau de compatibilité des lecteurs.':
+        'Drives page: what your drives have actually read and written, ready to share (pre-filled GitHub page or text to copy). Only the drive model is sent. These reports feed the drive compatibility table.',
+    'Les protections contre la copie expliquées':
+        'Copy protection explained',
+    "Journal et aide → Comprendre les termes : pourquoi une image de secteurs ne reproduit pas une protection, et pourquoi faire une archive flux d'un original du commerce.":
+        'Log and help → Understanding the terms: why a sector image does not reproduce a protection, and why to make a flux archive of a commercial original.',
 }

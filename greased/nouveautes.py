@@ -31,6 +31,22 @@ def liste(version, vue=None):
              _("La liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures : un lecteur "
                "nommé y entre dès qu'il passe une vérification ou un bilan. Les étiquettes la reprennent ; "
                "elle s'exporte et s'importe pour la sauvegarder.")),
+            ("•", _("Récupérer davantage de secteurs d'une archive"),
+             _("Page Convertir, étape 4 : GreasED redécode une archive .scp avec plusieurs réglages de "
+               "Greaseweazle et garde l'image la plus complète. Utile pour une disquette fragile : elle ne "
+               "tourne qu'une fois, tout le reste se fait à partir de l'archive.")),
+            ("•", _("Protéger vos lecteurs des disquettes moisies"),
+             _("Une fois par jour, avant la première lecture, un rappel pour inspecter les disquettes anciennes "
+               "et vérifier les têtes. Après une lecture très mauvaise, GreasED propose de nettoyer les têtes "
+               "avant la disquette suivante. « Tous mes lecteurs » compte les lectures depuis le dernier "
+               "nettoyage.")),
+            ("•", _("Partager mes résultats"),
+             _("Page Lecteurs : ce que vos lecteurs ont réellement lu et écrit, prêt à partager (page GitHub "
+               "préremplie ou texte à copier). Seul le modèle du lecteur est envoyé. Ces témoignages "
+               "alimentent le tableau de compatibilité des lecteurs.")),
+            ("•", _("Les protections contre la copie expliquées"),
+             _("Journal et aide → Comprendre les termes : pourquoi une image de secteurs ne reproduit pas une "
+               "protection, et pourquoi faire une archive flux d'un original du commerce.")),
             ("•", _("Les adresses qui ne répondent plus"),
              _("Dans « Mes lecteurs », un bandeau signale les adresses où plus aucun lecteur ne répond (après "
                "un changement de câble, par exemple) et les oublie d'un clic. Le lecteur reste dans « Tous mes "

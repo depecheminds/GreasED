@@ -5,7 +5,8 @@ Il imite les messages de Greaseweazle v1.23. Le scénario se choisit avec la
 variable d'environnement FAUX_GW_SCENARIO : « ok » (défaut), « noindex »,
 « absent », « secteurs » (secteurs illisibles), « verify », « track0 » ou
 « lecteur_b » (le lecteur ne répond qu'en B : branché sur le connecteur du milieu),
-« firmware » (une nouvelle version du firmware est signalée).
+« firmware » (une nouvelle version du firmware est signalée), « pll » (archive où le réglage
+--pll change le nombre de secteurs décodés : redécodage, 0.25).
 """
 import os, re
 import sys
@@ -163,6 +164,8 @@ def main():
         n = 9 if fmt.endswith("720") else 18
         P(f"Converting c={c0}-{c1}:h=0-1 -> c={c0}-{c1}:h=0-1")
         total_lus = total_att = 0
+        grille_pll = {}
+        pll = option("--pll") or ""
         for c in range(c0, c1 + 1):
             for h in range(2):
                 lus = (n - 3 if SCENARIO == "secteurs" and (c, h) == (1, 1) else n) if bon else 0
@@ -190,9 +193,26 @@ def main():
                     pas2 = open(sys.argv[-2], "rb").read(4) == b"PAS2"
                     lus = (9 if (pas2 or c % 2 == 0) else 0) if fmt == "ibm.360" else 0
                     n = 9 if fmt == "ibm.360" else n
+                if SCENARIO == "pll" and bon:
+                    # pistes 10 à 13 : 4 secteurs perdus avec les réglages de gw, 1 avec « period=1:phase=5 »,
+                    # 2 avec le filtre ; la piste 20.0 n'est lue que par le réglage très souple
+                    manque = 0
+                    if 10 <= c <= 13 and h == 0:
+                        manque = {"period=1:phase=5": 1}.get(pll, 2 if pll.startswith("lowpass") else 4)
+                    if (c, h) == (20, 0):
+                        manque = 0 if pll == "period=10:phase=80" else 3
+                    lus = n - manque
+                    grille_pll[(c, h)] = [k >= manque for k in range(n)]
                 P(f"T{c}.{h}: IBM MFM ({lus}/{n} sectors) from Raw Flux (92519 flux in 400.12ms)")
                 total_lus, total_att = total_lus + lus, total_att + n
-        if total_att and SCENARIO in ("pc360",):
+        if grille_pll:
+            P("Cyl-> " + "".join(str(c // 10) if c % 10 == 0 else " " for c in range(c0, c1 + 1)))
+            P("H. S: " + "".join(str(c % 10) for c in range(c0, c1 + 1)))
+            for h in range(2):
+                for k in range(n):
+                    P(f"{h}.{k:2d}: " + "".join("." if grille_pll.get((c, h), [True] * n)[k] else "X"
+                                              for c in range(c0, c1 + 1)))
+        if total_att and SCENARIO in ("pc360", "pll"):
             P(f"Found {total_lus} sectors of {total_att} ({100 * total_lus // total_att}%)")
         source = os.environ.get("FAUX_GW_IMAGE")
         if source and bon:

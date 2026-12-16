@@ -781,7 +781,12 @@ class TestTraduction(unittest.TestCase):
         import ast
         from greased.traductions_en import EN
         manquants = []
-        for m in self.MODULES:
+        # tous les modules, pages/ et composants compris (ils échappaient au contrôle depuis le découpage, 16/12)
+        modules = sorted({m for m in self.MODULES} | {
+            os.path.relpath(os.path.join(r, n), os.path.join(RACINE, "greased"))[:-3]
+            for r, _d, ns in os.walk(os.path.join(RACINE, "greased")) for n in ns
+            if n.endswith(".py") and not n.startswith("traductions") and n != "__init__.py"})
+        for m in modules:
             chemin = os.path.join(RACINE, "greased", m + ".py")
             with open(chemin, encoding="utf-8") as f:
                 arbre = ast.parse(f.read())

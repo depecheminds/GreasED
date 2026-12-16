@@ -5,9 +5,10 @@ import os
 import re
 import tkinter as tk
 from tkinter import filedialog, ttk
-from .. import commandes, execution, formats, identification
+from .. import analyse, commandes, execution, formats, identification
 from .. import theme as T
-from ..composants import Bouton, SelecteurProfil, etape, explication, info, question, replier_auto
+from ..composants import (Bouton, SelecteurProfil, aide_repliable, etape, explication, info, question,
+                          replier_auto)
 
 
 class ConversionMixin:
@@ -60,6 +61,26 @@ class ConversionMixin:
         self.c_trouve = ttk.Label(c, text="", style="Aide.TLabel", foreground=T.ACCENT, justify="left")
         self.c_trouve.grid(row=4, column=0, columnspan=2, sticky="we", pady=(6, 0))
         replier_auto(self.c_trouve)
+
+        # -- Récupérer davantage de secteurs d'une archive flux (0.25, avancé de la 0.26) -------------------
+        c = etape(p, 4, _("Récupérer davantage de secteurs (archive flux)"))
+        explication(c, _("Pour une archive .scp d'une disquette qui avait des secteurs illisibles. Greaseweazle "
+                    "retrouve le rythme des données grâce à une « boucle de suivi » (PLL) : réglée souple, elle suit "
+                    "une disquette dont la vitesse varie ; réglée stable, elle ignore les parasites d'un support "
+                    "sale ou moisi. GreasED redécode l'archive avec plusieurs réglages et garde l'image la plus "
+                    "complète. La disquette ne tourne plus : tout se fait à partir de l'archive.")).grid(
+            row=0, column=0, columnspan=2, sticky="we")
+        aide_repliable(c, _("Ce qu'il faut savoir"),
+                       _("Greaseweazle essaie déjà deux réglages tout seul (le réglage par défaut, puis un réglage "
+                         "prudent s'il manque des secteurs). Chaque essai de GreasED s'y ajoute : le gain est réel "
+                         "sur certaines disquettes, nul sur d'autres. Les secteurs vraiment effacés ou rayés ne "
+                         "reviennent pas. Durée : quelques secondes à une minute par essai, 5 essais. Utilise les "
+                         "étapes 1 à 3 (archive, fichier de sortie, profil) ; seule l'image la plus complète est "
+                         "gardée.")).grid(row=1, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        self.c_bouton_redecoder = Bouton(c, icone="loupe", text=_("Essayer plusieurs réglages…"),
+                                         command=self.redecoder_archive)
+        self.c_bouton_redecoder.grid(row=2, column=0, sticky="w", pady=(8, 0))
+        self.boutons_action.append(self.c_bouton_redecoder)
 
         a = self._cadre_avance(p)
         self.c_cyl, self.c_faces, self.c_pas = tk.StringVar(), tk.StringVar(), tk.StringVar(value="1")
@@ -115,6 +136,153 @@ class ConversionMixin:
             n = self.c_nom.get().strip()
             self.c_resume.configure(text=f"{e}  →  {n}{dst}" if e and n else
                                     _("Choisissez le fichier d'entrée (étape 1)."))
+
+    # Réglages essayés, dans l'ordre (options officielles de gw convert --pll, vérifiées dans gw 1.23 :
+    # period et phase en % de l'erreur de phase, lowpass en microsecondes). Le premier est celui de gw.
+    @staticmethod
+    def _liste_pll():
+        return (("", _("Réglages de Greaseweazle (défaut, puis prudent)")),
+                ("period=10:phase=80", _("Très souple : suit une vitesse qui varie beaucoup")),
+                ("period=3:phase=30", _("Intermédiaire")),
+                ("period=1:phase=5", _("Très stable : ignore davantage les parasites")),
+                ("lowpass", _("Filtre anti-parasites (impulsions très courtes ignorées)")))
+
+    def _reglages_pll(self, profil):
+        """(option --pll ou None, libellé) ; le filtre dépend de la densité : il doit rester bien en dessous de
+        l'intervalle le plus court d'une vraie donnée (environ 4 µs en double densité, 2 µs en haute densité)."""
+        hd = any(m in (profil or "") for m in ("1440", "1200", "1680", "hd", "2880"))
+        seuil = "0.8" if hd else "1.5"
+        for spec, libelle in self._liste_pll():
+            if spec == "lowpass":
+                yield f"lowpass={seuil}", libelle + " · " + _f("moins de {0} µs", seuil.replace(".", ","))
+            else:
+                yield spec or None, libelle + (f" · {spec}" if spec else "")
+
+    def redecoder_archive(self):
+        if not self._gw_pret():
+            return
+        entree = self.c_entree.get().strip()
+        if formats.categorie(formats.extension(entree)) != formats.FLUX:
+            return info(self.racine, _("Archive flux nécessaire"),
+                        _("Choisissez à l'étape 1 une archive flux (.scp, .raw…) : c'est elle qui contient le signal "
+                          "brut que l'on peut redécoder. Une image de secteurs (.img, .st…) ne contient plus que "
+                          "les données déjà décodées."))
+        ext = self._ext_conversion()
+        if formats.categorie(ext) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
+            return info(self.racine, _("Image de secteurs nécessaire"),
+                        _("Choisissez à l'étape 2 un type d'image de secteurs (.img, .st, .adf, .po…) : c'est le "
+                          "nombre de secteurs récupérés qui permet de comparer les réglages."))
+        nom = self.c_profil_cb.get()
+        if not nom:
+            return info(self.racine, _("Profil manquant"),
+                        _("Choisissez à l'étape 3 le format de la disquette d'origine (ou « Deviner le format »)."))
+        base = self.c_nom.get().strip()
+        if not base or re.search(r'[\\/:*?"<>|]', base):
+            return info(self.racine, _("Nom de fichier invalide"),
+                        _("Indiquez un nom de fichier de sortie sans les caractères \\ / : * ? \" < > |."))
+        if base.lower().endswith(ext):
+            base = base[: -len(ext)]
+        dossier = self.c_dossier.get().strip() or "."
+        sortie = os.path.join(dossier, base + ext)
+        essais = list(self._reglages_pll(nom))
+        try:
+            commandes_essais = []
+            for i, (spec, libelle) in enumerate(essais, 1):
+                tmp = os.path.join(dossier, f"{base}.essai{i}{ext}")
+                args = commandes.convertir(self.prefixe, entree, tmp, nom,
+                                           self.c_cyl.get(), self.c_faces.get(), self.c_pas.get())
+                if spec:
+                    args[args.index("convert") + 1:args.index("convert") + 1] = ["--pll", spec]
+                commandes_essais.append((args, tmp, libelle))
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        recap = [_("GreasED va redécoder l'archive avec plusieurs réglages et garder l'image la plus complète. "
+                   "L'archive n'est pas modifiée ; aucune disquette n'est lue."), "",
+                 _f("Archive : {0}", entree), _f("Image gardée : {0}", sortie), _f("Profil : {0}", nom), "",
+                 _("Réglages essayés :")] + [f"  {i}. {l}" for i, (_a, _t, l) in enumerate(commandes_essais, 1)]
+        recap += ["", _("Première commande :"), execution.texte_commande(commandes_essais[0][0])]
+        if os.path.exists(sortie):
+            recap.insert(0, _f('⚠ Le fichier {0} existe déjà et sera remplacé.\n', os.path.basename(sortie)))
+        if not question(self.racine, _("Récupérer davantage de secteurs"), "\n".join(recap), oui=_("Lancer les essais")):
+            return
+        self.config["ext_conversion"] = ext
+        self._taille_carte(self.c_profil_cb, nom)
+        self._redecodage = {"essais": commandes_essais, "resultats": [], "sortie": sortie}
+        self._essai_suivant()
+
+    def _essai_suivant(self):
+        etat = self._redecodage
+        i = len(etat["resultats"])
+        if i >= len(etat["essais"]):
+            return self._fin_redecodage()
+        args, tmp, libelle = etat["essais"][i]
+
+        def apres(code, sortie_gw):
+            trouves = attendus = None
+            for m in re.finditer(r"Found (\d+) sectors of (\d+)", sortie_gw):
+                trouves, attendus = int(m.group(1)), int(m.group(2))
+            ok = code == 0 and not self._dernier_echec and os.path.exists(tmp)
+            etat["resultats"].append({"libelle": libelle, "tmp": tmp, "ok": ok, "trouves": trouves,
+                                      "attendus": attendus, "grille": analyse.grille_secteurs(sortie_gw)})
+            if code != 0 and not os.path.exists(tmp):          # arrêt demandé ou échec : on s'arrête là
+                return self._fin_redecodage(interrompu=True)
+            self.racine.after(200, self._essai_suivant)
+        self.executer(args, _f("Redécodage {0}/{1} : {2}", i + 1, len(etat["essais"]), libelle), apres=apres)
+
+    def _fin_redecodage(self, interrompu=False):
+        etat, self._redecodage = self._redecodage, None
+        valides = [r for r in etat["resultats"] if r["ok"] and r["trouves"] is not None]
+        if not valides:
+            for r in etat["resultats"]:
+                self._supprimer_si_existe(r["tmp"])
+            return info(self.racine, _("Récupérer davantage de secteurs"),
+                        _("Aucun essai n'a abouti. Regardez le journal : le profil choisi ne correspond peut-être pas "
+                          "à l'archive (essayez « Deviner le format »)."))
+        # le meilleur ; à égalité, le premier (réglages de Greaseweazle)
+        meilleur = max(valides, key=lambda r: (r["trouves"], -etat["resultats"].index(r)))
+        for r in etat["resultats"]:
+            if r is not meilleur:
+                self._supprimer_si_existe(r["tmp"])
+        os.replace(meilleur["tmp"], etat["sortie"])
+        # secteurs vus dans au moins un essai : ce qu'une combinaison piste par piste pourrait atteindre
+        union = {}
+        for r in valides:
+            for cle, secteurs in r["grille"].items():
+                u = union.setdefault(cle, [False] * len(secteurs))
+                for k, vu in enumerate(secteurs[:len(u)]):
+                    u[k] = u[k] or vu
+        total_union = sum(sum(v) for v in union.values()) if union else None
+        lignes = [_f("{0} : {1}/{2} secteurs", r["libelle"], r["trouves"], r["attendus"])
+                  + ("   ← " + _("gardé") if r is meilleur else "") for r in valides]
+        premier = etat["resultats"][0]
+        gain = meilleur["trouves"] - premier["trouves"] if premier in valides else 0
+        texte = [_("Résultat des essais :"), ""] + ["  • " + l for l in lignes] + [""]
+        if meilleur["trouves"] >= (meilleur["attendus"] or 0):
+            texte.append(_("Image complète : tous les secteurs ont été retrouvés."))
+        elif gain > 0:
+            texte.append(_f("Les réglages supplémentaires ont récupéré {0} secteur(s) de plus que ceux de "
+                            "Greaseweazle.", gain))
+        else:
+            texte.append(_("Aucun réglage n'a fait mieux que ceux de Greaseweazle : les secteurs manquants sont "
+                           "probablement abîmés sur la disquette elle-même."))
+        if total_union and total_union > meilleur["trouves"]:
+            texte.append(_f("En combinant les meilleurs essais piste par piste, {0} secteur(s) de plus seraient "
+                            "lisibles : cette combinaison est prévue dans une prochaine version.",
+                            total_union - meilleur["trouves"]))
+        if interrompu:
+            texte.append(_("Essais interrompus : seuls les essais terminés sont comparés."))
+        texte += ["", _f("Image gardée : {0}", etat["sortie"])]
+        self.journaliser(_f("Redécodage : {0}/{1} secteurs ({2}).", meilleur["trouves"], meilleur["attendus"],
+                            meilleur["libelle"]), "ok")
+        info(self.racine, _("Récupérer davantage de secteurs"), "\n".join(texte))
+
+    @staticmethod
+    def _supprimer_si_existe(chemin):
+        try:
+            if os.path.exists(chemin):
+                os.remove(chemin)
+        except OSError:
+            pass
 
     def lancer_conversion(self):
         if not self._gw_pret():
