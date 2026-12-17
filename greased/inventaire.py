@@ -190,17 +190,13 @@ def importer(config, chemin):
 
 
 def suivre_double_vitesse(config, code, ancien, nouveau):
-    """Un nom corrigé (« TEAC FD-55GFR (2b) » → « (2) ») reste le même lecteur : la double vitesse mesurée
-    le suit. Un autre modèle à cette adresse, c'est un autre lecteur : on l'oublie (demande du 17/12/2026)."""
+    """Nouveau nom à cette adresse : la double vitesse mesurée est oubliée. Garder le résultat quand le modèle
+    restait le même (essai du 17/12/2026) l'a fait passer au premier TEAC FD-55GFR, branché à la place du second
+    et renommé : même modèle, autre lecteur, réglé peut-être autrement. Le bilan et l'écriture la revérifient
+    seuls (une dizaine de secondes) : l'oublier ne coûte presque rien, la garder à tort fausse la vitesse."""
     if ancien == nouveau:
         return
-    from . import base_lecteurs
-    modele = lambda n: (base_lecteurs.chercher(n) or {}).get("modele")
     for cle in ("double_vitesse", "vitesse_fixe"):
         dv = config.get(cle, {}).get(code)
-        if not dv or dv.get("nom", "") != ancien:
-            continue
-        if modele(ancien) and modele(ancien) == modele(nouveau):
-            dv["nom"] = nouveau
-        else:
+        if dv and dv.get("nom", "") == ancien:
             config[cle].pop(code, None)

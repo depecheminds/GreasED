@@ -1784,9 +1784,8 @@ class TestDoubleVitesseRenommage(unittest.TestCase):
     def test_suit_le_meme_modele(self):
         from greased import inventaire
         config = {"double_vitesse": {"B": {"300": "L", "360": "H", "nom": "TEAC FD-55GFR (2b)"}}}
-        inventaire.suivre_double_vitesse(config, "B", "TEAC FD-55GFR (2b)", "TEAC FD-55GFR (2)")
-        self.assertEqual(config["double_vitesse"]["B"]["nom"], "TEAC FD-55GFR (2)")
-        inventaire.suivre_double_vitesse(config, "B", "TEAC FD-55GFR (2)", "Mitsumi D359M3")
+        # même modèle, autre exemplaire possible (deux TEAC FD-55GFR) : oublié aussi
+        inventaire.suivre_double_vitesse(config, "B", "TEAC FD-55GFR (2b)", "TEAC FD-55GFR")
         self.assertNotIn("B", config["double_vitesse"])
 
 
