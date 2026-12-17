@@ -5159,8 +5159,6 @@ EN = {
         'Write a disk → “Make a test image…” now also offers the Apple II 5¼" (DOS 3.3 and ProDOS) and the Commodore 64 (1541 drive): an empty disk the computer can list (CATALOG on Apple II, LOAD"$",8 on C64), to check that it reads back what the PC drive wrote.',
     'Commodore 64 — 5¼" 170 Ko pour lecteur 1541 (disquette vide « GREASED TEST », 35 pistes)':
         'Commodore 64 — 5¼" 170 KB for the 1541 drive (empty disk “GREASED TEST”, 35 tracks)',
-    "Commencez par « Imprimer une étiquette d'essai » : une seule étiquette sort, avec un cadre fin le long de ses bords. Dans la fenêtre d'impression : imprimante DYMO LabelWriter, papier « {0} » ({1} × {2} mm), marges : aucune, échelle : 100 %, sans en-têtes ni pieds de page ; l'aperçu doit annoncer 1 page. Si le haut de l'étiquette (le nom du lecteur) est coupé, cliquez sur « Descendre » ; si c'est le bas, sur « Monter » ; puis refaites un essai. Le réglage est gardé pour la prochaine fois. Si l'étiquette sort couchée, cliquez sur « Tourner ».":
-        'Start with “Print a test label”: a single label comes out, with a thin frame along its edges. In the print window: DYMO LabelWriter printer, paper “{0}” ({1} × {2} mm), margins: none, scale: 100%, no headers or footers; the preview must say 1 page. If the top of the label (the drive name) is cut off, click “Move down”; if it is the bottom, “Move up”; then print another test. The setting is kept for next time. If the label comes out sideways, click “Rotate”.',
     "Imprimer une étiquette d'essai":
         'Print a test label',
     'Imprimer les étiquettes cochées':
@@ -5181,4 +5179,14 @@ EN = {
         'Direction: rotated (quarter turn)',
     'Sens : normal':
         'Direction: normal',
+    "Commencez par « Imprimer une étiquette d'essai » : une seule étiquette sort, avec un cadre fin le long de ses bords. Dans la fenêtre d'impression : imprimante DYMO LabelWriter, papier « {0} » ({1} × {2} mm ; « 30321 Large Address » est le même), échelle 100 % (pas « Ajuster »), marges « Aucune », en-têtes et pieds de page décochés (Firefox : Format, Options) ; l'aperçu doit annoncer 1 page par étiquette. Nom coupé en haut : « Descendre » ; bas coupé : « Monter » ; texte coupé à droite : « Vers la gauche » ; à gauche : « Vers la droite ». Refaites un essai ; le réglage est gardé pour la prochaine fois. Étiquette couchée : « Tourner ».":
+        'Start with “Print a test label”: a single label comes out, with a thin frame along its edges. In the print window: DYMO LabelWriter printer, paper “{0}” ({1} × {2} mm; “30321 Large Address” is the same), scale 100% (not “Fit”), margins “None”, headers and footers unticked (Firefox: Format, Options); the preview must show 1 page per label. Name cut off at the top: “Move down”; bottom cut off: “Move up”; text cut off on the right: “Move left”; on the left: “Move right”. Print another test; the setting is kept for next time. Label sideways: “Rotate”.',
+    'Vers la gauche':
+        'Move left',
+    'Vers la droite':
+        'Move right',
+    'vers la droite :':
+        'right:',
+    'vers la gauche :':
+        'left:',
 }

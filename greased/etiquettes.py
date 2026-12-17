@@ -139,10 +139,11 @@ def page(liste, fmt=FORMAT_DEFAUT):
     e = html.escape
     aide = _f("Commencez par « Imprimer une étiquette d'essai » : une seule étiquette sort, avec un cadre fin "
               "le long de ses bords. Dans la fenêtre d'impression : imprimante DYMO LabelWriter, papier « {0} » "
-              "({1} × {2} mm), marges : aucune, échelle : 100 %, sans en-têtes ni pieds de page ; l'aperçu doit "
-              "annoncer 1 page. Si le haut de l'étiquette (le nom du lecteur) est coupé, cliquez sur « Descendre » ; "
-              "si c'est le bas, sur « Monter » ; puis refaites un essai. Le réglage est gardé pour la prochaine "
-              "fois. Si l'étiquette sort couchée, cliquez sur « Tourner ».", fmt, h, l)
+              "({1} × {2} mm ; « 30321 Large Address » est le même), échelle 100 % (pas « Ajuster »), marges "
+              "« Aucune », en-têtes et pieds de page décochés (Firefox : Format, Options) ; l'aperçu doit annoncer "
+              "1 page par étiquette. Nom coupé en haut : « Descendre » ; bas coupé : « Monter » ; texte coupé à "
+              "droite : « Vers la gauche » ; à gauche : « Vers la droite ». Refaites un essai ; le réglage est gardé "
+              "pour la prochaine fois. Étiquette couchée : « Tourner ».", fmt, h, l)
     corps = "".join(_etiquette(d, i) for i, d in enumerate(liste))
     return f"""<!DOCTYPE html>
 <html lang="{e(langue.LANGUE)}"><head><meta charset="utf-8">
@@ -156,8 +157,8 @@ body {{ font-family: Arial, Helvetica, sans-serif; margin: 0; background: #e5e7e
 .bloc {{ margin-bottom: 16px; }}
 .choix {{ font-size: 13px; display: block; margin-bottom: 4px; }}
 .exclue .etiquette {{ opacity: .3; }}
-.etiquette {{ width: {l}mm; height: {h}mm; box-sizing: border-box; padding: calc(3mm + max(var(--decalage, 0mm), 0mm)) 3mm
-  calc(3mm + max(-1 * var(--decalage, 0mm), 0mm)); background: #fff;
+.etiquette {{ width: {l}mm; height: {h}mm; box-sizing: border-box; padding: calc(3mm + max(var(--decalage, 0mm), 0mm)) calc(3mm + max(-1 * var(--decalage-x, 0mm), 0mm))
+  calc(3mm + max(-1 * var(--decalage, 0mm), 0mm)) calc(3mm + max(var(--decalage-x, 0mm), 0mm)); background: #fff;
   position: relative; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.25); }}
 .cadre {{ display: flex; gap: 2.5mm; height: 100%; }}
 body.essai .etiquette::after {{ content: ""; position: absolute; inset: 0.8mm; border: 0.3mm dashed #000;
@@ -170,11 +171,12 @@ body.essai .etiquette::after {{ content: ""; position: absolute; inset: 0.8mm; b
   min-width: 13mm; border: 0.5mm solid #000; border-radius: 1.5mm; font-size: 15pt; font-weight: bold; }}
 .texte {{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start;
   gap: 0.9mm; }}
-.modele {{ font-size: 10pt; font-weight: bold; line-height: 1.1; white-space: nowrap; overflow: hidden;
+.texte > div {{ flex-shrink: 0; }}
+.modele {{ font-size: calc(10pt * var(--echelle, 1)); font-weight: bold; line-height: 1.1; white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; }}
-.carac {{ font-size: 7.3pt; font-weight: bold; }}
-.bon, .non {{ font-size: 6.3pt; line-height: 1.12; }}
-.releve {{ font-size: 5.9pt; border-top: 0.3mm solid #000; padding-top: 0.6mm; }}
+.carac {{ font-size: calc(7.3pt * var(--echelle, 1)); font-weight: bold; }}
+.bon, .non {{ font-size: calc(6.3pt * var(--echelle, 1)); line-height: 1.12; }}
+.releve {{ font-size: calc(5.9pt * var(--echelle, 1)); border-top: 0.3mm solid #000; padding-top: 0.6mm; }}
 body.tourne .etiquette {{ transform: rotate(90deg) translateY(-{h}mm); transform-origin: top left; }}
 body.tourne .feuille {{ width: {h}mm; height: {l}mm; overflow: hidden; }}
 .feuille {{ width: {l}mm; height: {h}mm; overflow: hidden; }}
@@ -194,20 +196,43 @@ body.tourne .feuille {{ width: {h}mm; height: {l}mm; overflow: hidden; }}
 <button onclick="window.print()">{e(_("Imprimer les étiquettes cochées"))}</button>
 <button onclick="decaler(1)">{e(_("Descendre"))}</button>
 <button onclick="decaler(-1)">{e(_("Monter"))}</button>
+<button onclick="decaler_x(-1)">{e(_("Vers la gauche"))}</button>
+<button onclick="decaler_x(1)">{e(_("Vers la droite"))}</button>
 <button onclick="tourner()">{e(_("Tourner"))}</button>
 <span class="reglage" id="sens"></span> <span class="reglage" id="reglage"></span></div>
 <div class="liste">{corps}</div>
 <script>
-var decalage = 0;
-try {{ decalage = parseInt(localStorage.getItem('greased-etiquette-decalage') || '0', 10) || 0; }} catch (x) {{}}
+var decalage = 0, decalage_x = 0;
+try {{ decalage = parseInt(localStorage.getItem('greased-etiquette-decalage') || '0', 10) || 0;
+      decalage_x = parseInt(localStorage.getItem('greased-etiquette-decalage-x') || '0', 10) || 0; }} catch (x) {{}}
 function montrer() {{
   document.body.style.setProperty('--decalage', decalage + 'mm');
-  document.getElementById('reglage').textContent = decalage === 0 ? '' :
-    (decalage > 0 ? '{e(_("Décalage vers le bas :"))} ' + decalage : '{e(_("Décalage vers le haut :"))} ' + (-decalage)) + ' mm';
+  document.body.style.setProperty('--decalage-x', decalage_x + 'mm');
+  var t = [];
+  if (decalage) {{ t.push((decalage > 0 ? '{e(_("Décalage vers le bas :"))} ' + decalage : '{e(_("Décalage vers le haut :"))} ' + (-decalage)) + ' mm'); }}
+  if (decalage_x) {{ t.push((decalage_x > 0 ? '{e(_("vers la droite :"))} ' + decalage_x : '{e(_("vers la gauche :"))} ' + (-decalage_x)) + ' mm'); }}
+  document.getElementById('reglage').textContent = t.join(' · ');
+  ajuster();
+}}
+function ajuster() {{
+  // texte trop long pour la place qui reste (décalages compris) : on le réduit, jusqu'à 70 %, plutôt que de le couper
+  document.querySelectorAll('.etiquette').forEach(function (et) {{
+    var tx = et.querySelector('.texte'), k = 1;
+    et.style.setProperty('--echelle', '1');
+    while (k > 0.7 && tx.scrollHeight > tx.clientHeight + 1) {{
+      k = Math.round((k - 0.05) * 100) / 100;
+      et.style.setProperty('--echelle', String(k));
+    }}
+  }});
 }}
 function decaler(n) {{
   decalage = Math.max(-8, Math.min(8, decalage + n));
   try {{ localStorage.setItem('greased-etiquette-decalage', String(decalage)); }} catch (x) {{}}
+  montrer();
+}}
+function decaler_x(n) {{
+  decalage_x = Math.max(-8, Math.min(8, decalage_x + n));
+  try {{ localStorage.setItem('greased-etiquette-decalage-x', String(decalage_x)); }} catch (x) {{}}
   montrer();
 }}
 function essai() {{
