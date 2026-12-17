@@ -24,7 +24,7 @@ For each drive and format: **written** (verified write) and **read** (complete r
 | Drive | PC 180 KB | Apple II (DOS 3.3) | PC 360 KB |
 |---|:---:|:---:|:---:|
 | [Tandon TM50-1](#tandon-tm50-1) | written ✔ |  |  |
-| [TEAC FD-55GFR](#teac-fd-55gfr) |  | read ✔ | read ✔ |
+| [TEAC FD-55GFR](#teac-fd-55gfr) |  | read ✔ | written ✔ · read ✔ |
 
 ## Details by drive
 
@@ -83,6 +83,7 @@ For each drive and format: **written** (verified write) and **read** (complete r
 |---|---|---|---|---|
 | read | Apple II (DOS 3.3) | `apple2.appledos.140` | ✔ 560/560 sectors | 2026-12-13 |
 | read | PC 360 KB | `ibm.360` | ✔ 720/720 sectors | 2026-12-16 |
+| verified write | PC 360 KB | `ibm.360` | ✔ 160 tracks verified, double step, at 300 rpm (2nd unit, dual speed, pin 2 = L) | 2026-12-17 |
 
 ## What these first results show
 

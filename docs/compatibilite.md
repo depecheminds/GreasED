@@ -24,7 +24,7 @@ Pour chaque lecteur et chaque format : **écrit** (écriture vérifiée) et **lu
 | Lecteur | PC 180 Ko | Apple II (DOS 3.3) | PC 360 Ko |
 |---|:---:|:---:|:---:|
 | [Tandon TM50-1](#tandon-tm50-1) | écrit ✔ |  |  |
-| [TEAC FD-55GFR](#teac-fd-55gfr) |  | lu ✔ | lu ✔ |
+| [TEAC FD-55GFR](#teac-fd-55gfr) |  | lu ✔ | écrit ✔ · lu ✔ |
 
 ## Détail par lecteur
 
@@ -83,6 +83,7 @@ Lecteur 5¼".
 |---|---|---|---|---|
 | lecture | Apple II (DOS 3.3) | `apple2.appledos.140` | ✔ 560/560 secteurs | 13/12/2026 |
 | lecture | PC 360 Ko | `ibm.360` | ✔ 720/720 secteurs | 16/12/2026 |
+| écriture vérifiée | PC 360 Ko | `ibm.360` | ✔ 160 pistes vérifiées, en double pas, à 300 tr/min (2e exemplaire, double vitesse, broche 2 = L) | 17/12/2026 |
 
 ## Ce que montrent ces premiers résultats
 
