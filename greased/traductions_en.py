@@ -4963,4 +4963,8 @@ EN = {
         'Measurement 1 of 2: density signal high.',
     "Mesure 2 sur 2 : signal de densité bas. S'il a deux vitesses, le lecteur change ici.":
         'Measurement 2 of 2: density signal low. If the drive has two speeds, it changes here.',
+    "Le lecteur {0} tourne toujours à 360 tours/min (vitesse fixe, vue au bilan), alors que ce format est prévu pour 300. L'écriture peut réussir ici et échouer sur la machine d'origine. Si vous avez un autre lecteur qui tourne à 300, préférez-le ; sinon, essayez d'abord sur une disquette sans valeur.":
+        'Drive {0} always spins at 360 rpm (fixed speed, seen in the health check), while this format is meant for 300. The write may succeed here and fail on the original machine. If you have another drive that spins at 300, prefer it; otherwise, try first on a disk of no value.',
+    'Vitesse : {0} tours/min, comme ce format le demande (broche 2 = {1}, réglée par GreasED : lecteur à double vitesse).':
+        'Speed: {0} rpm, as this format requires (pin 2 = {1}, set by GreasED: dual-speed drive).',
 }

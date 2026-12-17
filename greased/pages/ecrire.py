@@ -279,6 +279,13 @@ class EcritureMixin:
                          and self.serie is None)
         alertes = self._alertes_lecteur(self.e_drive.get(), nom, self.e_pas.get(), self.e_profil_cb._entree_courante(nom),
                                         ecriture=True)
+        if self.vitesse_fixe_360(self.e_drive.get()) and formats.vitesse_profil(nom) == 300 \
+                and not self.e_densel.get().strip():
+            alertes.append(_f("Le lecteur {0} tourne toujours à 360 tours/min (vitesse fixe, vue au bilan), alors "
+                              "que ce format est prévu pour 300. L'écriture peut réussir ici et échouer sur la "
+                              "machine d'origine. Si vous avez un autre lecteur qui tourne à 300, préférez-le ; "
+                              "sinon, essayez d'abord sur une disquette sans valeur.", self.e_drive.get()))
+        auto = "" if self.e_densel.get().strip() else self._densel_effectif(self.e_drive.get(), nom, "")
         ecart = formats.taille_incoherente(chemin, nom) if nom and self.serie is None else None
         if ecart:
             alertes.append(_f("Taille de l'image : {0}, alors que le format « {1} » attend {2}. Ce fichier ne "
@@ -303,7 +310,8 @@ class EcritureMixin:
             _f('Lecteur : {0}', self.e_drive.get()),
             _f('Profil : {0}', nom or _('aucun (celui de l’image ou par défaut)')),
             _f('Vérification après écriture : {0}', _('NON') if self.e_noverify.get() else _('oui')),
-        ] + ([_("Avant l'écriture : effacement complet de la disquette (80 pistes, les deux faces), car "
+        ] + ([_f("Vitesse : {0} tours/min, comme ce format le demande (broche 2 = {1}, réglée par GreasED : "
+                 "lecteur à double vitesse).", formats.vitesse_profil(nom), auto)] if auto else []) + ([_("Avant l'écriture : effacement complet de la disquette (80 pistes, les deux faces), car "
                 "l'écriture se fait en double pas.")] if effacer_avant else []) + [
             "",
             _("Résultat attendu : la disquette contiendra une copie de l'image. Chaque piste est relue "

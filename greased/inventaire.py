@@ -161,3 +161,20 @@ def importer(config, chemin):
         noter(config, fiche["nom"], **{c: fiche.get(c) for c in CHAMPS + ("maj",)})
         n += 1
     return n
+
+
+def suivre_double_vitesse(config, code, ancien, nouveau):
+    """Un nom corrigé (« TEAC FD-55GFR (2b) » → « (2) ») reste le même lecteur : la double vitesse mesurée
+    le suit. Un autre modèle à cette adresse, c'est un autre lecteur : on l'oublie (demande du 17/12/2026)."""
+    if ancien == nouveau:
+        return
+    from . import base_lecteurs
+    modele = lambda n: (base_lecteurs.chercher(n) or {}).get("modele")
+    for cle in ("double_vitesse", "vitesse_fixe"):
+        dv = config.get(cle, {}).get(code)
+        if not dv or dv.get("nom", "") != ancien:
+            continue
+        if modele(ancien) and modele(ancien) == modele(nouveau):
+            dv["nom"] = nouveau
+        else:
+            config[cle].pop(code, None)

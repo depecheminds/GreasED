@@ -659,6 +659,11 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
             return None
         return dv
 
+    def vitesse_fixe_360(self, code):
+        """Lecteur vérifié en 360 tr/min fixe (il ignore la broche 2), s'il porte toujours le même nom."""
+        f = self.config.get("vitesse_fixe", {}).get(code) if code else None
+        return bool(f) and f.get("nom", "") == str(self.config.get("nom_lecteur", {}).get(code) or "")
+
     def _densel_effectif(self, code, profil, choisi):
         """Broche 2 choisie par l'utilisateur ; sinon, sur un lecteur à double vitesse, le niveau qui le fait
         tourner à la vitesse du format (2e TEAC FD-55GFR, 17/12/2026 : 360 au repos, 300 broche 2 basse)."""

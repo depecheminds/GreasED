@@ -790,13 +790,17 @@ class AppareilMixin:
     def _memoriser_double_vitesse(self, code, rpm_h, rpm_l):
         """Retenu pour ce lecteur (et ce nom) : Lire et Écrire règlent ensuite seuls la broche 2."""
         tous = self.config.setdefault("double_vitesse", {})
+        fixes = self.config.setdefault("vitesse_fixe", {})
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "")
+        date = datetime.date.today().strftime("%d/%m/%Y")
         niveaux = analyse.niveaux_double_vitesse(rpm_h, rpm_l)
+        tous.pop(code, None)
+        fixes.pop(code, None)
         if niveaux:
-            tous[code] = dict(niveaux, nom=str(self.config.get("nom_lecteur", {}).get(code) or ""),
-                              rpm=[round(rpm_h, 1), round(rpm_l, 1)],
-                              date=datetime.date.today().strftime("%d/%m/%Y"))
-        else:
-            tous.pop(code, None)
+            tous[code] = dict(niveaux, nom=nom, rpm=[round(rpm_h, 1), round(rpm_l, 1)], date=date)
+        elif rpm_h and rpm_l and all(abs(r - 360) <= 11 for r in (rpm_h, rpm_l)):
+            # 5¼" HD en 360 fixe : retenu pour prévenir avant d'y écrire une disquette double densité
+            fixes[code] = {"rpm": 360, "nom": nom, "date": date}
         execution.enregistrer_config(self.config)
         self._afficher_lecteurs()
 

@@ -54,7 +54,9 @@ def ecrire(config, code, nom, fmt, pistes, faces, classe=None):
             d[code] = valeur
         else:
             d.pop(code, None)
+    ancien_nom = str(config.get("nom_lecteur", {}).get(code) or "")
     poser("nom_lecteur", nom.strip())
+    inventaire.suivre_double_vitesse(config, code, ancien_nom, nom.strip())
     ancien = str(config.get("format_lecteur", {}).get(code) or "")
     poser("format_lecteur", fmt + ("r" if fmt == "5" and ancien.endswith("r") else "") if fmt else "")
     ancien_p = str(config.get("pistes_lecteur", {}).get(code) or "")

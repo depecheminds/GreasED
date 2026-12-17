@@ -1780,6 +1780,16 @@ class TestDoubleVitesseMemorisee(unittest.TestCase):
         self.assertIn("autre lecteur", p["conseil"])
 
 
+class TestDoubleVitesseRenommage(unittest.TestCase):
+    def test_suit_le_meme_modele(self):
+        from greased import inventaire
+        config = {"double_vitesse": {"B": {"300": "L", "360": "H", "nom": "TEAC FD-55GFR (2b)"}}}
+        inventaire.suivre_double_vitesse(config, "B", "TEAC FD-55GFR (2b)", "TEAC FD-55GFR (2)")
+        self.assertEqual(config["double_vitesse"]["B"]["nom"], "TEAC FD-55GFR (2)")
+        inventaire.suivre_double_vitesse(config, "B", "TEAC FD-55GFR (2)", "Mitsumi D359M3")
+        self.assertNotIn("B", config["double_vitesse"])
+
+
 class TestProtectionProbable(unittest.TestCase):
     def grille(self, pistes_vides=(), trous=()):
         lignes = ["Cyl-> 0         1         2         3    ", "H. S: 01234567890123456789012345678901234"]
