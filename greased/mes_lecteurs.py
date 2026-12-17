@@ -113,6 +113,7 @@ class FenetreMesLecteurs(tk.Toplevel):
         interieur = tk.Frame(zone, background=FOND)
         fenetre_int = zone.create_window((0, 0), window=interieur, anchor="nw")
         zone.configure(yscrollcommand=barre.set)
+        self.saisies = {}            # aucun lecteur encore (première utilisation) : la fenêtre plantait
         for code in codes:
             self._carte(interieur, code)
         bas = tk.Frame(cadre, background=FOND)
@@ -206,7 +207,6 @@ class FenetreMesLecteurs(tk.Toplevel):
         # menu déroulant de la base, mais on peut aussi taper librement (modèle absent de la base)
         perso = app.config.get("modeles_perso")
         cb_nom = ttk.Combobox(ligne, textvariable=v_nom, width=34, values=self._liste(base_lecteurs.modeles(perso)))
-        self.saisies = getattr(self, "saisies", {})
         self.saisies[code] = cb_nom
         cb_nom.pack(side="left", padx=(6, 0))
         # étoile : marquer ce modèle comme préféré, il remonte en tête de liste (idée du 12/12/2026)
