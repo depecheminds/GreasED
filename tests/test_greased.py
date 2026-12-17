@@ -1731,6 +1731,14 @@ class TestTailleImage(unittest.TestCase):
         # secteur n° 3 de la face 1 du cylindre 5 : (5 × 2 + 1) × 9 + 2
         self.assertTrue(d[((5 * 2 + 1) * 9 + 2) * 512:].startswith(b"GreasED test 720K  C05 H1 S3 "))
 
+    def test_etiquette_vitesse_fixe(self):
+        from greased import etiquettes
+        d = etiquettes.donnees("B", "TEAC FD-55GFR", "5", "80", "2", mesure={"etat": "disquette", "rpm": 359.0,
+                                                                          "vitesse_fixe": True})
+        self.assertIn("360 tr/min fixe", d["caracteristiques"])
+        self.assertNotIn("300/360", d["caracteristiques"])
+        self.assertTrue(any("vitesse fixe 360" in n for n in d["non"]))
+
     def test_images_apple2(self):
         from greased import images_test
         d = images_test.contenu("apple2.appledos.140")

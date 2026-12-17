@@ -79,13 +79,18 @@ def donnees(code, nom, fmt, pistes, faces, mesure=None, perso=None, ecritures=No
     import re
     vitesses = re.findall(r"\b(300|360)\b", str(fiche.get("rpm") or ""))
     rpm = "/".join(dict.fromkeys(vitesses)) if vitesses else ""
+    mesure = mesure or {}
+    fixe = bool(mesure.get("vitesse_fixe"))
+    if fixe:                     # vérifié par « Double vitesse ? » : la fiche dit 300/360, ce lecteur-ci reste à 360
+        rpm = "360"
     caracteristiques = [m for m in (
         TAILLES.get(fmt, ""), str(densites).replace(" / ", "/"),
         _f("{0} pistes", pistes) if pistes else "",
         (_("2 faces") if faces == 2 else _("1 face")) if faces else "",
-        _f("{0} tr/min", rpm) if rpm else "") if m]
+        (_f("{0} tr/min fixe", rpm) if fixe else _f("{0} tr/min", rpm)) if rpm else "") if m]
     bons, non = bon_pour(fmt, pistes, faces, densites)
-    mesure = mesure or {}
+    if fixe:
+        non = non + [_("écrire les disquettes à 300 tr/min (PC 360 Ko, Apple II…) : vitesse fixe 360")]
     releve = [_f("Adresse {0}", code)]
     if mesure.get("vitesses"):
         releve.append(_f("mesuré {0} tr/min (double vitesse)", mesure["vitesses"]))

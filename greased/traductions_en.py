@@ -5173,4 +5173,8 @@ EN = {
         'Moved down:',
     'Décalage vers le haut :':
         'Moved up:',
+    '{0} tr/min fixe':
+        '{0} rpm fixed',
+    'écrire les disquettes à 300 tr/min (PC 360 Ko, Apple II…) : vitesse fixe 360':
+        'writing 300 rpm disks (PC 360 KB, Apple II…): fixed 360 speed',
 }

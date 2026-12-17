@@ -432,6 +432,8 @@ class FenetreMesLecteurs(tk.Toplevel):
             m = dict(app.lecteurs.get(code) or {})
             if m.get("rpm") and app.double_vitesse(code):
                 m["vitesses"] = "300/360"
+            elif app.vitesse_fixe_360(code):
+                m["vitesse_fixe"] = True
             return m
         liste = [etiquettes.donnees(code, *self._valeurs_saisies(code), mesure=mesure_de(code),
                                     perso=app.config.get("modeles_perso"),
