@@ -689,7 +689,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         if l.get("rpm") and code and self.double_vitesse(code) and \
                 any(abs(l["rpm"] - v) <= 0.05 * v for v in (300, 360)):
             # la vitesse affichée dépendait du dernier réglage de la broche 2 : « 359 » avec une DD déroutait
-            morceaux.append(_("300 ou 360 tr/min"))
+            morceaux.append(_("300/360 tr/min"))
         elif l.get("rpm"):
             morceaux.append(_f('{0} tr/min', round(l['rpm'])))
         return " · ".join(morceaux) or _("disquette présente")
