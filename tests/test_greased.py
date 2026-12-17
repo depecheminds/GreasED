@@ -1739,11 +1739,21 @@ class TestDoubleVitesse(unittest.TestCase):
 
     def test_verdicts(self):
         self.assertEqual(analyse.verdict_double_vitesse(300.2, 359.6)[0], "ok")
-        self.assertIn("« Broche 2 = H »", analyse.verdict_double_vitesse(300.2, 359.6)[1])
-        self.assertIn("« Broche 2 = L »", analyse.verdict_double_vitesse(359.6, 300.2)[1].split("double densité")[1])
+        self.assertIn("«\u00a0Broche\u00a02\u00a0=\u00a0H\u00a0»", analyse.verdict_double_vitesse(300.2, 359.6)[1])
+        self.assertIn("=\u00a0L\u00a0»", analyse.verdict_double_vitesse(359.6, 300.2)[1].split("double densité")[1])
         self.assertIn("Vitesse fixe de 360", analyse.verdict_double_vitesse(359.0, 359.1)[1])
         self.assertIn("Vitesse fixe de 300", analyse.verdict_double_vitesse(300.0, 300.4)[1])
         self.assertEqual(analyse.verdict_double_vitesse(None, 300)[0], "erreur")
+
+
+class TestBilanDoubleVitesse(unittest.TestCase):
+    def test_note_double_vitesse(self):
+        from greased import bilan_lecteur, base_lecteurs
+        sortie = "\n".join(f"Rate: {359.0 + k * 0.01:.3f} rpm ; Period: 167.1 ms" for k in range(10))
+        p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"))
+        self.assertIn("double vitesse", str(p))
+        p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55G / GR"))
+        self.assertNotIn("Lecteur à double vitesse", str(p))
 
 
 class TestProtectionProbable(unittest.TestCase):

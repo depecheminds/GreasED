@@ -825,7 +825,9 @@ def verdict_double_vitesse(rpm_h, rpm_l):
             "(PC 360 Ko, Apple II…), qui tournent à 300 tours/min, choisissez « Broche 2 = {0} » dans les options "
             "avancées de Lire et d'Écrire. Pour les disquettes haute densité 1,2 Mo (360 tours/min), "
             "choisissez « Broche 2 = {1} ». Sans réglage, Greaseweazle ne touche pas à cette broche : le lecteur "
-            "garde alors la vitesse de son dernier réglage.", lent, rapide))
+            "garde alors la vitesse de son dernier réglage.", lent, rapide)).replace(
+            "Broche 2 = ", "Broche\u00a02\u00a0=\u00a0").replace("Pin 2 = ", "Pin\u00a02\u00a0=\u00a0").replace(
+            "« ", "«\u00a0").replace(" »", "\u00a0»")
     if _proche(rpm_h, 360) and _proche(rpm_l, 360):
         return "alerte", (mesures + "\n\n" + _(
             "Vitesse fixe de 360 tours/min : le lecteur ignore le signal de densité. La lecture reste possible "

@@ -99,6 +99,13 @@ def point_vitesse(sortie, fiche=None):
                         fiche["modele"], " / ".join(str(v) for v in prevues))
             conseil = _("Soit les cavaliers de vitesse du lecteur ne sont pas sur la position d'origine, soit le "
                         "modèle choisi dans « Mes lecteurs » n'est pas le bon (vérifiez l'étiquette du lecteur).")
+    if prevues == [300, 360] and attendue == 360:
+        # 2e TEAC FD-55GFR, 17/12/2026 : « 359 (attendu : 360) » avec une DD déroutait. Au repos, Greaseweazle
+        # laisse la broche 2 haute ; un lecteur à double vitesse tourne alors à 360, quelle que soit la disquette.
+        resume += " " + _("Lecteur à double vitesse : pendant ce bilan, le signal de densité (broche 2) reste au "
+                          "repos, et le lecteur tourne alors à 360 même avec une disquette double densité. La "
+                          "vitesse réellement utilisée pour vos disquettes double densité : bouton « Double "
+                          "vitesse ? » de la page Lecteurs.")
     return point("vitesse", titre, niveau, resume, conseil)
 
 
