@@ -718,11 +718,12 @@ class AppareilMixin:
             return info(self.racine, _("Réglage à corriger"), str(err))
         self.executer(args, _("Mesure de la vitesse de rotation"))
 
-    def tester_double_vitesse(self):
-        """Vitesse avec la broche 2 haute puis basse (gw pin set), puis gw reset pour tout remettre."""
+    def tester_double_vitesse(self, lecteur=None, suite=None):
+        """Vitesse avec la broche 2 haute puis basse (gw pin set), puis gw reset pour tout remettre.
+        suite : appelée à la fin (sans fenêtre de résultat ni question de départ), pour reprendre une écriture."""
         if not self._gw_pret():
             return
-        lecteur, device = self.t_drive.get(), self.var_device.get()
+        lecteur, device = lecteur or self.t_drive.get(), self.var_device.get()
         try:
             etapes = [(commandes.regler_broche(self.prefixe, 2, "H", device), _("Broche 2 haute (H)")),
                       (commandes.rpm(self.prefixe, lecteur, 3, device), _("Vitesse avec la broche 2 haute")),
@@ -731,7 +732,7 @@ class AppareilMixin:
             remise = commandes.reset(self.prefixe, device)
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
-        if not question(self.racine, _("Double vitesse ?"),
+        if suite is None and not question(self.racine, _("Double vitesse ?"),
                         _f("Ce test mesure la vitesse du lecteur {0} deux fois : avec la broche 2 (signal de "
                            "densité) haute, puis basse. Rien n'est écrit sur la disquette.\n\n"
                            "À quoi ça sert : un lecteur 5¼\" haute densité tourne normalement à 300 tours/min "
@@ -750,6 +751,8 @@ class AppareilMixin:
                 niveau, texte = analyse.verdict_double_vitesse(*mesures)
                 self._memoriser_double_vitesse(lecteur, *mesures)
                 self.journaliser(_("Double vitesse : ") + texte.replace("\n\n", " "), niveau)
+                if suite is not None:
+                    return suite()
                 Dialogue(self.racine, _("Double vitesse ? — résultat"), texte)
             self.executer(remise, _("Réinitialisation de l'appareil"), apres=apres)
 

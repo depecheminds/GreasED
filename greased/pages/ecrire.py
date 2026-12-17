@@ -260,6 +260,8 @@ class EcritureMixin:
         nom = self.e_profil_cb.get()
         if nom is None:
             return info(self.racine, _("Profil manquant"), _("Choisissez l'ordinateur d'origine, puis le format de la disquette."))
+        if self.serie is None and not self.e_densel.get().strip() and self._vitesse_a_verifier_avant(nom):
+            return
         if self.serie is not None:
             if self.serie.terminee():
                 return info(self.racine, _("Série terminée"), _("Cette série est terminée. Choisissez une "
@@ -336,6 +338,29 @@ class EcritureMixin:
                                      apres=lambda c, so, n=nom: self._noter_ecriture(n, c, so))
                                  if code == 0 else None)
         self.executer(args, _("Écriture de la disquette"), apres=lambda c, so, n=nom: self._noter_ecriture(n, c, so))
+
+    def _vitesse_a_verifier_avant(self, nom):
+        """Format à 300 tours/min sur un 5¼" haute densité dont on ne sait pas encore s'il passe à 300 : écrit à
+        360, le format tient encore sur un PC 360 Ko, mais pas toujours (piste Apple II pleine). Le 2e TEAC
+        FD-55GFR a écrit du PC 360 Ko à 359 tr/min faute de vérification (17/12/2026). True = on s'en occupe."""
+        code = self.e_drive.get()
+        if formats.vitesse_profil(nom) != 300 or self.double_vitesse(code) or self.vitesse_fixe_360(code) \
+                or not self._double_vitesse_a_verifier(code):
+            return False
+        choix = Dialogue(self.racine, _("Vitesse du lecteur à vérifier"),
+                         _f("Ce format est prévu pour 300 tours/min. Le lecteur {0} est un 5¼\" haute densité : il "
+                            "tourne à 360 pour les disquettes 1,2 Mo, et normalement à 300 pour les disquettes "
+                            "double densité, mais GreasED ne l'a pas encore vérifié pour ce lecteur.\n\n"
+                            "« Vérifier d'abord » mesure sa vitesse deux fois (une dizaine de secondes, rien n'est "
+                            "écrit), retient le résultat, puis reprend l'écriture à la bonne vitesse. Recommandé : "
+                            "écrite à 360 tours/min, une disquette peut se relire ici et échouer sur la machine "
+                            "d'origine.", code),
+                         boutons=((_("Annuler"), None), (_("Écrire sans vérifier"), "ecrire"),
+                                  (_("Vérifier d'abord"), "verifier"))).resultat
+        if choix == "verifier":
+            self.tester_double_vitesse(code, suite=lambda: self.racine.after(100, lambda: self.lancer_ecriture(True)))
+            return True
+        return choix != "ecrire"
 
     def _noter_ecriture(self, profil, code, sortie):
         """Écriture vérifiée réussie ou ratée : notée dans l'inventaire pour ce lecteur et ce format (étiquettes)."""

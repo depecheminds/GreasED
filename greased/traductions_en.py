@@ -5145,4 +5145,12 @@ EN = {
         'The Z1DE-62A (part 3892B531-00) is sold as a 1.44 MB drive by HP/Compaq parts resellers (cpumedics.com, eBay): reseller sources, not the manufacturer.',
     'D\'expérience (banc GreasED, déc. 2026, un Z1DE-62A) : écrit sans erreur les formats PC 720 Ko et 1,44 Mo ; échoue dès la piste 0 au format Apple 3½" 800 Ko (mac.800), alors que la même disquette passe dans un Mitsumi D359M3.':
         'From experience (GreasED test bench, Dec. 2026, one Z1DE-62A): writes the PC 720 KB and 1.44 MB formats without error; fails from track 0 with the Apple 3½" 800 KB format (mac.800), while the same disk passes in a Mitsumi D359M3.',
+    'Vitesse du lecteur à vérifier':
+        'Drive speed to check',
+    'Ce format est prévu pour 300 tours/min. Le lecteur {0} est un 5¼" haute densité : il tourne à 360 pour les disquettes 1,2 Mo, et normalement à 300 pour les disquettes double densité, mais GreasED ne l\'a pas encore vérifié pour ce lecteur.\n\n« Vérifier d\'abord » mesure sa vitesse deux fois (une dizaine de secondes, rien n\'est écrit), retient le résultat, puis reprend l\'écriture à la bonne vitesse. Recommandé : écrite à 360 tours/min, une disquette peut se relire ici et échouer sur la machine d\'origine.':
+        'This format is meant for 300 rpm. Drive {0} is a 5¼" high-density drive: it spins at 360 for 1.2 MB disks, and normally at 300 for double-density disks, but GreasED has not checked it yet for this drive.\n\n"Check first" measures its speed twice (about ten seconds, nothing is written), remembers the result, then resumes the write at the right speed. Recommended: written at 360 rpm, a disk may read back here and fail on the original machine.',
+    'Écrire sans vérifier':
+        'Write without checking',
+    "Vérifier d'abord":
+        'Check first',
 }
