@@ -1851,6 +1851,19 @@ class TestLectureCiblee(unittest.TestCase):
         self.assertEqual(lc.texte_pistes([(2, 0), (3, 1)]), "2.0, 3.1")
 
 
+class TestEcritureReussieGardee(unittest.TestCase):
+    def test_echec_apres_reussite(self):
+        from greased import inventaire
+        config = {"nom_lecteur": {"A": "Mitsumi D359M3"}, "format_lecteur": {"A": "35"}}
+        inventaire.noter_ecriture(config, "A", "ibm.1440", False)
+        self.assertFalse(inventaire.lecteurs(config)["Mitsumi D359M3"]["ecritures"]["ibm.1440"]["ok"])
+        inventaire.noter_ecriture(config, "A", "ibm.1440", True)
+        inventaire.noter_ecriture(config, "A", "ibm.1440", False)
+        r = inventaire.lecteurs(config)["Mitsumi D359M3"]["ecritures"]["ibm.1440"]
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["echecs"], 1)
+
+
 class TestProtectionProbable(unittest.TestCase):
     def grille(self, pistes_vides=(), trous=()):
         lignes = ["Cyl-> 0         1         2         3    ", "H. S: 01234567890123456789012345678901234"]

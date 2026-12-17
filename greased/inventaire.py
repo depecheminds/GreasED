@@ -85,8 +85,17 @@ def noter_ecriture(config, code, profil, ok):
     nom = _lire(config, code)[0]
     if not nom or not profil:
         return None
-    return noter(config, nom, adresse=code,
-                 ecritures={profil: {"ok": bool(ok), "date": datetime.date.today().isoformat()}})
+    # Une réussite prouve que le lecteur sait écrire ce format : un échec ensuite vient le plus souvent de la
+    # disquette (3M HD fatiguée qui faisait échouer le Mitsumi en 1,44 Mo, 17/12/2026). On garde donc ✔, en
+    # comptant l'échec ; un échec suivi d'une réussite passe à ✔.
+    avant = (lecteurs(config).get(nom, {}).get("ecritures") or {}).get(profil) or {}
+    r = {"ok": bool(ok) or bool(avant.get("ok")), "date": datetime.date.today().isoformat()}
+    if not ok and avant.get("ok"):
+        r["echecs"] = int(avant.get("echecs") or 0) + 1
+        r["date"] = avant.get("date") or r["date"]          # date de la réussite
+    elif avant.get("echecs") and ok:
+        r["echecs"] = int(avant["echecs"])
+    return noter(config, nom, adresse=code, ecritures={profil: r})
 
 
 def noter_lecture(config, code, profil, trouves=None, attendus=None):
