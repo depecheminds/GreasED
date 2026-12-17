@@ -574,10 +574,11 @@ class Dialogue(tk.Toplevel):
                 n = int(n[0] if isinstance(n, tuple) else n or 0)
             except (tk.TclError, TypeError, ValueError):
                 return
-            if hauteur:
-                return
-            zone.configure(height=max(4, min(n + 1, max_lignes)))
-            if n + 1 > max_lignes:
+            # hauteur demandée = plafond, pas taille fixe : la fenêtre d'échec (hauteur=16) coupait la fin du
+            # texte sans barre de défilement (« Pour trancher : relisez la piste 0 avec un autre… », 17/12/2026)
+            plafond = min(hauteur, max_lignes) if hauteur else max_lignes
+            zone.configure(height=max(4, min(n + 1, plafond)))
+            if n + 1 > plafond:
                 if not defil.winfo_ismapped():
                     defil.pack(side="right", fill="y", before=zone)
             elif defil.winfo_ismapped():
