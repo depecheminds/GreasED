@@ -346,7 +346,8 @@ class EcritureMixin:
         return commandes.ecrire(self.prefixe, self.e_fichier.get(), self.e_drive.get(), nom,
                                 self.e_cyl.get(), self.e_faces.get(), self.e_pas.get(),
                                 self.e_noverify.get(), self.e_retries.get(), self.e_preerase.get(),
-                                self.e_eraseempty.get(), self.var_device.get(), self.e_densel.get(),
+                                self.e_eraseempty.get(), self.var_device.get(),
+                                self._densel_effectif(self.e_drive.get(), nom, self.e_densel.get()),
                                 self.e_reverse.get(), self.e_hard.get(), self.e_fake.get())
 
     # -- Écriture en série ---------------------------------------------------------------------

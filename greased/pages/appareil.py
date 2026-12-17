@@ -1,6 +1,7 @@
 """Pages « Appareil Greaseweazle » (outil gw, carte, firmware, profils) et « Lecteurs » (fiches, bilan, outils)."""
 
 from ..langue import _, _f
+import datetime
 import os
 import tkinter as tk
 from tkinter import filedialog, ttk
@@ -759,6 +760,7 @@ class AppareilMixin:
                 if texte_erreur:
                     return Dialogue(self.racine, _("Double vitesse ?"), texte_erreur)
                 niveau, texte = analyse.verdict_double_vitesse(*mesures)
+                self._memoriser_double_vitesse(lecteur, *mesures)
                 self.journaliser(_("Double vitesse : ") + texte.replace("\n\n", " "), niveau)
                 Dialogue(self.racine, _("Double vitesse ? — résultat"), texte)
             self.executer(remise, _("Réinitialisation de l'appareil"), apres=apres)
@@ -784,6 +786,19 @@ class AppareilMixin:
                     fin()
             self.executer(args, titre, apres=apres)
         suivante(0)
+
+    def _memoriser_double_vitesse(self, code, rpm_h, rpm_l):
+        """Retenu pour ce lecteur (et ce nom) : Lire et Écrire règlent ensuite seuls la broche 2."""
+        tous = self.config.setdefault("double_vitesse", {})
+        niveaux = analyse.niveaux_double_vitesse(rpm_h, rpm_l)
+        if niveaux:
+            tous[code] = dict(niveaux, nom=str(self.config.get("nom_lecteur", {}).get(code) or ""),
+                              rpm=[round(rpm_h, 1), round(rpm_l, 1)],
+                              date=datetime.date.today().strftime("%d/%m/%Y"))
+        else:
+            tous.pop(code, None)
+        execution.enregistrer_config(self.config)
+        self._afficher_lecteurs()
 
     def tete_zero(self):
         if not self._gw_pret():

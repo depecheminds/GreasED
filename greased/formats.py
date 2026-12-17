@@ -257,6 +257,21 @@ def disquette_auto(profil):
     return ", ".join(morceaux)
 
 
+def vitesse_profil(profil):
+    """300 ou 360 : vitesse de rotation à laquelle ce format est lu et écrit, d'après les définitions
+    Greaseweazle (vitesse donnée, sinon débit : double densité et GCR Apple II / Commodore = 300).
+    None si on ne peut pas le dire (haute densité sans vitesse indiquée, format inconnu)."""
+    det = DETAILS_V123.get(profil)
+    if not det:
+        return None
+    codecs, _secs, _bps, debit, rpm, _octets = det
+    if rpm in (300, 360):
+        return rpm
+    if debit in (125, 250, 260, 261) or (debit is None and any(c in ("apple2.gcr", "c64.gcr") for c in codecs)):
+        return 300
+    return None
+
+
 def cylindres_scp(chemin):
     """Nombre de cylindres enregistrés dans une archive .scp, lu dans son en-tête (pistes de d[6] à d[7],
     table d'adresses à partir de 0x10, piste = cylindre × 2 + face) ; None si inconnu. Rien n'est décodé.

@@ -807,6 +807,15 @@ def _proche(rpm, nominal, tolerance=3.0):
     return rpm is not None and abs(rpm - nominal) / nominal * 100 <= tolerance
 
 
+def niveaux_double_vitesse(rpm_h, rpm_l):
+    """{"300": niveau, "360": niveau} si le lecteur suit la broche 2, sinon None."""
+    if _proche(rpm_h, 300) and _proche(rpm_l, 360):
+        return {"300": "H", "360": "L"}
+    if _proche(rpm_h, 360) and _proche(rpm_l, 300):
+        return {"300": "L", "360": "H"}
+    return None
+
+
 def verdict_double_vitesse(rpm_h, rpm_l):
     """(niveau, texte) : vitesses mesurées avec la broche 2 haute (H) puis basse (L).
     Un lecteur 5¼" à double vitesse tourne à 300 dans un sens, 360 dans l'autre."""
@@ -821,11 +830,11 @@ def verdict_double_vitesse(rpm_h, rpm_l):
         lent = "H" if _proche(rpm_h, 300) else "L"
         rapide = "L" if lent == "H" else "H"
         return "ok", (mesures + "\n\n" + _f(
-            "Double vitesse : le lecteur suit le signal de densité. Pour les disquettes double densité "
-            "(PC 360 Ko, Apple II…), qui tournent à 300 tours/min, choisissez « Broche 2 = {0} » dans les options "
-            "avancées de Lire et d'Écrire. Pour les disquettes haute densité 1,2 Mo (360 tours/min), "
-            "choisissez « Broche 2 = {1} ». Sans réglage, Greaseweazle ne touche pas à cette broche : le lecteur "
-            "garde alors la vitesse de son dernier réglage.", lent, rapide)).replace(
+            "Double vitesse : le lecteur suit le signal de densité. GreasED s'en souvient pour ce lecteur : Lire "
+            "et Écrire règlent seuls la broche 2, « Broche 2 = {0} » pour les disquettes double densité (PC 360 Ko, "
+            "Apple II…, 300 tours/min) et « Broche 2 = {1} » pour les haute densité 1,2 Mo (360 tours/min). Un "
+            "réglage choisi vous-même dans les options avancées reste prioritaire. Le bilan de santé, lui, "
+            "mesure la vitesse au repos.", lent, rapide)).replace(
             "Broche 2 = ", "Broche\u00a02\u00a0=\u00a0").replace("Pin 2 = ", "Pin\u00a02\u00a0=\u00a0").replace(
             "« ", "«\u00a0").replace(" »", "\u00a0»")
     if _proche(rpm_h, 360) and _proche(rpm_l, 360):

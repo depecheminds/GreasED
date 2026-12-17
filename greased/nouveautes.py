@@ -47,7 +47,8 @@ def liste(version, vue=None):
             ("•", _("Double vitesse ?"),
              _("Page Lecteurs : mesure la vitesse avec le signal de densité (broche 2) haut puis bas. Un lecteur "
                "5¼\" haute densité réglé en vitesse fixe de 360 tours/min est reconnu, et le test indique quel "
-               "réglage « Broche 2 » choisir pour les disquettes double densité.")),
+               "réglage « Broche 2 » convient aux disquettes double densité. GreasED s'en souvient : Lire et Écrire "
+               "règlent ensuite seuls la broche 2 pour ce lecteur.")),
             ("•", _("Les protections contre la copie expliquées"),
              _("Journal et aide → Comprendre les termes : pourquoi une image de secteurs ne reproduit pas une "
                "protection, et pourquoi faire une archive flux d'un original du commerce.")),

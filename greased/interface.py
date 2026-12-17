@@ -252,7 +252,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         else:
             code = self.config.get("drive")
             l = getattr(self, "lecteurs", {}).get(code) if code else None
-            lecteur = (code + ": " + self._description_lecteur(l)) if l else ""
+            lecteur = (code + ": " + self._description_lecteur(l, code)) if l else ""
             # appareil prêt : un mot suffit ; sinon le message complet (recherche, erreur…)
             etat = (_f("gw {0} prêt", self.version_gw) if niveau == "ok" and getattr(self, "version_gw", None)
                     else self.var_etat_gw.get())
@@ -651,6 +651,22 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
             self.lecteurs.pop(code, None)
         self._noter_lecteur(code, "disquette", rpm=rpm)
 
+    def double_vitesse(self, code):
+        """Résultat mémorisé de « Double vitesse ? » pour ce lecteur, s'il porte toujours le même nom :
+        {"300": "L", "360": "H", "rpm": [299.2, 359.0], "date": "17/12/2026", "nom": …}, sinon None."""
+        dv = self.config.get("double_vitesse", {}).get(code) if code else None
+        if not dv or dv.get("nom", "") != str(self.config.get("nom_lecteur", {}).get(code) or ""):
+            return None
+        return dv
+
+    def _densel_effectif(self, code, profil, choisi):
+        """Broche 2 choisie par l'utilisateur ; sinon, sur un lecteur à double vitesse, le niveau qui le fait
+        tourner à la vitesse du format (2e TEAC FD-55GFR, 17/12/2026 : 360 au repos, 300 broche 2 basse)."""
+        if str(choisi or "").strip():
+            return choisi
+        dv, v = self.double_vitesse(code), formats.vitesse_profil(profil)
+        return dv.get(str(v), "") if dv and v else choisi
+
     def _description_lecteur(self, l, code=None):
         if l["etat"] == "absent":
             return _("ne répond pas")
@@ -670,7 +686,11 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
             morceaux.append(l["densite"])
         if l.get("faces"):
             morceaux.append(_("2 faces") if l["faces"] == "double" else _("1 face"))
-        if l.get("rpm"):
+        if l.get("rpm") and code and self.double_vitesse(code) and \
+                any(abs(l["rpm"] - v) <= 0.05 * v for v in (300, 360)):
+            # la vitesse affichée dépendait du dernier réglage de la broche 2 : « 359 » avec une DD déroutait
+            morceaux.append(_("300 ou 360 tr/min"))
+        elif l.get("rpm"):
             morceaux.append(_f('{0} tr/min', round(l['rpm'])))
         return " · ".join(morceaux) or _("disquette présente")
 

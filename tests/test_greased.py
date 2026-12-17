@@ -1740,7 +1740,7 @@ class TestDoubleVitesse(unittest.TestCase):
     def test_verdicts(self):
         self.assertEqual(analyse.verdict_double_vitesse(300.2, 359.6)[0], "ok")
         self.assertIn("«\u00a0Broche\u00a02\u00a0=\u00a0H\u00a0»", analyse.verdict_double_vitesse(300.2, 359.6)[1])
-        self.assertIn("=\u00a0L\u00a0»", analyse.verdict_double_vitesse(359.6, 300.2)[1].split("double densité")[1])
+        self.assertIn("=\u00a0L\u00a0» pour les disquettes double", analyse.verdict_double_vitesse(359.6, 300.2)[1])
         self.assertIn("Vitesse fixe de 360", analyse.verdict_double_vitesse(359.0, 359.1)[1])
         self.assertIn("Vitesse fixe de 300", analyse.verdict_double_vitesse(300.0, 300.4)[1])
         self.assertEqual(analyse.verdict_double_vitesse(None, 300)[0], "erreur")
@@ -1754,6 +1754,24 @@ class TestBilanDoubleVitesse(unittest.TestCase):
         self.assertIn("double vitesse", str(p))
         p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55G / GR"))
         self.assertNotIn("Lecteur à double vitesse", str(p))
+
+
+class TestDoubleVitesseMemorisee(unittest.TestCase):
+    def test_vitesse_profil_et_niveaux(self):
+        self.assertEqual(formats.vitesse_profil("ibm.360"), 300)
+        self.assertEqual(formats.vitesse_profil("ibm.1200"), 360)
+        self.assertEqual(formats.vitesse_profil("apple2.appledos.140"), 300)
+        self.assertIsNone(formats.vitesse_profil("inconnu"))
+        self.assertEqual(analyse.niveaux_double_vitesse(359.0, 299.2), {"300": "L", "360": "H"})
+        self.assertIsNone(analyse.niveaux_double_vitesse(359.0, 359.1))
+
+    def test_bilan_dit_la_vitesse_dd(self):
+        from greased import bilan_lecteur, base_lecteurs
+        sortie = "\n".join(f"Rate: {359.0 + k * 0.01:.3f} rpm ; Period: 167.1 ms" for k in range(10))
+        p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"),
+                                        {"300": "L", "360": "H", "rpm": [359.0, 299.2], "date": "17/12/2026"})
+        self.assertIn("299", str(p))
+        self.assertIn("broche 2 = L", str(p))
 
 
 class TestProtectionProbable(unittest.TestCase):

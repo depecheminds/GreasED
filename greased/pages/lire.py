@@ -459,6 +459,8 @@ class LectureMixin:
         if not rpm or l.get("etat") == "absent" or \
                 not str(l.get("date", "")).startswith(datetime.date.today().strftime("%d/%m")):
             return None
+        if self.double_vitesse(code) and abs(rpm - 300) <= 15:
+            return "360"        # double vitesse : 300 avec la broche 2 basse, c'est le même lecteur
         return "360" if rpm >= 330 else "300"
 
     def lancer_lecture(self, numero_serie=None):
@@ -496,7 +498,8 @@ class LectureMixin:
             args = commandes.lire(self.prefixe, cible, self.l_drive.get(), nom,
                                   self.l_revs.get(), self.l_retries.get(), self.l_seek.get(),
                                   self.l_cyl.get(), self.l_faces.get(), self.l_pas.get(),
-                                  self.l_raw.get(), self.var_device.get(), self.l_densel.get(),
+                                  self.l_raw.get(), self.var_device.get(),
+                                  self._densel_effectif(self.l_drive.get(), nom, self.l_densel.get()),
                                   self.l_reverse.get(), self.l_hard.get(), self.l_fake.get())
             if scp:  # contrôle des paramètres de conversion avant de lire
                 commandes.specification_pistes(self.l_cyl.get(), self.l_faces.get(), self.l_pas.get())

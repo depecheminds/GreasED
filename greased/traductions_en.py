@@ -4909,8 +4909,6 @@ EN = {
         'These speeds match no known setting (300 or 360 rpm). Run a long measurement to check steadiness, and have the drive serviced if the difference persists.',
     'Double vitesse : ':
         'Dual speed: ',
-    "Double vitesse : le lecteur suit le signal de densité. Pour les disquettes double densité (PC 360 Ko, Apple II…), qui tournent à 300 tours/min, choisissez « Broche 2 = {0} » dans les options avancées de Lire et d'Écrire. Pour les disquettes haute densité 1,2 Mo (360 tours/min), choisissez « Broche 2 = {1} ». Sans réglage, Greaseweazle ne touche pas à cette broche : le lecteur garde alors la vitesse de son dernier réglage.":
-        'Dual speed: the drive follows the density signal. For double-density disks (PC 360 KB, Apple II…), which spin at 300 rpm, choose "Pin 2 = {0}" in the advanced options of Read and Write. For 1.2 MB high-density disks (360 rpm), choose "Pin 2 = {1}". Without a setting, Greaseweazle leaves this pin alone: the drive then keeps the speed of its last setting.',
     'Double vitesse ?':
         'Dual speed?',
     'Double vitesse ? — résultat':
@@ -4921,8 +4919,6 @@ EN = {
         'Enter a pin and a level, H or L.',
     "La vitesse n'a pas pu être mesurée deux fois. Vérifiez qu'une disquette est insérée et que le lecteur choisi est le bon, puis recommencez.":
         'The speed could not be measured twice. Check that a disk is inserted and that the right drive is selected, then try again.',
-    'Page Lecteurs : mesure la vitesse avec le signal de densité (broche 2) haut puis bas. Un lecteur 5¼" haute densité réglé en vitesse fixe de 360 tours/min est reconnu, et le test indique quel réglage « Broche 2 » choisir pour les disquettes double densité.':
-        'Drives page: measures the speed with the density signal (pin 2) high, then low. A 5¼" high-density drive set to a fixed 360 rpm is recognised, and the test tells you which "Pin 2" setting to choose for double-density disks.',
     "Test arrêté. L'appareil a été réinitialisé.":
         'Test stopped. The device has been reset.',
     'Vitesse avec la broche 2 basse':
@@ -4935,4 +4931,12 @@ EN = {
         'Fixed speed of 360 rpm: the drive ignores the density signal. Reading still works (Greaseweazle measures real time), but writing a double-density disk meant for 300 rpm is not guaranteed: try first on a disk of no value, or use another drive. On a TEAC FD-55GFR, dual speed is set with jumper "I" (TEAC documentation): with the drive unplugged, fit a jumper on I, then run this test again.',
     'Lecteur à double vitesse : pendant ce bilan, le signal de densité (broche 2) reste au repos, et le lecteur tourne alors à 360 même avec une disquette double densité. La vitesse réellement utilisée pour vos disquettes double densité : bouton « Double vitesse ? » de la page Lecteurs.':
         'Dual-speed drive: during this check the density signal (pin 2) stays at rest, and the drive then spins at 360 even with a double-density disk. For the speed actually used with your double-density disks, use the "Dual speed?" button on the Drives page.',
+    '300 ou 360 tr/min':
+        '300 or 360 rpm',
+    'Double vitesse vérifiée le {0} : {1} tours par minute pour les disquettes double densité (broche 2 = {2}), réglé automatiquement par Lire et Écrire. Ce bilan mesure la vitesse au repos.':
+        'Dual speed checked on {0}: {1} rpm for double-density disks (pin 2 = {2}), set automatically by Read and Write. This check measures the speed at rest.',
+    "Double vitesse : le lecteur suit le signal de densité. GreasED s'en souvient pour ce lecteur : Lire et Écrire règlent seuls la broche 2, « Broche 2 = {0} » pour les disquettes double densité (PC 360 Ko, Apple II…, 300 tours/min) et « Broche 2 = {1} » pour les haute densité 1,2 Mo (360 tours/min). Un réglage choisi vous-même dans les options avancées reste prioritaire. Le bilan de santé, lui, mesure la vitesse au repos.":
+        'Dual speed: the drive follows the density signal. GreasED remembers it for this drive: Read and Write set pin 2 by themselves, "Pin 2 = {0}" for double-density disks (PC 360 KB, Apple II…, 300 rpm) and "Pin 2 = {1}" for 1.2 MB high-density disks (360 rpm). A setting you choose yourself in the advanced options takes priority. The health check measures the speed at rest.',
+    'Page Lecteurs : mesure la vitesse avec le signal de densité (broche 2) haut puis bas. Un lecteur 5¼" haute densité réglé en vitesse fixe de 360 tours/min est reconnu, et le test indique quel réglage « Broche 2 » convient aux disquettes double densité. GreasED s\'en souvient : Lire et Écrire règlent ensuite seuls la broche 2 pour ce lecteur.':
+        'Drives page: measures the speed with the density signal (pin 2) high, then low. A 5¼" high-density drive set to a fixed 360 rpm is recognised, and the test tells you which "Pin 2" setting suits double-density disks. GreasED remembers it: Read and Write then set pin 2 by themselves for this drive.',
 }

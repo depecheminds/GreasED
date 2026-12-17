@@ -40,7 +40,7 @@ def _conseil_vitesse(ecart):
              "le disque). Si le défaut persiste, le moteur ou la courroie du lecteur est à réviser.")
 
 
-def point_vitesse(sortie, fiche=None):
+def point_vitesse(sortie, fiche=None, double=None):
     titre = _("Vitesse de rotation")
     if "No Index" in sortie or not analyse.stabilite_vitesse(sortie):
         return point("vitesse", titre, ERREUR, _("Aucun trou d'index détecté : pas de disquette, levier ouvert, ou disque qui ne tourne pas."),
@@ -99,7 +99,13 @@ def point_vitesse(sortie, fiche=None):
                         fiche["modele"], " / ".join(str(v) for v in prevues))
             conseil = _("Soit les cavaliers de vitesse du lecteur ne sont pas sur la position d'origine, soit le "
                         "modèle choisi dans « Mes lecteurs » n'est pas le bon (vérifiez l'étiquette du lecteur).")
-    if prevues == [300, 360] and attendue == 360:
+    if double and double.get("rpm"):
+        # double vitesse déjà vérifiée : on dit ce qui servira vraiment, pas seulement la vitesse au repos
+        r300 = min(double["rpm"], key=lambda r: abs(r - 300))
+        resume += " " + _f("Double vitesse vérifiée le {0} : {1} tours par minute pour les disquettes double "
+                           "densité (broche 2 = {2}), réglé automatiquement par Lire et Écrire. Ce bilan mesure "
+                           "la vitesse au repos.", double.get("date", "?"), nombre(r300, 1), double.get("300", "?"))
+    elif prevues == [300, 360] and attendue == 360:
         # 2e TEAC FD-55GFR, 17/12/2026 : « 359 (attendu : 360) » avec une DD déroutait. Au repos, Greaseweazle
         # laisse la broche 2 haute ; un lecteur à double vitesse tourne alors à 360, quelle que soit la disquette.
         resume += " " + _("Lecteur à double vitesse : pendant ce bilan, le signal de densité (broche 2) reste au "
