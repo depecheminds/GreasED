@@ -39,6 +39,8 @@ l'état de l'appareil et la progression de l'opération en cours.
   Lecteurs qui réunit fiches, bilan de santé et outils de dépannage ;
 - la **double vitesse** des lecteurs 5¼" haute densité vérifiée et réglée toute seule (300 ou 360 tours/min
   selon la disquette) ;
+- une **étiquette à imprimer pour identifier chaque lecteur**, avec ses caractéristiques (taille, densités,
+  pistes, vitesse) et les mesures réalisées par GreasED (vitesse, bilan de santé, formats vraiment écrits) ;
 - un mode « Original du commerce » pour lire jeux et logiciels achetés en gardant leurs protections ;
 - des disquettes de test Apple II (DOS 3.3 et ProDOS) et l'export de Ma collection.
 

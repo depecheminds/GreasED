@@ -38,6 +38,8 @@ progress of the current operation.
   that brings together drive cards, the health check and troubleshooting tools;
 - **dual speed** on 5¼" high-density drives, checked and set automatically (300 or 360 rpm depending on the
   disk);
+- a **printable label to identify each drive**, with its specifications (size, densities, tracks, speed)
+  and the measurements taken by GreasED (speed, health check, formats actually written);
 - a “Commercial original” mode to read bought games and software while keeping their protections;
 - Apple II test disks (DOS 3.3 and ProDOS) and exporting My collection.
 
