@@ -156,9 +156,10 @@ body {{ font-family: Arial, Helvetica, sans-serif; margin: 0; background: #e5e7e
 .bloc {{ margin-bottom: 16px; }}
 .choix {{ font-size: 13px; display: block; margin-bottom: 4px; }}
 .exclue .etiquette {{ opacity: .3; }}
-.etiquette {{ width: {l}mm; height: {h}mm; box-sizing: border-box; padding: 3mm 3mm; background: #fff;
+.etiquette {{ width: {l}mm; height: {h}mm; box-sizing: border-box; padding: calc(3mm + max(var(--decalage, 0mm), 0mm)) 3mm
+  calc(3mm + max(-1 * var(--decalage, 0mm), 0mm)); background: #fff;
   position: relative; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.25); }}
-.cadre {{ display: flex; gap: 2.5mm; height: 100%; transform: translateY(var(--decalage, 0mm)); }}
+.cadre {{ display: flex; gap: 2.5mm; height: 100%; }}
 body.essai .etiquette::after {{ content: ""; position: absolute; inset: 0.8mm; border: 0.3mm dashed #000;
   border-radius: 1.5mm; }}
 .reglage {{ margin-left: 6px; }}
@@ -167,12 +168,13 @@ body.essai .etiquette::after {{ content: ""; position: absolute; inset: 0.8mm; b
 .taille {{ flex: 0 0 auto; align-self: stretch; display: flex; flex-direction: column; align-items: center;
   justify-content: center;
   min-width: 13mm; border: 0.5mm solid #000; border-radius: 1.5mm; font-size: 15pt; font-weight: bold; }}
-.texte {{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }}
-.modele {{ font-size: 11pt; font-weight: bold; line-height: 1.1; white-space: nowrap; overflow: hidden;
+.texte {{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start;
+  gap: 0.9mm; }}
+.modele {{ font-size: 10pt; font-weight: bold; line-height: 1.1; white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; }}
-.carac {{ font-size: 8pt; font-weight: bold; }}
-.bon, .non {{ font-size: 6.8pt; line-height: 1.15; }}
-.releve {{ font-size: 6.3pt; border-top: 0.3mm solid #000; padding-top: 0.6mm; }}
+.carac {{ font-size: 7.3pt; font-weight: bold; }}
+.bon, .non {{ font-size: 6.3pt; line-height: 1.12; }}
+.releve {{ font-size: 5.9pt; border-top: 0.3mm solid #000; padding-top: 0.6mm; }}
 body.tourne .etiquette {{ transform: rotate(90deg) translateY(-{h}mm); transform-origin: top left; }}
 body.tourne .feuille {{ width: {h}mm; height: {l}mm; overflow: hidden; }}
 .feuille {{ width: {l}mm; height: {h}mm; overflow: hidden; }}
