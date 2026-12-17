@@ -60,6 +60,10 @@ essais ont été faits sur du vrai matériel, notamment deux TEAC FD-55GFR régl
   modèle est envoyé. Ces témoignages alimentent le [tableau de compatibilité](docs/compatibilite.md).
 - 🧽 **Protéger vos lecteurs des disquettes moisies** : rappel quotidien avant la première lecture, conseil de
   nettoyage après une lecture très mauvaise (sauf disquette visiblement protégée).
+- 🧪 **Disquettes de test Apple II et Commodore 64** : *Écrire une disquette* → « Fabriquer une image de
+  test… » propose aussi l'Apple II 5¼" (DOS 3.3 et ProDOS) et le C64 (lecteur 1541). La disquette est vide ;
+  l'ordinateur d'origine la liste (`CATALOG` sur Apple II, `LOAD"$",8` sur C64) : c'est la preuve qu'il relit
+  ce que le lecteur du PC a écrit. Elle ne démarre pas : elle ne contient aucun logiciel d'Apple ni de Commodore.
 - 💿 **Originaux du commerce** : une case dans *Lire une disquette* garde l'archive flux avec ses protections
   et vérifie que la disquette est protégée en écriture avant de la lire. Les protections sont expliquées dans
   *Comprendre les termes*.

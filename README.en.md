@@ -59,6 +59,10 @@ It was tested on real hardware, including two TEAC FD-55GFR drives set up differ
   is sent. These reports feed the [compatibility table](docs/compatibility.md).
 - 🧽 **Protect your drives from mouldy disks**: a daily reminder before the first read, and a cleaning tip
   after a very bad read (except for a disk that looks copy-protected).
+- 🧪 **Apple II and Commodore 64 test disks**: *Write a disk* → “Make a test image…” now also offers the
+  Apple II 5¼" (DOS 3.3 and ProDOS) and the C64 (1541 drive). The disk is empty; the original computer lists
+  it (`CATALOG` on Apple II, `LOAD"$",8` on C64), which proves it reads back what the PC drive wrote. It does
+  not boot: it contains no Apple or Commodore software.
 - 💿 **Commercial originals**: a box in *Read a disk* keeps the flux archive with its copy protections and
   checks that the disk is write-protected before reading it. Copy protections are explained in
   *Understanding the terms*.

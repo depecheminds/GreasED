@@ -22,7 +22,9 @@ GEOMETRIES = {
     "mac.800": (80, 2, None),      # zones Apple : 12, 11, 10, 9 puis 8 secteurs par piste
     "apple2.prodos.140": (35, 1, 16),   # 280 blocs ProDOS de 512 octets = 35 pistes de 16 secteurs de 256
     "apple2.appledos.140": (35, 1, 16),  # DOS 3.3 : 35 pistes de 16 secteurs de 256 octets
+    "commodore.1541": (35, 1, None),     # zones 1541 : 21, 19, 18 puis 17 secteurs de 256 octets
 }
+ZONES_1541 = ((17, 21), (7, 19), (6, 18), (5, 17))
 ZONES_APPLE = ((16, 12), (16, 11), (16, 10), (16, 9), (16, 8))
 TAILLE_SECTEUR = 512
 
@@ -39,6 +41,8 @@ def libelles():
         ("ibm.1440", _("PC 1,44 Mo — 3½\" haute densité")),
         ("apple2.appledos.140", _("Apple II DOS 3.3 — 5¼\" 140 Ko (disquette de données vide, 35 pistes)")),
         ("apple2.prodos.140", _("Apple II ProDOS — 5¼\" 140 Ko (volume vide « GREASED.TEST », 35 pistes)")),
+        ("commodore.1541", _("Commodore 64 — 5¼\" 170 Ko pour lecteur 1541 (disquette vide « GREASED TEST », "
+                             "35 pistes)")),
         ("mac.800", _("Apple IIGS 800 Ko — 3½\" (volume ProDOS vide « GREASED.TEST », format mac.800)")),
     ]
 
@@ -50,6 +54,8 @@ def nom_fichier(profil):
         return "greased-test-apple2-prodos.po"
     if profil == "apple2.appledos.140":
         return "greased-test-apple2-dos33.do"
+    if profil == "commodore.1541":
+        return "greased-test-c64-1541.d64"
     ko = (GEOMETRIES[profil][0] * GEOMETRIES[profil][1] * GEOMETRIES[profil][2] * TAILLE_SECTEUR) // 1024
     return f"greased-test-{ko}k.img"
 
@@ -102,6 +108,40 @@ def _dos33():
     return bytes(img)
 
 
+def secteurs_1541():
+    """Nombre de secteurs de chaque piste 1541, pistes 1 à 35."""
+    return [s for n, s in ZONES_1541 for _p in range(n)]
+
+
+def _c64():
+    """Disquette 1541 vide (.d64 de 35 pistes) : BAM et répertoire vides en piste 18, nom « GREASED TEST »,
+    identifiant « GT ». Chaque secteur porte sa piste et son secteur. Le C64 la liste avec LOAD"$",8 puis LIST
+    (664 BLOCKS FREE) : la preuve que le 1541 relit ce que le lecteur du PC a écrit."""
+    zones = secteurs_1541()
+    img = bytearray()
+    for t, n in enumerate(zones, start=1):
+        for s in range(n):
+            texte = f"GreasED test C64 1541  piste {t:02d} secteur {s:02d} ".encode("ascii")
+            img += (texte * (256 // len(texte) + 1))[:256]
+    def debut(t, s):
+        return (sum(zones[:t - 1]) + s) * 256
+    bam = bytearray(256)
+    bam[0], bam[1], bam[2] = 18, 1, 0x41             # répertoire en 18/1, version « A »
+    for t, n in enumerate(zones, start=1):
+        libres = [s for s in range(n) if not (t == 18 and s in (0, 1))]
+        bits = sum(1 << s for s in libres)
+        bam[4 * t:4 * t + 4] = bytes([len(libres), bits & 0xFF, (bits >> 8) & 0xFF, (bits >> 16) & 0xFF])
+    nom = b"GREASED TEST"
+    bam[0x90:0xA0] = nom + b"\xA0" * (16 - len(nom))
+    bam[0xA0:0xAB] = b"\xA0\xA0GT\xA02A\xA0\xA0\xA0\xA0"
+    bam[0xAB:] = bytes(256 - 0xAB)
+    img[debut(18, 0):debut(18, 0) + 256] = bam
+    rep = bytearray(256)
+    rep[1] = 0xFF                                    # dernier secteur du répertoire, aucune entrée
+    img[debut(18, 1):debut(18, 1) + 256] = rep
+    return bytes(img)
+
+
 def _prodos(etiquettes):
     """Volume ProDOS vide : un bloc de 512 octets par étiquette, blocs 0-1 de démarrage vides, répertoire en
     blocs 2 à 5, carte des blocs libres en bloc 6."""
@@ -135,6 +175,8 @@ def contenu(profil):
         return _apple_140()
     if profil == "apple2.appledos.140":
         return _dos33()
+    if profil == "commodore.1541":
+        return _c64()
     cyl, faces, secs = GEOMETRIES[profil]
     ko = cyl * faces * secs * TAILLE_SECTEUR // 1024
     morceaux = []

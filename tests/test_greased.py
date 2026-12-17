@@ -1723,6 +1723,8 @@ class TestTailleImage(unittest.TestCase):
     def test_images_de_test(self):
         from greased import images_test, formats
         for profil in images_test.GEOMETRIES:
+            if profil == "commodore.1541":
+                continue    # .d64 standard de 35 pistes ; le profil gw en prévoit 40 (test_image_c64)
             donnees = images_test.contenu(profil)
             self.assertEqual(len(donnees), formats.octets_attendus(profil), profil)
         d = images_test.contenu("ibm.720")
@@ -1742,6 +1744,18 @@ class TestTailleImage(unittest.TestCase):
         self.assertEqual(p[2 * 512 + 5:2 * 512 + 17], b"GREASED.TEST")
         self.assertEqual(int.from_bytes(p[2 * 512 + 41:2 * 512 + 43], "little"), 280)
         self.assertTrue(p[100 * 512:].startswith(b"GreasED test Apple II 140K  bloc 100  piste 12 "))
+
+    def test_image_c64(self):
+        from greased import images_test
+        d = images_test.contenu("commodore.1541")
+        self.assertEqual(len(d), 174848)                        # 683 secteurs de 256 octets
+        bam = d[357 * 256:358 * 256]                            # piste 18, secteur 0
+        self.assertEqual(bam[0:3], bytes([18, 1, 0x41]))
+        self.assertEqual(bam[4 * 18], 17)                       # piste 18 : 19 secteurs, BAM et répertoire pris
+        self.assertEqual(sum(bam[4 * t] for t in range(1, 36) if t != 18), 664)   # « 664 BLOCKS FREE »
+        self.assertEqual(bam[0x90:0x9C], b"GREASED TEST")
+        self.assertTrue(d[(21 + 4) * 256:].startswith(b"GreasED test C64 1541  piste 02 secteur 04 "))
+        self.assertTrue(images_test.nom_fichier("commodore.1541").endswith(".d64"))
 
 
 

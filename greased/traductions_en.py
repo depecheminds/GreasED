@@ -5155,10 +5155,12 @@ EN = {
         'Apple II DOS 3.3 — 5¼" 140 KB (empty data disk, 35 tracks)',
     'Apple II ProDOS — 5¼" 140 Ko (volume vide « GREASED.TEST », 35 pistes)':
         'Apple II ProDOS — 5¼" 140 KB (empty volume “GREASED.TEST”, 35 tracks)',
-    'Disquettes de test Apple II':
-        'Apple II test disks',
-    'Écrire une disquette → « Fabriquer une image de test… » propose aussi l\'Apple II 5¼" en DOS 3.3 et en ProDOS : une disquette vide que l\'Apple II sait lister (CATALOG), pour vérifier qu\'il relit ce que le lecteur du PC a écrit.':
-        'Write a disk → “Make a test image…” now also offers the Apple II 5¼" in DOS 3.3 and ProDOS: an empty disk the Apple II can list (CATALOG), to check that it reads back what the PC drive wrote.',
     "Page Lecteurs → « Étiquettes à imprimer… » : une étiquette à coller sur chaque lecteur pour l'identifier (format DYMO 99012, 36 × 89 mm). Elle reprend le modèle indiqué dans « Mes lecteurs », ses caractéristiques, les mesures réalisées (vitesse, bilan de santé) et les formats qu'il a réellement écrits. Un même lecteur ne donne plus qu'une étiquette.":
         'Drives page → “Labels to print…”: a label to stick on each drive to identify it (DYMO 99012 format, 36 × 89 mm). It shows the model entered in “My drives”, its specifications, the measurements taken (speed, health check) and the formats it has actually written. One drive now gives just one label.',
+    'Disquettes de test Apple II et Commodore 64':
+        'Apple II and Commodore 64 test disks',
+    'Écrire une disquette → « Fabriquer une image de test… » propose aussi l\'Apple II 5¼" (DOS 3.3 et ProDOS) et le Commodore 64 (lecteur 1541) : une disquette vide que l\'ordinateur sait lister (CATALOG sur Apple II, LOAD"$",8 sur C64), pour vérifier qu\'il relit ce que le lecteur du PC a écrit.':
+        'Write a disk → “Make a test image…” now also offers the Apple II 5¼" (DOS 3.3 and ProDOS) and the Commodore 64 (1541 drive): an empty disk the computer can list (CATALOG on Apple II, LOAD"$",8 on C64), to check that it reads back what the PC drive wrote.',
+    'Commodore 64 — 5¼" 170 Ko pour lecteur 1541 (disquette vide « GREASED TEST », 35 pistes)':
+        'Commodore 64 — 5¼" 170 KB for the 1541 drive (empty disk “GREASED TEST”, 35 tracks)',
 }
