@@ -49,8 +49,12 @@ essais ont été faits sur du vrai matériel, notamment deux TEAC FD-55GFR régl
   tout seul, GreasED s'en souvient, et Lire et Écrire règlent ensuite la bonne vitesse (signal de densité,
   `--densel`). Un lecteur réglé en vitesse fixe 360 est signalé, avec quoi faire, et GreasED prévient avant
   d'y écrire une disquette double densité.
-- 🏷️ **Étiquettes et « Tous mes lecteurs »** : une étiquette par lecteur réel, avec les formats qu'il a
-  vraiment écrits ; une liste de tous vos lecteurs, branchés ou non, avec le nombre de lectures depuis le
+- 🏷️ **Une étiquette pour identifier chaque lecteur** : dans « Mes lecteurs », vous indiquez le modèle
+  (choisi dans la base de lecteurs ou décrit par vous) ; GreasED en fait une étiquette à imprimer et à coller
+  sur le lecteur, avec ses caractéristiques (taille, densités, pistes, faces, vitesse), les mesures réalisées
+  (vitesse mesurée, double vitesse, bilan de santé et sa date) et les formats qu'il a vraiment écrits. Une seule
+  étiquette par lecteur réel, à refaire quand de nouvelles mesures arrivent.
+- 📋 **« Tous mes lecteurs »** : une liste de tous vos lecteurs, branchés ou non, avec le nombre de lectures depuis le
   dernier nettoyage et « Mesures fausses ? » pour effacer des mesures notées par erreur.
 - 🤝 **Partager mes résultats** : ce que vos lecteurs ont réellement lu et écrit, prêt à partager ; seul le
   modèle est envoyé. Ces témoignages alimentent le [tableau de compatibilité](docs/compatibilite.md).

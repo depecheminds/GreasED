@@ -4711,8 +4711,6 @@ EN = {
         'Colour icons',
     "Chaque fonction a désormais son icône, la même partout : dans la barre de gauche et sur les boutons. Un coup d'œil suffit pour reconnaître Lire, Écrire, Convertir ou le bilan.":
         'Each function now has its own icon, the same everywhere: in the left bar and on the buttons. A glance is enough to recognise Read, Write, Convert or the health check.',
-    "Page Lecteurs → « Étiquettes à imprimer… » : une étiquette par lecteur (format DYMO 99012, 36 × 89 mm), avec son modèle, ce qu'il lit, son adresse, sa dernière mesure et les formats qu'il a réellement écrits avec succès. Un même lecteur ne donne plus qu'une étiquette.":
-        'Drives page → “Labels to print…”: one label per drive (DYMO 99012, 36 × 89 mm), with its model, what it reads, its address, its latest measurement and the formats it has actually written successfully. A given drive now gives a single label.',
     'Les adresses qui ne répondent plus':
         'Addresses that no longer answer',
     "Dans « Mes lecteurs », un bandeau signale les adresses où plus aucun lecteur ne répond (après un changement de câble, par exemple) et les oublie d'un clic. Le lecteur reste dans « Tous mes lecteurs ».":
@@ -5161,4 +5159,6 @@ EN = {
         'Apple II test disks',
     'Écrire une disquette → « Fabriquer une image de test… » propose aussi l\'Apple II 5¼" en DOS 3.3 et en ProDOS : une disquette vide que l\'Apple II sait lister (CATALOG), pour vérifier qu\'il relit ce que le lecteur du PC a écrit.':
         'Write a disk → “Make a test image…” now also offers the Apple II 5¼" in DOS 3.3 and ProDOS: an empty disk the Apple II can list (CATALOG), to check that it reads back what the PC drive wrote.',
+    "Page Lecteurs → « Étiquettes à imprimer… » : une étiquette à coller sur chaque lecteur pour l'identifier (format DYMO 99012, 36 × 89 mm). Elle reprend le modèle indiqué dans « Mes lecteurs », ses caractéristiques, les mesures réalisées (vitesse, bilan de santé) et les formats qu'il a réellement écrits. Un même lecteur ne donne plus qu'une étiquette.":
+        'Drives page → “Labels to print…”: a label to stick on each drive to identify it (DYMO 99012 format, 36 × 89 mm). It shows the model entered in “My drives”, its specifications, the measurements taken (speed, health check) and the formats it has actually written. One drive now gives just one label.',
 }

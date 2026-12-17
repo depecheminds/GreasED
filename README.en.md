@@ -47,7 +47,12 @@ It was tested on real hardware, including two TEAC FD-55GFR drives set up differ
   disks (PC 360 KB, Apple II…) and at 360 for 1.2 MB disks. The health check verifies it by itself, GreasED
   remembers it, and Read and Write then set the right speed (density signal, `--densel`). A drive set to a
   fixed 360 rpm is reported, with what to do, and GreasED warns you before writing a double-density disk on it.
-- 🏷️ **Labels and “All my drives”**: one label per real drive, with the formats it has actually written; a
+- 🏷️ **A label to identify each drive**: in “My drives” you enter the model (picked from the drive database
+  or described by you); GreasED turns it into a label to print and stick on the drive, with its
+  specifications (size, densities, tracks, sides, speed), the measurements taken (measured speed, dual speed,
+  health check and its date) and the formats it has actually written. One label per real drive, to reprint
+  when new measurements come in.
+- 📋 **“All my drives”**: a
   list of all your drives, connected or not, with the number of reads since the last cleaning and “Wrong
   measurements?” to erase measurements recorded by mistake.
 - 🤝 **Share my results**: what your drives have actually read and written, ready to share; only the model

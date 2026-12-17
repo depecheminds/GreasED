@@ -24,9 +24,10 @@ def liste(version, vue=None):
              _("Chaque fonction a désormais son icône, la même partout : dans la barre de gauche et sur les "
                "boutons. Un coup d'œil suffit pour reconnaître Lire, Écrire, Convertir ou le bilan.")),
             ("•", _("Étiquettes des lecteurs"),
-             _("Page Lecteurs → « Étiquettes à imprimer… » : une étiquette par lecteur (format DYMO 99012, "
-               "36 × 89 mm), avec son modèle, ce qu'il lit, son adresse, sa dernière mesure et les formats qu'il a "
-               "réellement écrits avec succès. Un même lecteur ne donne plus qu'une étiquette.")),
+             _("Page Lecteurs → « Étiquettes à imprimer… » : une étiquette à coller sur chaque lecteur pour "
+               "l'identifier (format DYMO 99012, 36 × 89 mm). Elle reprend le modèle indiqué dans « Mes "
+               "lecteurs », ses caractéristiques, les mesures réalisées (vitesse, bilan de santé) et les formats "
+               "qu'il a réellement écrits. Un même lecteur ne donne plus qu'une étiquette.")),
             ("•", _("Tous mes lecteurs"),
              _("La liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures : un lecteur "
                "nommé y entre dès qu'il passe une vérification ou un bilan. Les étiquettes la reprennent ; "
