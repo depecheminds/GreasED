@@ -1729,6 +1729,20 @@ class TestTailleImage(unittest.TestCase):
         # secteur n° 3 de la face 1 du cylindre 5 : (5 × 2 + 1) × 9 + 2
         self.assertTrue(d[((5 * 2 + 1) * 9 + 2) * 512:].startswith(b"GreasED test 720K  C05 H1 S3 "))
 
+    def test_images_apple2(self):
+        from greased import images_test
+        d = images_test.contenu("apple2.appledos.140")
+        vtoc = d[17 * 16 * 256:]
+        self.assertEqual((vtoc[1], vtoc[2], vtoc[3], vtoc[0x34], vtoc[0x35]), (17, 15, 3, 35, 16))
+        self.assertEqual(vtoc[0x38:0x3C], bytes(4))                  # piste 0 occupée
+        self.assertEqual(vtoc[0x38 + 4 * 17:0x3A + 4 * 17], bytes(2))  # piste 17 (catalogue) occupée
+        self.assertTrue(d[(5 * 16 + 3) * 256:].startswith(b"GreasED test DOS 3.3  piste 05 secteur 03 "))
+        self.assertTrue(images_test.nom_fichier("apple2.appledos.140").endswith(".do"))
+        p = images_test.contenu("apple2.prodos.140")
+        self.assertEqual(p[2 * 512 + 5:2 * 512 + 17], b"GREASED.TEST")
+        self.assertEqual(int.from_bytes(p[2 * 512 + 41:2 * 512 + 43], "little"), 280)
+        self.assertTrue(p[100 * 512:].startswith(b"GreasED test Apple II 140K  bloc 100  piste 12 "))
+
 
 
 class TestDoubleVitesse(unittest.TestCase):

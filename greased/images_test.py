@@ -20,6 +20,8 @@ GEOMETRIES = {
     "ibm.1200": (80, 2, 15),
     "ibm.1440": (80, 2, 18),
     "mac.800": (80, 2, None),      # zones Apple : 12, 11, 10, 9 puis 8 secteurs par piste
+    "apple2.prodos.140": (35, 1, 16),   # 280 blocs ProDOS de 512 octets = 35 pistes de 16 secteurs de 256
+    "apple2.appledos.140": (35, 1, 16),  # DOS 3.3 : 35 pistes de 16 secteurs de 256 octets
 }
 ZONES_APPLE = ((16, 12), (16, 11), (16, 10), (16, 9), (16, 8))
 TAILLE_SECTEUR = 512
@@ -35,6 +37,8 @@ def libelles():
         ("ibm.1200", _("PC 1,2 Mo — 5¼\" haute densité, 80 pistes")),
         ("ibm.720", _("PC 720 Ko — 3½\" double densité")),
         ("ibm.1440", _("PC 1,44 Mo — 3½\" haute densité")),
+        ("apple2.appledos.140", _("Apple II DOS 3.3 — 5¼\" 140 Ko (disquette de données vide, 35 pistes)")),
+        ("apple2.prodos.140", _("Apple II ProDOS — 5¼\" 140 Ko (volume vide « GREASED.TEST », 35 pistes)")),
         ("mac.800", _("Apple IIGS 800 Ko — 3½\" (volume ProDOS vide « GREASED.TEST », format mac.800)")),
     ]
 
@@ -42,6 +46,10 @@ def libelles():
 def nom_fichier(profil):
     if profil == "mac.800":
         return "greased-test-iigs-800k.po"
+    if profil == "apple2.prodos.140":
+        return "greased-test-apple2-prodos.po"
+    if profil == "apple2.appledos.140":
+        return "greased-test-apple2-dos33.do"
     ko = (GEOMETRIES[profil][0] * GEOMETRIES[profil][1] * GEOMETRIES[profil][2] * TAILLE_SECTEUR) // 1024
     return f"greased-test-{ko}k.img"
 
@@ -49,7 +57,6 @@ def nom_fichier(profil):
 def _apple_800():
     """Volume ProDOS vide de 800 Ko, « GREASED.TEST », non démarrable ; chaque bloc libre porte son numéro et
     sa position physique. Ordre des blocs : cylindre, face, secteur, comme les .po de 800 Ko."""
-    import struct
     adresses, cyl = [], 0
     for n, secs in ZONES_APPLE:
         for c in range(cyl, cyl + n):
@@ -57,10 +64,52 @@ def _apple_800():
                 for s in range(secs):
                     adresses.append((c, h, s))
         cyl += n
-    blocs = len(adresses)
+    return _prodos([f"GreasED test IIGS 800K  bloc {b:04d}  C{c:02d} H{h} S{s:02d} "
+                    for b, (c, h, s) in enumerate(adresses)])
+
+
+def _apple_140():
+    """Volume ProDOS vide de 140 Ko (Apple II 5¼\"), « GREASED.TEST », non démarrable : 280 blocs, 8 par piste
+    (deux secteurs de 256 octets chacun). Demande du 17/12/2026 : comparer l'écriture Apple II de deux lecteurs.
+    Un Apple II sous ProDOS le liste (CAT, ou CATALOG) : c'est la preuve que la machine relit la disquette."""
+    return _prodos([f"GreasED test Apple II 140K  bloc {b:03d}  piste {b // 8:02d} " for b in range(280)])
+
+
+def _dos33():
+    """Disquette de données DOS 3.3 vide (VTOC et catalogue en piste 17, sans DOS sur les pistes 0 à 2 : non
+    démarrable). Chaque secteur porte sa piste et son secteur. Un Apple II démarré sur une autre disquette DOS 3.3
+    la lit avec CATALOG,D2 (catalogue vide, aucune erreur) : la preuve que la machine relit bien la disquette."""
     img = bytearray()
-    for b, (c, h, s) in enumerate(adresses):
-        texte = f"GreasED test IIGS 800K  bloc {b:04d}  C{c:02d} H{h} S{s:02d} ".encode("ascii")
+    for t in range(35):
+        for s in range(16):
+            texte = f"GreasED test DOS 3.3  piste {t:02d} secteur {s:02d} ".encode("ascii")
+            img += (texte * (256 // len(texte) + 1))[:256]
+    def secteur(t, s):
+        return t * 16 * 256 + s * 256
+    v = bytearray(256)                               # VTOC, piste 17 secteur 0
+    v[1], v[2], v[3], v[6] = 17, 15, 3, 254          # 1er secteur du catalogue, version, numéro de volume
+    v[0x27], v[0x30], v[0x31] = 122, 18, 1           # paires piste/secteur par liste, dernière piste, sens
+    v[0x34], v[0x35], v[0x36], v[0x37] = 35, 16, 0, 1
+    for t in range(35):                              # carte des secteurs libres : pistes 0 et 17 occupées
+        if t not in (0, 17):
+            v[0x38 + 4 * t], v[0x39 + 4 * t] = 0xFF, 0xFF
+    img[secteur(17, 0):secteur(17, 0) + 256] = v
+    for s in range(15, 0, -1):                       # catalogue : secteurs 15 à 1 chaînés, entrées vides
+        c = bytearray(256)
+        if s > 1:
+            c[1], c[2] = 17, s - 1
+        img[secteur(17, s):secteur(17, s) + 256] = c
+    return bytes(img)
+
+
+def _prodos(etiquettes):
+    """Volume ProDOS vide : un bloc de 512 octets par étiquette, blocs 0-1 de démarrage vides, répertoire en
+    blocs 2 à 5, carte des blocs libres en bloc 6."""
+    import struct
+    blocs = len(etiquettes)
+    img = bytearray()
+    for e in etiquettes:
+        texte = e.encode("ascii")
         img += (texte * (TAILLE_SECTEUR // len(texte) + 1))[:TAILLE_SECTEUR]
     img[0:1024] = bytes(1024)                       # blocs de démarrage vides
     for n in range(2, 6):                           # répertoire du volume, blocs 2 à 5 chaînés
@@ -82,6 +131,10 @@ def _apple_800():
 def contenu(profil):
     if profil == "mac.800":
         return _apple_800()
+    if profil == "apple2.prodos.140":
+        return _apple_140()
+    if profil == "apple2.appledos.140":
+        return _dos33()
     cyl, faces, secs = GEOMETRIES[profil]
     ko = cyl * faces * secs * TAILLE_SECTEUR // 1024
     morceaux = []

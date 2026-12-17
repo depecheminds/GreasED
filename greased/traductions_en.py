@@ -5153,4 +5153,12 @@ EN = {
         'Write without checking',
     "Vérifier d'abord":
         'Check first',
+    'Apple II DOS 3.3 — 5¼" 140 Ko (disquette de données vide, 35 pistes)':
+        'Apple II DOS 3.3 — 5¼" 140 KB (empty data disk, 35 tracks)',
+    'Apple II ProDOS — 5¼" 140 Ko (volume vide « GREASED.TEST », 35 pistes)':
+        'Apple II ProDOS — 5¼" 140 KB (empty volume “GREASED.TEST”, 35 tracks)',
+    'Disquettes de test Apple II':
+        'Apple II test disks',
+    'Écrire une disquette → « Fabriquer une image de test… » propose aussi l\'Apple II 5¼" en DOS 3.3 et en ProDOS : une disquette vide que l\'Apple II sait lister (CATALOG), pour vérifier qu\'il relit ce que le lecteur du PC a écrit.':
+        'Write a disk → “Make a test image…” now also offers the Apple II 5¼" in DOS 3.3 and ProDOS: an empty disk the Apple II can list (CATALOG), to check that it reads back what the PC drive wrote.',
 }

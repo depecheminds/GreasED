@@ -65,6 +65,10 @@ def liste(version, vue=None):
             ("•", _("Exporter Ma collection"),
              _("Ma collection → « Exporter la liste… » : la liste affichée, avec ses filtres, en page web à lire "
                "ou imprimer, ou en tableur (CSV).")),
+            ("•", _("Disquettes de test Apple II"),
+             _("Écrire une disquette → « Fabriquer une image de test… » propose aussi l'Apple II 5¼\" en DOS 3.3 et en ProDOS : "
+               "une disquette vide que l'Apple II sait lister (CATALOG), pour vérifier qu'il relit ce que le "
+               "lecteur du PC a écrit.")),
         ]
         if not vue or mises_a_jour.plus_recente("0.24.0", vue):
             nouveau += liste("0.24.0", vue)
