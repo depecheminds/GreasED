@@ -382,7 +382,7 @@ class RangementMixin:
     def _fenetre_rangement(self, racine, liste, err, fichiers, base):
         import tkinter as tk
         from tkinter import ttk
-        from .composants import Bouton, Dialogue, CARTE
+        from .composants import Bouton, Dialogue, CARTE, placer
         from .langue import _, _f
         self.var_statut.set("")
         if err is not None:
@@ -506,10 +506,7 @@ class RangementMixin:
             v.trace_add("write", maj)
         maj()
         fen.bind("<Escape>", lambda ev: fen.destroy())
-        fen.update_idletasks()
-        x = self.racine.winfo_rootx() + max((self.racine.winfo_width() - fen.winfo_width()) // 2, 0)
-        y = self.racine.winfo_rooty() + max((self.racine.winfo_height() - fen.winfo_height()) // 3, 0)
-        fen.geometry(f"+{x}+{y}")
+        placer(fen, self.racine)
         fen.grab_set()
         e.focus_set()
         e.select_range(0, "end")

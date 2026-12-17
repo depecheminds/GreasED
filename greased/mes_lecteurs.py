@@ -13,7 +13,7 @@ import urllib.parse
 from . import base_lecteurs, execution, inventaire, langue
 from .langue import _, _f
 from .schemas import BadgeDisquette
-from .composants import Bouton
+from .composants import Bouton, placer
 
 PAPIER, CADRE, FOND = "#fbf8f3", "#e4ddd2", "#ffffff"
 
@@ -162,12 +162,7 @@ class FenetreMesLecteurs(tk.Toplevel):
         hauteur_max = max(260, min(460 if getattr(self, "_bandeau_absents", None) else 520,
                                     self.winfo_screenheight() - autour - 80))
         recalculer()
-        self.update_idletasks()
-        fen = app.racine
-        x = fen.winfo_rootx() + max((fen.winfo_width() - self.winfo_reqwidth()) // 2, 0)
-        y = fen.winfo_rooty() + max((fen.winfo_height() - self.winfo_reqheight()) // 5, 0)
-        y = max(0, min(y, self.winfo_screenheight() - self.winfo_reqheight() - 50))   # jamais sous le bas de l'écran
-        self.geometry(f"+{x}+{y}")
+        placer(self, app.racine)
         self.grab_set()
         if focus in self.saisies:
             self.saisies[focus].focus_set()
@@ -501,9 +496,7 @@ class FenetreFiche(tk.Toplevel):
         self.bind("<Escape>", lambda e: self.destroy())
         self._lire()
         self._afficher()
-        self.update_idletasks()
-        x = mes.winfo_rootx() + max((mes.winfo_width() - self.winfo_reqwidth()) // 2, 0)
-        self.geometry(f"+{x}+{mes.winfo_rooty() + 30}")
+        placer(self, mes)
         self._parent = mes
         self.grab_set()
 
@@ -731,8 +724,7 @@ class FenetreMesFiches(tk.Toplevel):
         self.cadre = tk.Frame(self, background=FOND, padx=20, pady=16)
         self.cadre.pack(fill="both", expand=True)
         self._afficher()
-        self.update_idletasks()
-        self.geometry(f"+{mes.winfo_rootx() + 60}+{mes.winfo_rooty() + 60}")
+        placer(self, mes)
         self.grab_set()
         self.bind("<Escape>", lambda e: self.destroy())
 
@@ -812,8 +804,7 @@ class FenetreInventaire(tk.Toplevel):
         self.cadre = tk.Frame(self, background=FOND, padx=20, pady=16)
         self.cadre.pack(fill="both", expand=True)
         self._afficher()
-        self.update_idletasks()
-        self.geometry(f"+{mes.winfo_rootx() + 40}+{mes.winfo_rooty() + 40}")
+        placer(self, mes)
         self.grab_set()
         self.bind("<Escape>", lambda e: self.destroy())
 

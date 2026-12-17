@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 from .. import inventaire, analyse, commandes, execution, formats
 from .. import serie as serie_ecr
-from ..composants import Bouton, CARTE, Dialogue, GRIS, SelecteurProfil, aide_repliable, etape, explication, info, question, schema_repliable
+from ..composants import Bouton, CARTE, Dialogue, placer, GRIS, SelecteurProfil, aide_repliable, etape, explication, info, question, schema_repliable
 
 
 class EcritureMixin:
@@ -388,6 +388,7 @@ class EcritureMixin:
         barre.pack(fill="x", pady=(12, 0))
         Bouton(barre, icone="image_test", text=_("Créer l'image"), style="Primaire.TButton", command=creer).pack(side="right")
         ttk.Button(barre, text=_("Annuler"), command=fen.destroy).pack(side="right", padx=(0, 6))
+        placer(fen, self.racine)
         fen.grab_set()
         self.racine.wait_window(fen)
         if resultat.get("chemin"):

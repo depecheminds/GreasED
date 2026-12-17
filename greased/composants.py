@@ -424,6 +424,21 @@ def ouvrir_dossier(dossier):
         pass
 
 
+def placer(fen, parent, haut=3):
+    """Toutes les fenêtres s'ouvrent au même endroit (demande du 17/12/2026 : « Fabriquer une image de test »
+    s'ouvrait dans le coin supérieur gauche) : centrées en largeur sur la fenêtre d'où elles viennent, au tiers
+    de sa hauteur, et jamais hors de l'écran. haut=5 : plus haut, pour laisser voir le journal (bilan en direct)."""
+    fen.update_idletasks()
+    p = parent.winfo_toplevel()
+    w = max(fen.winfo_width(), fen.winfo_reqwidth())
+    h = max(fen.winfo_height(), fen.winfo_reqheight())
+    x = p.winfo_rootx() + (p.winfo_width() - w) // 2
+    y = p.winfo_rooty() + max((p.winfo_height() - h) // haut, 0)
+    x = max(0, min(x, fen.winfo_screenwidth() - w))
+    y = max(0, min(y, fen.winfo_screenheight() - h - 50))
+    fen.geometry(f"+{x}+{y}")
+
+
 class FenetreBilan(tk.Toplevel):
     """Compte rendu du bilan : un feu par point, une phrase, et quoi faire si besoin."""
     COULEURS = {"ok": "#16a34a", "alerte": "#f59e0b", "erreur": "#dc2626", "non_teste": "#94a3b8",
@@ -474,10 +489,7 @@ class FenetreBilan(tk.Toplevel):
         b_copier = Bouton(barre, icone="copier", text=_("Copier le compte rendu"), command=copier)
         b_copier.pack(side="right")
         self.bind("<Escape>", lambda e: self.destroy())
-        self.update_idletasks()
-        x = parent.winfo_rootx() + max((parent.winfo_width() - self.winfo_width()) // 2, 0)
-        y = parent.winfo_rooty() + max((parent.winfo_height() - self.winfo_height()) // 4, 0)
-        self.geometry(f"+{x}+{y}")
+        placer(self, parent)
         self.grab_set()
 
 
@@ -510,10 +522,7 @@ class ChoixDansListe(tk.Toplevel):
             ttk.Button(barre, text=en_plus[0], command=lambda: (setattr(self, "resultat", en_plus[1]),
                                                                 self.destroy())).pack(side="left")
         self.bind("<Escape>", lambda e: self.destroy())
-        self.update_idletasks()
-        x = parent.winfo_rootx() + max((parent.winfo_width() - self.winfo_width()) // 2, 0)
-        y = parent.winfo_rooty() + max((parent.winfo_height() - self.winfo_height()) // 3, 0)
-        self.geometry(f"+{x}+{y}")
+        placer(self, parent)
         self.grab_set()
         self.wait_window()
 
@@ -593,10 +602,7 @@ class Dialogue(tk.Toplevel):
         self._maj_boutons()
         self.protocol("WM_DELETE_WINDOW", lambda: self._fermer(None))
         self.bind("<Escape>", lambda e: self._fermer(None))
-        self.update_idletasks()
-        x = parent.winfo_rootx() + max((parent.winfo_width() - self.winfo_width()) // 2, 0)
-        y = parent.winfo_rooty() + max((parent.winfo_height() - self.winfo_height()) // 3, 0)
-        self.geometry(f"+{x}+{y}")
+        placer(self, parent)
         self.grab_set()
         self.wait_window()
 

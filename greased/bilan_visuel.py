@@ -6,7 +6,7 @@ from tkinter import ttk
 
 from .langue import _, _f
 from .pochette import FORMATS, NOMS, Pochette, SignalFaces
-from .composants import Bouton
+from .composants import Bouton, placer
 
 FOND = "#ffffff"
 COULEURS = {"ok": "#3b6d11", "alerte": "#854f0b", "erreur": "#a32d2d", "non_teste": "#5f5e5a", "info": "#185fa5"}
@@ -180,11 +180,7 @@ class FenetreDepartBilan(tk.Toplevel):
         self.bind("<Return>", lambda e: self._ok())
         self._choisir_lecteur(self.choisi)
         self._choisir_niveau("rapide")
-        self.update_idletasks()
-        fen = parent.winfo_toplevel()
-        x = fen.winfo_rootx() + max((fen.winfo_width() - self.winfo_reqwidth()) // 2, 0)
-        y = fen.winfo_rooty() + max((fen.winfo_height() - self.winfo_reqheight()) // 4, 0)
-        self.geometry(f"+{x}+{y}")
+        placer(self, parent)
         self.grab_set()
 
     def _surligner(self, cartes, choisi):
@@ -320,11 +316,7 @@ class FenetreBilanDirect(tk.Toplevel):
     def _placer(self, parent):
         """Centrée sur GreasED, dans le haut : le journal et la carte du bas restent visibles
         (elle s'ouvrait au coin supérieur gauche de l'écran — constaté le 11/12/2026)."""
-        fen = parent.winfo_toplevel()
-        self.update_idletasks()
-        x = fen.winfo_rootx() + max((fen.winfo_width() - self.winfo_reqwidth()) // 2, 0)
-        y = fen.winfo_rooty() + max((fen.winfo_height() - self.winfo_reqheight()) // 5, 0)
-        self.geometry(f"+{x}+{y}")
+        placer(self, parent, haut=5)
 
     # -- déroulé -------------------------------------------------------------------------------
     def _changer_format(self):
