@@ -11,7 +11,8 @@ import json
 
 CLE = "inventaire"
 CHAMPS = ("format", "pistes", "faces", "rpm", "adresse", "bilan", "note", "ecritures", "lectures", "nb_lectures", "depuis_nettoyage",
-          "nettoyage")
+          "nettoyage", "vitesses")
+MESURES = ("rpm", "adresse", "bilan", "vitesses")      # ce que « Effacer ces mesures » retire (17/12/2026)
 
 
 def lecteurs(config):
@@ -57,8 +58,24 @@ def depuis_adresse(config, code, mesure=None):
         return None
     mesure = mesure or {}
     rpm = mesure.get("rpm") if mesure.get("etat") not in (None, "absent") else None
-    return noter(config, nom, format=fmt, pistes=pistes, faces=faces,
-                 rpm=round(rpm, 1) if rpm else None, adresse=code, bilan=mesure.get("bilan"))
+    fiche = noter(config, nom, format=fmt, pistes=pistes, faces=faces,
+                  rpm=round(rpm, 1) if rpm else None, adresse=code, bilan=mesure.get("bilan"))
+    if fiche is not None and rpm:
+        # lecteur à double vitesse vérifiée : « 300/360 » sur la liste et l'étiquette, pas la vitesse du moment
+        dv = config.get("double_vitesse", {}).get(code)
+        if dv and dv.get("nom", "") == nom:
+            fiche["vitesses"] = "300/360"
+        else:
+            fiche.pop("vitesses", None)
+    return fiche
+
+
+def effacer_mesures(config, nom):
+    """Mesures prises sous ce nom par un autre lecteur (renommage, 17/12/2026) : on les retire, l'historique des
+    lectures et des écritures reste. Le prochain bilan du vrai lecteur les remet."""
+    fiche = lecteurs(config).get(nom)
+    for cle in MESURES:
+        (fiche or {}).pop(cle, None)
 
 
 def noter_ecriture(config, code, profil, ok):

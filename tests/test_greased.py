@@ -1790,6 +1790,24 @@ class TestDoubleVitesseRenommage(unittest.TestCase):
         self.assertNotIn("B", config["double_vitesse"])
 
 
+class TestInventaireDoubleVitesse(unittest.TestCase):
+    def test_vitesses_et_effacement(self):
+        from greased import inventaire, etiquettes
+        config = {"nom_lecteur": {"B": "TEAC FD-55GFR (2)"}, "format_lecteur": {"B": "5"},
+                  "double_vitesse": {"B": {"300": "L", "360": "H", "nom": "TEAC FD-55GFR (2)"}}}
+        f = inventaire.depuis_adresse(config, "B", {"etat": "disquette", "rpm": 299.2})
+        self.assertEqual(f["vitesses"], "300/360")
+        d = etiquettes.donnees("B", "TEAC FD-55GFR (2)", "5", "80", "2", mesure={"etat": "disquette", "rpm": 299.2,
+                                                                                 "vitesses": "300/360"})
+        self.assertIn("300/360 tr/min (double vitesse)", d["releve"])
+        inventaire.noter_ecriture(config, "B", "ibm.360", True)
+        inventaire.effacer_mesures(config, "TEAC FD-55GFR (2)")
+        f = inventaire.lecteurs(config)["TEAC FD-55GFR (2)"]
+        self.assertNotIn("rpm", f)
+        self.assertNotIn("adresse", f)
+        self.assertIn("ibm.360", f["ecritures"])
+
+
 class TestProtectionProbable(unittest.TestCase):
     def grille(self, pistes_vides=(), trous=()):
         lignes = ["Cyl-> 0         1         2         3    ", "H. S: 01234567890123456789012345678901234"]

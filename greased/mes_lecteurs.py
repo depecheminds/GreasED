@@ -433,7 +433,12 @@ class FenetreMesLecteurs(tk.Toplevel):
             if cle not in retenus or (branche and not retenus[cle][1]):
                 retenus[cle] = (code, branche)
         codes = [c for c in self.champs if any(c == r[0] for r in retenus.values())]
-        liste = [etiquettes.donnees(code, *self._valeurs_saisies(code), mesure=app.lecteurs.get(code),
+        def mesure_de(code):
+            m = dict(app.lecteurs.get(code) or {})
+            if m.get("rpm") and app.double_vitesse(code):
+                m["vitesses"] = "300/360"
+            return m
+        liste = [etiquettes.donnees(code, *self._valeurs_saisies(code), mesure=mesure_de(code),
                                     perso=app.config.get("modeles_perso"),
                                     ecritures=inv.get(self._valeurs_saisies(code)[0], {}).get("ecritures"))
                  for code in codes]
@@ -443,8 +448,8 @@ class FenetreMesLecteurs(tk.Toplevel):
         for nom, f in sorted(inventaire.lecteurs(app.config).items(), key=lambda x: base_lecteurs.cle_tri(x[0])):
             if nom in deja:
                 continue
-            mesure = {"etat": "disquette", "rpm": f.get("rpm"), "bilan": f.get("bilan")} if f.get("rpm") else \
-                {"bilan": f.get("bilan")}
+            mesure = {"etat": "disquette", "rpm": f.get("rpm"), "bilan": f.get("bilan"),
+                      "vitesses": f.get("vitesses")} if f.get("rpm") else {"bilan": f.get("bilan")}
             liste.append(etiquettes.donnees(f.get("adresse") or "?", nom, f.get("format") or "",
                                             str(f.get("pistes") or ""), str(f.get("faces") or ""), mesure=mesure,
                                             perso=app.config.get("modeles_perso"), ecritures=f.get("ecritures")))
@@ -833,10 +838,20 @@ class FenetreInventaire(tk.Toplevel):
             ligne.pack(fill="x", pady=2)
             col = tk.Frame(ligne, background=PAPIER)
             col.pack(side="left", fill="x", expand=True)
-            tk.Label(col, text=nom, font=("TkDefaultFont", 10, "bold"), background=PAPIER, anchor="w").pack(fill="x")
+            haut = tk.Frame(col, background=PAPIER)
+            haut.pack(fill="x")
+            tk.Label(haut, text=nom, font=("TkDefaultFont", 10, "bold"), background=PAPIER, anchor="w").pack(side="left")
+            if any(f.get(c) for c in inventaire.MESURES):
+                # lien discret sur la ligne du nom (la place y est libre) : mesures d'un autre lecteur après un
+                # renommage (17/12/2026)
+                lien = tk.Label(haut, text=_("Mesures fausses ?"), background=PAPIER, foreground="#c2540a",
+                                cursor="hand2", font=("TkDefaultFont", 8, "underline"))
+                lien.pack(side="right", padx=(0, 12))
+                lien.bind("<Button-1>", lambda e, n=nom: self._effacer_mesures(n))
             morceaux = [TAILLE_TYPE.get(str(f.get("format") or ""), "") and TAILLE_TYPE[str(f["format"])] + '"',
                         _f("{0} pistes", f["pistes"]) if f.get("pistes") else "",
                         (_("simple face") if str(f.get("faces")) == "1" else _("double face")) if f.get("faces") else "",
+                        _f("{0} tr/min (double vitesse)", f["vitesses"]) if f.get("vitesses") else
                         _f("{0} tr/min", langue.nombre(f["rpm"], 1)) if f.get("rpm") else "",
                         _f("adresse {0}", f["adresse"]) if f.get("adresse") else ""]
             b = f.get("bilan") or {}
@@ -856,6 +871,18 @@ class FenetreInventaire(tk.Toplevel):
         Bouton(bas, icone="importer", text=_("Importer…"), command=self._importer).pack(side="left")
         Bouton(bas, icone="exporter", text=_("Exporter…"), command=self._exporter).pack(side="left", padx=(8, 0))
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right")
+
+    def _effacer_mesures(self, nom):
+        from .composants import question
+        if not question(self, _("Mesures fausses ?"),
+                        _f("Effacer la vitesse, l'adresse et le bilan notés pour « {0} » ?\n\nÀ faire si ces mesures "
+                           "viennent d'un autre lecteur, par exemple après avoir renommé un lecteur. Les lectures et "
+                           "les écritures testées restent. Le prochain bilan de ce lecteur remettra des mesures "
+                           "justes, et son étiquette avec.", nom), oui=_("Effacer ces mesures")):
+            return
+        inventaire.effacer_mesures(self.app.config, nom)
+        execution.enregistrer_config(self.app.config)
+        self._afficher()
 
     def _retirer(self, nom):
         from .composants import question

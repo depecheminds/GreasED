@@ -4967,4 +4967,14 @@ EN = {
         'Drive {0} always spins at 360 rpm (fixed speed, seen in the health check), while this format is meant for 300. The write may succeed here and fail on the original machine. If you have another drive that spins at 300, prefer it; otherwise, try first on a disk of no value.',
     'Vitesse : {0} tours/min, comme ce format le demande (broche 2 = {1}, réglée par GreasED : lecteur à double vitesse).':
         'Speed: {0} rpm, as this format requires (pin 2 = {1}, set by GreasED: dual-speed drive).',
+    'mesuré {0} tr/min (double vitesse)':
+        'measured {0} rpm (dual speed)',
+    '{0} tr/min (double vitesse)':
+        '{0} rpm (dual speed)',
+    'Mesures fausses ?':
+        'Wrong measurements?',
+    "Effacer la vitesse, l'adresse et le bilan notés pour « {0} » ?\n\nÀ faire si ces mesures viennent d'un autre lecteur, par exemple après avoir renommé un lecteur. Les lectures et les écritures testées restent. Le prochain bilan de ce lecteur remettra des mesures justes, et son étiquette avec.":
+        'Erase the speed, address and health check recorded for "{0}"?\n\nDo this if these measurements come from another drive, for example after renaming a drive. Reads and tested writes are kept. The next health check of this drive will record correct measurements, and its label will follow.',
+    'Effacer ces mesures':
+        'Erase these measurements',
 }

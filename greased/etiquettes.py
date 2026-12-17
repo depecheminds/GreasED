@@ -87,7 +87,9 @@ def donnees(code, nom, fmt, pistes, faces, mesure=None, perso=None, ecritures=No
     bons, non = bon_pour(fmt, pistes, faces, densites)
     mesure = mesure or {}
     releve = [_f("Adresse {0}", code)]
-    if mesure.get("rpm") and mesure.get("etat") not in (None, "absent"):
+    if mesure.get("vitesses"):
+        releve.append(_f("mesuré {0} tr/min (double vitesse)", mesure["vitesses"]))
+    elif mesure.get("rpm") and mesure.get("etat") not in (None, "absent"):
         releve.append(_f("mesuré {0} tr/min", langue.nombre(mesure["rpm"], 1)))
     b = mesure.get("bilan")
     if b:
