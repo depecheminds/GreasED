@@ -126,8 +126,8 @@ def _etiquette(d, i):
     return (f'<div class="bloc{exclue}" id="b{i}"><label class="choix"><input type="checkbox"{coche} '
             f'onchange="document.getElementById(\'b{i}\').classList.toggle(\'exclue\', !this.checked)"> '
             f'{e(_f("Imprimer l’étiquette du lecteur {0}", d["code"]))}</label>'
-            f'<div class="etiquette"><div class="cadre">{taille}<div class="texte">{"".join(lignes)}</div></div>'
-            f'</div></div>')
+            f'<div class="feuille"><div class="etiquette"><div class="cadre">{taille}<div class="texte">'
+            f'{"".join(lignes)}</div></div></div></div></div>')
 
 
 def page(liste, fmt=FORMAT_DEFAUT):
@@ -168,7 +168,9 @@ body.essai .etiquette::after {{ content: ""; position: absolute; inset: 0.8mm; b
 .bon, .non {{ font-size: 6.8pt; line-height: 1.15; }}
 .releve {{ font-size: 6.3pt; border-top: 0.3mm solid #000; padding-top: 0.6mm; }}
 body.tourne .etiquette {{ transform: rotate(90deg) translateY(-{h}mm); transform-origin: top left; }}
-@media screen {{ .etiquette {{ zoom: 1.6; }} }}
+body.tourne .feuille {{ width: {h}mm; height: {l}mm; overflow: hidden; }}
+.feuille {{ width: {l}mm; height: {h}mm; overflow: hidden; }}
+@media screen {{ .feuille {{ zoom: 1.6; }} }}
 @media print {{
   body {{ background: #fff; }}
   .barre, .choix, .exclue, .cache {{ display: none !important; }}
@@ -185,7 +187,7 @@ body.tourne .etiquette {{ transform: rotate(90deg) translateY(-{h}mm); transform
 <button onclick="decaler(1)">{e(_("Descendre"))}</button>
 <button onclick="decaler(-1)">{e(_("Monter"))}</button>
 <button onclick="tourner()">{e(_("Tourner"))}</button>
-<span class="reglage" id="reglage"></span></div>
+<span class="reglage" id="sens"></span> <span class="reglage" id="reglage"></span></div>
 <div class="liste">{corps}</div>
 <script>
 var decalage = 0;
@@ -213,12 +215,19 @@ window.addEventListener('afterprint', function () {{
 }});
 montrer();
 var tourne = false;
-function tourner() {{
-  tourne = !tourne;
+try {{ tourne = localStorage.getItem('greased-etiquette-tourne') === '1'; }} catch (x) {{}}
+function appliquer() {{
   document.body.classList.toggle('tourne', tourne);
   document.getElementById('page').textContent =
     '@page {{ size: ' + (tourne ? '{h}mm {l}mm' : '{l}mm {h}mm') + '; margin: 0; }}';
+  document.getElementById('sens').textContent = tourne ? '{e(_("Sens : tourné (quart de tour)"))}' : '{e(_("Sens : normal"))}';
 }}
+function tourner() {{
+  tourne = !tourne;
+  try {{ localStorage.setItem('greased-etiquette-tourne', tourne ? '1' : '0'); }} catch (x) {{}}
+  appliquer();
+}}
+appliquer();
 </script>
 </body></html>"""
 

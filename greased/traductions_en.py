@@ -5177,4 +5177,8 @@ EN = {
         '{0} rpm fixed',
     'écrire les disquettes à 300 tr/min (PC 360 Ko, Apple II…) : vitesse fixe 360':
         'writing 300 rpm disks (PC 360 KB, Apple II…): fixed 360 speed',
+    'Sens : tourné (quart de tour)':
+        'Direction: rotated (quarter turn)',
+    'Sens : normal':
+        'Direction: normal',
 }
