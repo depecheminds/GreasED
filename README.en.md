@@ -29,7 +29,10 @@ New “floppy disk” look since version 0.22: charcoal shell, cream label, oran
 LCD-style **status display** that always shows the selected drive, the device state and the
 progress of the current operation.
 
-## New in version 0.25
+## Coming soon: version 0.25 (not available yet)
+
+> ⏳ **Coming soon.** Everything below arrives with 0.25, currently being tested on real hardware and planned
+> for January 2027. The version you can download today is 0.24.
 
 Version 0.25 organises GreasED **by object**: your disks and images on one side, your hardware on the other.
 It was tested on real hardware, including two TEAC FD-55GFR drives set up differently.

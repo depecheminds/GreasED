@@ -30,7 +30,10 @@ Nouveau look « disquette » depuis la version 0.22 : coque anthracite, étiquet
 et un **afficheur d'état** façon écran à cristaux liquides qui indique en permanence le lecteur choisi,
 l'état de l'appareil et la progression de l'opération en cours.
 
-## Nouveau dans la version 0.25
+## Bientôt : la version 0.25 (pas encore disponible)
+
+> ⏳ **À venir.** Tout ce qui suit arrive avec la 0.25, en cours d'essai sur du vrai matériel et prévue pour
+> janvier 2027. La version à télécharger aujourd'hui est la 0.24.
 
 La 0.25 range GreasED **par objet** : vos disquettes et vos images d'un côté, votre matériel de l'autre. Les
 essais ont été faits sur du vrai matériel, notamment deux TEAC FD-55GFR réglés différemment.
