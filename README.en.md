@@ -29,6 +29,37 @@ New “floppy disk” look since version 0.22: charcoal shell, cream label, oran
 LCD-style **status display** that always shows the selected drive, the device state and the
 progress of the current operation.
 
+## New in version 0.25
+
+Version 0.25 organises GreasED **by object**: your disks and images on one side, your hardware on the other.
+It was tested on real hardware, including two TEAC FD-55GFR drives set up differently.
+
+- 🧭 **A left bar organised by object**: “Disks and images” (Read, Write, Convert, My collection) and
+  “Hardware” (Drives, Greaseweazle). Each function has a single name and a single place, and a **colour
+  icon**, the same everywhere.
+- 💽 **The Drives page**: data sheets and inventory, labels, connected drives, “Drive not found?”, health
+  check, troubleshooting tools and head cleaning, all in one place. The Greaseweazle board and its firmware
+  have their own page.
+- ⏱️ **Dual speed of 5¼" high-density drives**: a 1.2 MB drive should spin at 300 rpm for double-density
+  disks (PC 360 KB, Apple II…) and at 360 for 1.2 MB disks. The health check verifies it by itself, GreasED
+  remembers it, and Read and Write then set the right speed (density signal, `--densel`). A drive set to a
+  fixed 360 rpm is reported, with what to do, and GreasED warns you before writing a double-density disk on it.
+- 🏷️ **Labels and “All my drives”**: one label per real drive, with the formats it has actually written; a
+  list of all your drives, connected or not, with the number of reads since the last cleaning and “Wrong
+  measurements?” to erase measurements recorded by mistake.
+- 🤝 **Share my results**: what your drives have actually read and written, ready to share; only the model
+  is sent. These reports feed the [compatibility table](docs/compatibility.md).
+- 🧽 **Protect your drives from mouldy disks**: a daily reminder before the first read, and a cleaning tip
+  after a very bad read (except for a disk that looks copy-protected).
+- 💿 **Commercial originals**: a box in *Read a disk* keeps the flux archive with its copy protections and
+  checks that the disk is write-protected before reading it. Copy protections are explained in
+  *Understanding the terms*.
+- 🔁 **Recover more sectors**: *Convert* → “Try several settings…” decodes a `.scp` archive again with
+  several Greaseweazle settings and keeps the most complete image, without spinning the disk again.
+- 🧰 **Which tool?**: in *Log and help*, every tool sorted by problem, with where to find it, what it needs
+  and whether it writes to the disk.
+- 📤 **Export My collection** as a web page or a spreadsheet (CSV).
+
 ## New in version 0.24
 
 Version 0.24 also includes everything planned for 0.23, which was not released on its own. **If you
@@ -177,14 +208,14 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 
 - At startup, at most once a day, GreasED checks whether a new version of GreasED or of the Greaseweazle
   tools exists, and shows it in a banner with a button to the download page. You can also check yourself:
-  *Device and tools* → “Check for updates”, or turn the automatic check off on the same page.
+  *Greaseweazle* page → “Check for updates”, or turn the automatic check off on the same page.
   **Nothing is downloaded or installed on its own.**
 - To move to the new version: download the zip, extract it **into a new folder**, and run the new
   `GreasED.exe`. Your settings are kept, because they are stored separately
   (`%APPDATA%\GreasED\reglages.json`): drives and their names, collection folder, saved settings, drive
   datasheets you created. Once you have tried the new version, the old folder can be deleted.
 - The Greaseweazle **firmware** is updated separately: *Check the setup* offers it when the tools come with
-  a newer version, and *Device and tools* → “Update the firmware…” does it on request. GreasED explains the
+  a newer version, and the *Greaseweazle* page → “Update the firmware…” does it on request. GreasED explains the
   risks and always asks for confirmation first.
 
 ## Features
@@ -235,7 +266,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Write-protect padlock** in “Detected drives”: disk write-protected or not (`gw pin get 28`),
   re-read automatically when opening “Write a disk”, when choosing a drive and before each write
   (a protected disk is flagged before the confirmations), or with one click on the padlock.
-- **Drive troubleshooting tools** (no writing): exercise the head, sweep the full range, long
+- **Drive troubleshooting tools** (Drives page, no writing): exercise the head, sweep the full range, long
   speed measurement, quick surface test of both heads, head step speed (`gw delays --step`).
 - **Live troubleshooting view**: during these tests, the disk view shows what is happening — the
   disk spins at the measured speed (index hole flashing on each turn, steadiness curve), the head
@@ -360,7 +391,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **New versions announced** *(new)*: at startup (at most once a day), GreasED checks GitHub for a newer
   version of GreasED or of the Greaseweazle tools. If there is one, a banner says so, with what's new
   and a button that opens the download page. Nothing is downloaded or installed on its own. Manual
-  check and opt-out in *Device and tools*; without Internet, nothing is shown.
+  check and opt-out on the *Greaseweazle* page; without Internet, nothing is shown.
 
 - **English or French**: **FR | EN** switch at the bottom of the left column (GreasED restarts in
   the chosen language). On first launch, the language follows Windows.
@@ -370,7 +401,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Log saved automatically** in a `journaux` folder next to GreasED (one file per day, one section
   per session, including the raw Greaseweazle output) — handy when asking for help.
 - **Log and help**: plain-language progress, raw `gw` output, copy of error details,
-  troubleshooting cards, glossary.
+  troubleshooting cards, “Which tool?”, glossary.
 
 ## Your feedback
 

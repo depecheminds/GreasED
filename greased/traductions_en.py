@@ -5131,4 +5131,14 @@ EN = {
         'All GreasED tools, sorted by problem. Click a name to go to its page. None writes to a disk without asking you to confirm.',
     'Où : {0} · {1}':
         'Where: {0} · {1}',
+    'Originaux du commerce':
+        'Commercial originals',
+    "Lire une disquette, étape 3 : cochez « Original du commerce ». L'archive flux est gardée avec ses protections, et GreasED vérifie que la disquette est protégée en écriture avant de la lire.":
+        'Read a disk, step 3: tick "Commercial original". The flux archive is kept with its copy protections, and GreasED checks that the disk is write-protected before reading it.',
+    "Journal et aide → « Quel outil ? » : tous les outils de GreasED rangés par problème, avec où les trouver, ce qu'il leur faut et s'ils écrivent sur la disquette.":
+        'Log and help → "Which tool?": all GreasED tools sorted by problem, with where to find them, what they need and whether they write to the disk.',
+    'Exporter Ma collection':
+        'Export My collection',
+    'Ma collection → « Exporter la liste… » : la liste affichée, avec ses filtres, en page web à lire ou imprimer, ou en tableur (CSV).':
+        'My collection → "Export the list…": the displayed list, with its filters, as a web page to read or print, or as a spreadsheet (CSV).',
 }

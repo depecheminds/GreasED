@@ -30,6 +30,39 @@ Nouveau look « disquette » depuis la version 0.22 : coque anthracite, étiquet
 et un **afficheur d'état** façon écran à cristaux liquides qui indique en permanence le lecteur choisi,
 l'état de l'appareil et la progression de l'opération en cours.
 
+## Nouveau dans la version 0.25
+
+La 0.25 range GreasED **par objet** : vos disquettes et vos images d'un côté, votre matériel de l'autre. Les
+essais ont été faits sur du vrai matériel, notamment deux TEAC FD-55GFR réglés différemment.
+
+- 🧭 **Une barre de gauche rangée par objet** : « Disquettes et images » (Lire, Écrire, Convertir, Ma
+  collection) et « Matériel » (Lecteurs, Greaseweazle). Chaque fonction a un seul nom et une seule place, et
+  une **icône en couleur**, la même partout.
+- 💽 **La page Lecteurs** : fiches et inventaire, étiquettes, lecteurs branchés, « Lecteur pas trouvé ? »,
+  bilan de santé, outils de dépannage et nettoyage des têtes, au même endroit. La carte Greaseweazle et son
+  firmware ont leur propre page.
+- ⏱️ **Double vitesse des lecteurs 5¼" haute densité** : un lecteur 1,2 Mo doit tourner à 300 tours/min pour
+  les disquettes double densité (PC 360 Ko, Apple II…) et à 360 pour les 1,2 Mo. Le bilan de santé le vérifie
+  tout seul, GreasED s'en souvient, et Lire et Écrire règlent ensuite la bonne vitesse (signal de densité,
+  `--densel`). Un lecteur réglé en vitesse fixe 360 est signalé, avec quoi faire, et GreasED prévient avant
+  d'y écrire une disquette double densité.
+- 🏷️ **Étiquettes et « Tous mes lecteurs »** : une étiquette par lecteur réel, avec les formats qu'il a
+  vraiment écrits ; une liste de tous vos lecteurs, branchés ou non, avec le nombre de lectures depuis le
+  dernier nettoyage et « Mesures fausses ? » pour effacer des mesures notées par erreur.
+- 🤝 **Partager mes résultats** : ce que vos lecteurs ont réellement lu et écrit, prêt à partager ; seul le
+  modèle est envoyé. Ces témoignages alimentent le [tableau de compatibilité](docs/compatibilite.md).
+- 🧽 **Protéger vos lecteurs des disquettes moisies** : rappel quotidien avant la première lecture, conseil de
+  nettoyage après une lecture très mauvaise (sauf disquette visiblement protégée).
+- 💿 **Originaux du commerce** : une case dans *Lire une disquette* garde l'archive flux avec ses protections
+  et vérifie que la disquette est protégée en écriture avant de la lire. Les protections sont expliquées dans
+  *Comprendre les termes*.
+- 🔁 **Récupérer davantage de secteurs** : *Convertir* → « Essayer plusieurs réglages… » redécode une archive
+  `.scp` avec plusieurs réglages de Greaseweazle et garde l'image la plus complète, sans refaire tourner la
+  disquette.
+- 🧰 **Quel outil ?** : dans *Journal et aide*, tous les outils rangés par problème, avec où les trouver, ce
+  qu'il leur faut et s'ils écrivent sur la disquette.
+- 📤 **Exporter Ma collection** en page web ou en tableur (CSV).
+
 ## Nouveau dans la version 0.24
 
 La 0.24 contient aussi tout ce qui était prévu pour la 0.23, qui n'a pas été publiée à part. **Si vous
@@ -186,7 +219,7 @@ vérifier que le fichier téléchargé est intact :
 
 - GreasED vérifie au démarrage, une fois par jour au plus, s'il existe une nouvelle version de GreasED ou
   des outils Greaseweazle, et l'affiche dans un bandeau avec un bouton vers la page de téléchargement. Vous
-  pouvez aussi lancer la recherche vous-même : *Appareil et outils* → « Rechercher les mises à jour », ou
+  pouvez aussi lancer la recherche vous-même : page *Greaseweazle* → « Rechercher les mises à jour », ou
   la désactiver sur la même page. **Rien ne se télécharge ni ne s'installe tout seul.**
 - Pour passer à la nouvelle version : téléchargez le zip, décompressez-le **dans un nouveau dossier**, et
   lancez le nouveau `GreasED.exe`. Vos réglages sont conservés, car ils sont rangés à part
@@ -194,7 +227,7 @@ vérifier que le fichier téléchargé est intact :
   enregistrés, fiches de lecteurs que vous avez créées. Une fois la nouvelle version essayée, l'ancien
   dossier peut être supprimé.
 - Le **firmware** du Greaseweazle se met à jour à part : *Vérifier l'installation* le propose quand une
-  version plus récente est fournie avec les outils, et *Appareil et outils* → « Mettre à jour le
+  version plus récente est fournie avec les outils, et la page *Greaseweazle* → « Mettre à jour le
   firmware… » le fait à la demande. GreasED explique les risques et demande toujours confirmation avant.
 
 ## Fonctions
@@ -254,7 +287,7 @@ vérifier que le fichier téléchargé est intact :
 - **Cadenas de protection** dans « Lecteurs détectés » : disquette protégée en écriture ou non
   (`gw pin get 28`), relu automatiquement en ouvrant « Écrire une disquette », au choix d'un lecteur et avant chaque
   écriture (une disquette protégée est signalée avant les confirmations), ou d'un clic sur le cadenas.
-- **Outils de dépannage du lecteur** (page Appareil et outils), sans écriture : *Exercer la
+- **Outils de dépannage du lecteur** (page Lecteurs), sans écriture : *Exercer la
   tête* (dix retours lents en piste 0, pour dégripper et voir si le moteur reçoit les ordres),
   *Balayer toute la course* (écoute de la mécanique), *Mesure longue de la vitesse* (régularité de
   rotation sur 20 tours), *Test de surface rapide* (signal des deux têtes au bord, au milieu et au
@@ -405,8 +438,8 @@ vérifier que le fichier téléchargé est intact :
 - **Nouvelles versions signalées** *(nouveau)* : au démarrage (une fois par jour au plus), GreasED
   regarde sur GitHub s'il existe une version plus récente de GreasED ou des outils Greaseweazle. Si
   oui, un bandeau le dit, avec les nouveautés et un bouton qui ouvre la page de téléchargement.
-  Rien n'est téléchargé ni installé tout seul. Recherche manuelle et désactivation dans
-  *Appareil et outils* ; sans Internet, rien ne s'affiche.
+  Rien n'est téléchargé ni installé tout seul. Recherche manuelle et désactivation sur la page
+  *Greaseweazle* ; sans Internet, rien ne s'affiche.
 
 - **Français ou anglais** : choix **FR | EN** en bas de la colonne de gauche (GreasED redémarre
   dans la langue choisie). Au premier lancement, la langue suit celle de Windows. Tout est traduit :
@@ -418,10 +451,11 @@ vérifier que le fichier téléchargé est intact :
 - **Journal enregistré automatiquement** dans le dossier `journaux` à côté de GreasED (un fichier
   par jour, une section par séance, avec la sortie brute de Greaseweazle) : pratique pour demander
   de l'aide sans copier-coller.
-- **Appareil et outils** : détection, mesure de vitesse du lecteur, retour en piste 0,
-  effacement, nettoyage des têtes, réinitialisation, mise à jour du firmware.
+- **Lecteurs** : mesure de vitesse, double vitesse, retour en piste 0, outils de dépannage, nettoyage des
+  têtes. **Greaseweazle** : détection de la carte, réinitialisation, mise à jour du firmware, profils de
+  format personnels. L'effacement d'une disquette est à la fin de la page *Écrire*.
 - **Journal et aide** : déroulement traduit, sortie brute de `gw`, copie des détails d'erreur,
-  fiches de dépannage (No Index, Track 0 not found, Flux Overflow…), glossaire.
+  fiches de dépannage (No Index, Track 0 not found, Flux Overflow…), « Quel outil ? », glossaire.
 - Explications détaillées repliables (ⓘ), réglages mémorisés d'une session à l'autre.
 
 ## Vos retours

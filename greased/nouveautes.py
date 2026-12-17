@@ -56,6 +56,15 @@ def liste(version, vue=None):
              _("Dans « Mes lecteurs », un bandeau signale les adresses où plus aucun lecteur ne répond (après "
                "un changement de câble, par exemple) et les oublie d'un clic. Le lecteur reste dans « Tous mes "
                "lecteurs ».")),
+            ("•", _("Originaux du commerce"),
+             _("Lire une disquette, étape 3 : cochez « Original du commerce ». L'archive flux est gardée avec ses "
+               "protections, et GreasED vérifie que la disquette est protégée en écriture avant de la lire.")),
+            ("•", _("Quel outil ?"),
+             _("Journal et aide → « Quel outil ? » : tous les outils de GreasED rangés par problème, avec où les "
+               "trouver, ce qu'il leur faut et s'ils écrivent sur la disquette.")),
+            ("•", _("Exporter Ma collection"),
+             _("Ma collection → « Exporter la liste… » : la liste affichée, avec ses filtres, en page web à lire "
+               "ou imprimer, ou en tableur (CSV).")),
         ]
         if not vue or mises_a_jour.plus_recente("0.24.0", vue):
             nouveau += liste("0.24.0", vue)
