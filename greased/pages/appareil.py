@@ -149,16 +149,20 @@ class AppareilMixin:
         f.grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 0))
         # mêmes icônes que les outils détaillés : vitesse = chronomètre, tête vers la piste 0 = flèche bleue
         for texte, cmd, ic in ((_("Mesurer la vitesse (disquette insérée)"), self.mesurer_rpm, "chrono"),
+                               (_("Double vitesse ?"), self.tester_double_vitesse, "double_vitesse"),
                                (_("Ramener la tête au cylindre 0"), self.tete_zero, "exercer")):
             b = Bouton(f, text=texte, command=cmd, icone=ic)
             b.pack(side="left", padx=(0, 6))
             self.boutons_action.append(b)
-        b = Bouton(f, text=_("◉  Lecteur pas trouvé ?"), command=self.trouver_lecteur)
-        b.pack(side="left", padx=(12, 0))
+        # sur sa propre ligne, avec son explication : avec « Double vitesse ? », la rangée débordait à 1240 px
+        f5 = ttk.Frame(c)
+        f5.grid(row=5, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        b = Bouton(f5, text=_("◉  Lecteur pas trouvé ?"), command=self.trouver_lecteur)
+        b.pack(side="left", anchor="n")
         self.boutons_action.append(b)
-        explication(c, _("« Lecteur pas trouvé ? » essaie toutes les adresses (A, B, puis 0 à 3), sans écrire : "
-                    "pour un lecteur branché qui n'apparaît pas dans la colonne de gauche.")).grid(
-            row=5, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        explication(f5, _("« Lecteur pas trouvé ? » essaie toutes les adresses (A, B, puis 0 à 3), sans écrire : "
+                    "pour un lecteur branché qui n'apparaît pas dans la colonne de gauche.")).pack(
+            side="left", fill="x", expand=True, padx=(10, 0))
 
         self._outils_depannage(p, 3)
 
@@ -724,6 +728,62 @@ class AppareilMixin:
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         self.executer(args, _("Mesure de la vitesse de rotation"))
+
+    def tester_double_vitesse(self):
+        """Vitesse avec la broche 2 haute puis basse (gw pin set), puis gw reset pour tout remettre."""
+        if not self._gw_pret():
+            return
+        lecteur, device = self.t_drive.get(), self.var_device.get()
+        try:
+            etapes = [(commandes.regler_broche(self.prefixe, 2, "H", device), _("Broche 2 haute (H)")),
+                      (commandes.rpm(self.prefixe, lecteur, 3, device), _("Vitesse avec la broche 2 haute")),
+                      (commandes.regler_broche(self.prefixe, 2, "L", device), _("Broche 2 basse (L)")),
+                      (commandes.rpm(self.prefixe, lecteur, 3, device), _("Vitesse avec la broche 2 basse"))]
+            remise = commandes.reset(self.prefixe, device)
+        except commandes.ErreurParametre as err:
+            return info(self.racine, _("Réglage à corriger"), str(err))
+        if not question(self.racine, _("Double vitesse ?"),
+                        _f("Ce test mesure la vitesse du lecteur {0} deux fois : avec la broche 2 (signal de "
+                           "densité) haute, puis basse. Rien n'est écrit sur la disquette.\n\n"
+                           "À quoi ça sert : un lecteur 5¼\" haute densité tourne normalement à 300 tours/min "
+                           "pour les disquettes double densité et à 360 pour les 1,2 Mo, selon ce signal. "
+                           "Certains exemplaires sont réglés en vitesse fixe. Le test dit lequel, et quel "
+                           "réglage « Broche 2 » choisir pour lire vos disquettes.\n\n"
+                           "Insérez une disquette (n'importe laquelle), puis continuez. À la fin, "
+                           "l'appareil est réinitialisé (gw reset) pour retrouver son état normal.", lecteur)):
+            return
+        mesures = []
+
+        def fin(texte_erreur=None):
+            def apres(code, sortie):
+                if texte_erreur:
+                    return Dialogue(self.racine, _("Double vitesse ?"), texte_erreur)
+                niveau, texte = analyse.verdict_double_vitesse(*mesures)
+                self.journaliser(_("Double vitesse : ") + texte.replace("\n\n", " "), niveau)
+                Dialogue(self.racine, _("Double vitesse ? — résultat"), texte)
+            self.executer(remise, _("Réinitialisation de l'appareil"), apres=apres)
+
+        def suivante(i):
+            args, titre = etapes[i]
+
+            def apres(code, sortie):
+                if self._dernier_arret:
+                    if args[len(self.prefixe)] == "rpm":        # l'arrêt d'une mesure remet déjà l'appareil au repos
+                        return Dialogue(self.racine, _("Double vitesse ?"),
+                                        _("Test arrêté. L'appareil a été réinitialisé."))
+                    return fin(_("Test arrêté. L'appareil a été réinitialisé."))
+                if code != 0 or "Command Failed" in (sortie or ""):
+                    return fin(_("Greaseweazle a refusé une étape du test (voir le journal). Un firmware "
+                                 "ancien ne permet pas toujours de régler la broche 2 : une mise à jour peut "
+                                 "aider."))
+                if args[len(self.prefixe)] == "rpm":
+                    mesures.append(analyse.vitesse_mediane(sortie or ""))
+                if i + 1 < len(etapes):
+                    suivante(i + 1)
+                else:
+                    fin()
+            self.executer(args, titre, apres=apres)
+        suivante(0)
 
     def tete_zero(self):
         if not self._gw_pret():

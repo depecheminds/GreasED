@@ -803,6 +803,46 @@ def verdict_vitesse(rpm):
     return "alerte", (_f('{0} tours/min — vitesse inhabituelle (attendu : 300 ou 360). Courroie, moteur ou réglage de vitesse à vérifier.', fr(rpm, '.1f')))
 
 
+def _proche(rpm, nominal, tolerance=3.0):
+    return rpm is not None and abs(rpm - nominal) / nominal * 100 <= tolerance
+
+
+def verdict_double_vitesse(rpm_h, rpm_l):
+    """(niveau, texte) : vitesses mesurées avec la broche 2 haute (H) puis basse (L).
+    Un lecteur 5¼" à double vitesse tourne à 300 dans un sens, 360 dans l'autre."""
+    def fr(x):
+        t = format(x, ".1f")
+        return t if langue.LANGUE == "en" else t.replace(".", ",")
+    if rpm_h is None or rpm_l is None or not (vitesse_plausible(rpm_h) and vitesse_plausible(rpm_l)):
+        return "erreur", _("La vitesse n'a pas pu être mesurée deux fois. Vérifiez qu'une disquette est insérée "
+                           "et que le lecteur choisi est le bon, puis recommencez.")
+    mesures = _f('Broche 2 haute (H) : {0} tours/min. Broche 2 basse (L) : {1} tours/min.', fr(rpm_h), fr(rpm_l))
+    if _proche(rpm_h, 300) and _proche(rpm_l, 360) or _proche(rpm_h, 360) and _proche(rpm_l, 300):
+        lent = "H" if _proche(rpm_h, 300) else "L"
+        rapide = "L" if lent == "H" else "H"
+        return "ok", (mesures + "\n\n" + _f(
+            "Double vitesse : le lecteur suit le signal de densité. Pour les disquettes double densité "
+            "(PC 360 Ko, Apple II…), qui tournent à 300 tours/min, choisissez « Broche 2 = {0} » dans les options "
+            "avancées de Lire et d'Écrire. Pour les disquettes haute densité 1,2 Mo (360 tours/min), "
+            "choisissez « Broche 2 = {1} ». Sans réglage, Greaseweazle ne touche pas à cette broche : le lecteur "
+            "garde alors la vitesse de son dernier réglage.", lent, rapide))
+    if _proche(rpm_h, 360) and _proche(rpm_l, 360):
+        return "alerte", (mesures + "\n\n" + _(
+            "Vitesse fixe de 360 tours/min : le lecteur ignore le signal de densité. La lecture reste possible "
+            "(Greaseweazle mesure le temps réel), mais l'écriture d'une disquette double densité prévue pour "
+            "300 tours/min n'est pas garantie : essayez d'abord sur une disquette sans valeur, ou utilisez un "
+            "autre lecteur. Sur un TEAC FD-55GFR, la double vitesse se règle avec le cavalier « I » "
+            "(documentation TEAC) : lecteur débranché, posez un cavalier sur I, puis refaites ce test."))
+    if _proche(rpm_h, 300) and _proche(rpm_l, 300):
+        return "ok", (mesures + "\n\n" + _(
+            "Vitesse fixe de 300 tours/min : c'est normal pour un lecteur 3½\" ou un lecteur 5¼\" double "
+            "densité. Un lecteur 5¼\" haute densité réglé ainsi ne pourra pas lire ni écrire les disquettes "
+            "1,2 Mo."))
+    return "alerte", (mesures + "\n\n" + _(
+        "Ces vitesses ne correspondent à aucun réglage connu (300 ou 360 tours/min). Faites une mesure longue "
+        "pour vérifier la régularité, et faites réviser le lecteur si l'écart persiste."))
+
+
 def _spec_fr(spec):
     c = re.search(r"c=([^:]+)", spec)
     h = re.search(r"h=([^:]+)", spec)

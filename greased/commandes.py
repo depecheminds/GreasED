@@ -314,6 +314,16 @@ def broche(prefixe, drive, numero, device=""):
     return list(prefixe) + ["pin", "get"] + _device(device) + ["--drive", _drive(drive), str(int(numero))]
 
 
+def regler_broche(prefixe, numero, niveau, device=""):
+    """gw pin set : force le niveau d'une broche de l'interface (2 = choix de densité, donc de vitesse
+    sur un lecteur 5¼" à double vitesse). Le niveau reste en place jusqu'à « gw reset »."""
+    n = _entier(numero, _("Broche"), 1, 34)
+    v = str(niveau).strip().upper()[:1]
+    if n is None or v not in ("H", "L"):
+        raise ErreurParametre(_("Indiquez une broche et un niveau H ou L."))
+    return list(prefixe) + ["pin", "set"] + _device(device) + [str(n), v]
+
+
 def effacer(prefixe, drive, device="", hfreq=False, cylindres="", faces=""):
     """gw erase : efface la disquette (toutes les pistes par défaut)."""
     args = list(prefixe) + ["erase"] + _device(device) + ["--drive", _drive(drive)]

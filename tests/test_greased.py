@@ -1731,6 +1731,21 @@ class TestTailleImage(unittest.TestCase):
 
 
 
+class TestDoubleVitesse(unittest.TestCase):
+    def test_commande_broche(self):
+        self.assertEqual(commandes.regler_broche(["gw"], 2, "h"), ["gw", "pin", "set", "2", "H"])
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.regler_broche(["gw"], 2, "x")
+
+    def test_verdicts(self):
+        self.assertEqual(analyse.verdict_double_vitesse(300.2, 359.6)[0], "ok")
+        self.assertIn("« Broche 2 = H »", analyse.verdict_double_vitesse(300.2, 359.6)[1])
+        self.assertIn("« Broche 2 = L »", analyse.verdict_double_vitesse(359.6, 300.2)[1].split("double densité")[1])
+        self.assertIn("Vitesse fixe de 360", analyse.verdict_double_vitesse(359.0, 359.1)[1])
+        self.assertIn("Vitesse fixe de 300", analyse.verdict_double_vitesse(300.0, 300.4)[1])
+        self.assertEqual(analyse.verdict_double_vitesse(None, 300)[0], "erreur")
+
+
 class TestProtectionProbable(unittest.TestCase):
     def grille(self, pistes_vides=(), trous=()):
         lignes = ["Cyl-> 0         1         2         3    ", "H. S: 01234567890123456789012345678901234"]

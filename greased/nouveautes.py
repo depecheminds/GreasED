@@ -44,6 +44,10 @@ def liste(version, vue=None):
              _("Page Lecteurs : ce que vos lecteurs ont réellement lu et écrit, prêt à partager (page GitHub "
                "préremplie ou texte à copier). Seul le modèle du lecteur est envoyé. Ces témoignages "
                "alimentent le tableau de compatibilité des lecteurs.")),
+            ("•", _("Double vitesse ?"),
+             _("Page Lecteurs : mesure la vitesse avec le signal de densité (broche 2) haut puis bas. Un lecteur "
+               "5¼\" haute densité réglé en vitesse fixe de 360 tours/min est reconnu, et le test indique quel "
+               "réglage « Broche 2 » choisir pour les disquettes double densité.")),
             ("•", _("Les protections contre la copie expliquées"),
              _("Journal et aide → Comprendre les termes : pourquoi une image de secteurs ne reproduit pas une "
                "protection, et pourquoi faire une archive flux d'un original du commerce.")),

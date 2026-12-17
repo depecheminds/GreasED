@@ -4895,4 +4895,42 @@ EN = {
         'Whole tracks unreadable, the others perfect: the usual mark of copy protection, not of a dirty disk. Keep the flux archive (.scp): it is what preserves the protection.',
     "Lecteurs ZIP, Jaz, SuperDisk LS-120, SyQuest… : pas compatibles\n  Greaseweazle se branche sur la nappe 34 broches d'un lecteur de disquettes ordinaire : il reçoit le\n  signal magnétique brut et le décode lui-même. Les lecteurs ZIP, Jaz, LS-120 ou SyQuest décodent tout\n  à l'intérieur et ne livrent que des données (SCSI, port parallèle, IDE ou USB) : rien à brancher sur\n  Greaseweazle.\n  Pour les sauvegarder : branchez le lecteur sur un PC (USB, IDE ou SCSI) et faites une image brute du\n  disque entier avec un outil d'imagerie de disque. Si un lecteur ZIP claque de façon répétée, arrêtez\n  aussitôt : un lecteur abîmé peut endommager le disque, et un disque abîmé le lecteur suivant.\n":
         'ZIP, Jaz, SuperDisk LS-120, SyQuest… drives: not compatible\n  Greaseweazle connects to the 34-pin cable of an ordinary floppy drive: it receives the raw magnetic\n  signal and decodes it itself. ZIP, Jaz, LS-120 or SyQuest drives decode everything internally and only\n  deliver data (SCSI, parallel port, IDE or USB): nothing to connect to a Greaseweazle.\n  To back them up: connect the drive to a PC (USB, IDE or SCSI) and make a raw image of the whole disk\n  with a disk imaging tool. If a ZIP drive keeps clicking, stop at once: a damaged drive can damage the\n  disk, and a damaged disk the next drive.\n',
+    'Broche':
+        'Pin',
+    'Broche 2 basse (L)':
+        'Pin 2 low (L)',
+    'Broche 2 haute (H)':
+        'Pin 2 high (H)',
+    'Broche 2 haute (H) : {0} tours/min. Broche 2 basse (L) : {1} tours/min.':
+        'Pin 2 high (H): {0} rpm. Pin 2 low (L): {1} rpm.',
+    'Ce test mesure la vitesse du lecteur {0} deux fois : avec la broche 2 (signal de densité) haute, puis basse. Rien n\'est écrit sur la disquette.\n\nÀ quoi ça sert : un lecteur 5¼" haute densité tourne normalement à 300 tours/min pour les disquettes double densité et à 360 pour les 1,2 Mo, selon ce signal. Certains exemplaires sont réglés en vitesse fixe. Le test dit lequel, et quel réglage « Broche 2 » choisir pour lire vos disquettes.\n\nInsérez une disquette (n\'importe laquelle), puis continuez. À la fin, l\'appareil est réinitialisé (gw reset) pour retrouver son état normal.':
+        'This test measures the speed of drive {0} twice: with pin 2 (density signal) high, then low. Nothing is written to the disk.\n\nWhat it is for: a 5¼" high-density drive normally spins at 300 rpm for double-density disks and at 360 for 1.2 MB disks, depending on this signal. Some units are set to a fixed speed. The test tells you which, and which "Pin 2" setting to choose to read your disks.\n\nInsert a disk (any disk), then continue. At the end, the device is reset (gw reset) to return to its normal state.',
+    "Ces vitesses ne correspondent à aucun réglage connu (300 ou 360 tours/min). Faites une mesure longue pour vérifier la régularité, et faites réviser le lecteur si l'écart persiste.":
+        'These speeds match no known setting (300 or 360 rpm). Run a long measurement to check steadiness, and have the drive serviced if the difference persists.',
+    'Double vitesse : ':
+        'Dual speed: ',
+    "Double vitesse : le lecteur suit le signal de densité. Pour les disquettes double densité (PC 360 Ko, Apple II…), qui tournent à 300 tours/min, choisissez « Broche 2 = {0} » dans les options avancées de Lire et d'Écrire. Pour les disquettes haute densité 1,2 Mo (360 tours/min), choisissez « Broche 2 = {1} ». Sans réglage, Greaseweazle ne touche pas à cette broche : le lecteur garde alors la vitesse de son dernier réglage.":
+        'Dual speed: the drive follows the density signal. For double-density disks (PC 360 KB, Apple II…), which spin at 300 rpm, choose "Pin 2 = {0}" in the advanced options of Read and Write. For 1.2 MB high-density disks (360 rpm), choose "Pin 2 = {1}". Without a setting, Greaseweazle leaves this pin alone: the drive then keeps the speed of its last setting.',
+    'Double vitesse ?':
+        'Dual speed?',
+    'Double vitesse ? — résultat':
+        'Dual speed? — result',
+    'Greaseweazle a refusé une étape du test (voir le journal). Un firmware ancien ne permet pas toujours de régler la broche 2 : une mise à jour peut aider.':
+        'Greaseweazle refused a step of the test (see the log). Old firmware cannot always set pin 2: an update may help.',
+    'Indiquez une broche et un niveau H ou L.':
+        'Enter a pin and a level, H or L.',
+    "La vitesse n'a pas pu être mesurée deux fois. Vérifiez qu'une disquette est insérée et que le lecteur choisi est le bon, puis recommencez.":
+        'The speed could not be measured twice. Check that a disk is inserted and that the right drive is selected, then try again.',
+    'Page Lecteurs : mesure la vitesse avec le signal de densité (broche 2) haut puis bas. Un lecteur 5¼" haute densité réglé en vitesse fixe de 360 tours/min est reconnu, et le test indique quel réglage « Broche 2 » choisir pour les disquettes double densité.':
+        'Drives page: measures the speed with the density signal (pin 2) high, then low. A 5¼" high-density drive set to a fixed 360 rpm is recognised, and the test tells you which "Pin 2" setting to choose for double-density disks.',
+    "Test arrêté. L'appareil a été réinitialisé.":
+        'Test stopped. The device has been reset.',
+    'Vitesse avec la broche 2 basse':
+        'Speed with pin 2 low',
+    'Vitesse avec la broche 2 haute':
+        'Speed with pin 2 high',
+    'Vitesse fixe de 300 tours/min : c\'est normal pour un lecteur 3½" ou un lecteur 5¼" double densité. Un lecteur 5¼" haute densité réglé ainsi ne pourra pas lire ni écrire les disquettes 1,2 Mo.':
+        'Fixed speed of 300 rpm: normal for a 3½" drive or a 5¼" double-density drive. A 5¼" high-density drive set this way cannot read or write 1.2 MB disks.',
+    "Vitesse fixe de 360 tours/min : le lecteur ignore le signal de densité. La lecture reste possible (Greaseweazle mesure le temps réel), mais l'écriture d'une disquette double densité prévue pour 300 tours/min n'est pas garantie : essayez d'abord sur une disquette sans valeur, ou utilisez un autre lecteur. Sur un TEAC FD-55GFR, la double vitesse se règle avec le cavalier « I » (documentation TEAC) : lecteur débranché, posez un cavalier sur I, puis refaites ce test.":
+        'Fixed speed of 360 rpm: the drive ignores the density signal. Reading still works (Greaseweazle measures real time), but writing a double-density disk meant for 300 rpm is not guaranteed: try first on a disk of no value, or use another drive. On a TEAC FD-55GFR, dual speed is set with jumper "I" (TEAC documentation): with the drive unplugged, fit a jumper on I, then run this test again.',
 }

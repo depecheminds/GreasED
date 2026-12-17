@@ -15,6 +15,16 @@ import time
 SCENARIO = os.environ.get("FAUX_GW_SCENARIO", "ok")
 P = lambda *a: print(*a, file=sys.stderr, flush=True)  # gw écrit tout sur stderr
 PAUSE = float(os.environ.get("FAUX_GW_PAUSE", "0.01"))
+FICHIER_BROCHE2 = os.environ.get("FAUX_GW_BROCHE2", os.path.join(os.environ.get("TMPDIR", "/tmp"),
+                                                                 "faux_gw_broche2"))
+
+
+def _broche2():
+    try:
+        with open(FICHIER_BROCHE2) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
 
 
 def fatal(msg):
@@ -235,6 +245,9 @@ def main():
             # vitesse propre à chaque adresse : FAUX_GW_RPM="A:300.2,B:359.5"
             vitesses = dict(x.split(":") for x in os.environ.get("FAUX_GW_RPM", "").split(",") if ":" in x)
             v = float(vitesses.get(option("--drive") or "A", 299.98)) + ecart
+            # lecteurs à double vitesse : FAUX_GW_DOUBLE="B" → 300 si broche 2 haute, 360 sinon
+            if (option("--drive") or "A") in os.environ.get("FAUX_GW_DOUBLE", "").split(","):
+                v = (300.1 if _broche2() == "H" else 359.4) + ecart
             P(f"Rate: {v:.3f} rpm ; Period: {60000 / v:.3f} ms")
         if int(option("--nr", "1")) > 1:
             P("***")
@@ -259,7 +272,16 @@ def main():
             time.sleep(PAUSE * 20)
             P(f"Pass {p}: 9 0 19 10 29 20 39 30 ")
         return 0
-    if action in ("seek", "reset"):
+    if action == "reset":
+        if os.path.exists(FICHIER_BROCHE2):
+            os.remove(FICHIER_BROCHE2)
+        return 0
+    if action == "seek":
+        return 0
+    if action == "pin" and len(sys.argv) > 2 and sys.argv[2] == "set":
+        with open(FICHIER_BROCHE2, "w") as f:
+            f.write(sys.argv[-1])
+        P(f"Pin {sys.argv[-2]} is set " + ("High (5v)" if sys.argv[-1] == "H" else "Low (0v)"))
         return 0
     if action == "pin":
         # broche 28 = protection : basse (0 V) quand la disquette est protégée
