@@ -5025,4 +5025,110 @@ EN = {
         'The disk in drive {0} is not write-protected. Reading does not harm it, but a later mistake (wrong drive chosen for a write, a game that saves to its disk) could erase the original.\n\nProtect it before continuing: 5¼": cover the notch with a sticker; 3½": open the tab (you can see through it). Then "Check again".',
     'Lire quand même':
         'Read anyway',
+    'Pour commencer':
+        'To start with',
+    'Lecteur absent ou muet':
+        'Drive missing or silent',
+    'Vitesse et rotation':
+        'Speed and rotation',
+    'Tête et lecture':
+        'Head and reading',
+    'Disquette inconnue ou illisible':
+        'Unknown or unreadable disk',
+    'Récupérer davantage':
+        'Recover more',
+    'Entretien':
+        'Maintenance',
+    'Premier branchement, ou après avoir changé un câble ou un lecteur.':
+        'First connection, or after changing a cable or a drive.',
+    "Vérifie l'appareil, chaque lecteur branché, la rotation et la lecture d'une piste, avec le schéma de branchement si quelque chose manque.":
+        'Checks the device, each connected drive, the rotation and the reading of a track, with the wiring diagram if something is missing.',
+    'Avant de confier des disquettes précieuses à un lecteur, ou quand les lectures échouent.':
+        'Before trusting a drive with precious disks, or when reads fail.',
+    "Un lecteur branché n'apparaît pas dans la colonne de gauche.":
+        'A connected drive does not appear in the left column.',
+    'Essaie toutes les adresses (A, B, puis 0 à 3), sans écrire.':
+        'Tries every address (A, B, then 0 to 3), without writing.',
+    'Pour savoir quel lecteur répond à une adresse : celui qui bouge.':
+        'To find out which drive answers at an address: the one that moves.',
+    "Envoie la tête au bord du disque ; le voyant du lecteur s'allume.":
+        'Sends the head to the edge of the disk; the drive light comes on.',
+    'Mesurer la vitesse':
+        'Measure the speed',
+    "Vérifier rapidement qu'un disque tourne et à quelle vitesse.":
+        'Quickly check that a disk spins, and how fast.',
+    'Quelques tours, tête immobile.':
+        'A few revolutions, head not moving.',
+    'Lecteur 5¼" haute densité : savoir s\'il passe à 300 tours/min pour les disquettes double densité.':
+        '5¼" high-density drive: find out whether it switches to 300 rpm for double-density disks.',
+    'Deux mesures, signal de densité haut puis bas ; le bilan de santé le fait aussi tout seul.':
+        'Two measurements, density signal high then low; the health check also does it by itself.',
+    'Mesure longue de la vitesse':
+        'Long speed measurement',
+    "Les lectures échouent au hasard, d'une fois sur l'autre.":
+        'Reads fail at random, from one time to the next.',
+    '« Track 0 not found », ou tête qui semble grippée.':
+        '"Track 0 not found", or a head that seems stuck.',
+    'Balayer toute la course':
+        'Sweep the full travel',
+    'Les dernières pistes (vers le centre) échouent, ou la tête fait un bruit irrégulier.':
+        'The last tracks (towards the centre) fail, or the head makes an uneven noise.',
+    'Une face entière ne se lit pas : tête sale ou défectueuse ?':
+        'A whole side does not read: dirty or faulty head?',
+    'Une disquette ne se lit pas et vous ne savez pas qui accuser.':
+        'A disk does not read and you do not know what to blame.',
+    'Examiner la disquette':
+        'Examine the disk',
+    "Vous ne connaissez pas le format d'une disquette.":
+        'You do not know the format of a disk.',
+    "Lit seulement quelques pistes, devine le format et montre le contenu quand c'est possible. Rien n'est enregistré.":
+        'Reads only a few tracks, guesses the format and shows the content when possible. Nothing is saved.',
+    "Deviner le format de l'archive":
+        'Guess the format of the archive',
+    'Vous avez une archive .scp sans savoir quel format elle contient.':
+        'You have a .scp archive without knowing which format it holds.',
+    "Essaie les formats possibles sur l'archive, sans toucher à la disquette.":
+        'Tries the possible formats on the archive, without touching the disk.',
+    "Une archive .scp d'une disquette fragile donne une image incomplète.":
+        'A .scp archive of a fragile disk gives an incomplete image.',
+    "Redécode l'archive avec plusieurs réglages de Greaseweazle et garde l'image la plus complète ; la disquette ne tourne pas une fois de plus.":
+        'Decodes the archive again with several Greaseweazle settings and keeps the most complete image; the disk does not spin one more time.',
+    'Après une disquette moisie ou abîmée, ou quand plusieurs disquettes échouent.':
+        'After a mouldy or damaged disk, or when several disks fail.',
+    'Avec une disquette de nettoyage, jamais abrasive. Fait aller et venir la tête.':
+        'With a cleaning disk, never an abrasive one. Moves the head back and forth.',
+    'Effacer une disquette':
+        'Erase a disk',
+    'Réutiliser une disquette pour un autre système.':
+        'Reuse a disk for another system.',
+    "Efface magnétiquement toutes les pistes. Inutile avant d'écrire une image : l'écriture remplace tout.":
+        'Magnetically erases every track. Not needed before writing an image: writing replaces everything.',
+    'Contribuer au tableau de compatibilité des lecteurs.':
+        'Contribute to the drive compatibility table.',
+    'Ce que vos lecteurs ont réellement lu et écrit ; seul le modèle est envoyé, et vous voyez le texte avant.':
+        'What your drives have actually read and written; only the model is sent, and you see the text first.',
+    'GreasED ne trouve pas la carte Greaseweazle.':
+        'GreasED cannot find the Greaseweazle board.',
+    'Interroge la carte : modèle, firmware, port.':
+        'Asks the board: model, firmware, port.',
+    'Seulement si GreasED ou Greaseweazle signale un firmware trop ancien.':
+        'Only if GreasED or Greaseweazle reports firmware that is too old.',
+    'Remplace le programme de la carte (pas de la disquette) ; confirmation obligatoire.':
+        'Replaces the board program (not the disk); confirmation required.',
+    'sans disquette':
+        'no disk',
+    'avec une disquette':
+        'with a disk',
+    'avec une disquette de nettoyage':
+        'with a cleaning disk',
+    'écrit sur la carte Greaseweazle':
+        'writes to the Greaseweazle board',
+    'écrit sur la disquette':
+        'writes to the disk',
+    'Quel outil ?':
+        'Which tool?',
+    "Tous les outils de GreasED, rangés par problème. Cliquez sur un nom pour aller à sa page. Aucun n'écrit sur une disquette sans vous demander de confirmer.":
+        'All GreasED tools, sorted by problem. Click a name to go to its page. None writes to a disk without asking you to confirm.',
+    'Où : {0} · {1}':
+        'Where: {0} · {1}',
 }

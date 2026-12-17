@@ -6,7 +6,7 @@ import os
 import tkinter as tk
 from tkinter import filedialog, ttk
 from .. import VERSION, BUILD, langue, analyse, commandes, geometrie, profils_perso, execution, machines
-from ..composants import Bouton, CONSOLE, COULEURS, Dialogue, GLOSSAIRE, GLOSSAIRE_INCOMPATIBLES, GLOSSAIRE_PROTECTION, explication, info, ouvrir_dossier
+from ..composants import ACCENT, CARTE, Bouton, CONSOLE, COULEURS, Dialogue, GLOSSAIRE, GLOSSAIRE_INCOMPATIBLES, GLOSSAIRE_PROTECTION, explication, info, ouvrir_dossier
 
 
 class JournalMixin:
@@ -53,12 +53,47 @@ class JournalMixin:
         self.depannage = self._zone_texte(d)
         self._afficher_depannage([])
 
+        self._onglet_quel_outil(sous)
+
         g = ttk.Frame(sous, padding=6)
         sous.add(g, text=_("Comprendre les termes"))
         zone = self._zone_texte(g)
         zone.configure(state="normal")
         zone.insert("end", GLOSSAIRE + "\n" + GLOSSAIRE_PROTECTION + "\n" + GLOSSAIRE_INCOMPATIBLES)
         zone.configure(state="disabled")
+
+    def _onglet_quel_outil(self, sous):
+        """Catalogue des outils (0.25) : par problème, ce qu'il faut lancer, où, et avec quoi."""
+        from .. import outils
+        from ..composants import CadreDefilant
+        q = ttk.Frame(sous, padding=6)
+        sous.add(q, text=_("Quel outil ?"))
+        explication(q, _("Tous les outils de GreasED, rangés par problème. Cliquez sur un nom pour aller à sa "
+                         "page. Aucun n'écrit sur une disquette sans vous demander de confirmer.")).pack(
+            fill="x", pady=(0, 6))
+        cadre = CadreDefilant(q)
+        cadre.pack(fill="both", expand=True)
+        z = cadre.interieur
+        pages = {outils.LIRE: _("Lire une disquette"), outils.ECRIRE: _("Écrire une disquette"),
+                 outils.CONVERTIR: _("Convertir une image"), outils.APPAREIL: "Greaseweazle",
+                 outils.VERIFICATION: _("Vérifier l'installation"), outils.LECTEURS: _("Lecteurs")}
+        ligne = 0
+        for cat in outils.categories():
+            liste = [o for o in outils.catalogue() if o["categorie"] == cat]
+            if not liste:
+                continue
+            tk.Label(z, text=cat, font=("TkDefaultFont", 10, "bold"), fg=ACCENT, bg=CARTE, anchor="w").grid(
+                row=ligne, column=0, columnspan=2, sticky="w", pady=(10 if ligne else 0, 2))
+            ligne += 1
+            for o in liste:
+                lien = ttk.Label(z, text=o["nom"], style="Lien.TLabel", cursor="hand2")
+                lien.grid(row=ligne, column=0, sticky="nw", padx=(12, 14), pady=2)
+                lien.bind("<Button-1>", lambda e, p=o["page"]: self._choisir_page(p))
+                texte = o["quand"] + "\n" + _f("Où : {0} · {1}", pages.get(o["page"], ""), outils.besoin(o))
+                ttk.Label(z, text=texte, style="Aide.TLabel", justify="left", wraplength=640).grid(
+                    row=ligne, column=1, sticky="w", pady=2)
+                ligne += 1
+        z.columnconfigure(1, weight=1)
 
     def _zone_texte(self, parent):
         f = ttk.Frame(parent)

@@ -466,16 +466,11 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
                 w.bind("<Enter>", lambda e, n=i: self._survol(n, True))
                 w.bind("<Leave>", lambda e, n=i: self._survol(n, False))
             self.navigation[i] = (ligne, barre, lab)
-            if i == PAGE_COLLECTION and not self.config.get("collection_vue"):
-                # pastille « Nouveau » jusqu'à la première visite de la page
-                self._pastille_collection = tk.Label(ligne, text=_("NOUVEAU"), font=(P, 7, "bold"), fg=T.SUR_ORANGE,
-                                                     bg=T.ORANGE, padx=5, pady=1)
-                self._pastille_collection.pack(side="right", padx=(0, 10))
-                self._pastille_collection.bind("<Button-1>", lambda e: self._choisir_page(PAGE_COLLECTION))
+            # plus de pastille sur Ma collection : nouveauté de la 0.23, et le libellé la rognait (« OUVEA »)
             if i == PAGE_LECTEURS and not self.config.get("page_lecteurs_vue"):
                 self._pastille_lecteurs = tk.Label(ligne, text=_("NOUVEAU"), font=(P, 7, "bold"), fg=T.SUR_ORANGE,
-                                                   bg=T.ORANGE, padx=5, pady=1)
-                self._pastille_lecteurs.pack(side="right", padx=(0, 10))
+                                                   bg=T.ORANGE, padx=3, pady=1)
+                self._pastille_lecteurs.pack(side="right", padx=(0, 6), before=lab)
                 self._pastille_lecteurs.bind("<Button-1>", lambda e: self._choisir_page(PAGE_LECTEURS))
         self._selecteur_langue(lateral)
         tk.Label(lateral, text=_f('GreasED {0}', VERSION) + (_f(' · essai {0}', BUILD) if BUILD else ""), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL,

@@ -46,6 +46,10 @@ PAGE_VERIFICATION = 5
 PAGE_ACCUEIL = 6
 PAGE_COLLECTION = 7
 PAGE_LECTEURS = 8
+# le catalogue d'outils (sans tkinter) reprend ces numéros : ils doivent rester d'accord
+from . import outils as _outils  # noqa: E402
+assert (_outils.LIRE, _outils.ECRIRE, _outils.CONVERTIR, _outils.APPAREIL, _outils.VERIFICATION, _outils.LECTEURS) == \
+    (PAGE_LIRE, PAGE_ECRIRE, PAGE_CONVERTIR, PAGE_APPAREIL, PAGE_VERIFICATION, PAGE_LECTEURS)
 # Icône dessinée de chaque page dans la barre latérale (clé de icones.NAVIGATION)
 ICONES_NAVIGATION = {PAGE_ACCUEIL: "accueil", PAGE_VERIFICATION: "verifier", PAGE_LIRE: "lire",
                      PAGE_ECRIRE: "ecrire", PAGE_CONVERTIR: "convertir", PAGE_COLLECTION: "collection",

@@ -5,7 +5,7 @@ import datetime
 import os
 import tkinter as tk
 from tkinter import filedialog, ttk
-from .. import VERSION, flux, analyse, commandes, lecture_ciblee, profils_perso, execution, formats, machines
+from .. import VERSION, flux, analyse, commandes, lecture_ciblee, outils as catalogue_outils, profils_perso, execution, formats, machines
 from .. import theme as T
 from ..composants import Bouton, ACCENT, Dialogue, PAGE_VERIFICATION, aide_repliable, etape, explication, info, question, schema_repliable
 
@@ -415,27 +415,15 @@ class AppareilMixin:
                  wraplength=520).grid(row=1, column=1, sticky="we", padx=(0, 12), pady=(2, 10))
         ttk.Label(c, text=_("Outils détaillés, pour aller plus loin :"), style="Aide.TLabel").grid(
             row=2, column=0, columnspan=3, sticky="w", pady=(0, 2))
-        outils = [
-            (_("⟳  Exercer la tête"), lambda: self.exercer_tete(self.t_drive.get()),
-             _("Sans disquette. Dix demandes lentes de retour en piste 0. À utiliser quand la vérification "
-             "signale « tête de lecture » en échec : aide à dégripper, et permet de voir ou d'entendre si "
-             "le moteur de la tête reçoit les ordres.")),
-            (_("↔  Balayer toute la course"), self.balayer_tete,
-             _("Sans disquette. La tête va trois fois de la piste 0 à la dernière piste et revient. Écoutez : "
-             "le bruit doit être régulier sur tout le trajet. Un à-coup ou un arrêt signale un point dur "
-             "sur le rail ou la vis.")),
-            (_("⏱  Mesure longue de la vitesse"), self.mesure_longue,
-             _("Avec une disquette. Vingt mesures de la vitesse de rotation pour juger de sa régularité. "
-             "Utile quand les lectures échouent au hasard : un moteur fatigué ou une disquette qui frotte "
-             "font varier la vitesse.")),
-            (_("◉  Disquette ou lecteur ?"), self.disquette_ou_lecteur,
-             _("Deux lectures du signal brut dans le même lecteur : la disquette qui pose problème, puis une "
-             "disquette témoin qui se lit bien. La comparaison indique si c'est la disquette ou le lecteur "
-             "qu'il faut soupçonner.")),
-            (_("◎  Test de surface rapide"), self.test_surface,
-             _("Avec une disquette remplie, idéalement double face. Lit le signal brut au bord, au milieu et "
-             "au centre, sur les deux faces, sans rien décoder. Montre si chaque tête lit bien : une face "
-             "muette signale une tête encrassée ou défectueuse.")),
+        # textes du catalogue d'outils (0.25) : les mêmes que dans Journal et aide → « Quel outil ? »
+        outils = [(_("⟳  Exercer la tête"), lambda: self.exercer_tete(self.t_drive.get()),
+                   catalogue_outils.outil("exercer")["aide"]),
+                  (_("↔  Balayer toute la course"), self.balayer_tete, catalogue_outils.outil("balayer")["aide"]),
+                  (_("⏱  Mesure longue de la vitesse"), self.mesure_longue,
+                   catalogue_outils.outil("mesure_longue")["aide"]),
+                  (_("◉  Disquette ou lecteur ?"), self.disquette_ou_lecteur,
+                   catalogue_outils.outil("disquette_ou_lecteur")["aide"]),
+                  (_("◎  Test de surface rapide"), self.test_surface, catalogue_outils.outil("surface")["aide"]),
         ]
         for n, (texte, cmd, aide) in enumerate(outils, 3):
             b = Bouton(c, text=texte, command=cmd, width=30)
