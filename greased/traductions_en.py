@@ -5189,4 +5189,8 @@ EN = {
         'left:',
     "Commencez par « Imprimer une étiquette d'essai » : une seule étiquette sort, avec un cadre fin le long de ses bords. Dans la fenêtre d'impression : imprimante DYMO LabelWriter, papier « {0} » ({1} × {2} mm ; « 30321 Large Address » est le même), échelle 100 % (pas « Ajuster »), marges « Aucune », en-têtes et pieds de page décochés (Firefox : Format, Options) ; l'aperçu doit annoncer 1 page par étiquette. Nom coupé en haut : « Descendre » ; bas coupé : « Monter » ; texte coupé à droite : « Vers la gauche » ; à gauche : « Vers la droite ». Refaites un essai ; le réglage est gardé pour la prochaine fois. Étiquette couchée : « Tourner ». Avec Firefox, l'étiquette peut sortir décalée de plusieurs millimètres : GreasED ouvre donc cette page dans Edge quand il est là.":
         'Start with “Print a test label”: a single label comes out, with a thin frame along its edges. In the print window: DYMO LabelWriter printer, paper “{0}” ({1} × {2} mm; “30321 Large Address” is the same), scale 100% (not “Fit”), margins “None”, headers and footers unticked (Firefox: Format, Options); the preview must show 1 page per label. Name cut off at the top: “Move down”; bottom cut off: “Move up”; text cut off on the right: “Move left”; on the left: “Move right”. Print another test; the setting is kept for next time. Label sideways: “Rotate”. With Firefox the label may come out shifted by several millimetres, so GreasED opens this page in Edge when it is available.',
+    '{0} : terminé, mais aucun signal lu.':
+        '{0}: finished, but no signal read.',
+    "⚠ Commande terminée, mais la tête n'a lu aucun signal sur au moins une piste.":
+        '⚠ Command finished, but the head read no signal on at least one track.',
 }

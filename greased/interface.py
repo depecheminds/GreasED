@@ -1479,8 +1479,16 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
                             "\n\n".join(analyse.texte_fiche(f) for f in fiches)), hauteur=16)
         else:
             self.barre["value"] = 1000
-            self.var_statut.set(_f('{0} : terminé avec succès.', self._titre))
-            self.journaliser(_("✔ Terminé avec succès."), "ok")
+            muet = ex and self._action(ex.args) == "read" and "(0 flux in" in (sortie or "")
+            if muet:
+                # gw n'a pas échoué, mais la tête n'a rien lu : « ✔ succès » sous « aucun signal lu » prêtait à
+                # confusion (Shugart SA400 d'Emmanuel, 17/12/2026)
+                self.var_statut.set(_f('{0} : terminé, mais aucun signal lu.', self._titre))
+                self.journaliser(_("⚠ Commande terminée, mais la tête n'a lu aucun signal sur au moins une piste."),
+                                 "alerte")
+            else:
+                self.var_statut.set(_f('{0} : terminé avec succès.', self._titre))
+                self.journaliser(_("✔ Terminé avec succès."), "ok")
             if ex and self._action(ex.args) == "read" and analyse.face_faible(sortie):
                 self.journaliser("⚠ " + analyse.face_faible(sortie), "alerte")
             fiches = analyse.diagnostiquer(sortie)
