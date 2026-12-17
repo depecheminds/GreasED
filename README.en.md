@@ -29,6 +29,18 @@ New “floppy disk” look since version 0.22: charcoal shell, cream label, oran
 LCD-style **status display** that always shows the selected drive, the device state and the
 progress of the current operation.
 
+## ⏳ Coming soon: version 0.25 — not available yet
+
+> **For now, the available version is 0.24** (see “Download” below). Version 0.25 is being tested on real
+> hardware and is planned for January 2027. On the way:
+
+- a left bar organised by object (your disks on one side, your hardware on the other), with a Drives page
+  that brings together drive cards, the health check and troubleshooting tools;
+- **dual speed** on 5¼" high-density drives, checked and set automatically (300 or 360 rpm depending on the
+  disk);
+- a “Commercial original” mode to read bought games and software while keeping their protections;
+- Apple II test disks (DOS 3.3 and ProDOS) and exporting My collection.
+
 ## New in version 0.24
 
 Version 0.24 also includes everything planned for 0.23, which was not released on its own. **If you

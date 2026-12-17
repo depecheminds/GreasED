@@ -30,6 +30,18 @@ Nouveau look « disquette » depuis la version 0.22 : coque anthracite, étiquet
 et un **afficheur d'état** façon écran à cristaux liquides qui indique en permanence le lecteur choisi,
 l'état de l'appareil et la progression de l'opération en cours.
 
+## ⏳ Bientôt : la version 0.25 — pas encore disponible
+
+> **Pour le moment, la version disponible est la 0.24** (voir « Télécharger » plus bas). La 0.25 est en cours
+> d'essai sur du vrai matériel et prévue pour janvier 2027. Au programme :
+
+- une barre de gauche rangée par objet (vos disquettes d'un côté, votre matériel de l'autre), avec une page
+  Lecteurs qui réunit fiches, bilan de santé et outils de dépannage ;
+- la **double vitesse** des lecteurs 5¼" haute densité vérifiée et réglée toute seule (300 ou 360 tours/min
+  selon la disquette) ;
+- un mode « Original du commerce » pour lire jeux et logiciels achetés en gardant leurs protections ;
+- des disquettes de test Apple II (DOS 3.3 et ProDOS) et l'export de Ma collection.
+
 ## Nouveau dans la version 0.24
 
 La 0.24 contient aussi tout ce qui était prévu pour la 0.23, qui n'a pas été publiée à part. **Si vous
