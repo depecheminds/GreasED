@@ -145,7 +145,7 @@ class FenetreMesLecteurs(tk.Toplevel):
         outils.pack(fill="x")
         Bouton(outils, text="📋 " + _f("Tous mes lecteurs ({0})…", len(inventaire.lecteurs(app.config))),
                command=lambda: FenetreInventaire(self)).pack(side="left")
-        Bouton(outils, text="🏷 " + _("Étiquettes à imprimer…"), command=self._etiquettes).pack(side="left", padx=(8, 0))
+        Bouton(outils, icone="etiquette", text=_("Étiquettes à imprimer…"), command=self._etiquettes).pack(side="left", padx=(8, 0))
         if app.config.get("modeles_perso"):
             Bouton(outils, text="🗂 " + _("Mes fiches…"), command=lambda: FenetreMesFiches(self)).pack(side="left",
                                                                                                 padx=(8, 0))
