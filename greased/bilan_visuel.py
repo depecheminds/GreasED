@@ -48,7 +48,9 @@ def explications(f):
                     _("Si rien ne bouge : branchement, alimentation, adresse du lecteur ou capteur de piste 0.")),
         "vitesse": (index,
                     _("Une vitesse fausse ou irrégulière (courroie fatiguée, moteur) rend les lectures fragiles ; "
-                      "aucun top : pas de disquette, levier ouvert ou capteur d'index en panne.")),
+                      "aucun top : pas de disquette, levier ouvert ou capteur d'index en panne. Sur un 5¼\" haute "
+                      "densité, GreasED vérifie aussi qu'il passe à 300 tours/min pour les disquettes double "
+                      "densité.")),
         "course": (_("La tête va jusqu'à la dernière piste, vers le centre, puis revient au bord."),
                    _("Un à-coup ou un retour raté : rails secs ou encrassés, moteur pas à pas fatigué.")),
         "tetes": (_("Chaque tête lit le bord, le milieu et le centre. GreasED dessine la régularité du signal : des pics "

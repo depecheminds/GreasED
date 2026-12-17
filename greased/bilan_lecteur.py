@@ -40,7 +40,7 @@ def _conseil_vitesse(ecart):
              "le disque). Si le défaut persiste, le moteur ou la courroie du lecteur est à réviser.")
 
 
-def point_vitesse(sortie, fiche=None, double=None):
+def point_vitesse(sortie, fiche=None, double=None, fixe=None):
     titre = _("Vitesse de rotation")
     if "No Index" in sortie or not analyse.stabilite_vitesse(sortie):
         return point("vitesse", titre, ERREUR, _("Aucun trou d'index détecté : pas de disquette, levier ouvert, ou disque qui ne tourne pas."),
@@ -106,6 +106,14 @@ def point_vitesse(sortie, fiche=None, double=None):
     elif double:
         resume += " " + _("Double vitesse attendue, mais le lecteur n'a pas changé de vitesse : refaites « Double "
                           "vitesse ? » (page Lecteurs).")
+    elif fixe and all(r and abs(r - 360) <= 11 for r in fixe):
+        # 5¼" HD qui ignore la broche 2 (cavalier de vitesse fixe) : rien de cassé, mais l'écriture DD en pâtit
+        resume += " " + _("Vitesse fixe : le lecteur reste à 360 même pour les disquettes double densité.")
+        niveau = ALERTE if niveau == OK else niveau          # orange : le « Que faire ? » doit être vu
+        conseil = (conseil + "\n\n" if conseil else "") + _(
+            "La lecture fonctionne quand même. Pour écrire des disquettes double densité (PC 360 Ko, Apple II…), "
+            "préférez un autre lecteur, ou réglez celui-ci en double vitesse : sur un TEAC FD-55GFR, un cavalier "
+            "sur « I » (documentation TEAC), lecteur débranché. Refaites ensuite le bilan.")
     elif prevues == [300, 360] and attendue == 360:
         # 2e TEAC FD-55GFR, 17/12/2026 : « 359 (attendu : 360) » avec une DD déroutait. Au repos, Greaseweazle
         # laisse la broche 2 haute ; un lecteur à double vitesse tourne alors à 360, quelle que soit la disquette.

@@ -1775,6 +1775,9 @@ class TestDoubleVitesseMemorisee(unittest.TestCase):
         self.assertEqual(p["niveau"], "ok")
         sortie = "\n".join(f"Rate: {359.0 + k * 0.01:.3f} rpm ; Period: 167.1 ms" for k in range(10))
         self.assertIn("refaites", str(bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"), dv)))
+        p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"), None, (359.0, 359.1))
+        self.assertIn("Vitesse fixe", p["resume"])
+        self.assertIn("autre lecteur", p["conseil"])
 
 
 class TestProtectionProbable(unittest.TestCase):

@@ -110,6 +110,8 @@ class BilanMixin:
             self._bilan_vue.debut("vitesse")
         mesure = commandes.rpm(self.prefixe, b["lecteur"], 20 if b.get("complet") else 10, self.var_device.get())
         dv = self.double_vitesse(b["lecteur"])
+        if not dv and self._double_vitesse_a_verifier(b["lecteur"]):
+            return self._bilan_double_vitesse()
         if not dv:
             return self.executer(mesure, _("Bilan 2/5 : vitesse de rotation"), apres=self._bilan_vitesse)
         # double vitesse connue : on mesure à la vitesse des disquettes double densité (« 359 » au repos
@@ -125,11 +127,62 @@ class BilanMixin:
                                            self.executer(mesure, _("Bilan 2/5 : vitesse de rotation"),
                                                          apres=apres_mesure)))
 
-    def _bilan_vitesse(self, code, sortie):
+    def _double_vitesse_a_verifier(self, code):
+        """5¼" haute densité (fiche « 300 ou 360 », ou 5¼" mesuré à 360) dont la double vitesse n'est pas
+        encore connue : le bilan la vérifie lui-même (un débutant ne pensera pas au bouton, 17/12/2026)."""
+        fiche = self._fiche_lecteur(code) or {}
+        if {"300", "360"} <= set(re.findall(r"\b(300|360)\b", str(fiche.get("rpm") or ""))):
+            return True
+        l = self.lecteurs.get(code, {})
+        return self._taille_lecteur(code, l) == "5¼" and (l.get("rpm") or 0) >= 330
+
+    def _bilan_double_vitesse(self):
+        """Vitesse broche 2 haute puis basse, gw reset, puis le point « vitesse » sur la mesure qui compte."""
+        b, device = self._bilan, self.var_device.get()
+        n = 10 if b.get("complet") else 5
+        self.journaliser(_("Lecteur 5¼\" haute densité : le bilan vérifie aussi la double vitesse (300 tours/min "
+                           "pour les disquettes double densité, 360 pour les 1,2 Mo), sans rien écrire."), "info")
+        etapes = [(commandes.regler_broche(self.prefixe, 2, "H", device), _("Bilan 2/5 : broche 2 haute")),
+                  (commandes.rpm(self.prefixe, b["lecteur"], n, device), _("Bilan 2/5 : vitesse, broche 2 haute")),
+                  (commandes.regler_broche(self.prefixe, 2, "L", device), _("Bilan 2/5 : broche 2 basse")),
+                  (commandes.rpm(self.prefixe, b["lecteur"], n, device), _("Bilan 2/5 : vitesse, broche 2 basse"))]
+        sorties = []
+
+        def conclure():
+            h, l = (sorties + ["", ""])[:2]
+            rpm_h, rpm_l = analyse.vitesse_mediane(h), analyse.vitesse_mediane(l)
+            if rpm_h and rpm_l:
+                self._memoriser_double_vitesse(b["lecteur"], rpm_h, rpm_l)
+            dv = self.double_vitesse(b["lecteur"])
+            # la mesure qui compte : celle des disquettes double densité si le lecteur change de vitesse
+            sortie = (h if dv and dv["300"] == "H" else l) if dv else (h or l)
+            self.executer(commandes.reset(self.prefixe, device), _("Bilan 2/5 : broche 2 remise"),
+                          apres=lambda c, s_: self._bilan_vitesse(0, sortie, fixe=None if dv else (rpm_h, rpm_l)))
+
+        def suivante(i):
+            args, titre = etapes[i]
+
+            def apres(code, sortie):
+                if self._dernier_arret:
+                    return self._bilan_vitesse(code, sortie)
+                if code != 0 or "Command Failed" in (sortie or ""):
+                    # firmware sans « pin set » : on garde une mesure simple, comme avant
+                    return self.executer(commandes.rpm(self.prefixe, b["lecteur"], n, device),
+                                         _("Bilan 2/5 : vitesse de rotation"), apres=self._bilan_vitesse)
+                if args[len(self.prefixe)] == "rpm":
+                    sorties.append(sortie or "")
+                if i + 1 < len(etapes):
+                    suivante(i + 1)
+                else:
+                    conclure()
+            self.executer(args, titre, apres=apres)
+        suivante(0)
+
+    def _bilan_vitesse(self, code, sortie, fixe=None):
         if self._dernier_arret:
             return self._bilan_fin(arrete=True)
         p = bilan_lecteur.point_vitesse(sortie, self._fiche_lecteur(self._bilan["lecteur"]),
-                                       self.double_vitesse(self._bilan["lecteur"]))
+                                       self.double_vitesse(self._bilan["lecteur"]), fixe)
         self._bilan_ajouter(p)
         self._bilan["tourne"] = p["niveau"] != "erreur"
         b = self._bilan

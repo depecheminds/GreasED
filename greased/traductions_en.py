@@ -3849,8 +3849,6 @@ EN = {
         'GreasED sends the head to the edge of the disk (track 0): the drive must obey and its track 0 sensor must confirm it.',
     'Si rien ne bouge : branchement, alimentation, adresse du lecteur ou capteur de piste 0.':
         'If nothing moves: cabling, power supply, drive address or track 0 sensor.',
-    "Une vitesse fausse ou irrégulière (courroie fatiguée, moteur) rend les lectures fragiles ; aucun top : pas de disquette, levier ouvert ou capteur d'index en panne.":
-        'A wrong or uneven speed (worn belt, motor) makes reads fragile; no pulse: no disk, lever open or faulty index sensor.',
     "La tête va jusqu'à la dernière piste, vers le centre, puis revient au bord.":
         'The head goes to the last track, towards the centre, then back to the edge.',
     'Un à-coup ou un retour raté : rails secs ou encrassés, moteur pas à pas fatigué.':
@@ -4945,4 +4943,20 @@ EN = {
         'Check 2/5: pin 2 restored',
     'Bilan 2/5 : vitesse des disquettes double densité':
         'Check 2/5: double-density disk speed',
+    'Une vitesse fausse ou irrégulière (courroie fatiguée, moteur) rend les lectures fragiles ; aucun top : pas de disquette, levier ouvert ou capteur d\'index en panne. Sur un 5¼" haute densité, GreasED vérifie aussi qu\'il passe à 300 tours/min pour les disquettes double densité.':
+        'A wrong or uneven speed (worn belt, motor) makes reads fragile; no pulse: no disk, lever open or faulty index sensor. On a 5¼" high-density drive, GreasED also checks that it switches to 300 rpm for double-density disks.',
+    'Vitesse fixe : le lecteur reste à 360 même pour les disquettes double densité.':
+        'Fixed speed: the drive stays at 360 even for double-density disks.',
+    'La lecture fonctionne quand même. Pour écrire des disquettes double densité (PC 360 Ko, Apple II…), préférez un autre lecteur, ou réglez celui-ci en double vitesse : sur un TEAC FD-55GFR, un cavalier sur « I » (documentation TEAC), lecteur débranché. Refaites ensuite le bilan.':
+        'Reading still works. To write double-density disks (PC 360 KB, Apple II…), prefer another drive, or set this one to dual speed: on a TEAC FD-55GFR, a jumper on "I" (TEAC documentation), with the drive unplugged. Then run the check again.',
+    'Lecteur 5¼" haute densité : le bilan vérifie aussi la double vitesse (300 tours/min pour les disquettes double densité, 360 pour les 1,2 Mo), sans rien écrire.':
+        '5¼" high-density drive: the check also verifies dual speed (300 rpm for double-density disks, 360 for 1.2 MB disks), without writing anything.',
+    'Bilan 2/5 : broche 2 haute':
+        'Check 2/5: pin 2 high',
+    'Bilan 2/5 : vitesse, broche 2 haute':
+        'Check 2/5: speed, pin 2 high',
+    'Bilan 2/5 : broche 2 basse':
+        'Check 2/5: pin 2 low',
+    'Bilan 2/5 : vitesse, broche 2 basse':
+        'Check 2/5: speed, pin 2 low',
 }
