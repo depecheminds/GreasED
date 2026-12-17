@@ -121,16 +121,20 @@ def _etiquette(d, i):
     return (f'<div class="bloc{exclue}" id="b{i}"><label class="choix"><input type="checkbox"{coche} '
             f'onchange="document.getElementById(\'b{i}\').classList.toggle(\'exclue\', !this.checked)"> '
             f'{e(_f("Imprimer l’étiquette du lecteur {0}", d["code"]))}</label>'
-            f'<div class="etiquette">{taille}<div class="texte">{"".join(lignes)}</div></div></div>')
+            f'<div class="etiquette"><div class="cadre">{taille}<div class="texte">{"".join(lignes)}</div></div>'
+            f'</div></div>')
 
 
 def page(liste, fmt=FORMAT_DEFAUT):
     """Page HTML autonome : une étiquette par page imprimée, au format de l'étiquette."""
     l, h = FORMATS[fmt]
     e = html.escape
-    aide = _f("Dans la fenêtre d'impression : imprimante DYMO LabelWriter, papier « {0} » ({1} × {2} mm), "
-              "marges : aucune, échelle : 100 %, sans en-têtes ni pieds de page. Si l'étiquette sort de "
-              "travers ou coupée, cliquez sur « Tourner » puis réimprimez.", fmt, h, l)
+    aide = _f("Commencez par « Imprimer une étiquette d'essai » : une seule étiquette sort, avec un cadre fin "
+              "le long de ses bords. Dans la fenêtre d'impression : imprimante DYMO LabelWriter, papier « {0} » "
+              "({1} × {2} mm), marges : aucune, échelle : 100 %, sans en-têtes ni pieds de page ; l'aperçu doit "
+              "annoncer 1 page. Si le haut de l'étiquette (le nom du lecteur) est coupé, cliquez sur « Descendre » ; "
+              "si c'est le bas, sur « Monter » ; puis refaites un essai. Le réglage est gardé pour la prochaine "
+              "fois. Si l'étiquette sort couchée, cliquez sur « Tourner ».", fmt, h, l)
     corps = "".join(_etiquette(d, i) for i, d in enumerate(liste))
     return f"""<!DOCTYPE html>
 <html lang="{e(langue.LANGUE)}"><head><meta charset="utf-8">
@@ -144,8 +148,12 @@ body {{ font-family: Arial, Helvetica, sans-serif; margin: 0; background: #e5e7e
 .bloc {{ margin-bottom: 16px; }}
 .choix {{ font-size: 13px; display: block; margin-bottom: 4px; }}
 .exclue .etiquette {{ opacity: .3; }}
-.etiquette {{ width: {l}mm; height: {h}mm; box-sizing: border-box; padding: 2mm 2.5mm; background: #fff;
-  display: flex; gap: 2.5mm; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.25); }}
+.etiquette {{ width: {l}mm; height: {h}mm; box-sizing: border-box; padding: 3mm 3mm; background: #fff;
+  position: relative; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.25); }}
+.cadre {{ display: flex; gap: 2.5mm; height: 100%; transform: translateY(var(--decalage, 0mm)); }}
+body.essai .etiquette::after {{ content: ""; position: absolute; inset: 0.8mm; border: 0.3mm dashed #000;
+  border-radius: 1.5mm; }}
+.reglage {{ margin-left: 6px; }}
 .taille {{ flex: 0 0 auto; align-self: stretch; display: flex; align-items: center; justify-content: center;
   min-width: 13mm; border: 0.5mm solid #000; border-radius: 1.5mm; font-size: 15pt; font-weight: bold; }}
 .texte {{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }}
@@ -158,7 +166,7 @@ body.tourne .etiquette {{ transform: rotate(90deg) translateY(-{h}mm); transform
 @media screen {{ .etiquette {{ zoom: 1.6; }} }}
 @media print {{
   body {{ background: #fff; }}
-  .barre, .choix, .exclue {{ display: none !important; }}
+  .barre, .choix, .exclue, .cache {{ display: none !important; }}
   .liste {{ padding: 0; }}
   .bloc {{ margin: 0; page-break-after: always; break-after: page; }}
   .bloc:last-child {{ page-break-after: auto; break-after: auto; }}
@@ -167,10 +175,38 @@ body.tourne .etiquette {{ transform: rotate(90deg) translateY(-{h}mm); transform
 </style></head>
 <body>
 <div class="barre"><b>{e(_("Étiquettes des lecteurs"))}</b> — {e(aide)}<br>
-<button onclick="window.print()">{e(_("Imprimer"))}</button>
-<button onclick="tourner()">{e(_("Tourner"))}</button></div>
+<button onclick="essai()">{e(_("Imprimer une étiquette d'essai"))}</button>
+<button onclick="window.print()">{e(_("Imprimer les étiquettes cochées"))}</button>
+<button onclick="decaler(1)">{e(_("Descendre"))}</button>
+<button onclick="decaler(-1)">{e(_("Monter"))}</button>
+<button onclick="tourner()">{e(_("Tourner"))}</button>
+<span class="reglage" id="reglage"></span></div>
 <div class="liste">{corps}</div>
 <script>
+var decalage = 0;
+try {{ decalage = parseInt(localStorage.getItem('greased-etiquette-decalage') || '0', 10) || 0; }} catch (x) {{}}
+function montrer() {{
+  document.body.style.setProperty('--decalage', decalage + 'mm');
+  document.getElementById('reglage').textContent = decalage === 0 ? '' :
+    (decalage > 0 ? '{e(_("Décalage vers le bas :"))} ' + decalage : '{e(_("Décalage vers le haut :"))} ' + (-decalage)) + ' mm';
+}}
+function decaler(n) {{
+  decalage = Math.max(-8, Math.min(8, decalage + n));
+  try {{ localStorage.setItem('greased-etiquette-decalage', String(decalage)); }} catch (x) {{}}
+  montrer();
+}}
+function essai() {{
+  var blocs = document.querySelectorAll('.bloc:not(.exclue)');
+  if (!blocs.length) {{ return; }}
+  document.body.classList.add('essai');
+  blocs.forEach(function (b, i) {{ if (i > 0) {{ b.classList.add('cache'); }} }});
+  window.print();
+}}
+window.addEventListener('afterprint', function () {{
+  document.body.classList.remove('essai');
+  document.querySelectorAll('.cache').forEach(function (b) {{ b.classList.remove('cache'); }});
+}});
+montrer();
 var tourne = false;
 function tourner() {{
   tourne = !tourne;
