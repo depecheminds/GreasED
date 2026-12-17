@@ -143,7 +143,8 @@ def page(liste, fmt=FORMAT_DEFAUT):
               "« Aucune », en-têtes et pieds de page décochés (Firefox : Format, Options) ; l'aperçu doit annoncer "
               "1 page par étiquette. Nom coupé en haut : « Descendre » ; bas coupé : « Monter » ; texte coupé à "
               "droite : « Vers la gauche » ; à gauche : « Vers la droite ». Refaites un essai ; le réglage est gardé "
-              "pour la prochaine fois. Étiquette couchée : « Tourner ».", fmt, h, l)
+              "pour la prochaine fois. Étiquette couchée : « Tourner ». Avec Firefox, l'étiquette peut sortir "
+              "décalée de plusieurs millimètres : GreasED ouvre donc cette page dans Edge quand il est là.", fmt, h, l)
     corps = "".join(_etiquette(d, i) for i, d in enumerate(liste))
     return f"""<!DOCTYPE html>
 <html lang="{e(langue.LANGUE)}"><head><meta charset="utf-8">
@@ -271,5 +272,20 @@ def ouvrir(liste, fmt=FORMAT_DEFAUT):
     chemin = os.path.join(dossier, "etiquettes.html")
     with open(chemin, "w", encoding="utf-8") as f:
         f.write(page(liste, fmt))
-    webbrowser.open("file:///" + chemin.replace(os.sep, "/").lstrip("/"))
+    url = "file:///" + chemin.replace(os.sep, "/").lstrip("/")
+    if not ouvrir_dans_edge(url):
+        webbrowser.open(url)
     return chemin
+
+
+def ouvrir_dans_edge(url):
+    """Sous Windows, ouvre la page dans Edge plutôt que dans le navigateur par défaut. Firefox décalait toute
+    l'étiquette de 6 mm vers le haut sur une DYMO LabelWriter (marges non imprimables propres à Firefox) ; la même
+    page imprimée depuis Edge sortait juste (Emmanuel, 17/12/2026). Renvoie False si Edge n'est pas disponible."""
+    if os.name != "nt":
+        return False
+    try:
+        os.startfile("microsoft-edge:" + url)     # protocole d'Edge, présent sur Windows 10 et 11
+        return True
+    except OSError:
+        return False
