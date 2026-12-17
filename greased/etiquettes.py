@@ -19,6 +19,8 @@ from .langue import _, _f
 # Formats proposés. Largeur × hauteur de l'étiquette posée à plat, texte à l'endroit.
 FORMATS = {"99012": (89, 36)}
 FORMAT_DEFAUT = "99012"
+# Logo GreasED en noir et blanc pur (assets/greased.png seuillé à 50 %), pour les imprimantes thermiques.
+LOGO_NB = "iVBORw0KGgoAAAANSUhEUgAAAGAAAABgAQAAAADK40qVAAAA0ElEQVR42s2UwQ2DMAxFX1IkOFVsAJuU0RgtbMKhA3BMJRr3AAlGLRJFompOPPnb/iFOjLAsyxaQZEbEClQiIl4mWQ2Q0eocp6HXMER4FOBTZIQxggeCzpGVnVaD09BrGDT47c39GAoN+Xi0GmH5zP9mcwnKeFb7jL7LKplWi50nDGjOcN3Zrk7g4K5lz1VO+7HAJZjBqUiRIgHoI4gl+9abCSwTEu9alHnVR0pUH5ot10b3uc6DdJv/tTs6SH269QTyqVggz+Bhzhkxs+/hegGVKEz1kddj5wAAAABJRU5ErkJggg=="
 TAILLES = {"5": "5¼\"", "35": "3½\"", "3": "3\"", "8": "8\""}
 
 
@@ -120,7 +122,8 @@ def _etiquette(d, i):
     if d.get("ecrit_non"):
         lignes.append(f'<div class="non"><b>{e(_("Écriture testée ✘ :"))}</b> {e(" ; ".join(d["ecrit_non"]))}</div>')
     lignes.append(f'<div class="releve">{e(d["releve"])}</div>')
-    taille = f'<div class="taille">{e(d["taille"] or "?")}</div>'
+    taille = (f'<div class="taille"><div>{e(d["taille"] or "?")}</div>'
+              f'<img class="logo" alt="" src="data:image/png;base64,{LOGO_NB}"><div class="marque">GreasED</div></div>')
     coche = "" if d.get("vide") else " checked"
     exclue = " exclue" if d.get("vide") else ""
     return (f'<div class="bloc{exclue}" id="b{i}"><label class="choix"><input type="checkbox"{coche} '
@@ -159,7 +162,10 @@ body {{ font-family: Arial, Helvetica, sans-serif; margin: 0; background: #e5e7e
 body.essai .etiquette::after {{ content: ""; position: absolute; inset: 0.8mm; border: 0.3mm dashed #000;
   border-radius: 1.5mm; }}
 .reglage {{ margin-left: 6px; }}
-.taille {{ flex: 0 0 auto; align-self: stretch; display: flex; align-items: center; justify-content: center;
+.logo {{ width: 6mm; height: 6mm; margin-top: 2mm; image-rendering: pixelated; }}
+.marque {{ font-size: 5pt; font-weight: bold; margin-top: 0.4mm; }}
+.taille {{ flex: 0 0 auto; align-self: stretch; display: flex; flex-direction: column; align-items: center;
+  justify-content: center;
   min-width: 13mm; border: 0.5mm solid #000; border-radius: 1.5mm; font-size: 15pt; font-weight: bold; }}
 .texte {{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }}
 .modele {{ font-size: 11pt; font-weight: bold; line-height: 1.1; white-space: nowrap; overflow: hidden;
