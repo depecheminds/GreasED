@@ -1751,7 +1751,7 @@ class TestBilanDoubleVitesse(unittest.TestCase):
         from greased import bilan_lecteur, base_lecteurs
         sortie = "\n".join(f"Rate: {359.0 + k * 0.01:.3f} rpm ; Period: 167.1 ms" for k in range(10))
         p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"))
-        self.assertIn("double vitesse", str(p))
+        self.assertIn("double vitesse", str(p).lower())
         p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55G / GR"))
         self.assertNotIn("Lecteur à double vitesse", str(p))
 
