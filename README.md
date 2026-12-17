@@ -473,8 +473,25 @@ est le bienvenu), la lecture et l'écriture du **Telcon Zorba**, et l'écriture 
 Le **bilan de santé** a besoin de vos résultats pour affiner ses seuils de vert, d'orange et de rouge :
 le bouton « Copier le compte rendu » est fait pour ça.
 
+### 🤝 Partagez ce que vos lecteurs savent vraiment faire
+
+Un lecteur PC peut écrire parfaitement le 1,44 Mo et rater complètement les disquettes Mac : seul un
+essai réel le dit. GreasED note, lecteur par lecteur, ce que chacun a **réellement** lu et écrit
+(écritures vérifiées, secteurs lus sur attendus). Page **Lecteurs** → **« Partager mes résultats… »** :
+
+1. GreasED prépare le texte : le **modèle** du lecteur (jamais le nom que vous lui avez donné, ni vos
+   fichiers ou dossiers), le format, le résultat et la date. Vous le relisez avant tout envoi.
+2. **« Ouvrir sur GitHub »** crée une demande préremplie, ou **« Copier le texte »** pour un e-mail ou un
+   forum. Rien n'est envoyé tout seul.
+3. Les témoignages reçus alimentent le **[tableau de compatibilité des lecteurs](docs/compatibilite.md)**.
+
+<p align="center"><img src="docs/captures/18-partager.jpg" width="640" alt="Partager mes résultats : texte préparé par GreasED, avec le modèle des lecteurs et leurs résultats, boutons Copier le texte et Ouvrir sur GitHub"></p>
+
+<p align="center"><img src="docs/captures/19-partage-github.jpg" width="640" alt="Le résultat partagé sur GitHub : tableau des lecteurs, formats et résultats"></p>
+
 **Quel lecteur choisir ?** Les retours d'expérience, lecteur par lecteur, sont rassemblés dans
-[docs/lecteurs.md](docs/lecteurs.md). Ajoutez-y le vôtre !
+[docs/lecteurs.md](docs/lecteurs.md) et dans le [tableau de compatibilité](docs/compatibilite.md).
+Ajoutez-y le vôtre !
 
 Bon à savoir : Greaseweazle mesure la vitesse réelle du lecteur et compense à la lecture comme à
 l'écriture. Une disquette japonaise 2HD (360 tours/min) se lit donc aussi sur un lecteur à

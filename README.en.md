@@ -418,8 +418,24 @@ writing TRS-80 `.dmk` images. The **health check**
 needs your results to fine-tune its green, orange and red thresholds: the “Copy the report” button
 is made for that.
 
+### 🤝 Share what your drives can really do
+
+A PC drive can write 1.44 MB perfectly and fail completely with Mac disks: only a real test tells.
+GreasED records, drive by drive, what each one has **actually** read and written (verified writes,
+sectors read out of expected). **Drives** page → **“Share my results…”**:
+
+1. GreasED prepares the text: the drive **model** (never the name you gave it, nor your files or
+   folders), the format, the result and the date. You review it before anything is sent.
+2. **“Open on GitHub”** creates a prefilled report, or **“Copy the text”** for an e-mail or a forum.
+   Nothing is sent on its own.
+3. The reports received feed the **[drive compatibility table](docs/compatibility.md)**.
+
+<p align="center"><img src="docs/captures/en/18-partager.jpg" width="640" alt="Share my results: text prepared by GreasED, with the drive models and their results, Copy the text and Open on GitHub buttons"></p>
+
+<p align="center"><img src="docs/captures/19-partage-github.jpg" width="640" alt="The shared result on GitHub: table of drives, formats and results"></p>
+
 **Which drive should I use?** Drive-by-drive field reports are collected in
-[docs/drives.md](docs/drives.md). Add yours!
+[docs/drives.md](docs/drives.md) and in the [compatibility table](docs/compatibility.md). Add yours!
 
 Good to know: Greaseweazle measures the drive's actual speed and compensates when reading and
 writing. A Japanese 2HD disk (360 rpm) can therefore be read in a 300 rpm drive, as long as the
