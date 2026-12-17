@@ -108,9 +108,22 @@ class BilanMixin:
         b = self._bilan
         if self._vue_bilan():
             self._bilan_vue.debut("vitesse")
-        self.executer(commandes.rpm(self.prefixe, b["lecteur"], 20 if b.get("complet") else 10,
-                                    self.var_device.get()),
-                      _("Bilan 2/5 : vitesse de rotation"), apres=self._bilan_vitesse)
+        mesure = commandes.rpm(self.prefixe, b["lecteur"], 20 if b.get("complet") else 10, self.var_device.get())
+        dv = self.double_vitesse(b["lecteur"])
+        if not dv:
+            return self.executer(mesure, _("Bilan 2/5 : vitesse de rotation"), apres=self._bilan_vitesse)
+        # double vitesse connue : on mesure à la vitesse des disquettes double densité (« 359 » au repos
+        # déroutait, 17/12/2026), puis gw reset remet la broche 2 comme avant
+        def apres_mesure(code, sortie):
+            if self._dernier_arret:
+                return self._bilan_vitesse(code, sortie)
+            self.executer(commandes.reset(self.prefixe, self.var_device.get()), _("Bilan 2/5 : broche 2 remise"),
+                          apres=lambda c, s_: self._bilan_vitesse(code, sortie))
+        self.executer(commandes.regler_broche(self.prefixe, 2, dv["300"], self.var_device.get()),
+                      _("Bilan 2/5 : vitesse des disquettes double densité"),
+                      apres=lambda c, s_: (self._bilan_vitesse(c, s_) if self._dernier_arret or c != 0 else
+                                           self.executer(mesure, _("Bilan 2/5 : vitesse de rotation"),
+                                                         apres=apres_mesure)))
 
     def _bilan_vitesse(self, code, sortie):
         if self._dernier_arret:

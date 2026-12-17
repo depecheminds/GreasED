@@ -1767,11 +1767,14 @@ class TestDoubleVitesseMemorisee(unittest.TestCase):
 
     def test_bilan_dit_la_vitesse_dd(self):
         from greased import bilan_lecteur, base_lecteurs
+        dv = {"300": "L", "360": "H", "rpm": [359.0, 299.2], "date": "17/12/2026"}
+        sortie = "\n".join(f"Rate: {299.2 + k * 0.01:.3f} rpm ; Period: 200.5 ms" for k in range(10))
+        p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"), dv)
+        self.assertIn("attendu : 300", str(p))
+        self.assertIn("double densité", str(p))
+        self.assertEqual(p["niveau"], "ok")
         sortie = "\n".join(f"Rate: {359.0 + k * 0.01:.3f} rpm ; Period: 167.1 ms" for k in range(10))
-        p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"),
-                                        {"300": "L", "360": "H", "rpm": [359.0, 299.2], "date": "17/12/2026"})
-        self.assertIn("299", str(p))
-        self.assertIn("broche 2 = L", str(p))
+        self.assertIn("refaites", str(bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"), dv)))
 
 
 class TestProtectionProbable(unittest.TestCase):

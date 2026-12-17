@@ -4935,8 +4935,14 @@ EN = {
         'Dual speed: the drive follows the density signal. GreasED remembers it for this drive: Read and Write set pin 2 by themselves, "Pin 2 = {0}" for double-density disks (PC 360 KB, Apple II…, 300 rpm) and "Pin 2 = {1}" for 1.2 MB high-density disks (360 rpm). A setting you choose yourself in the advanced options takes priority. The health check measures the speed at rest.',
     'Page Lecteurs : mesure la vitesse avec le signal de densité (broche 2) haut puis bas. Un lecteur 5¼" haute densité réglé en vitesse fixe de 360 tours/min est reconnu, et le test indique quel réglage « Broche 2 » convient aux disquettes double densité. GreasED s\'en souvient : Lire et Écrire règlent ensuite seuls la broche 2 pour ce lecteur.':
         'Drives page: measures the speed with the density signal (pin 2) high, then low. A 5¼" high-density drive set to a fixed 360 rpm is recognised, and the test tells you which "Pin 2" setting suits double-density disks. GreasED remembers it: Read and Write then set pin 2 by themselves for this drive.',
-    'Double vitesse vérifiée le {0} : {1} tr/min pour les disquettes double densité (broche 2 = {2}), réglé seul par Lire et Écrire.':
-        'Dual speed checked on {0}: {1} rpm for double-density disks (pin 2 = {2}), set automatically by Read and Write.',
     'Lecteur à double vitesse, mesuré au repos. Sa vitesse pour les disquettes double densité : bouton « Double vitesse ? » (page Lecteurs).':
         'Dual-speed drive, measured at rest. For its speed with double-density disks, use the "Dual speed?" button (Drives page).',
+    'Mesurée comme pour vos disquettes double densité ; le lecteur passe seul à 360 pour les 1,2 Mo (double vitesse).':
+        'Measured as for your double-density disks; the drive switches to 360 by itself for 1.2 MB disks (dual speed).',
+    "Double vitesse attendue, mais le lecteur n'a pas changé de vitesse : refaites « Double vitesse ? » (page Lecteurs).":
+        'Dual speed expected, but the drive did not change speed: run "Dual speed?" again (Drives page).',
+    'Bilan 2/5 : broche 2 remise':
+        'Check 2/5: pin 2 restored',
+    'Bilan 2/5 : vitesse des disquettes double densité':
+        'Check 2/5: double-density disk speed',
 }
