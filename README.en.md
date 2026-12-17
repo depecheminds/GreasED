@@ -41,7 +41,7 @@ progress of the current operation.
 - a **printable label to identify each drive**, with its specifications (size, densities, tracks, speed)
   and the measurements taken by GreasED (speed, health check, formats actually written);
 - a “Commercial original” mode to read bought games and software while keeping their protections;
-- Apple II test disks (DOS 3.3 and ProDOS) and exporting My collection.
+- Apple II (DOS 3.3 and ProDOS) and Commodore 64 test disks, and exporting My collection.
 
 ## New in version 0.24
 
