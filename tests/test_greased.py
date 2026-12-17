@@ -1835,13 +1835,14 @@ class TestLectureCiblee(unittest.TestCase):
         from greased import lecture_ciblee as lc
         self.assertEqual(lc.plages([9, 3, 4, 5, 5]), "3-5,9")
         self.assertEqual(lc.plages([0, 39, 79]), "0,39,79")
-        args = lc.commande(["gw"], "B", "/tmp/x.scp", [0, 39, 79], faces="0", revs="1")
+        d = tempfile.gettempdir()            # /tmp n'existe pas sous Windows (build du 17/12/2026)
+        args = lc.commande(["gw"], "B", os.path.join(d, "x.scp"), [0, 39, 79], faces="0", revs="1")
         self.assertEqual(args[args.index("--tracks") + 1], "c=0,39,79:h=0")
         self.assertNotIn("--format", args)
-        args = lc.commande_pistes(["gw"], "A", "/tmp/y.scp", [(3, 0), (4, 1)], pas=2)
+        args = lc.commande_pistes(["gw"], "A", os.path.join(d, "y.scp"), [(3, 0), (4, 1)], pas=2)
         self.assertIn("c=3-4:h=0-1:step=2", args[args.index("--tracks") + 1])
         with self.assertRaises(commandes.ErreurParametre):
-            lc.commande(["gw"], "A", "/tmp/z.scp", [])
+            lc.commande(["gw"], "A", os.path.join(d, "z.scp"), [])
 
     def test_pistes_incompletes(self):
         from greased import lecture_ciblee as lc
