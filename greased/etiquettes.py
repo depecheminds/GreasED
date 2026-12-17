@@ -169,7 +169,7 @@ body.essai .etiquette::after {{ content: ""; position: absolute; inset: 0.8mm; b
 .taille {{ flex: 0 0 auto; align-self: stretch; display: flex; flex-direction: column; align-items: center;
   justify-content: center;
   min-width: 13mm; border: 0.5mm solid #000; border-radius: 1.5mm; font-size: 15pt; font-weight: bold; }}
-.texte {{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start;
+.texte {{ flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center;
   gap: 0.9mm; }}
 .texte > div {{ flex-shrink: 0; }}
 .modele {{ font-size: calc(10pt * var(--echelle, 1)); font-weight: bold; line-height: 1.1; white-space: nowrap; overflow: hidden;
