@@ -5,7 +5,7 @@ import os
 import re
 import tkinter as tk
 from tkinter import ttk
-from .. import inventaire, langue, analyse, commandes, execution, schemas
+from .. import inventaire, langue, analyse, commandes, execution, lecture_ciblee, schemas
 from .. import theme as T
 from ..composants import Bouton, ACCENT, CARTE, Dialogue, ENCRE, GRIS, aide_repliable, etape, explication, info, question, replier_auto, schema_repliable
 
@@ -483,8 +483,8 @@ class VerificationMixin:
         fichier = os.path.join(self._verif_temp, "test.scp")
         self._verif("lecture", "cours", _("Lecture de la piste 0, face 0…"))
         try:
-            args = commandes.lire(self.prefixe, fichier, self._verif_lecteur, "", revs="1",
-                                  cylindres="0", faces="0", device=self.var_device.get())
+            args = lecture_ciblee.commande(self.prefixe, self._verif_lecteur, fichier, [0], faces="0", revs="1",
+                                           device=self.var_device.get())
         except commandes.ErreurParametre as err:
             self._verif("lecture", "erreur", str(err))
             return self._fin_verif()
@@ -629,8 +629,8 @@ class VerificationMixin:
             return self._sonde_suivante()
         import tempfile
         dossier = tempfile.mkdtemp(prefix="greased-test-")
-        args = commandes.lire(self.prefixe, os.path.join(dossier, "test.scp"), code, "", revs="1",
-                              cylindres="0", faces="0", device=self.var_device.get())
+        args = lecture_ciblee.commande(self.prefixe, code, os.path.join(dossier, "test.scp"), [0], faces="0",
+                                       revs="1", device=self.var_device.get())
         self.executer(args, _f('Détection du lecteur {0} : type de disquette', code),
                       apres=lambda c, s, d=code: self._sonde_lecture(d, rpm, dossier, c, s))
 

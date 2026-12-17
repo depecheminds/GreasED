@@ -700,4 +700,14 @@ Limites à connaître
     deux : ce qui est écrit entre les pistes n'est pas encore archivé par GreasED (prévu dans une
     version suivante). Les quarts de piste de certaines protections Apple II ne sont pas accessibles
     à un lecteur PC.
+
+Protégez vos originaux en écriture
+  Certains jeux écrivent sur leur propre disquette : sauvegarde de la partie, personnages, scores.
+  Wizardry (Apple II), par exemple, enregistre l'équipe sur la disquette du jeu. Avec un original,
+  une écriture ratée ou une disquette fatiguée peut le rendre inutilisable.
+  • Avant toute lecture, protégez l'original : 5¼" : couvrez l'encoche avec un autocollant ;
+    3½" : ouvrez le taquet (on voit à travers). Greaseweazle ne peut alors rien y écrire, même par
+    erreur.
+  • Jouez sur une copie, jamais sur l'original, et gardez l'archive flux de l'original intacte.
+  • Si le jeu a besoin d'écrire, laissez la copie de travail non protégée, pas l'original.
 """)

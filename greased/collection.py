@@ -17,7 +17,7 @@ import time
 import unicodedata
 import zipfile
 
-from . import formats, machine as mach
+from . import formats, langue, machine as mach
 from .langue import _, _f
 
 # Formats de disquette que Greaseweazle 1.23 ne sait pas écrire : montrés en grisé, avec la raison.
@@ -316,10 +316,63 @@ class Index:
             "SELECT f.chemin, f.plateforme, f.nom, f.ext, f.taille, f.mtime, f.etat, f.raison, f.contenu, "
             "COALESCE(c.machine, f.machine), CASE WHEN c.machine IS NOT NULL THEN 2 ELSE f.machine_sure END" +
             source + where +
-            " ORDER BY f.plateforme COLLATE NOCASE, f.nom COLLATE NOCASE LIMIT ?", args + [limite])
+            " ORDER BY f.plateforme COLLATE NOCASE, f.nom COLLATE NOCASE LIMIT ?",
+            args + [-1 if limite is None else limite])          # None : tout (export du catalogue)
         cles = ("chemin", "plateforme", "nom", "ext", "taille", "mtime", "etat", "raison", "contenu", "machine",
                 "machine_sure")
         return [dict(zip(cles, r)) for r in cur], total
+
+
+def _colonnes_export(l):
+    """Une ligne du catalogue exporté : ce qu'on voit dans la liste, plus l'état."""
+    return [l["nom"], l["plateforme"] or "", mach.libelle(l.get("machine"), l.get("machine_sure")),
+            (l["ext"] or "").lstrip(".").upper(), taille_lisible(l["taille"] or 0),
+            _("utilisable") if l["etat"] == OK else (l.get("raison") or _("non utilisable")),
+            os.path.dirname(l["chemin"])]
+
+
+def entetes_export():
+    return [_("Nom"), _("Plateforme"), _("Machine"), _("Type"), _("Taille"), _("État"), _("Dossier")]
+
+
+def exporter_csv(lignes, chemin):
+    """Catalogue en CSV (point-virgule, UTF-8 avec BOM : Excel l'ouvre directement avec les accents)."""
+    import csv
+    with open(chemin, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(entetes_export())
+        for l in lignes:
+            w.writerow(_colonnes_export(l))
+    return len(lignes)
+
+
+def exporter_html(lignes, chemin, titre):
+    """Catalogue en page HTML autonome, lisible et imprimable sans connexion."""
+    import html
+    e = html.escape
+    corps = "\n".join("<tr>" + "".join(f"<td>{e(str(v))}</td>" for v in _colonnes_export(l)) + "</tr>"
+                       for l in lignes)
+    page = f"""<!DOCTYPE html>
+<html lang="{'en' if langue.LANGUE == 'en' else 'fr'}"><head><meta charset="utf-8"><title>{e(titre)}</title>
+<style>
+body {{ font-family: system-ui, sans-serif; margin: 24px; color: #22252b; }}
+h1 {{ font-size: 20px; margin: 0 0 4px; }} p {{ color: #6b7280; margin: 0 0 14px; }}
+table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
+th, td {{ text-align: left; padding: 5px 8px; border-bottom: 1px solid #e5e0d6; vertical-align: top; }}
+th {{ background: #f3efe6; position: sticky; top: 0; }}
+td:last-child {{ color: #6b7280; word-break: break-all; }}
+@media print {{ th {{ position: static; }} }}
+</style></head><body>
+<h1>{e(titre)}</h1>
+<p>{e(_f("{0} image(s) — exporté par GreasED le {1}", len(lignes), time.strftime("%d/%m/%Y")))}</p>
+<table><thead><tr>{"".join(f"<th>{e(t)}</th>" for t in entetes_export())}</tr></thead>
+<tbody>
+{corps}
+</tbody></table></body></html>
+"""
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(page)
+    return len(lignes)
 
 
 def taille_lisible(n):
@@ -398,6 +451,8 @@ class CollectionMixin:
                         command=self._col_chercher).pack(side="left")
         ttk.Label(filtres2, text=_("Clic droit sur une image : corriger sa machine."),
                   style="Aide.TLabel").pack(side="left", padx=(18, 0))
+        Bouton(filtres2, icone="exporter", text=_("Exporter la liste…"), command=self._col_exporter).pack(
+            side="right", padx=(12, 0))
         self.col_nombre = ttk.Label(filtres2, text="", style="Aide.TLabel")
         self.col_nombre.pack(side="right")
 
@@ -650,6 +705,36 @@ class CollectionMixin:
         self.col_nombre.configure(text=_f("{0} image(s)", total) if total <= len(lignes) else
                                   _f("{0} images — {1} affichées : précisez la recherche", total, len(lignes)))
         self._col_fiche()
+
+    def _col_exporter(self):
+        """La liste affichée (mêmes filtres), en entier, vers un tableur (CSV) ou une page (HTML)."""
+        from tkinter import filedialog
+        from .composants import info
+        if self._col_index is None:
+            return info(self.racine, _("Ma collection"), _("L'index n'est pas encore prêt : mettez-le à jour d'abord."))
+        plat, m = self.col_plat.get(), self.col_mach.get()
+        lignes, _total = self._col_index.chercher(self.col_texte.get(), "" if plat == _("Toutes") else plat,
+                                                  self.col_utiles.get(), limite=None,
+                                                  machine={_("Toutes"): "", _("(inconnue)"): INCONNUE}.get(m, m))
+        if not lignes:
+            return info(self.racine, _("Ma collection"), _("Aucune image ne correspond aux filtres : rien à exporter."))
+        chemin = filedialog.asksaveasfilename(
+            parent=self.racine, title=_("Exporter la liste"), initialfile=_("ma-collection") + ".html",
+            defaultextension=".html", filetypes=[(_("Page web (à lire ou imprimer)"), "*.html"),
+                                                 (_("Tableur (CSV)"), "*.csv")])
+        if not chemin:
+            return
+        try:
+            if chemin.lower().endswith(".csv"):
+                n = exporter_csv(lignes, chemin)
+            else:
+                n = exporter_html(lignes, chemin, _("Ma collection de disquettes"))
+        except OSError as err:
+            return info(self.racine, _("Ma collection"), _f("Impossible d'enregistrer le fichier : {0}", err))
+        self.journaliser(_f("Liste de la collection exportée : {0} image(s) dans {1}", n, chemin), "ok")
+        info(self.racine, _("Ma collection"), _f("{0} image(s) exportée(s) dans :\n{1}\n\nCe sont les images de la "
+                                               "liste, avec les filtres choisis. Le fichier ne contient que des noms "
+                                               "et des dossiers : aucune image n'est copiée.", n, chemin))
 
     def _col_choisie(self):
         sel = self.col_arbre.selection()

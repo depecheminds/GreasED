@@ -6,7 +6,7 @@ import os
 import re
 import tkinter as tk
 from tkinter import ttk
-from .. import VERSION, BUILD, langue, analyse, commandes, geometrie, profils_perso, execution, formats, machines, rapport, schemas, identification, inventaire
+from .. import VERSION, BUILD, langue, analyse, commandes, geometrie, profils_perso, execution, formats, machines, rapport, schemas, identification, inventaire, lecture_ciblee
 from ..composants import Bouton, PAGE_CONVERTIR, PAGE_ECRIRE, PAGE_LECTEURS, PAGE_LIRE, CadreDefilant, Dialogue, SelecteurProfil, aide_repliable, etape, explication, info, ouvrir_dossier, question, replier_auto, schema_repliable
 
 
@@ -88,6 +88,17 @@ class LectureMixin:
                         variable=self.l_serie, command=self._maj_apercu_nom).pack(side="left", padx=(18, 0))
         options2 = ttk.Frame(c)
         options2.grid(row=6, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        # original du commerce (0.25) : archive flux d'office et rappel de protection en écriture. Pas
+        # mémorisé d'une session à l'autre : c'est une question sur la disquette, pas un réglage.
+        self.l_original = tk.BooleanVar(value=False)
+        orig = ttk.Frame(options2)
+        orig.pack(fill="x", pady=(0, 4))
+        ttk.Checkbutton(orig, text=_("Original du commerce (jeu ou logiciel acheté)"), variable=self.l_original,
+                        command=self._original_change).pack(side="left")
+        ttk.Label(orig, text=_("→ archive flux gardée, protection en écriture vérifiée avant la lecture"),
+                  style="Aide.TLabel").pack(side="left", padx=(10, 0))
+        options2 = ttk.Frame(options2)
+        options2.pack(fill="x")
         self.l_archive_case = ttk.Checkbutton(
             options2, text=_("Mode archivage : garder aussi l'archive flux .scp"), variable=self.l_archive,
             command=self._maj_apercu_nom)
@@ -463,13 +474,42 @@ class LectureMixin:
             return "360"        # double vitesse : 300 avec la broche 2 basse, c'est le même lecteur
         return "360" if rpm >= 330 else "300"
 
-    def lancer_lecture(self, numero_serie=None):
+    def _original_change(self):
+        """Un original se conserve en archive flux : la copie qui garde les protections."""
+        if self.l_original.get() and not self.l_archive.get() and \
+                formats.categorie(self._ext_lecture()) != formats.FLUX:
+            self.l_archive.set(True)
+            self.journaliser(_("Original du commerce : mode archivage coché, l'archive flux .scp garde les "
+                               "protections."), "info")
+        self._maj_apercu_nom()
+
+    def lancer_lecture(self, numero_serie=None, protection_lue=False):
         if not self._gw_pret():
             return
-        if numero_serie is None and not self._verifier_adresse(self.l_drive):
+        if numero_serie is None and not protection_lue and not self._verifier_adresse(self.l_drive):
             return
-        if numero_serie is None and not self._rappel_disquettes_anciennes():
+        if numero_serie is None and not protection_lue and not self._rappel_disquettes_anciennes():
             return
+        if numero_serie is None and self.l_original.get():
+            if not protection_lue:
+                # broche 28 relue juste avant : un original non protégé peut être abîmé par une fausse manœuvre
+                self._protection_lue = None
+                return self._verifier_protection(self.l_drive.get(),
+                                                 suite=lambda: self.lancer_lecture(protection_lue=True))
+            if self._protection_lue == (self.l_drive.get(), False):
+                choix = Dialogue(self.racine, _("Original non protégé en écriture"),
+                                 _f("La disquette du lecteur {0} n'est pas protégée en écriture. La lecture ne "
+                                    "l'abîme pas, mais une fausse manœuvre plus tard (mauvais lecteur choisi "
+                                    "pour une écriture, jeu qui enregistre sur sa disquette) pourrait effacer "
+                                    "l'original.\n\nProtégez-le avant de continuer : 5¼\" : couvrez l'encoche "
+                                    "avec un autocollant ; 3½\" : ouvrez le taquet (on voit à travers). Puis "
+                                    "« Vérifier à nouveau ».", self.l_drive.get()),
+                                 boutons=((_("Annuler"), None), (_("Lire quand même"), "lire"),
+                                          (_("Vérifier à nouveau"), "verifier"))).resultat
+                if choix == "verifier":
+                    return self.racine.after(100, self.lancer_lecture)
+                if choix != "lire":
+                    return
         nom = self.l_profil_cb.get()
         if nom is None:
             return self._proposer_examen_lecture(numero_serie)
@@ -535,6 +575,9 @@ class LectureMixin:
         ]
         if scp:
             recap.append(_("puis : gw convert (archive → image), avec le même format"))
+        if self.l_original.get():
+            recap[2:2] = [_("Original du commerce : l'archive flux est gardée, avec ses protections. Jouez "
+                            "ensuite sur une copie, jamais sur l'original."), ""]
         alertes = self._alertes_lecteur(self.l_drive.get(), nom, self.l_pas.get(), self.l_profil_cb._entree_courante(nom))
         if alertes:
             recap[6:6] = [_("⚠ À vérifier avant de lancer :")] + ["  • " + a for a in alertes] + [""]
@@ -931,11 +974,11 @@ class LectureMixin:
         dossier = tempfile.mkdtemp(prefix="greased-examen-")
         scp = os.path.join(dossier, "examen.scp")
         pas = self.l_pas.get() if self.l_pas.get() in ("1", "2") else "1"
-        cylindres = "0-1,17-18" if pas == "2" else "0-1,17-18,40"
+        cylindres = [0, 1, 17, 18] if pas == "2" else [0, 1, 17, 18, 40]
         self._examen_pas = pas
         try:
-            args = commandes.lire(self.prefixe, scp, self.l_drive.get(), "", revs="2", cylindres=cylindres,
-                                  pas=pas, device=self.var_device.get(), fake_index=self.l_fake.get())
+            args = lecture_ciblee.commande(self.prefixe, self.l_drive.get(), scp, cylindres, faces="", pas=pas,
+                                           revs="2", device=self.var_device.get(), fake_index=self.l_fake.get())
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         self._examen = dossier

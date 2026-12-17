@@ -5,7 +5,7 @@ import datetime
 import os
 import tkinter as tk
 from tkinter import filedialog, ttk
-from .. import VERSION, flux, analyse, commandes, profils_perso, execution, formats, machines
+from .. import VERSION, flux, analyse, commandes, lecture_ciblee, profils_perso, execution, formats, machines
 from .. import theme as T
 from ..composants import Bouton, ACCENT, Dialogue, PAGE_VERIFICATION, aide_repliable, etape, explication, info, question, schema_repliable
 
@@ -562,11 +562,11 @@ class AppareilMixin:
         fin = int(self.d_cylmax.get())
         dossier = tempfile.mkdtemp(prefix="greased-surface-")
         try:
-            args = commandes.lire(self.prefixe, os.path.join(dossier, "surface.scp"), self.t_drive.get(), "",
-                                  revs="1", cylindres=",".join(str(round(fin * k / (points - 1)))
-                                                               for k in range(points)),
-                                  faces="0" if self._simple_face(self.t_drive.get()) else "0-1",
-                                  device=self.var_device.get())
+            # lecture ciblée commune (0.25) : bord, milieu et centre seulement
+            args = lecture_ciblee.commande(self.prefixe, self.t_drive.get(), os.path.join(dossier, "surface.scp"),
+                                           [round(fin * k / (points - 1)) for k in range(points)],
+                                           faces="0" if self._simple_face(self.t_drive.get()) else "0-1",
+                                           revs="1", device=self.var_device.get())
         except commandes.ErreurParametre as err:
             shutil.rmtree(dossier, ignore_errors=True)
             return info(self.racine, _("Réglage à corriger"), str(err))

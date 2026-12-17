@@ -1808,6 +1808,48 @@ class TestInventaireDoubleVitesse(unittest.TestCase):
         self.assertIn("ibm.360", f["ecritures"])
 
 
+class TestExportCollection(unittest.TestCase):
+    def test_csv_et_html(self):
+        from greased import collection
+        with tempfile.TemporaryDirectory() as d:
+            idx = collection.Index(os.path.join(d, "c.sqlite"))
+            idx.con.execute("INSERT INTO fichiers (chemin, plateforme, nom, texte, ext, taille, mtime, etat) "
+                            "VALUES (?,?,?,?,?,?,?,?)", (os.path.join(d, "Apple II", "Wizardry <1>.do"), "Apple II",
+                                                       "Wizardry <1>", "wizardry", ".do", 143360, 0, "ok"))
+            lignes, total = idx.chercher(limite=None)
+            self.assertEqual(total, 1)
+            csv_ = os.path.join(d, "a.csv")
+            html_ = os.path.join(d, "a.html")
+            collection.exporter_csv(lignes, csv_)
+            collection.exporter_html(lignes, html_, "Ma collection")
+            texte = open(csv_, encoding="utf-8-sig").read()
+            self.assertIn("Wizardry <1>;Apple II", texte)
+            page = open(html_, encoding="utf-8").read()
+            self.assertIn("Wizardry &lt;1&gt;", page)
+            self.assertNotIn("Wizardry <1>", page)
+            idx.fermer()
+
+
+class TestLectureCiblee(unittest.TestCase):
+    def test_plages_et_commande(self):
+        from greased import lecture_ciblee as lc
+        self.assertEqual(lc.plages([9, 3, 4, 5, 5]), "3-5,9")
+        self.assertEqual(lc.plages([0, 39, 79]), "0,39,79")
+        args = lc.commande(["gw"], "B", "/tmp/x.scp", [0, 39, 79], faces="0", revs="1")
+        self.assertEqual(args[args.index("--tracks") + 1], "c=0,39,79:h=0")
+        self.assertNotIn("--format", args)
+        args = lc.commande_pistes(["gw"], "A", "/tmp/y.scp", [(3, 0), (4, 1)], pas=2)
+        self.assertIn("c=3-4:h=0-1:step=2", args[args.index("--tracks") + 1])
+        with self.assertRaises(commandes.ErreurParametre):
+            lc.commande(["gw"], "A", "/tmp/z.scp", [])
+
+    def test_pistes_incompletes(self):
+        from greased import lecture_ciblee as lc
+        sortie = "Cyl-> 0\nH. S: 0123\n0. 0: ..X.\n0. 1: ....\n1. 0: ...X\n1. 1: ....\n"
+        self.assertEqual(lc.pistes_incompletes(sortie), [(2, 0), (3, 1)])
+        self.assertEqual(lc.texte_pistes([(2, 0), (3, 1)]), "2.0, 3.1")
+
+
 class TestProtectionProbable(unittest.TestCase):
     def grille(self, pistes_vides=(), trous=()):
         lignes = ["Cyl-> 0         1         2         3    ", "H. S: 01234567890123456789012345678901234"]
