@@ -12,13 +12,16 @@ Ce que des lecteurs de disquettes ont **réellement** réussi ou raté avec Grea
 | Citizen Z1DE (Z1D) | écriture vérifiée | PC 1,44 Mo | `ibm.1440` | ✔ 160 pistes vérifiées (une piste au 3e essai) | 1 | 17/12/2026 |
 | Citizen Z1DE (Z1D) | écriture vérifiée | PC 720 Ko | `ibm.720` | ✔ 160 pistes vérifiées | 1 | 17/12/2026 |
 | Mitsumi D359M3 | écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✔ 160 pistes vérifiées | 1 | 13/12/2026, 15/12/2026, 17/12/2026 |
-| Mitsumi D359M3 | lecture | Mac/IIGS 800 Ko | `mac.800` | ✔ 1600/1600 secteurs | 1 | 15/12/2026 |
+| Mitsumi D359M3 | lecture | Mac/IIGS 800 Ko | `mac.800` | ✔ 1600/1600 secteurs (2 lectures complètes sur 2) | 1 | 15/12/2026 |
+| Mitsumi D359M3 | écriture vérifiée | PC 1,44 Mo | `ibm.1440` | ✔ 160 pistes vérifiées | 1 | 17/12/2026 |
+| Mitsumi D359M3 | écriture vérifiée | PC 720 Ko | `ibm.720` | ✔ 160 pistes vérifiées | 1 | 17/12/2026 |
 | Panasonic JU-256A | écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✘ échec dès la piste 0 | 1 | 13/12/2026 |
 | Panasonic JU-256A | écriture vérifiée | PC 720 Ko | `ibm.720` | ✔ | 1 | 13/12/2026 |
 | Sony MPF920 (2008) | écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✘ échec face 0 vers les pistes 64-65 | 1 | 13/12/2026 |
 | Sony MPF920 (2008) | écriture vérifiée | PC 720 Ko | `ibm.720` | ✔ | 1 | 13/12/2026 |
 | Tandon TM50-1 | écriture vérifiée | PC 180 Ko | `ibm.180` | ✔ (relue par un TEAC FD-55GFR en double pas) | 1 | 13/12/2026 |
 | TEAC FD-55GFR | lecture | Apple II (DOS 3.3) | `apple2.appledos.140` | ✔ 560/560 secteurs | 1 | 13/12/2026 |
+| TEAC FD-55GFR | lecture | PC 360 Ko | `ibm.360` | ✔ 720/720 secteurs | 1 | 16/12/2026 |
 
 ## Ce que montrent ces premiers résultats
 
