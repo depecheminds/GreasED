@@ -8,7 +8,10 @@ Ce que des lecteurs de disquettes ont **réellement** réussi ou raté avec Grea
 
 | Lecteur | Essai | Format | Profil gw | Résultat | Témoignages | Date |
 |---|---|---|---|---|---|---|
-| Mitsumi D359M3 | écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✔ 160 pistes vérifiées | 1 | 13/12/2026, 15/12/2026 |
+| Citizen Z1DE (Z1D) | écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✘ échec dès la piste 0 (même disquette écrite sans erreur par un Mitsumi D359M3) | 1 | 17/12/2026 |
+| Citizen Z1DE (Z1D) | écriture vérifiée | PC 1,44 Mo | `ibm.1440` | ✔ 160 pistes vérifiées (une piste au 3e essai) | 1 | 17/12/2026 |
+| Citizen Z1DE (Z1D) | écriture vérifiée | PC 720 Ko | `ibm.720` | ✔ 160 pistes vérifiées | 1 | 17/12/2026 |
+| Mitsumi D359M3 | écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✔ 160 pistes vérifiées | 1 | 13/12/2026, 15/12/2026, 17/12/2026 |
 | Mitsumi D359M3 | lecture | Mac/IIGS 800 Ko | `mac.800` | ✔ 1600/1600 secteurs | 1 | 15/12/2026 |
 | Panasonic JU-256A | écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✘ échec dès la piste 0 | 1 | 13/12/2026 |
 | Panasonic JU-256A | écriture vérifiée | PC 720 Ko | `ibm.720` | ✔ | 1 | 13/12/2026 |
@@ -19,7 +22,7 @@ Ce que des lecteurs de disquettes ont **réellement** réussi ou raté avec Grea
 
 ## Ce que montrent ces premiers résultats
 
-- Le format Apple 3½" 800 Ko (Macintosh et Apple IIGS, codage GCR à vitesse variable) est exigeant à l'**écriture** : sur trois lecteurs PC 3½" essayés, un seul l'a écrit. Si l'écriture échoue avec « Verify Failure », essayez un autre lecteur.
+- Le format Apple 3½" 800 Ko (Macintosh et Apple IIGS, codage GCR à vitesse variable) est exigeant à l'**écriture** : sur quatre lecteurs PC 3½" essayés, un seul l'a écrit. Si l'écriture échoue avec « Verify Failure », essayez un autre lecteur.
 - Un lecteur qui échoue en `mac.800` peut écrire parfaitement les formats PC.
 
 [English version](compatibility.md)

@@ -5141,4 +5141,8 @@ EN = {
         'Export My collection',
     'Ma collection → « Exporter la liste… » : la liste affichée, avec ses filtres, en page web à lire ou imprimer, ou en tableur (CSV).':
         'My collection → "Export the list…": the displayed list, with its filters, as a web page to read or print, or as a spreadsheet (CSV).',
+    'Le Z1DE-62A (pièce 3892B531-00) est vendu comme lecteur 1,44 Mo par des revendeurs de pièces HP/Compaq (cpumedics.com, eBay) : sources de revendeurs, pas du fabricant.':
+        'The Z1DE-62A (part 3892B531-00) is sold as a 1.44 MB drive by HP/Compaq parts resellers (cpumedics.com, eBay): reseller sources, not the manufacturer.',
+    'D\'expérience (banc GreasED, déc. 2026, un Z1DE-62A) : écrit sans erreur les formats PC 720 Ko et 1,44 Mo ; échoue dès la piste 0 au format Apple 3½" 800 Ko (mac.800), alors que la même disquette passe dans un Mitsumi D359M3.':
+        'From experience (GreasED test bench, Dec. 2026, one Z1DE-62A): writes the PC 720 KB and 1.44 MB formats without error; fails from track 0 with the Apple 3½" 800 KB format (mac.800), while the same disk passes in a Mitsumi D359M3.',
 }

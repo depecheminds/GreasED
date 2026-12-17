@@ -194,7 +194,12 @@ def fiches():
                "https://theretroweb.com/floppydrives/1813", tpi=135, constructeur=False, notes=[
                    _("Version Compaq de la série Z1D (Z1DE-57A, -57B, -58A, -64A…). Pas de fiche du fabricant pour "
                      "le Z1DE : haute densité d'après The Retro Web ; 300 tr/min, 80 pistes et 135 tpi d'après la "
-                     "fiche du Z1DA-78A, de la même famille (pas 3 ms pour celui-ci, non confirmé pour le Z1DE).")]),
+                     "fiche du Z1DA-78A, de la même famille (pas 3 ms pour celui-ci, non confirmé pour le Z1DE)."),
+                   _("Le Z1DE-62A (pièce 3892B531-00) est vendu comme lecteur 1,44 Mo par des revendeurs de pièces "
+                     "HP/Compaq (cpumedics.com, eBay) : sources de revendeurs, pas du fabricant."),
+                   _("D'expérience (banc GreasED, déc. 2026, un Z1DE-62A) : écrit sans erreur les formats PC 720 Ko "
+                     "et 1,44 Mo ; échoue dès la piste 0 au format Apple 3½\" 800 Ko (mac.800), alors que la même "
+                     "disquette passe dans un Mitsumi D359M3.")]),
         _fiche("Tandon TM50-1", ["TM501"], "Tandon", "5", 40, 1, "DD", "300", 20,
                SPEC_TANDON_TM50, tpi=48, tolerance_pct=1.5,
                notes=[_("Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut)."),
