@@ -159,10 +159,19 @@ class BilanMixin:
             self.executer(commandes.reset(self.prefixe, device), _("Bilan 2/5 : broche 2 remise"),
                           apres=lambda c, s_: self._bilan_vitesse(0, sortie, fixe=None if dv else (rpm_h, rpm_l)))
 
+        legendes = {1: _("Mesure 1 sur 2 : signal de densité haut."),
+                    3: _("Mesure 2 sur 2 : signal de densité bas. S'il a deux vitesses, le lecteur change ici.")}
+
         def suivante(i):
             args, titre = etapes[i]
+            if self.carte.test is not None and i in legendes:
+                # deux mesures à la suite : le grand chiffre passait de 359 à 299 sans explication (17/12/2026)
+                self.carte.test["mesures"] = []
+                self.carte.test["legende"] = legendes[i]
 
             def apres(code, sortie):
+                if self.carte.test is not None and i == 3:
+                    self.carte.test["legende"] = None
                 if self._dernier_arret:
                     return self._bilan_vitesse(code, sortie)
                 if code != 0 or "Command Failed" in (sortie or ""):

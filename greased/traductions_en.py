@@ -4959,4 +4959,8 @@ EN = {
         'Check 2/5: pin 2 low',
     'Bilan 2/5 : vitesse, broche 2 basse':
         'Check 2/5: speed, pin 2 low',
+    'Mesure 1 sur 2 : signal de densité haut.':
+        'Measurement 1 of 2: density signal high.',
+    "Mesure 2 sur 2 : signal de densité bas. S'il a deux vitesses, le lecteur change ici.":
+        'Measurement 2 of 2: density signal low. If the drive has two speeds, it changes here.',
 }
