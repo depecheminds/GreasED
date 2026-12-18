@@ -38,6 +38,8 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         self._styles()
 
         self.config = execution.charger_config()
+        from . import inventaire
+        inventaire.uniformiser_noms(self.config)        # marques en majuscules, doublons réunis
         self._quoi_de_neuf = nouveautes.a_afficher(self.config, VERSION)
         self._version_vue_avant = self.config.get("version_vue")
         self._profils_perso_message = self._charger_profils_perso(self.config.get("diskdefs_perso", ""))

@@ -55,8 +55,9 @@ def ecrire(config, code, nom, fmt, pistes, faces, classe=None):
         else:
             d.pop(code, None)
     ancien_nom = str(config.get("nom_lecteur", {}).get(code) or "")
-    poser("nom_lecteur", nom.strip())
-    inventaire.suivre_double_vitesse(config, code, ancien_nom, nom.strip())
+    nom = base_lecteurs.uniforme(nom)
+    poser("nom_lecteur", nom)
+    inventaire.suivre_double_vitesse(config, code, ancien_nom, nom)
     ancien = str(config.get("format_lecteur", {}).get(code) or "")
     poser("format_lecteur", fmt + ("r" if fmt == "5" and ancien.endswith("r") else "") if fmt else "")
     ancien_p = str(config.get("pistes_lecteur", {}).get(code) or "")
@@ -379,7 +380,7 @@ class FenetreMesLecteurs(tk.Toplevel):
         """Un modèle choisi dans la liste : ses caractéristiques remplissent les réglages tout de suite."""
         v_nom, _variables = self.champs[code]
         if v_nom.get().startswith(base_lecteurs.ETOILE.strip()):
-            v_nom.set(base_lecteurs.sans_etoile(v_nom.get()))     # l'étoile n'est qu'un repère dans la liste
+            v_nom.set(base_lecteurs.uniforme(base_lecteurs.sans_etoile(v_nom.get())))     # l'étoile n'est qu'un repère dans la liste
         f = base_lecteurs.chercher(v_nom.get(), self.app.config.get("modeles_perso"))
         if f:
             self._appliquer(code, f)
@@ -460,7 +461,7 @@ class FenetreMesLecteurs(tk.Toplevel):
     def _enregistrer(self):
         app = self.app
         for code, (v_nom, variables) in self.champs.items():
-            v_nom.set(base_lecteurs.sans_etoile(v_nom.get()))     # jamais d'étoile dans le nom enregistré
+            v_nom.set(base_lecteurs.uniforme(base_lecteurs.sans_etoile(v_nom.get())))     # jamais d'étoile dans le nom enregistré
             valeurs = []
             for cb, options in variables:
                 inverse = {lib: v for v, lib in options}
@@ -675,7 +676,7 @@ class FenetreFiche(tk.Toplevel):
         return v
 
     def _modele(self):
-        return (self.fiche or {}).get("modele") or self.saisie.strip()
+        return (self.fiche or {}).get("modele") or base_lecteurs.uniforme(self.saisie)
 
     def _enregistrer(self):
         modele = self._modele()

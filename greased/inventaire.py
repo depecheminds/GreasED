@@ -9,6 +9,8 @@ en JSON (sauvegarde, ou reprise d'une liste préparée).
 import datetime
 import json
 
+from .base_lecteurs import uniforme
+
 CLE = "inventaire"
 CHAMPS = ("format", "pistes", "faces", "rpm", "adresse", "bilan", "note", "ecritures", "lectures", "nb_lectures", "depuis_nettoyage",
           "nettoyage", "vitesses")
@@ -25,7 +27,7 @@ def lecteurs(config):
 
 def noter(config, nom, **valeurs):
     """Ajoute ou met à jour un lecteur ; les valeurs vides ne remplacent pas ce qui est connu."""
-    nom = str(nom or "").strip()
+    nom = uniforme(nom)
     if not nom:
         return None
     fiche = lecteurs(config).setdefault(nom, {})
@@ -160,13 +162,69 @@ def libelle_format(profil):
 
 def changer_note(config, nom, texte):
     """Note libre sur un lecteur (provenance, réparation…) ; un texte vide l'efface."""
-    fiche = lecteurs(config).setdefault(nom, {})
+    fiche = lecteurs(config).setdefault(uniforme(nom), {})
     texte = " ".join(str(texte or "").split())
     if texte:
         fiche["note"] = texte
     else:
         fiche.pop("note", None)
     fiche["maj"] = datetime.date.today().isoformat()
+
+
+def _fusionner(a, b):
+    """Deux fiches du même lecteur : la plus riche l'emporte, l'autre complète ; rien d'acquis n'est perdu."""
+    richesse = lambda f: (bool(f.get("bilan")), bool(f.get("note")), str(f.get("maj") or ""), len(f))
+    a, b = sorted((a, b), key=richesse, reverse=True)
+    f = dict(b, **{c: v for c, v in a.items() if v not in (None, "", {})})
+    for cle in ("ecritures", "lectures"):
+        par = {p: dict(r) for p, r in (b.get(cle) or {}).items()}
+        for p, r in (a.get(cle) or {}).items():
+            if p not in par or r.get("ok") or not par[p].get("ok"):
+                par[p] = dict(r)                 # une réussite reste acquise
+        if par:
+            f[cle] = par
+    for cle in ("nb_lectures", "depuis_nettoyage"):
+        if a.get(cle) is not None or b.get(cle) is not None:
+            f[cle] = int(a.get(cle) or 0) + int(b.get(cle) or 0)
+    if a.get("note") and b.get("note") and a["note"] != b["note"]:
+        f["note"] = a["note"] + " / " + b["note"]
+    f["maj"] = max(str(a.get("maj") or ""), str(b.get("maj") or "")) or datetime.date.today().isoformat()
+    return f
+
+
+def uniformiser_noms(config):
+    """Réglages d'avant le 18/12/2026 : met les marques en majuscules partout où un nom de lecteur est gardé, et
+    réunit les doublons (« TANDON TM50-1 » et « Tandon TM50-1 »). Renvoie les noms réunis."""
+    reunis, inv = [], {}
+    for nom, fiche in lecteurs(config).items():
+        u = uniforme(nom)
+        fiche = fiche if isinstance(fiche, dict) else {}
+        if u in inv:
+            inv[u] = _fusionner(inv[u], fiche)
+            reunis.append(u)
+        else:
+            inv[u] = fiche
+    config[CLE] = inv
+    noms = config.get("nom_lecteur") or {}
+    for code in list(noms):
+        noms[code] = uniforme(noms[code])
+    if config.get("modeles_perso"):
+        perso = {}
+        for nom, fiche in config["modeles_perso"].items():
+            perso[uniforme(nom)] = dict(perso.get(uniforme(nom)) or {}, **(fiche or {}))
+        config["modeles_perso"] = perso
+    if config.get("modeles_favoris"):
+        config["modeles_favoris"] = list(dict.fromkeys(uniforme(n) for n in config["modeles_favoris"]))
+    for cle in ("double_vitesse", "vitesse_fixe"):
+        for r in (config.get(cle) or {}).values():
+            if isinstance(r, dict) and r.get("nom"):
+                r["nom"] = uniforme(r["nom"])
+    ab = config.get("meme_lecteur_ab") or {}
+    if ab.get("nom"):
+        ab["nom"] = uniforme(ab["nom"])
+    if ab.get("noms"):
+        ab["noms"] = {c: uniforme(n) for c, n in ab["noms"].items()}
+    return list(dict.fromkeys(reunis))
 
 
 def retirer(config, nom):
@@ -192,7 +250,7 @@ def importer(config, chemin):
     for fiche in liste:
         if not isinstance(fiche, dict) or not str(fiche.get("nom") or "").strip():
             continue
-        connu = lecteurs(config).get(fiche["nom"].strip())
+        connu = lecteurs(config).get(uniforme(fiche["nom"]))
         if connu and str(connu.get("maj") or "") > str(fiche.get("maj") or ""):
             continue
         noter(config, fiche["nom"], **{c: fiche.get(c) for c in CHAMPS + ("maj",)})

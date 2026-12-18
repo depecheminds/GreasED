@@ -2,7 +2,7 @@
 
 Ce que des lecteurs de disquettes ont **réellement** réussi ou raté avec GreasED et Greaseweazle : lectures terminées et écritures vérifiées, format par format.
 
-- Chaque résultat est un témoignage sur **un exemplaire** de lecteur : il n'engage pas forcément tout le modèle (deux Sony MPF920 de 2006 et de 2008 peuvent se comporter différemment).
+- Chaque résultat est un témoignage sur **un exemplaire** de lecteur : il n'engage pas forcément tout le modèle (deux SONY MPF920 de 2006 et de 2008 peuvent se comporter différemment).
 - Seuls des résultats obtenus sur du vrai matériel figurent ici. Rien n'est déduit de la fiche technique.
 - Pour ajouter vos résultats : page **Lecteurs** → **Partager mes résultats…** (GreasED 0.25 et suivantes). Seul le modèle du lecteur est envoyé.
 
@@ -14,21 +14,21 @@ Pour chaque lecteur et chaque format : **écrit** (écriture vérifiée) et **lu
 
 | Lecteur | PC 720 Ko | PC 1,44 Mo | Mac/IIGS 800 Ko |
 |---|:---:|:---:|:---:|
-| [Citizen Z1DE (Z1D)](#citizen-z1de-z1d) | écrit ✔ | écrit ✔ | écrit ✘ |
-| [Mitsumi D359M3](#mitsumi-d359m3) | écrit ✔ | écrit ✔ | écrit ✔ · lu ✔ |
-| [Panasonic JU-256A](#panasonic-ju-256a) | écrit ✔ |  | écrit ✘ |
-| [Sony MPF920 (2008)](#sony-mpf920-2008) | écrit ✔ |  | écrit ✘ |
+| [CITIZEN Z1DE (Z1D)](#citizen-z1de-z1d) | écrit ✔ | écrit ✔ | écrit ✘ |
+| [MITSUMI D359M3](#mitsumi-d359m3) | écrit ✔ | écrit ✔ | écrit ✔ · lu ✔ |
+| [PANASONIC JU-256A](#panasonic-ju-256a) | écrit ✔ |  | écrit ✘ |
+| [SONY MPF920 (2008)](#sony-mpf920-2008) | écrit ✔ |  | écrit ✘ |
 
 ### Lecteurs 5¼"
 
 | Lecteur | PC 180 Ko | Apple II (DOS 3.3) | PC 360 Ko |
 |---|:---:|:---:|:---:|
-| [Tandon TM50-1](#tandon-tm50-1) | écrit ✔ |  |  |
+| [TANDON TM50-1](#tandon-tm50-1) | écrit ✔ |  |  |
 | [TEAC FD-55GFR](#teac-fd-55gfr) |  | lu ✔ | écrit ✔ · lu ✔ |
 
 ## Détail par lecteur
 
-### Citizen Z1DE (Z1D)
+### CITIZEN Z1DE (Z1D)
 
 Lecteur 3½".
 
@@ -36,9 +36,9 @@ Lecteur 3½".
 |---|---|---|---|---|
 | écriture vérifiée | PC 720 Ko | `ibm.720` | ✔ 160 pistes vérifiées | 17/12/2026 |
 | écriture vérifiée | PC 1,44 Mo | `ibm.1440` | ✔ 160 pistes vérifiées (une piste au 3e essai) | 17/12/2026 |
-| écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✘ échec dès la piste 0 (même disquette écrite sans erreur par un Mitsumi D359M3) | 17/12/2026 |
+| écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✘ échec dès la piste 0 (même disquette écrite sans erreur par un MITSUMI D359M3) | 17/12/2026 |
 
-### Mitsumi D359M3
+### MITSUMI D359M3
 
 Lecteur 3½".
 
@@ -49,7 +49,7 @@ Lecteur 3½".
 | écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✔ 160 pistes vérifiées | 13/12/2026, 15/12/2026, 17/12/2026 |
 | lecture | Mac/IIGS 800 Ko | `mac.800` | ✔ 1600/1600 secteurs (2 lectures complètes sur 2) | 15/12/2026 |
 
-### Panasonic JU-256A
+### PANASONIC JU-256A
 
 Lecteur 3½".
 
@@ -58,7 +58,7 @@ Lecteur 3½".
 | écriture vérifiée | PC 720 Ko | `ibm.720` | ✔ | 13/12/2026 |
 | écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✘ échec dès la piste 0 | 13/12/2026 |
 
-### Sony MPF920 (2008)
+### SONY MPF920 (2008)
 
 Lecteur 3½".
 
@@ -67,7 +67,7 @@ Lecteur 3½".
 | écriture vérifiée | PC 720 Ko | `ibm.720` | ✔ | 13/12/2026 |
 | écriture vérifiée | Mac/IIGS 800 Ko | `mac.800` | ✘ échec face 0 vers les pistes 64-65 | 13/12/2026 |
 
-### Tandon TM50-1
+### TANDON TM50-1
 
 Lecteur 5¼".
 

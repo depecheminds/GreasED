@@ -28,9 +28,28 @@ SPEC_TANDON_TM100 = ("https://minuszerodegrees.net/manuals/Tandon/Tandon%20TM100
                      "Specification%20-%20Manual%20part%20number%20179037-001%200682.pdf")
 
 
+# Marque toujours en MAJUSCULES, pour tous les modèles (demande du 18/12/2026 : « TANDON TM50-1 » et
+# « Tandon TM50-1 » faisaient deux lecteurs différents dans « Tous mes lecteurs »).
+MARQUES = {m.upper(): m.upper() for m in (
+    "ALPS", "Amstrad", "BASF", "Canon", "Chinon", "Citizen", "Commodore", "CDC", "DEC", "Digital", "Epson", "Fujitsu",
+    "Hitachi", "IBM", "Matsushita", "Mitsubishi", "Mitsumi", "MPI", "NEC", "Newtronics", "Olivetti", "Panasonic", "Qume",
+    "Samsung", "Sankyo", "Seagate", "Seiko", "Shugart", "Siemens", "Sony", "Tandon", "Tandy", "TEAC", "TEC",
+    "Texas Peripherals", "Toshiba", "Y-E Data")}
+MARQUES.update({"YE-DATA": "Y-E DATA", "YE DATA": "Y-E DATA"})
+_MOTIF_MARQUE = re.compile(r"(" + "|".join(re.escape(m) for m in sorted(MARQUES, key=len, reverse=True)) + r")(?=\s|$)",
+                           re.I)
+
+
+def uniforme(nom):
+    """« Tandon TM50-1 » → « TANDON TM50-1 » ; le reste du nom ne change pas, un nom libre non plus."""
+    nom = " ".join(str(nom or "").split())
+    m = _MOTIF_MARQUE.match(nom)
+    return MARQUES[m.group(1).upper()] + nom[m.end():] if m else nom
+
+
 def _fiche(modele, cles, fabricant, fmt, pistes, faces, densites, rpm, pas_ms, source, stabilisation_ms=None,
            tpi=None, notes=(), tolerance_pct=None, constructeur=True):
-    return {"modele": modele, "cles": cles, "fabricant": fabricant, "format": fmt, "pistes": pistes,
+    return {"modele": uniforme(modele), "cles": cles, "fabricant": uniforme(fabricant), "format": fmt, "pistes": pistes,
             "faces": faces, "densites": densites, "rpm": rpm, "pas_ms": pas_ms,
             "stabilisation_ms": stabilisation_ms, "tpi": tpi, "notes": list(notes), "source": source,
             "tolerance_pct": tolerance_pct, "constructeur": constructeur}
@@ -238,7 +257,7 @@ def fiches():
                "https://static.elitesecurity.org/uploads/3/5/3547487/Amiga%20Drive%20Compatibility.pdf",
                notes=[_("Lecteur d'origine des Amiga 500 / 600 / 1200 (double densité seulement)."),
                       _("Temps de pas non documenté ici.")], constructeur=False),
-        _fiche(_("Lecteur 3\" Amstrad (CPC 664 / 6128, DDI-1 / FD-1)"),
+        _fiche(_("Lecteur 3\" Amstrad (CPC 664 / 6128, DDI-1 / FD-1)").replace("Amstrad", "AMSTRAD"),
                ["AMSTRADFD1", "DDI1", "CPC6128", "CPC664", "EME150", "EME156", "EME157"], "Amstrad", "3", 40, 1,
                "DD", "300", None, "https://cpcwiki.eu/index.php/Amstrad_FDD_part", notes=[
                    _("Une seule tête : chaque côté de la disquette 3\" se lit séparément, en la retournant."),

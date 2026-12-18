@@ -1106,7 +1106,7 @@ class TestEtiquettes(unittest.TestCase):
 
     def test_toshiba_dd_80(self):
         from greased import etiquettes as e
-        d = e.donnees("0", "Toshiba FDD 5623A0K", "5", "80", "", {"etat": "disquette", "rpm": 293.3})
+        d = e.donnees("0", "TOSHIBA FDD 5623A0K", "5", "80", "", {"etat": "disquette", "rpm": 293.3})
         self.assertTrue(any("double pas" in b for b in d["bons"]))
         self.assertTrue(any("1,2" in n for n in d["non"]))
         self.assertIn("293,3", d["releve"])
@@ -1126,22 +1126,71 @@ class TestEtiquettes(unittest.TestCase):
 
     def test_page_format_99012(self):
         from greased import etiquettes as e
-        html = e.page([e.donnees("0", "Toshiba FDD 5623A0K", "5", "80", "", None)])
+        html = e.page([e.donnees("0", "TOSHIBA FDD 5623A0K", "5", "80", "", None)])
         self.assertIn("size: 89mm 36mm", html)
-        self.assertIn("Toshiba FDD 5623A0K", html)
+        self.assertIn("TOSHIBA FDD 5623A0K", html)
+
+
+class TestEtiquettesDansEdge(unittest.TestCase):
+    """18/12/2026 : Edge s'ouvrait sur sa page d'accueil, pas sur les étiquettes."""
+
+    def test_le_fichier_est_passe_au_programme(self):
+        from unittest import mock
+        from greased import etiquettes as e
+        with mock.patch.object(e, "chemin_edge", return_value="msedge.exe"), \
+                mock.patch.object(e.subprocess, "Popen") as lance:
+            chemin = e.ouvrir([e.donnees("B", "TANDON TM50-1", "5", "40", "1", None)])
+        exe, url = lance.call_args[0][0]
+        self.assertTrue(exe == "msedge.exe" and url.startswith("file:///") and url.endswith("etiquettes.html"))
+        self.assertTrue(os.path.isfile(chemin))
+
+    @unittest.skipUnless(os.name == "nt", "Windows seulement")
+    def test_edge_trouve_sous_windows(self):
+        from greased import etiquettes as e
+        self.assertTrue(str(e.chemin_edge()).lower().endswith("msedge.exe"))
 
 
 class TestNoteLecteur(unittest.TestCase):
     def test_note_sur_etiquette_puis_effacee(self):
         from greased import etiquettes as e, inventaire
-        cfg = {"nom_lecteur": {"B": "Tandon TM50-1"}}
-        inventaire.changer_note(cfg, "Tandon TM50-1", " Vient du TRS-80  Model 4P ")
+        cfg = {"nom_lecteur": {"B": "TANDON TM50-1"}}
+        inventaire.changer_note(cfg, "TANDON TM50-1", " Vient du TRS-80  Model 4P ")
         inventaire.depuis_adresse(cfg, "B", {"etat": "disquette", "rpm": 298.0})      # une mesure ne l'efface pas
-        note = inventaire.lecteurs(cfg)["Tandon TM50-1"]["note"]
+        note = inventaire.lecteurs(cfg)["TANDON TM50-1"]["note"]
         self.assertEqual(note, "Vient du TRS-80 Model 4P")
-        self.assertIn(note, e.page([e.donnees("B", "Tandon TM50-1", "5", "40", "1", None, note=note)]))
-        inventaire.changer_note(cfg, "Tandon TM50-1", "")
-        self.assertNotIn("note", inventaire.lecteurs(cfg)["Tandon TM50-1"])
+        self.assertIn(note, e.page([e.donnees("B", "TANDON TM50-1", "5", "40", "1", None, note=note)]))
+        inventaire.changer_note(cfg, "TANDON TM50-1", "")
+        self.assertNotIn("note", inventaire.lecteurs(cfg)["TANDON TM50-1"])
+
+
+class TestMarquesEnMajuscules(unittest.TestCase):
+    def test_uniforme(self):
+        from greased.base_lecteurs import fiches, uniforme
+        for a, b in (("Tandon TM50-1", "TANDON TM50-1"), ("sony mpf920 (2006)", "SONY mpf920 (2006)"),
+                     ("YE-Data YD-380B", "Y-E DATA YD-380B"), ("Texas Peripherals 10-5355", "TEXAS PERIPHERALS 10-5355"),
+                     ("Lecteur de tonton Gérard", "Lecteur de tonton Gérard"), ("Canonique X", "Canonique X"), ("", "")):
+            self.assertEqual(uniforme(a), b)
+        for f in fiches():
+            self.assertEqual(f["modele"], uniforme(f["modele"]))
+
+    def test_reglages_existants_sans_perte(self):
+        from greased import inventaire
+        cfg = {"nom_lecteur": {"A": "TANDON TM50-1", "B": "Tandon TM50-1"}, "modeles_favoris": ["Sony MPF920"],
+               "double_vitesse": {"B": {"nom": "Teac FD-55GFR"}},
+               "meme_lecteur_ab": {"reponse": "un", "garde": "B", "nom": "Tandon TM50-1", "rpm": 298.0},
+               "inventaire": {"TANDON TM50-1": {"rpm": 298.0, "adresse": "A", "maj": "2026-12-18", "nb_lectures": 1},
+                              "Tandon TM50-1": {"rpm": 297.3, "adresse": "B", "bilan": {"niveau": "ok"}, "nb_lectures": 2,
+                                                "note": "Sorti d'un TRS-80 Model 4P", "maj": "2026-12-18",
+                                                "ecritures": {"ibm.180": {"ok": True}}}}}
+        self.assertEqual(inventaire.uniformiser_noms(cfg), ["TANDON TM50-1"])
+        f = cfg["inventaire"]["TANDON TM50-1"]
+        self.assertEqual((len(cfg["inventaire"]), f["adresse"], f["rpm"], f["note"], f["nb_lectures"]),
+                         (1, "B", 297.3, "Sorti d'un TRS-80 Model 4P", 3))
+        self.assertTrue(f["ecritures"]["ibm.180"]["ok"])
+        self.assertEqual((cfg["nom_lecteur"]["B"], cfg["meme_lecteur_ab"]["nom"], cfg["modeles_favoris"],
+                          cfg["double_vitesse"]["B"]["nom"]),
+                         ("TANDON TM50-1", "TANDON TM50-1", ["SONY MPF920"], "TEAC FD-55GFR"))
+        self.assertEqual(inventaire.uniformiser_noms(cfg), [])            # relancé : plus rien à faire
 
 
 class TestInventaire(unittest.TestCase):
@@ -1149,25 +1198,25 @@ class TestInventaire(unittest.TestCase):
 
     def test_garde_les_lecteurs_debranches(self):
         from greased import inventaire
-        cfg = {"nom_lecteur": {"0": "Toshiba FDD 5623A0K"}, "format_lecteur": {"0": "5"}, "pistes_lecteur": {"0": "80"}}
+        cfg = {"nom_lecteur": {"0": "TOSHIBA FDD 5623A0K"}, "format_lecteur": {"0": "5"}, "pistes_lecteur": {"0": "80"}}
         inventaire.depuis_adresse(cfg, "0", {"etat": "disquette", "rpm": 293.33})
-        cfg["nom_lecteur"]["0"] = "Tandon TM50-1"
+        cfg["nom_lecteur"]["0"] = "TANDON TM50-1"
         inventaire.depuis_adresse(cfg, "0", {"etat": "disquette", "rpm": 298.0, "bilan": {"niveau": "ok", "date": "2026-12-12"}})
         inv = inventaire.lecteurs(cfg)
-        self.assertEqual(set(inv), {"Toshiba FDD 5623A0K", "Tandon TM50-1"})
-        self.assertEqual(inv["Toshiba FDD 5623A0K"]["rpm"], 293.3)
-        self.assertEqual(inv["Tandon TM50-1"]["bilan"]["niveau"], "ok")
+        self.assertEqual(set(inv), {"TOSHIBA FDD 5623A0K", "TANDON TM50-1"})
+        self.assertEqual(inv["TOSHIBA FDD 5623A0K"]["rpm"], 293.3)
+        self.assertEqual(inv["TANDON TM50-1"]["bilan"]["niveau"], "ok")
 
     def test_export_import(self):
         import tempfile, os
         from greased import inventaire
         cfg = {}
-        inventaire.noter(cfg, "Sony MPF920 (2006)", format="35", rpm=300.3, maj="2026-12-12")
+        inventaire.noter(cfg, "SONY MPF920 (2006)", format="35", rpm=300.3, maj="2026-12-12")
         chemin = os.path.join(tempfile.mkdtemp(), "l.json")
         self.assertEqual(inventaire.exporter(cfg, chemin), 1)
         autre = {}
         self.assertEqual(inventaire.importer(autre, chemin), 1)
-        self.assertEqual(inventaire.lecteurs(autre)["Sony MPF920 (2006)"]["rpm"], 300.3)
+        self.assertEqual(inventaire.lecteurs(autre)["SONY MPF920 (2006)"]["rpm"], 300.3)
 
 if __name__ == "__main__":
     unittest.main()
@@ -1207,7 +1256,7 @@ def _ecrire_scp(chemin, pistes):
 
 
 class TestRegulariteSignal(unittest.TestCase):
-    """Tandon TM100-1 simple face (6/12/2026) : la face 1 donnait autant de transitions que la face 0
+    """TANDON TM100-1 simple face (6/12/2026) : la face 1 donnait autant de transitions que la face 0
     (du bruit), et le bilan concluait « les deux têtes fonctionnent »."""
 
     def setUp(self):
@@ -1264,7 +1313,7 @@ class TestRegulariteSignal(unittest.TestCase):
 
 class TestLecteurSimpleFace(unittest.TestCase):
     def test_tandon_simple_face(self):
-        """Tandon TM100-1 (une seule tête), 11/12/2026 : « le lecteur a un problème » sans dire lequel."""
+        """TANDON TM100-1 (une seule tête), 11/12/2026 : « le lecteur a un problème » sans dire lequel."""
         from greased import bilan_lecteur
         surface = "\n".join(f"T{c}.{h}: Raw Flux ({n} flux in 600.00ms)"
                             for c in (0, 20, 39) for h, n in ((0, 111000), (1, 123000)))
@@ -1327,17 +1376,17 @@ class TestMesLecteurs(unittest.TestCase):
         self.assertEqual(ml.lire(config, "A"), ("", "", "", "1"))
         with mock.patch("greased.execution.enregistrer_config"):
             ml.ecrire(config, "B", " Teac FD-55GFR ", "5", "80", "2", classe="360")
-            ml.ecrire(config, "A", "Sony MPF920", "35", "80", "", classe="300")
+            ml.ecrire(config, "A", "SONY MPF920", "35", "80", "", classe="300")
         self.assertEqual(config["format_lecteur"]["B"], "5r")           # « retournable » gardé
         self.assertEqual(config["pistes_lecteur"]["B"], "80@360")
         self.assertEqual(config["faces_lecteur"]["B"], "2@360")
         self.assertNotIn("A", config["faces_lecteur"])
         self.assertEqual(config["pistes_lecteur"]["A"], "80@300")
-        self.assertEqual(ml.lire(config, "B"), ("Teac FD-55GFR", "5", "80", "2"))
+        self.assertEqual(ml.lire(config, "B"), ("TEAC FD-55GFR", "5", "80", "2"))
 
 
 class TestUnSeulLecteurEnAEtB(unittest.TestCase):
-    """Tandon TM50-1 seul sur la nappe, vu en A et en B (18/12/2026)."""
+    """TANDON TM50-1 seul sur la nappe, vu en A et en B (18/12/2026)."""
 
     def _app(self, reponses, noms=None, drive="B"):
         try:
@@ -1373,10 +1422,10 @@ class TestUnSeulLecteurEnAEtB(unittest.TestCase):
         return App()
 
     def test_un_seul_puis_plus_de_question(self):
-        app = self._app(["un"], {"A": "TANDON TM50-1", "B": "Tandon TM50-1"})
+        app = self._app(["un"], {"A": "TANDON TM50-1", "B": "TANDON TM50-1"})
         app._fusionner_a_et_b()
         self.assertEqual(list(app.lecteurs), ["B"])
-        self.assertEqual(app.config["nom_lecteur"], {"B": "Tandon TM50-1"})
+        self.assertEqual(app.config["nom_lecteur"], {"B": "TANDON TM50-1"})
         self.assertEqual(app._doublon_affiche("B"), "A")
         self.assertTrue(app._doublon_connu("A", 298.06))
         app.lecteurs["A"] = {"etat": "disquette", "rpm": 298.06}
@@ -1384,7 +1433,7 @@ class TestUnSeulLecteurEnAEtB(unittest.TestCase):
         self.assertEqual((list(app.lecteurs), len(self.questions)), (["B"], 1))
 
     def test_deux_lecteurs_gardes(self):
-        app = self._app(["deux"], {"A": "Sony MPF920", "B": "Panasonic JU-256A"})
+        app = self._app(["deux"], {"A": "SONY MPF920", "B": "PANASONIC JU-256A"})
         app._fusionner_a_et_b()
         app._fusionner_a_et_b()
         self.assertEqual((sorted(app.lecteurs), len(self.questions)), (["A", "B"], 1))
@@ -1396,19 +1445,19 @@ class TestUnSeulLecteurEnAEtB(unittest.TestCase):
         self.assertNotIn("meme_lecteur_ab", app.config)
 
     def test_modele_perime(self):
-        app = self._app(["un", "A"], {"A": "Tandon TM50-1", "B": "Y-E Data YD-380"})
+        app = self._app(["un", "A"], {"A": "TANDON TM50-1", "B": "Y-E DATA YD-380"})
         app.config["pistes_lecteur"] = {"A": "40@298", "B": "80@360"}
         app._fusionner_a_et_b()
-        self.assertEqual(app.config["nom_lecteur"], {"B": "Tandon TM50-1"})
+        self.assertEqual(app.config["nom_lecteur"], {"B": "TANDON TM50-1"})
         self.assertEqual(app.config["pistes_lecteur"], {"B": "40@298"})
 
     def test_autre_lecteur_ensuite(self):
-        app = self._app(["un", "deux"], {"B": "Tandon TM50-1"})
+        app = self._app(["un", "deux"], {"B": "TANDON TM50-1"})
         app._fusionner_a_et_b()
         app.lecteurs["A"] = {"etat": "disquette", "rpm": 300.2}      # un vrai second lecteur
         app._fusionner_a_et_b()
         self.assertEqual((sorted(app.lecteurs), len(self.questions)), (["A", "B"], 1))
-        app.config["nom_lecteur"]["B"] = "Panasonic JU-256A"
+        app.config["nom_lecteur"]["B"] = "PANASONIC JU-256A"
         app.lecteurs["A"]["rpm"] = 298.0
         self.assertFalse(app._doublon_connu("A", 298.0))
 
@@ -1473,7 +1522,7 @@ class TestPasDeTeteDecale(unittest.TestCase):
 
 
 class TestVitesseDecalee(unittest.TestCase):
-    """Toshiba FDD 5623A0K, 12/12/2026 : 293,3 tr/min à 0,03 % près. Écart constant = réglage, pas frottement."""
+    """TOSHIBA FDD 5623A0K, 12/12/2026 : 293,3 tr/min à 0,03 % près. Écart constant = réglage, pas frottement."""
     SORTIE = ("Rate: 293.254 rpm ; Period: 204.601 ms\nRate: 293.309 rpm ; Period: 204.563 ms\n"
               "Rate: 293.337 rpm ; Period: 204.543 ms\n***\n"
               "FASTEST:  Rate: 293.337 rpm ; Period: 204.543 ms\nAr.Mean:  Rate: 293.300 rpm ; Period: 204.569 ms\n"
@@ -1491,17 +1540,17 @@ class TestBaseLecteurs(unittest.TestCase):
     def test_references_ajoutees(self):
         from greased import base_lecteurs as b
         attendus = {"ALPS DF354H911C": "ALPS DF354H", "DF354H(121F)": "ALPS DF354H",
-                    "ALPS ELECTRIC DF354N120F": "ALPS DF354N", "SFD-321B": "Samsung SFD-321B",
-                    "MITSUMI D353F3": "Mitsumi D353F3", "Nec Fd1231h": "NEC FD1231H",
-                    "Toshiba ND-3561GR": "Toshiba ND-3561GR", "Sony MP-F11W-U0": "Sony MP-F11W"}
+                    "ALPS ELECTRIC DF354N120F": "ALPS DF354N", "SFD-321B": "SAMSUNG SFD-321B",
+                    "MITSUMI D353F3": "MITSUMI D353F3", "Nec Fd1231h": "NEC FD1231H",
+                    "TOSHIBA ND-3561GR": "TOSHIBA ND-3561GR", "SONY MP-F11W-U0": "SONY MP-F11W"}
         for nom, modele in attendus.items():
             self.assertEqual(b.chercher(nom)["modele"], modele, nom)
         self.assertEqual(b.chercher("SFD-321B")["tolerance_pct"], 1.5)
 
     def test_references_525(self):
         from greased import base_lecteurs as b
-        attendus = {"DIGITAL RX50": "DEC RX50", "Canon MD5501": "Canon MD5501", "NEC FD1055": "NEC FD1055",
-                    "NEC FD1157C": "NEC FD1157C", "MITSUBISHI MF504C-312M": "Mitsubishi MF504C"}
+        attendus = {"DIGITAL RX50": "DEC RX50", "CANON MD5501": "CANON MD5501", "NEC FD1055": "NEC FD1055",
+                    "NEC FD1157C": "NEC FD1157C", "MITSUBISHI MF504C-312M": "MITSUBISHI MF504C"}
         for nom, modele in attendus.items():
             self.assertEqual(b.chercher(nom)["modele"], modele, nom)
         self.assertEqual(b.chercher("FD1157C")["tolerance_pct"], 2)
@@ -1512,18 +1561,18 @@ class TestBaseLecteurs(unittest.TestCase):
         """12/12/2026 : étoile pour mettre ses lecteurs en tête de liste."""
         from greased import base_lecteurs as b
         noms = b.modeles()
-        liste = b.avec_favoris(noms, ["Sony MPF920", "TEAC FD-55GFR", "Inconnu"])
-        self.assertEqual(liste[:2], ["★ Sony MPF920", "★ TEAC FD-55GFR"])
+        liste = b.avec_favoris(noms, ["SONY MPF920", "TEAC FD-55GFR", "Inconnu"])
+        self.assertEqual(liste[:2], ["★ SONY MPF920", "★ TEAC FD-55GFR"])
         self.assertEqual(len(liste), len(noms))
         self.assertEqual(b.sans_etoile("★ TEAC FD-55GFR"), "TEAC FD-55GFR")
-        self.assertEqual(b.chercher(b.sans_etoile("★ Sony MPF920"))["modele"], "Sony MPF920")
-        self.assertIn("Sony MPF920", b.suggestions("★ Sony"))
+        self.assertEqual(b.chercher(b.sans_etoile("★ SONY MPF920"))["modele"], "SONY MPF920")
+        self.assertIn("SONY MPF920", b.suggestions("★ Sony"))
 
     def test_cle_pas_debut_de_nombre(self):
         from greased import base_lecteurs as b
         self.assertIsNone(b.chercher("Amstrad FD-10"))       # 5¼" : pas le FD-1 3"
         self.assertIsNotNone(b.chercher("Amstrad FD-1"))
-        self.assertEqual(b.chercher("Panasonic JU-475-3BGM")["modele"], "Panasonic JU-475")   # suffixe après tiret
+        self.assertEqual(b.chercher("PANASONIC JU-475-3BGM")["modele"], "PANASONIC JU-475")   # suffixe après tiret
         self.assertEqual(b.chercher("TEAC FD-55GFR 149-U5")["modele"], "TEAC FD-55GFR")
         self.assertEqual(b.chercher("Ye-Data YD-380B")["tolerance_pct"], 1.5)
 
@@ -1532,9 +1581,9 @@ class TestBaseLecteurs(unittest.TestCase):
         self.assertEqual(bl.chercher("Teac FD-55GFR-149-U")["modele"], "TEAC FD-55GFR")
         self.assertEqual(bl.chercher("fd 55 gfr")["modele"], "TEAC FD-55GFR")       # espaces, minuscules
         self.assertEqual(bl.chercher("FD-55GF")["modele"], "TEAC FD-55GF")
-        self.assertIsNone(bl.chercher("Sony MPF920-Z")["pas_ms"])          # non documenté par la source citée
+        self.assertIsNone(bl.chercher("SONY MPF920-Z")["pas_ms"])          # non documenté par la source citée
         self.assertEqual(bl.chercher("FD-55GFR")["tolerance_pct"], 1.5)
-        self.assertEqual(bl.chercher("Tandon TM100-1")["faces"], 1)
+        self.assertEqual(bl.chercher("TANDON TM100-1")["faces"], 1)
         self.assertEqual(bl.chercher("TM100-2")["faces"], 2)
         self.assertIsNone(bl.chercher("Lecteur inconnu XYZ"))
         self.assertIsNone(bl.chercher("FD"))
@@ -1560,7 +1609,7 @@ class TestBaseLecteurs(unittest.TestCase):
         tandon, teac = bl.chercher("TM100-1"), bl.chercher("FD-55GFR")
         p = bilan_lecteur.point_vitesse(sortie(297.6, 297.7, 297.6), tandon)
         self.assertEqual(p["niveau"], "ok")
-        self.assertIn("dans la tolérance du Tandon TM100-1", p["resume"])
+        self.assertIn("dans la tolérance du TANDON TM100-1", p["resume"])
         p = bilan_lecteur.point_vitesse(sortie(359.6, 359.7, 359.6), tandon)   # 360 alors que la fiche dit 300
         self.assertEqual(p["niveau"], "alerte")
         self.assertIn("prévoit 300", p["resume"])
@@ -1576,7 +1625,7 @@ class TestBaseLecteurs(unittest.TestCase):
     def test_suggestions(self):
         """12/12/2026 : « SONY » tapé ne donnait rien ; « MFP920 » (faute courante) non plus."""
         from greased import base_lecteurs as bl
-        self.assertEqual(bl.suggestions("SONY"), ["Sony MP-F11W", "Sony MPF920"])
+        self.assertEqual(bl.suggestions("SONY"), ["SONY MP-F11W", "SONY MPF920"])
 
     def test_point_a_surveiller_nomme(self):
         """12/12/2026 : « un point est à surveiller… mais lequel ? »"""
@@ -1590,7 +1639,7 @@ class TestBaseLecteurs(unittest.TestCase):
         from greased import bilan_lecteur as b, base_lecteurs as bl, analyse
         sortie = ("Rate: 293.3 rpm ; Period: 204.6 ms\n" * 3 + "***\nFASTEST:  Rate: 293.4 rpm ; Period: 204.5 ms\n"
                   "Median:   Rate: 293.3 rpm ; Period: 204.6 ms\nSLOWEST:  Rate: 293.2 rpm ; Period: 204.7 ms\n")
-        p = b.point_vitesse(sortie, bl.chercher("Toshiba FDD 5623A0K"))
+        p = b.point_vitesse(sortie, bl.chercher("TOSHIBA FDD 5623A0K"))
         self.assertEqual(p["niveau"], b.ALERTE)
         self.assertIn("2,2", p["resume"])
         self.assertIn("lent", p["resume"])
@@ -1602,7 +1651,7 @@ class TestBaseLecteurs(unittest.TestCase):
         """12/12/2026 : une fiche perso « Tandon » masquait la fiche « Tandon TM50-1 »."""
         from greased import base_lecteurs as bl
         perso = {"Tandon": {"format": "5", "pistes": 40}}
-        self.assertEqual(bl.chercher("Tandon TM50-1", perso)["modele"], "Tandon TM50-1")
+        self.assertEqual(bl.chercher("TANDON TM50-1", perso)["modele"], "TANDON TM50-1")
         self.assertEqual(bl.chercher("Tandon", perso)["modele"], "Tandon")
         self.assertEqual(bl.chercher("Mon Tandon bricolé", {"Tandon bricolé": {"pistes": 80}})["modele"],
                          "Tandon bricolé")
@@ -1619,13 +1668,13 @@ class TestBaseLecteurs(unittest.TestCase):
         noms = bl.modeles({"aaa perso": {}})
         self.assertEqual(noms, sorted(noms, key=bl.cle_tri))
         self.assertEqual(noms[0], "aaa perso")
-        fav = bl.avec_favoris(noms, ["TEAC FD-55GFR", "Sony MPF920"])
-        self.assertEqual(fav[:2], ["★ Sony MPF920", "★ TEAC FD-55GFR"])
+        fav = bl.avec_favoris(noms, ["TEAC FD-55GFR", "SONY MPF920"])
+        self.assertEqual(fav[:2], ["★ SONY MPF920", "★ TEAC FD-55GFR"])
         self.assertIn("TEAC FD-55GFR", bl.suggestions("teac"))
         self.assertEqual(len(bl.suggestions("TM100")), 4)
         self.assertEqual(bl.suggestions("S"), [])
-        self.assertEqual(bl.chercher("SONY MFP920")["modele"], "Sony MPF920")
-        self.assertIn("Sony MPF920", bl.modeles())
+        self.assertEqual(bl.chercher("SONY MFP920")["modele"], "SONY MPF920")
+        self.assertIn("SONY MPF920", bl.modeles())
 
     def test_aucune_fiche_sans_source_documentee(self):
         """Règle de la base : chaque valeur chiffrée vient d'une source ; sans source, pas de pas de tête."""
@@ -1991,12 +2040,12 @@ class TestLectureCiblee(unittest.TestCase):
 class TestEcritureReussieGardee(unittest.TestCase):
     def test_echec_apres_reussite(self):
         from greased import inventaire
-        config = {"nom_lecteur": {"A": "Mitsumi D359M3"}, "format_lecteur": {"A": "35"}}
+        config = {"nom_lecteur": {"A": "MITSUMI D359M3"}, "format_lecteur": {"A": "35"}}
         inventaire.noter_ecriture(config, "A", "ibm.1440", False)
-        self.assertFalse(inventaire.lecteurs(config)["Mitsumi D359M3"]["ecritures"]["ibm.1440"]["ok"])
+        self.assertFalse(inventaire.lecteurs(config)["MITSUMI D359M3"]["ecritures"]["ibm.1440"]["ok"])
         inventaire.noter_ecriture(config, "A", "ibm.1440", True)
         inventaire.noter_ecriture(config, "A", "ibm.1440", False)
-        r = inventaire.lecteurs(config)["Mitsumi D359M3"]["ecritures"]["ibm.1440"]
+        r = inventaire.lecteurs(config)["MITSUMI D359M3"]["ecritures"]["ibm.1440"]
         self.assertTrue(r["ok"])
         self.assertEqual(r["echecs"], 1)
 
@@ -2046,11 +2095,11 @@ class TestLecturesNotees(unittest.TestCase):
 class TestPartageCompatibilite(unittest.TestCase):
     def test_modele_de_la_base_seulement(self):
         from greased import inventaire, compatibilite
-        config = {"nom_lecteur": {"A": "Mitsumi D359M3", "B": "Lecteur de tonton Gérard"}}
+        config = {"nom_lecteur": {"A": "MITSUMI D359M3", "B": "Lecteur de tonton Gérard"}}
         inventaire.noter_ecriture(config, "A", "mac.800", True)
         inventaire.noter_lecture(config, "B", "ibm.720", 1440, 1440)
         t = compatibilite.texte(config, "0.25.0", "1.23")
-        self.assertIn("Mitsumi D359M3", t)
+        self.assertIn("MITSUMI D359M3", t)
         self.assertIn("`mac.800`", t)
         self.assertNotIn("Gérard", t)                 # nom saisi librement : jamais envoyé
         self.assertIn("modèle inconnu", t)
@@ -2060,16 +2109,16 @@ class TestPartageCompatibilite(unittest.TestCase):
 class TestEcrituresTestees(unittest.TestCase):
     def test_resultat_note_puis_etiquette(self):
         from greased import inventaire, etiquettes
-        config = {"nom_lecteur": {"A": "Mitsumi D359M3"}, "format_lecteur": {"A": "35"}}
+        config = {"nom_lecteur": {"A": "MITSUMI D359M3"}, "format_lecteur": {"A": "35"}}
         inventaire.noter_ecriture(config, "A", "mac.800", True)
         inventaire.noter_ecriture(config, "A", "ibm.1440", False)
         inventaire.noter_ecriture(config, "B", "ibm.720", True)      # pas de nom à B : rien n'est noté
-        fiche = inventaire.lecteurs(config)["Mitsumi D359M3"]
+        fiche = inventaire.lecteurs(config)["MITSUMI D359M3"]
         self.assertEqual(set(fiche["ecritures"]), {"mac.800", "ibm.1440"})
         self.assertEqual(len(inventaire.lecteurs(config)), 1)
-        inventaire.noter(config, "Mitsumi D359M3", ecritures={"ibm.720": {"ok": True, "date": "2026-12-13"}})
-        self.assertEqual(len(inventaire.lecteurs(config)["Mitsumi D359M3"]["ecritures"]), 3)
-        d = etiquettes.donnees("A", "Mitsumi D359M3", "35", "80", "2", ecritures=fiche["ecritures"])
+        inventaire.noter(config, "MITSUMI D359M3", ecritures={"ibm.720": {"ok": True, "date": "2026-12-13"}})
+        self.assertEqual(len(inventaire.lecteurs(config)["MITSUMI D359M3"]["ecritures"]), 3)
+        d = etiquettes.donnees("A", "MITSUMI D359M3", "35", "80", "2", ecritures=fiche["ecritures"])
         self.assertIn("Mac/IIGS 800 Ko", d["ecrit_oui"])
         self.assertIn("PC 1,44 Mo", d["ecrit_non"])
         self.assertIn("Écriture testée", etiquettes.page([d]))

@@ -10,6 +10,8 @@ lit les disquettes 40 pistes en sautant une piste sur deux). Ce qu'on ne sait pa
 """
 import html
 import os
+import pathlib
+import subprocess
 import tempfile
 import webbrowser
 
@@ -274,7 +276,7 @@ def ouvrir(liste, fmt=FORMAT_DEFAUT):
     chemin = os.path.join(dossier, "etiquettes.html")
     with open(chemin, "w", encoding="utf-8") as f:
         f.write(page(liste, fmt))
-    url = "file:///" + chemin.replace(os.sep, "/").lstrip("/")
+    url = pathlib.Path(chemin).as_uri()          # espaces et accents du dossier encodés
     if not ouvrir_dans_edge(url):
         webbrowser.open(url)
     return chemin
@@ -284,10 +286,34 @@ def ouvrir_dans_edge(url):
     """Sous Windows, ouvre la page dans Edge plutôt que dans le navigateur par défaut. Firefox décalait toute
     l'étiquette de 6 mm vers le haut sur une DYMO LabelWriter (marges non imprimables propres à Firefox) ; la même
     page imprimée depuis Edge sortait juste (Emmanuel, 17/12/2026). Renvoie False si Edge n'est pas disponible."""
-    if os.name != "nt":
+    exe = chemin_edge()
+    if not exe:
         return False
+    # Le programme lui-même, pas « microsoft-edge:file:///… » : ce lien n'ouvre que des adresses web, et Edge
+    # s'ouvrait sur sa page d'accueil au lieu des étiquettes (18/12/2026).
     try:
-        os.startfile("microsoft-edge:" + url)     # protocole d'Edge, présent sur Windows 10 et 11
+        subprocess.Popen([exe, url])
         return True
     except OSError:
         return False
+
+
+def chemin_edge():
+    """Chemin de msedge.exe (registre, puis dossiers d'installation habituels), ou None."""
+    if os.name != "nt":
+        return None
+    candidats = []
+    try:
+        import winreg
+        for racine in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            try:
+                candidats.append(winreg.QueryValue(
+                    racine, r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe"))
+            except OSError:
+                pass
+    except ImportError:
+        pass
+    for variable in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"):
+        if os.environ.get(variable):
+            candidats.append(os.path.join(os.environ[variable], "Microsoft", "Edge", "Application", "msedge.exe"))
+    return next((c for c in (str(x or "").strip('"') for x in candidats) if os.path.isfile(c)), None)
