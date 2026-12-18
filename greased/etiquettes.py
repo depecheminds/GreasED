@@ -69,7 +69,7 @@ def ecritures_testees(ecritures):
     return list(dict.fromkeys(oui)), [n for n in dict.fromkeys(non) if n not in oui]
 
 
-def donnees(code, nom, fmt, pistes, faces, mesure=None, perso=None, ecritures=None):
+def donnees(code, nom, fmt, pistes, faces, mesure=None, perso=None, ecritures=None, note=""):
     """Contenu d'une étiquette. nom/fmt/pistes/faces : ce que l'utilisateur a indiqué (chaînes, « » si rien) ;
     mesure : ce que GreasED a mesuré pour ce lecteur (dict de la colonne de gauche) ; perso : fiches perso."""
     fiche = base_lecteurs.chercher(nom, perso) if nom else None
@@ -105,7 +105,7 @@ def donnees(code, nom, fmt, pistes, faces, mesure=None, perso=None, ecritures=No
     ecrit_oui, ecrit_non = ecritures_testees(ecritures)
     return {"code": code, "modele": nom or _f("Lecteur {0}", code), "vide": not (nom or fmt), "taille": TAILLES.get(fmt, ""),
             "caracteristiques": " · ".join(caracteristiques), "bons": bons, "non": non,
-            "ecrit_oui": ecrit_oui, "ecrit_non": ecrit_non, "releve": " · ".join(releve)}
+            "note": str(note or ""), "ecrit_oui": ecrit_oui, "ecrit_non": ecrit_non, "releve": " · ".join(releve)}
 
 
 def _etiquette(d, i):
@@ -121,6 +121,8 @@ def _etiquette(d, i):
         lignes.append(f'<div class="bon"><b>{e(_("Écriture testée ✔ :"))}</b> {e(" ; ".join(d["ecrit_oui"]))}</div>')
     if d.get("ecrit_non"):
         lignes.append(f'<div class="non"><b>{e(_("Écriture testée ✘ :"))}</b> {e(" ; ".join(d["ecrit_non"]))}</div>')
+    if d.get("note"):
+        lignes.append(f'<div class="bon"><b>{e(_("Note :"))}</b> {e(d["note"])}</div>')
     lignes.append(f'<div class="releve">{e(d["releve"])}</div>')
     taille = (f'<div class="taille"><div>{e(d["taille"] or "?")}</div>'
               f'<img class="logo" alt="" src="data:image/png;base64,{LOGO_NB}"><div class="marque">GreasED</div></div>')

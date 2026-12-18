@@ -202,7 +202,8 @@ def fiches():
                      "disquette passe dans un Mitsumi D359M3.")]),
         _fiche("Tandon TM50-1", ["TM501"], "Tandon", "5", 40, 1, "DD", "300", 20,
                SPEC_TANDON_TM50, tpi=48, tolerance_pct=1.5,
-               notes=[_("Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut)."),
+               notes=[_("Monté notamment dans le TRS-80 Model 4P."),
+                      _("Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut)."),
                       _("Temps piste à piste : 20 ms ; 6 ms avec le moteur pas à pas rapide proposé en option "
                         "(carte moteur 210437-003)."),
                       _("Cartes d'origine : 210440-001 (lecture/écriture, 48 tpi) et 210437-002 ou -003 (moteur)."),

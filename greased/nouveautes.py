@@ -64,6 +64,9 @@ def liste(version, vue=None):
              _("Sans index, GreasED fait tourner le moteur et vous demande ce que vous voyez. Après une lecture "
                "sans aucun secteur, il distingue un lecteur muet d'un mauvais format. Si la piste 0 ne répond pas, "
                "il réinitialise d'abord la carte.")),
+            ("•", _("Une note sur chaque lecteur"),
+             _("Dans « Tous mes lecteurs » : sa provenance, une réparation, un réglage. Elle s'imprime aussi sur "
+               "l'étiquette.")),
             ("•", _("Originaux du commerce"),
              _("Lire une disquette, étape 3 : cochez « Original du commerce ». L'archive flux est gardée avec ses "
                "protections, et GreasED vérifie que la disquette est protégée en écriture avant de la lire.")),

@@ -437,7 +437,8 @@ class FenetreMesLecteurs(tk.Toplevel):
             return m
         liste = [etiquettes.donnees(code, *self._valeurs_saisies(code), mesure=mesure_de(code),
                                     perso=app.config.get("modeles_perso"),
-                                    ecritures=inv.get(self._valeurs_saisies(code)[0], {}).get("ecritures"))
+                                    ecritures=inv.get(self._valeurs_saisies(code)[0], {}).get("ecritures"),
+                                    note=inv.get(self._valeurs_saisies(code)[0], {}).get("note"))
                  for code in codes]
         # puis tous les lecteurs de l'inventaire qui ne sont pas branchés en ce moment (12/12/2026 : neuf lecteurs
         # testés, seuls les deux derniers branchés apparaissaient)
@@ -449,7 +450,8 @@ class FenetreMesLecteurs(tk.Toplevel):
                       "vitesses": f.get("vitesses")} if f.get("rpm") else {"bilan": f.get("bilan")}
             liste.append(etiquettes.donnees(f.get("adresse") or "?", nom, f.get("format") or "",
                                             str(f.get("pistes") or ""), str(f.get("faces") or ""), mesure=mesure,
-                                            perso=app.config.get("modeles_perso"), ecritures=f.get("ecritures")))
+                                            perso=app.config.get("modeles_perso"), ecritures=f.get("ecritures"),
+                                            note=f.get("note")))
         if not liste:
             return
         chemin = etiquettes.ouvrir(liste)
@@ -858,12 +860,49 @@ class FenetreInventaire(tk.Toplevel):
                                                               f["depuis_nettoyage"]))
             tk.Label(col, text=" · ".join(m for m in morceaux if m), background=PAPIER, fg="#6b7280",
                      anchor="w").pack(fill="x")
+            note = str(f.get("note") or "")
+            lien_note = tk.Label(col, text=(_f("Note : {0}", note) if note else "＋ " + _("Ajouter une note")),
+                                 background=PAPIER, foreground="#1f2937" if note else "#c2540a", cursor="hand2",
+                                 anchor="w", justify="left", wraplength=520)
+            lien_note.pack(anchor="w")
+            lien_note.bind("<Button-1>", lambda e, n=nom: self._modifier_note(n))
             Bouton(ligne, icone="supprimer", text=_("Retirer"), command=lambda n=nom: self._retirer(n)).pack(side="right")
         bas = tk.Frame(self.cadre, background=FOND)
         bas.pack(fill="x", pady=(14, 0))
         Bouton(bas, icone="importer", text=_("Importer…"), command=self._importer).pack(side="left")
         Bouton(bas, icone="exporter", text=_("Exporter…"), command=self._exporter).pack(side="left", padx=(8, 0))
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right")
+
+    def _modifier_note(self, nom):
+        """Note libre sur un exemplaire : sa provenance, une réparation (« Vient du TRS-80 Model 4P », 18/12/2026)."""
+        f = tk.Toplevel(self, background=FOND, padx=20, pady=16)
+        f.title(_("Note sur ce lecteur"))
+        f.transient(self)
+        f.resizable(False, False)
+        tk.Label(f, text=nom, font=("TkDefaultFont", 12, "bold"), background=FOND, anchor="w").pack(fill="x")
+        tk.Label(f, text=_("Sa provenance, une réparation, un réglage… Elle s'imprime aussi sur l'étiquette : "
+                           "restez court (60 caractères au plus)."), background=FOND, anchor="w", justify="left",
+                 wraplength=440).pack(fill="x", pady=(4, 8))
+        v = tk.StringVar(value=str(inventaire.lecteurs(self.app.config).get(nom, {}).get("note") or ""))
+        v.trace_add("write", lambda *a: len(v.get()) > 60 and v.set(v.get()[:60]))
+        champ = ttk.Entry(f, textvariable=v, width=60)
+        champ.pack(fill="x")
+
+        def valider(_e=None):
+            inventaire.changer_note(self.app.config, nom, v.get())
+            execution.enregistrer_config(self.app.config)
+            f.destroy()
+            self._afficher()
+        bas = tk.Frame(f, background=FOND)
+        bas.pack(fill="x", pady=(14, 0))
+        ttk.Button(bas, text=_("Enregistrer"), style="Primaire.TButton", command=valider).pack(side="right")
+        ttk.Button(bas, text=_("Annuler"), command=f.destroy).pack(side="right", padx=(0, 8))
+        f.bind("<Return>", valider)
+        f.bind("<Escape>", lambda e: f.destroy())
+        placer(f, self)
+        f.grab_set()
+        f.bind("<Destroy>", lambda e: e.widget is f and self.winfo_exists() and self.grab_set())
+        champ.focus_set()
 
     def _effacer_mesures(self, nom):
         from .composants import question

@@ -158,6 +158,17 @@ def libelle_format(profil):
     return p
 
 
+def changer_note(config, nom, texte):
+    """Note libre sur un lecteur (provenance, réparation…) ; un texte vide l'efface."""
+    fiche = lecteurs(config).setdefault(nom, {})
+    texte = " ".join(str(texte or "").split())
+    if texte:
+        fiche["note"] = texte
+    else:
+        fiche.pop("note", None)
+    fiche["maj"] = datetime.date.today().isoformat()
+
+
 def retirer(config, nom):
     lecteurs(config).pop(nom, None)
 

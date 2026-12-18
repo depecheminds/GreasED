@@ -1131,6 +1131,19 @@ class TestEtiquettes(unittest.TestCase):
         self.assertIn("Toshiba FDD 5623A0K", html)
 
 
+class TestNoteLecteur(unittest.TestCase):
+    def test_note_sur_etiquette_puis_effacee(self):
+        from greased import etiquettes as e, inventaire
+        cfg = {"nom_lecteur": {"B": "Tandon TM50-1"}}
+        inventaire.changer_note(cfg, "Tandon TM50-1", " Vient du TRS-80  Model 4P ")
+        inventaire.depuis_adresse(cfg, "B", {"etat": "disquette", "rpm": 298.0})      # une mesure ne l'efface pas
+        note = inventaire.lecteurs(cfg)["Tandon TM50-1"]["note"]
+        self.assertEqual(note, "Vient du TRS-80 Model 4P")
+        self.assertIn(note, e.page([e.donnees("B", "Tandon TM50-1", "5", "40", "1", None, note=note)]))
+        inventaire.changer_note(cfg, "Tandon TM50-1", "")
+        self.assertNotIn("note", inventaire.lecteurs(cfg)["Tandon TM50-1"])
+
+
 class TestInventaire(unittest.TestCase):
     """12/12/2026 : neuf lecteurs testés, seuls les deux derniers branchés restaient pour les étiquettes."""
 
