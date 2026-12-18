@@ -813,6 +813,7 @@ class FenetreInventaire(tk.Toplevel):
         self.bind("<Escape>", lambda e: self.destroy())
 
     def _afficher(self):
+        position = self._zone.yview()[0] if getattr(self, "_zone", None) is not None else 0
         for w in self.cadre.winfo_children():
             w.destroy()
         tk.Label(self.cadre, text=_("Tous mes lecteurs"), font=("TkDefaultFont", 14, "bold"), background=FOND,
@@ -822,8 +823,20 @@ class FenetreInventaire(tk.Toplevel):
                                     "toute la liste."),
                  background=FOND, anchor="w", justify="left", wraplength=560).pack(fill="x", pady=(4, 10))
         inv = inventaire.lecteurs(self.app.config)
-        zone = tk.Frame(self.cadre, background=FOND)
-        zone.pack(fill="both", expand=True)
+        # Pied posé en premier, liste qui défile : avec dix lecteurs, la fenêtre dépassait l'écran et « Fermer »,
+        # « Importer… » et les derniers lecteurs étaient hors d'atteinte (18/12/2026).
+        bas = tk.Frame(self.cadre, background=FOND)
+        bas.pack(side="bottom", fill="x", pady=(14, 0))
+        contenant = tk.Frame(self.cadre, background=FOND)
+        contenant.pack(fill="both", expand=True)
+        self._zone = toile = tk.Canvas(contenant, background=FOND, highlightthickness=0, borderwidth=0,
+                                       yscrollincrement=24)
+        barre = ttk.Scrollbar(contenant, orient="vertical", command=toile.yview)
+        toile.configure(yscrollcommand=barre.set)
+        toile.pack(side="left", fill="both", expand=True)
+        zone = tk.Frame(toile, background=FOND)
+        interieur = toile.create_window((0, 0), window=zone, anchor="nw")
+        toile.bind("<Configure>", lambda e: toile.itemconfigure(interieur, width=e.width))
         if not inv:
             tk.Label(zone, text=_("Aucun lecteur pour l'instant."), background=FOND, anchor="w").pack(fill="x", pady=6)
         etats = {"ok": _("bon état"), "alerte": _("à surveiller")}
@@ -859,19 +872,27 @@ class FenetreInventaire(tk.Toplevel):
                                 if f.get("nettoyage") else _f("{0} lecture(s), nettoyage non noté",
                                                               f["depuis_nettoyage"]))
             tk.Label(col, text=" · ".join(m for m in morceaux if m), background=PAPIER, fg="#6b7280",
-                     anchor="w").pack(fill="x")
+                     anchor="w", justify="left", wraplength=560).pack(fill="x")
             note = str(f.get("note") or "")
-            lien_note = tk.Label(col, text=(_f("Note : {0}", note) if note else "＋ " + _("Ajouter une note")),
-                                 background=PAPIER, foreground="#1f2937" if note else "#c2540a", cursor="hand2",
-                                 anchor="w", justify="left", wraplength=520)
+            if note:
+                tk.Label(col, text=_f("Note : {0}", note), background=PAPIER, foreground="#1f2937", anchor="w",
+                         justify="left", wraplength=560).pack(anchor="w")
+            lien_note = tk.Label(col, text=_("Modifier la note") if note else "＋ " + _("Ajouter une note"),
+                                 background=PAPIER, foreground="#c2540a", cursor="hand2", anchor="w",
+                                 font=("TkDefaultFont", 9, "underline"))
             lien_note.pack(anchor="w")
             lien_note.bind("<Button-1>", lambda e, n=nom: self._modifier_note(n))
             Bouton(ligne, icone="supprimer", text=_("Retirer"), command=lambda n=nom: self._retirer(n)).pack(side="right")
-        bas = tk.Frame(self.cadre, background=FOND)
-        bas.pack(fill="x", pady=(14, 0))
         Bouton(bas, icone="importer", text=_("Importer…"), command=self._importer).pack(side="left")
         Bouton(bas, icone="exporter", text=_("Exporter…"), command=self._exporter).pack(side="left", padx=(8, 0))
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right")
+        zone.update_idletasks()
+        besoin = zone.winfo_reqheight()
+        hauteur = min(besoin, 520, max(200, self.winfo_screenheight() - 330))
+        toile.configure(width=zone.winfo_reqwidth(), height=hauteur, scrollregion=(0, 0, zone.winfo_reqwidth(), besoin))
+        if besoin > hauteur:
+            barre.pack(side="right", fill="y", before=toile)
+        toile.yview_moveto(position)
 
     def _modifier_note(self, nom):
         """Note libre sur un exemplaire : sa provenance, une réparation (« Vient du TRS-80 Model 4P », 18/12/2026)."""
@@ -881,10 +902,10 @@ class FenetreInventaire(tk.Toplevel):
         f.resizable(False, False)
         tk.Label(f, text=nom, font=("TkDefaultFont", 12, "bold"), background=FOND, anchor="w").pack(fill="x")
         tk.Label(f, text=_("Sa provenance, une réparation, un réglage… Elle s'imprime aussi sur l'étiquette : "
-                           "restez court (60 caractères au plus)."), background=FOND, anchor="w", justify="left",
+                           "restez court (120 caractères au plus)."), background=FOND, anchor="w", justify="left",
                  wraplength=440).pack(fill="x", pady=(4, 8))
         v = tk.StringVar(value=str(inventaire.lecteurs(self.app.config).get(nom, {}).get("note") or ""))
-        v.trace_add("write", lambda *a: len(v.get()) > 60 and v.set(v.get()[:60]))
+        v.trace_add("write", lambda *a: len(v.get()) > 120 and v.set(v.get()[:120]))
         champ = ttk.Entry(f, textvariable=v, width=60)
         champ.pack(fill="x")
 

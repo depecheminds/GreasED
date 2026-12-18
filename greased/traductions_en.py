@@ -3629,12 +3629,14 @@ EN = {
         'Without an index, GreasED spins the motor and asks what you see. After a read with no sector at all, it tells a silent drive from a wrong format. If track 0 does not answer, it resets the board first.',
     'Note : {0}':
         'Note: {0}',
+    'Modifier la note':
+        'Edit the note',
     'Ajouter une note':
         'Add a note',
     'Note sur ce lecteur':
         'Note about this drive',
-    "Sa provenance, une réparation, un réglage… Elle s'imprime aussi sur l'étiquette : restez court (60 caractères au plus).":
-        'Where it comes from, a repair, a setting… It is also printed on the label: keep it short (60 characters at most).',
+    "Sa provenance, une réparation, un réglage… Elle s'imprime aussi sur l'étiquette : restez court (120 caractères au plus).":
+        'Where it comes from, a repair, a setting… It is also printed on the label: keep it short (120 characters at most).',
     'Note :':
         'Note:',
     'Monté notamment dans le TRS-80 Model 4P.':
