@@ -684,6 +684,29 @@ GLOSSAIRE_INCOMPATIBLES = _("""Lecteurs ZIP, Jaz, SuperDisk LS-120, SyQuest… :
   aussitôt : un lecteur abîmé peut endommager le disque, et un disque abîmé le lecteur suivant.
 """)
 
+# Ajouté en 0.25 (18/12/2026) : non testé avec GreasED, Emmanuel n'a pas encore de lecteur 8". Sources : wiki
+# Greaseweazle (FDADAP, terminaisons), cctalk et retrocmp (alimentations, moteurs secteur 50/60 Hz, TM848-02 en
+# +24 V/+5 V), définitions de gw 1.23 (dec.rx01/rx02, xerox.860, hp.mmfm.9895, datageneral.2f).
+GLOSSAIRE_8_POUCES = _("""Lecteur 8 pouces : comment le brancher (pas encore essayé avec GreasED)
+  Un lecteur 8" ne se branche pas directement : son connecteur a 50 broches. Il faut une carte
+  d'adaptation 50 vers 34 broches, par exemple la FDADAP. Le connecteur 50 broches n'a souvent pas
+  de détrompeur : repérez la broche 1 de chaque côté avant de brancher.
+  Alimentation : c'est le point le plus délicat. La plupart des lecteurs 8" ont un moteur branché
+  directement sur le secteur (230 V ou 115 V), et demandent en plus du +24 V et du +5 V, parfois une
+  tension négative (-5 V ou -12 V). Le secteur est dangereux : ne touchez jamais au lecteur branché,
+  capot ouvert.
+  Moteur secteur et 50 Hz : un lecteur américain prévu pour le 60 Hz tourne trop lentement sur le
+  50 Hz européen, sauf à changer sa poulie. Mesurez la vitesse (« Mesurer la vitesse », page Lecteurs) :
+  360 tr/min sont attendus pour la plupart des formats 8". Un lecteur à moteur en courant continu
+  (par exemple le Tandon TM848-02, alimenté en +24 V et +5 V) évite ce problème.
+  Terminaisons : celles des vieux lecteurs 8" peuvent être fortes (jusqu'à 150 ohms). Gardez-les sur
+  le seul lecteur en bout de nappe.
+  Formats 8" connus de Greaseweazle : dec.rx01 (77 pistes, 26 secteurs de 128 octets, simple
+  densité : la même disposition que les disquettes 8" simple densité standard, celles de CP/M),
+  dec.rx02, xerox.860.ss et xerox.860.dssd, hp.mmfm.9895, datageneral.2f. Pour un autre format :
+  lisez en archive flux (.scp) et gardez-la.
+""")
+
 # Ajouté en 0.25 (demande du 14/12/2026, d'après un article d'Emmanuel sur le Disk II) : texte à part, pour que
 # la traduction du glossaire existant ne change pas.
 GLOSSAIRE_PROTECTION = _("""Protection contre la copie : pourquoi une image de secteurs ne suffit pas

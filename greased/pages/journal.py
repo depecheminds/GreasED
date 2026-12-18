@@ -6,7 +6,7 @@ import os
 import tkinter as tk
 from tkinter import filedialog, ttk
 from .. import VERSION, BUILD, langue, analyse, commandes, geometrie, profils_perso, execution, machines
-from ..composants import ACCENT, CARTE, Bouton, CONSOLE, COULEURS, Dialogue, GLOSSAIRE, GLOSSAIRE_INCOMPATIBLES, GLOSSAIRE_PROTECTION, explication, info, ouvrir_dossier
+from ..composants import ACCENT, CARTE, Bouton, CONSOLE, COULEURS, Dialogue, GLOSSAIRE, GLOSSAIRE_8_POUCES, GLOSSAIRE_INCOMPATIBLES, GLOSSAIRE_PROTECTION, explication, info, ouvrir_dossier
 
 
 class JournalMixin:
@@ -59,7 +59,8 @@ class JournalMixin:
         sous.add(g, text=_("Comprendre les termes"))
         zone = self._zone_texte(g)
         zone.configure(state="normal")
-        zone.insert("end", GLOSSAIRE + "\n" + GLOSSAIRE_PROTECTION + "\n" + GLOSSAIRE_INCOMPATIBLES)
+        zone.insert("end", GLOSSAIRE + "\n" + GLOSSAIRE_PROTECTION + "\n" + GLOSSAIRE_INCOMPATIBLES
+                    + "\n" + GLOSSAIRE_8_POUCES)
         zone.configure(state="disabled")
 
     def _onglet_quel_outil(self, sous):
