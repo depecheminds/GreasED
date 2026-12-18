@@ -1323,6 +1323,95 @@ class TestMesLecteurs(unittest.TestCase):
         self.assertEqual(ml.lire(config, "B"), ("Teac FD-55GFR", "5", "80", "2"))
 
 
+class TestUnSeulLecteurEnAEtB(unittest.TestCase):
+    """Tandon TM50-1 seul sur la nappe, vu en A et en B (18/12/2026)."""
+
+    def _app(self, reponses, noms=None, drive="B"):
+        try:
+            from greased.pages import verification as v
+        except ImportError:
+            self.skipTest("tkinter absent")
+        from unittest import mock
+        classe = next(c for c in vars(v).values() if isinstance(c, type) and "_fusionner_a_et_b" in vars(c))
+
+        class App(classe):
+            def __init__(self):
+                self.racine, self.journal = None, []
+                self.lecteurs = {"A": {"etat": "disquette", "rpm": 297.965}, "B": {"etat": "disquette", "rpm": 297.998}}
+                self.config = {"drive": drive, "nom_lecteur": dict(noms or {}), "pistes_lecteur": {}}
+
+            def journaliser(self, t, *a):
+                self.journal.append(t)
+
+            def _afficher_lecteurs(self):
+                pass
+
+            def utiliser_lecteur(self, c):
+                self.config["drive"] = c
+        self.questions = []
+        reponses = list(reponses)
+
+        def dialogue(parent, titre, *a, **k):
+            self.questions.append(titre)
+            return mock.Mock(resultat=reponses.pop(0))
+        for p in (mock.patch.object(v, "Dialogue", dialogue), mock.patch.object(v.execution, "enregistrer_config")):
+            p.start()
+            self.addCleanup(p.stop)
+        return App()
+
+    def test_un_seul_puis_plus_de_question(self):
+        app = self._app(["un"], {"A": "TANDON TM50-1", "B": "Tandon TM50-1"})
+        app._fusionner_a_et_b()
+        self.assertEqual(list(app.lecteurs), ["B"])
+        self.assertEqual(app.config["nom_lecteur"], {"B": "Tandon TM50-1"})
+        self.assertEqual(app._doublon_affiche("B"), "A")
+        self.assertTrue(app._doublon_connu("A", 298.06))
+        app.lecteurs["A"] = {"etat": "disquette", "rpm": 298.06}
+        app._fusionner_a_et_b()
+        self.assertEqual((list(app.lecteurs), len(self.questions)), (["B"], 1))
+
+    def test_deux_lecteurs_gardes(self):
+        app = self._app(["deux"], {"A": "Sony MPF920", "B": "Panasonic JU-256A"})
+        app._fusionner_a_et_b()
+        app._fusionner_a_et_b()
+        self.assertEqual((sorted(app.lecteurs), len(self.questions)), (["A", "B"], 1))
+
+    def test_fenetre_fermee_ne_change_rien(self):
+        app = self._app([None], {"A": "X", "B": "Y"})
+        app._fusionner_a_et_b()
+        self.assertEqual(sorted(app.lecteurs), ["A", "B"])
+        self.assertNotIn("meme_lecteur_ab", app.config)
+
+    def test_modele_perime(self):
+        app = self._app(["un", "A"], {"A": "Tandon TM50-1", "B": "Y-E Data YD-380"})
+        app.config["pistes_lecteur"] = {"A": "40@298", "B": "80@360"}
+        app._fusionner_a_et_b()
+        self.assertEqual(app.config["nom_lecteur"], {"B": "Tandon TM50-1"})
+        self.assertEqual(app.config["pistes_lecteur"], {"B": "40@298"})
+
+    def test_autre_lecteur_ensuite(self):
+        app = self._app(["un", "deux"], {"B": "Tandon TM50-1"})
+        app._fusionner_a_et_b()
+        app.lecteurs["A"] = {"etat": "disquette", "rpm": 300.2}      # un vrai second lecteur
+        app._fusionner_a_et_b()
+        self.assertEqual((sorted(app.lecteurs), len(self.questions)), (["A", "B"], 1))
+        app.config["nom_lecteur"]["B"] = "Panasonic JU-256A"
+        app.lecteurs["A"]["rpm"] = 298.0
+        self.assertFalse(app._doublon_connu("A", 298.0))
+
+
+class TestAbsenceDeSecteurs(unittest.TestCase):
+    def _sortie(self, flux, trouves):
+        return "".join("T%d.0: IBM MFM (0/9 sectors) from Raw Flux (%s)\n" % (c, flux) for c in range(40)) + \
+            "Found %d sectors of 360 (0%%)" % trouves
+
+    def test_muet_format_ou_partiel(self):
+        self.assertEqual(analyse.absence_de_secteurs(self._sortie("0 flux in 0.00ms", 0)), "muet")
+        self.assertEqual(analyse.absence_de_secteurs(self._sortie("37312 flux in 246.15ms", 0)), "format")
+        self.assertIsNone(analyse.absence_de_secteurs(self._sortie("37312 flux in 246.15ms", 350)))
+        self.assertIsNone(analyse.absence_de_secteurs("T0.0: Raw Flux (0 flux in 0.00ms)"))
+
+
 class TestZonesVides(unittest.TestCase):
     """12/12/2026 : bilan réel du Toshiba sur une disquette en partie vide ; la tête du bas était dite « faible »."""
     SORTIE = ("T0.0: Raw Flux (65780 flux in 390.42ms)\nT0.1: Raw Flux (67395 flux in 374.41ms)\n"

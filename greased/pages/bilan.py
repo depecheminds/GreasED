@@ -444,6 +444,12 @@ class BilanMixin:
         # Lecteurs « réels » : les lettres qui font tourner un disque ; un numéro qui tourne à la même
         # vitesse qu'une lettre est le même lecteur vu par un autre fil (ex. : 1 = B sur une nappe de PC).
         lettres = [c for c in tournent if c in ("A", "B")]
+        # les trois numéros 0, 1, 2 ne répondent pas toujours (Tandon, 18/12/2026 : A et B, mais pas 0)
+        seul_ab = None
+        if len(lettres) == 2 and not all(res.get(c) is not None for c in ("0", "1", "2")):
+            seul_ab = self._un_seul_lecteur_a_b(res["A"], res["B"])
+        if seul_ab:
+            lettres = [seul_ab]
         lecteurs = list(lettres) or [c for c in tournent]
         alias = {}
         for c in tournent:
@@ -538,6 +544,8 @@ class BilanMixin:
             self.config["lecteurs"] = self.lecteurs
             execution.enregistrer_config(self.config)
             self._afficher_lecteurs()
+        if seul_ab:
+            self._garder_un_seul(seul_ab)
         meilleur = lecteurs[0] if lecteurs else (repondent[0] if repondent else None)
         texte = verdict + "\n\n" + conseil + "\n\n" + "\n".join(detail)
         self.var_statut.set(verdict)

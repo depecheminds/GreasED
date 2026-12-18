@@ -57,6 +57,13 @@ def liste(version, vue=None):
              _("Dans « Mes lecteurs », un bandeau signale les adresses où plus aucun lecteur ne répond (après "
                "un changement de câble, par exemple) et les oublie d'un clic. Le lecteur reste dans « Tous mes "
                "lecteurs ».")),
+            ("•", _("Un lecteur vu deux fois"),
+             _("Certains lecteurs anciens répondent en A et en B. GreasED demande combien de lecteurs sont branchés, "
+               "retient la réponse et n'affiche plus qu'un seul lecteur.")),
+            ("•", _("Des pistes de panne plus précises"),
+             _("Sans index, GreasED fait tourner le moteur et vous demande ce que vous voyez. Après une lecture "
+               "sans aucun secteur, il distingue un lecteur muet d'un mauvais format. Si la piste 0 ne répond pas, "
+               "il réinitialise d'abord la carte.")),
             ("•", _("Originaux du commerce"),
              _("Lire une disquette, étape 3 : cochez « Original du commerce ». L'archive flux est gardée avec ses "
                "protections, et GreasED vérifie que la disquette est protégée en écriture avant de la lire.")),

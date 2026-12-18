@@ -3543,8 +3543,90 @@ EN = {
         'Apple II or Commodore format: 5¼" disk',
     'Lecteur pas trouvé ?':
         'Drive not found?',
-    "A et B tournent exactement à la même vitesse ({0} tours/min) : c'est peut-être un seul lecteur qui répond aux deux adresses. Le bouton « Lecteur pas trouvé ? » (colonne de gauche) permet de le savoir.":
-        'A and B spin at exactly the same speed ({0} rpm): it may be a single drive answering at both addresses. The “Drive not found?” button (left column) will tell.',
+    "Adresse {0} : c'est le même lecteur qu'en {1}, il répond aux deux.":
+        'Address {0}: this is the same drive as {1}, it answers at both.',
+    'Combien de lecteurs sont branchés ?':
+        'How many drives are connected?',
+    "A et B répondent tous les deux, à la même vitesse ({0} tours/min).\n\nCombien de lecteurs sont branchés sur la nappe en ce moment ?\n\n• Un seul : il répond aux deux adresses (ses cavaliers de sélection, ou son « shunt », en ferment plusieurs). GreasED ne l'affichera plus qu'une fois.\n• Deux : ils tournent simplement à la même vitesse. Rien ne change.":
+        'A and B both answer, at the same speed ({0} rpm).\n\nHow many drives are connected to the cable right now?\n\n• Only one: it answers at both addresses (its select jumpers, or its “shunt”, close several of them). GreasED will show it only once from now on.\n• Two: they simply spin at the same speed. Nothing changes.',
+    'Deux lecteurs':
+        'Two drives',
+    'Un seul lecteur':
+        'Only one drive',
+    'Quel est ce lecteur ?':
+        'Which drive is this?',
+    "Deux modèles sont notés pour ce même lecteur : {0} (en A) et {1} (en B).\n\nLequel est branché ? GreasED oublie l'autre à cette adresse ; il reste dans « Tous mes lecteurs ».":
+        'Two models are recorded for this same drive: {0} (as A) and {1} (as B).\n\nWhich one is connected? GreasED forgets the other one at this address; it stays in “All my drives”.',
+    "Un seul lecteur, qui répond en A et en B : GreasED l'utilise en {0}. Laissez-le seul sur la nappe, sinon il répondrait en même temps que l'autre lecteur.":
+        'A single drive, answering as both A and B: GreasED uses it as {0}. Keep it alone on the cable, otherwise it would answer at the same time as the other drive.',
+    'Un autre lecteur est branché ?':
+        'Is another drive connected?',
+    "Vous aviez indiqué qu'un seul lecteur répond en A et en B.\n\nSi un deuxième lecteur est maintenant branché en {0}, GreasED oublie cette réponse et refait la vérification.":
+        'You said that a single drive answers as both A and B.\n\nIf a second drive is now connected as {0}, GreasED forgets that answer and runs the check again.',
+    'Oui, vérifier à nouveau':
+        'Yes, check again',
+    'Non, un seul lecteur':
+        'No, only one drive',
+    'répond aussi en {0}':
+        'also answers as {0}',
+    'Pas de retour en piste 0 : réinitialisation de la carte, puis nouvel essai…':
+        'No return to track 0: resetting the board, then trying again…',
+    'Vérification : réinitialisation avant un nouvel essai':
+        'Check: reset before trying again',
+    'Vérification : tête de lecture (après réinitialisation)':
+        'Check: read head (after reset)',
+    "La tête répond, mais aucun trou d'index n'est détecté":
+        'The head answers, but no index hole is detected',
+    "Une disquette est-elle dans le lecteur ? Sans disquette, il n'y a pas d'index : c'est normal.":
+        'Is there a disk in the drive? Without a disk there is no index: this is normal.',
+    'Est-elle bien enfoncée, étiquette vers le haut ? En 5¼", le levier est-il fermé ?':
+        'Is it fully inserted, label up? On a 5¼" drive, is the lever closed?',
+    'Sinon, il faut savoir si le disque tourne : cliquez sur le bouton ci-dessous et regardez le lecteur.':
+        'If so, find out whether the disk is spinning: click the button below and watch the drive.',
+    'Le disque tourne-t-il ?':
+        'Is the disk spinning?',
+    'GreasED va faire tourner le moteur du lecteur {0} quelques secondes.\n\nLaissez la disquette dans le lecteur, levier fermé, et regardez le moyeu au centre du disque (ou la poulie, si le capot est ouvert). Ne touchez à rien pendant que ça tourne.':
+        'GreasED will spin the motor of drive {0} for a few seconds.\n\nLeave the disk in the drive, lever closed, and watch the hub at the centre of the disk (or the pulley, if the cover is open). Do not touch anything while it spins.',
+    'Faire tourner':
+        'Spin it',
+    "Cette fois, l'index est détecté. S'il disparaît encore sans que vous touchiez à rien, pensez à un faux contact ou à un capteur d'index fatigué.":
+        'This time the index is detected. If it disappears again without you touching anything, suspect a bad contact or a tired index sensor.',
+    "Toujours aucun trou d'index. Avez-vous vu le disque tourner ?":
+        'Still no index hole. Did you see the disk spin?',
+    'Je ne sais pas':
+        "I don't know",
+    'Oui, il tournait':
+        'Yes, it was spinning',
+    "Pas d'index : le disque tourne.":
+        'No index: the disk is spinning.',
+    "Pas d'index : le disque ne tourne pas.":
+        'No index: the disk is not spinning.',
+    "Pas d'index : rotation non observée.":
+        'No index: rotation not observed.',
+    "Pas d'index : où chercher":
+        'No index: where to look',
+    "Le moteur fonctionne : la panne est plutôt du côté de la détection du trou d'index.\n\nPistes possibles, de la plus simple à la plus longue :\n  1. Essayez une autre disquette, étiquette vers le haut.\n  2. Lecteur éteint, dépoussiérez la LED et le capteur d'index, de part et d'autre du disque.\n  3. La LED d'index est faible ou morte, ou le capteur est mal aligné : cela se mesure.\n\nLe câble et l'adresse sont peu probables, puisque la tête obéit.":
+        'The motor works: the fault is more likely in the detection of the index hole.\n\nPossible causes, from the simplest to the longest to check:\n  1. Try another disk, label up.\n  2. With the drive off, dust the index LED and sensor, on either side of the disk.\n  3. The index LED is weak or dead, or the sensor is misaligned: this can be measured.\n\nThe cable and the address are unlikely, since the head obeys.',
+    'Le lecteur reçoit bien les ordres (la tête répond), mais son moteur ne tourne pas.\n\nPistes possibles :\n  1. La disquette est mal enfoncée ou le levier ouvert : certains lecteurs ne démarrent pas.\n  2. Sur un 5¼", le 12 V manque ou est trop faible (connecteur Molex).\n  3. Lecteur éteint, la courroie est détendue, collante ou tombée, ou le moteur est grippé.\n  4. Sur un lecteur ancien, un cavalier commande le moteur autrement : voir sa fiche ou son manuel.':
+        'The drive does receive commands (the head answers), but its motor does not spin.\n\nPossible causes:\n  1. The disk is not fully inserted or the lever is open: some drives then do not start.\n  2. On a 5¼" drive, the 12 V supply is missing or too weak (Molex connector).\n  3. With the drive off: the belt is loose, sticky or has come off, or the motor is seized.\n  4. On an old drive, a jumper controls the motor differently: see its sheet or manual.',
+    "Ce n'est pas grave. Pour le savoir, lecteur éteint, collez un petit repère de papier sur la poulie ou le volant, sous le lecteur, puis refaites le test : le repère bouge si le moteur tourne.\n\nEn attendant, essayez une autre disquette, bien enfoncée, levier fermé.":
+        'No problem. To find out, with the drive off, stick a small paper marker on the pulley or flywheel under the drive, then run the test again: the marker moves if the motor spins.\n\nMeanwhile, try another disk, fully inserted, lever closed.',
+    "Le lecteur n'a envoyé presque aucun signal : ce n'est pas une question de format.\n\nCauses possibles : disquette vierge ou à l'envers, tête qui ne se pose pas sur la disquette, tête très encrassée, ou panne de l'électronique de lecture. Essayez d'abord une autre disquette, dont vous savez qu'elle contient des données.":
+        'The drive sent almost no signal: this is not a format problem.\n\nPossible causes: blank or upside-down disk, head not landing on the disk, very dirty head, or faulty read electronics. First try another disk that you know contains data.',
+    "Le lecteur capte bien un signal, mais aucun secteur n'est reconnu dans le format choisi.\n\nCauses possibles : mauvais format (essayez « Examiner »), disquette d'une autre machine, pas de tête inadapté (40 ou 80 pistes), face jamais écrite, ou signal de mauvaise qualité.":
+        'The drive does pick up a signal, but no sector is recognised in the chosen format.\n\nPossible causes: wrong format (try “Examine”), disk from another machine, wrong head step (40 or 80 tracks), side never written, or poor signal quality.',
+    "Aucun signal : le lecteur n'envoie rien.":
+        'No signal: the drive sends nothing.',
+    "Signal présent, mais aucun secteur reconnu : format à vérifier d'abord.":
+        'Signal present, but no sector recognised: check the format first.',
+    'Un lecteur vu deux fois':
+        'A drive shown twice',
+    "Certains lecteurs anciens répondent en A et en B. GreasED demande combien de lecteurs sont branchés, retient la réponse et n'affiche plus qu'un seul lecteur.":
+        'Some old drives answer as both A and B. GreasED asks how many drives are connected, remembers the answer and shows a single drive.',
+    'Des pistes de panne plus précises':
+        'More precise fault hints',
+    "Sans index, GreasED fait tourner le moteur et vous demande ce que vous voyez. Après une lecture sans aucun secteur, il distingue un lecteur muet d'un mauvais format. Si la piste 0 ne répond pas, il réinitialise d'abord la carte.":
+        'Without an index, GreasED spins the motor and asks what you see. After a read with no sector at all, it tells a silent drive from a wrong format. If track 0 does not answer, it resets the board first.',
     'GreasED essaie toutes les adresses (A, B, 0, 1, 2).':
         'GreasED tries every address (A, B, 0, 1, 2).',
     '✔  Tout fonctionne : GreasED utilise le lecteur {0}, le seul branché.':

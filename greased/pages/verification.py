@@ -84,6 +84,12 @@ class VerificationMixin:
             _("Lecteur ancien avec cavaliers DS0-DS3 : sur une nappe PC à torsade, il doit être réglé sur DS1."),
             _("Lecteur Amiga, Mac, ou nappe sans torsade : choisissez « 0 » ou « 1 » au lieu de A / B."),
         ], True),
+        # la tête obéit : l'alimentation, le câble et l'adresse ne sont pas les premiers suspects (YD-380B, 18/12/2026)
+        "index": (_("La tête répond, mais aucun trou d'index n'est détecté"), [
+            _("Une disquette est-elle dans le lecteur ? Sans disquette, il n'y a pas d'index : c'est normal."),
+            _("Est-elle bien enfoncée, étiquette vers le haut ? En 5¼\", le levier est-il fermé ?"),
+            _("Sinon, il faut savoir si le disque tourne : cliquez sur le bouton ci-dessous et regardez le lecteur."),
+        ], False),
         "tete": (_("La tête ne revient pas sur la piste 0"), [
             _("D'abord, le plus simple : débranchez le câble USB du Greaseweazle et l'alimentation du lecteur, "
             "attendez cinq secondes, rebranchez (alimentation puis USB) et relancez la vérification. Après des "
@@ -170,6 +176,8 @@ class VerificationMixin:
                        style="Danger.TButton", command=self._verif_mise_a_jour).pack(
                 anchor="w", padx=12, pady=(8, 12))
         schema = False
+        if "rotation" in problemes and self._verif_etats.get("tete") in ("ok", "alerte") and self._verif_rpm is None:
+            problemes[problemes.index("rotation")] = "index"
         for cle in problemes:
             titre, conseils, avec_schema = self.SOLUTIONS[cle]
             ttk.Label(c, text=titre, font=(self.police, 10, "bold"), foreground="#b91c1c").pack(
@@ -179,6 +187,9 @@ class VerificationMixin:
                 l.pack(fill="x", anchor="w")
                 replier_auto(l)
             schema = schema or avec_schema
+            if cle == "index":
+                Bouton(c, icone="verifier", text=_("Le disque tourne-t-il ?"), command=self.tester_rotation).pack(
+                    anchor="w", pady=(6, 2))
             if cle == "tete":
                 b = ttk.Frame(c)
                 b.pack(anchor="w", pady=(6, 2))
@@ -198,6 +209,39 @@ class VerificationMixin:
         Bouton(c, icone="verifier", text=_("Relancer la vérification"), command=self.lancer_verification).pack(anchor="w", pady=(10, 0))
         self.racine.after(200, self._defiler_vers_solutions)
         self.racine.after(600, self._defiler_vers_solutions)
+
+    def tester_rotation(self):
+        """Pas d'index alors que la tête répond : on fait tourner le moteur et l'utilisateur dit ce qu'il voit."""
+        if not self._gw_pret():
+            return
+        code = getattr(self, "_verif_lecteur", None) or self.v_drive.get()
+        if not question(self.racine, _("Le disque tourne-t-il ?"), _f(
+                "GreasED va faire tourner le moteur du lecteur {0} quelques secondes.\n\n"
+                "Laissez la disquette dans le lecteur, levier fermé, et regardez le moyeu au centre du disque (ou "
+                "la poulie, si le capot est ouvert). Ne touchez à rien pendant que ça tourne.", code),
+                oui=_("Faire tourner")):
+            return
+        self._silencieux = True
+        self.executer(commandes.rpm(self.prefixe, code, 3, self.var_device.get()),
+                      _("Le disque tourne-t-il ?"), apres=self._tester_rotation_suite)
+
+    def _tester_rotation_suite(self, code, sortie):
+        self._silencieux = False
+        if self._dernier_arret:
+            return
+        if analyse.vitesse_mediane(sortie) is not None:
+            self.journaliser(_("Cette fois, l'index est détecté. S'il disparaît encore sans que vous touchiez à "
+                               "rien, pensez à un faux contact ou à un capteur d'index fatigué."), "alerte")
+            return self.racine.after(300, self._relancer_verification_quand_libre)
+        rep = Dialogue(self.racine, _("Le disque tourne-t-il ?"),
+                       _("Toujours aucun trou d'index. Avez-vous vu le disque tourner ?"),
+                       boutons=((_("Je ne sais pas"), "?"), (_("Non"), "non"), (_("Oui, il tournait"), "oui"))).resultat
+        if not rep:
+            return
+        texte = analyse.conseil_sans_index(rep)
+        self.journaliser({"oui": _("Pas d'index : le disque tourne."), "non": _("Pas d'index : le disque ne tourne pas.")}
+                         .get(rep, _("Pas d'index : rotation non observée.")), "alerte")
+        info(self.racine, _("Pas d'index : où chercher"), texte)
 
     def exercer_tete(self, lecteur=None):
         """Dix demandes lentes de retour en piste 0, pour dégripper la tête et observer le lecteur."""
@@ -307,6 +351,7 @@ class VerificationMixin:
         self._verif_bascule = None
         self._verif_firmware_dispo = None
         self._verif_lent = None
+        self._verif_tete_reset = False
         self._verif_support = None
         self._verif_rpm = None
         self._verif_index_double = False
@@ -443,6 +488,17 @@ class VerificationMixin:
             self._verif_lent = None
             return self._verif_apres_seek_suite()
         if (code != 0 or analyse.echec_detecte(sortie)) and re.search(r"Track ?0", sortie):
+            if not self._verif_tete_reset and not lent:
+                # Lecteur éteint, rallumé ou échangé : la carte garde l'ancienne position de la tête. Une
+                # réinitialisation suffit souvent ; ralentir d'abord faisait perdre du temps (18/12/2026).
+                self._verif_tete_reset = True
+                self._verif("tete", "cours", _("Pas de retour en piste 0 : réinitialisation de la carte, puis nouvel essai…"))
+                return self.executer(commandes.reset(self.prefixe, self.var_device.get()),
+                                     _("Vérification : réinitialisation avant un nouvel essai"),
+                                     apres=lambda c, s: self.executer(
+                                         commandes.seek(self.prefixe, self._verif_lecteur, 0, self.var_device.get()),
+                                         _("Vérification : tête de lecture (après réinitialisation)"),
+                                         apres=self._verif_apres_seek))
             suivants = [v for v in (12000, 20000) if not lent or v > lent]
             if suivants:
                 v = suivants[0]
@@ -627,6 +683,12 @@ class VerificationMixin:
             self._noter_lecteur(code, "vide")
             self.journaliser(_f('Lecteur {0} : branché, sans disquette lisible.', code), "ok")
             return self._sonde_suivante()
+        if self._doublon_connu(code, rpm):
+            # déjà répondu « un seul lecteur » : ne pas le faire réapparaître, même un instant
+            self.lecteurs.pop(code, None)
+            self.journaliser(_f("Adresse {0} : c'est le même lecteur qu'en {1}, il répond aux deux.", code,
+                                "B" if code == "A" else "A"), "info")
+            return self._sonde_suivante()
         import tempfile
         dossier = tempfile.mkdtemp(prefix="greased-test-")
         args = lecture_ciblee.commande(self.prefixe, code, os.path.join(dossier, "test.scp"), [0], faces="0",
@@ -745,6 +807,113 @@ class VerificationMixin:
                          "alerte")
         self._afficher_lecteurs()
 
+    # -- Un seul lecteur qui répond en A et en B ---------------------------------------
+    # Tandon TM50-1 du TRS-80 Model 4P, seul sur la nappe (18/12/2026) : affiché deux fois, « 2 lecteur(s)
+    # détecté(s) ». La vitesse ne prouve rien (un Sony et un Panasonic tournent pareil) : on demande, une seule
+    # fois, et la réponse est gardée tant que le modèle et la vitesse ne changent pas.
+    def _noms_a_b(self):
+        noms = self.config.get("nom_lecteur", {})
+        return {c: str(noms.get(c) or "").strip() for c in ("A", "B")}
+
+    def _doublon_connu(self, code, rpm):
+        """Vrai si l'utilisateur a déjà dit que « code » (A ou B) est le même lecteur que l'autre lettre."""
+        m = self.config.get("meme_lecteur_ab") or {}
+        garde = m.get("garde")
+        if m.get("reponse") != "un" or code not in ("A", "B") or garde not in ("A", "B") or code == garde:
+            return False
+        noms, vu = self._noms_a_b(), self.lecteurs.get(garde, {}).get("rpm")
+        return bool(not noms[code] and noms[garde] == m.get("nom", "") and rpm and vu
+                    and analyse.meme_vitesse(rpm, vu) and abs(vu - m.get("rpm", 0)) <= 0.01 * vu)
+
+    def _un_seul_lecteur_a_b(self, a, b):
+        """a, b : vitesses mesurées en A et en B. Renvoie la lettre à garder si c'est un seul lecteur, ou None."""
+        if not a or not b or not analyse.meme_vitesse(a, b):
+            return None
+        noms, m = self._noms_a_b(), self.config.get("meme_lecteur_ab") or {}
+        if self._doublon_connu("A", a) or self._doublon_connu("B", b):
+            return m["garde"]
+        if m.get("reponse") == "deux" and m.get("noms") == noms and abs(b - m.get("rpm", 0)) <= 0.01 * b:
+            return None
+        rep = Dialogue(self.racine, _("Combien de lecteurs sont branchés ?"), _f(
+            "A et B répondent tous les deux, à la même vitesse ({0} tours/min).\n\n"
+            "Combien de lecteurs sont branchés sur la nappe en ce moment ?\n\n"
+            "• Un seul : il répond aux deux adresses (ses cavaliers de sélection, ou son « shunt », en ferment "
+            "plusieurs). GreasED ne l'affichera plus qu'une fois.\n"
+            "• Deux : ils tournent simplement à la même vitesse. Rien ne change.", langue.nombre(b, 0)),
+            boutons=((_("Deux lecteurs"), "deux"), (_("Un seul lecteur"), "un"))).resultat
+        if rep == "deux":
+            self.config["meme_lecteur_ab"] = {"reponse": "deux", "noms": noms, "rpm": b}
+            execution.enregistrer_config(self.config)
+        if rep != "un":
+            return None
+        garde = self.config.get("drive") if self.config.get("drive") in ("A", "B") else "B"
+        autre = "A" if garde == "B" else "B"
+        reprendre = bool(noms[autre]) and not noms[garde]
+        if noms["A"] and noms["B"] and noms["A"].lower() != noms["B"].lower():
+            # B gardait le nom du YD-380B (80 pistes) alors que c'était le Tandon (40 pistes), 18/12/2026
+            modele = Dialogue(self.racine, _("Quel est ce lecteur ?"), _f(
+                "Deux modèles sont notés pour ce même lecteur : {0} (en A) et {1} (en B).\n\nLequel est branché ? "
+                "GreasED oublie l'autre à cette adresse ; il reste dans « Tous mes lecteurs ».",
+                noms["A"], noms["B"]), boutons=((noms["A"], "A"), (noms["B"], "B"))).resultat
+            if modele not in ("A", "B"):
+                return None
+            reprendre = modele == autre
+        for k in self.CLES_LECTEUR:
+            table = self.config.setdefault(k, {})
+            valeur = table.pop(autre, None)
+            if reprendre:
+                table.pop(garde, None)
+                if valeur not in (None, ""):
+                    table[garde] = valeur
+        if reprendre:
+            self.lecteurs.get(garde, {}).pop("bilan", None)      # bilan de l'autre modèle
+        self.config["meme_lecteur_ab"] = {"reponse": "un", "garde": garde, "nom": self._noms_a_b()[garde],
+                                          "rpm": a if garde == "A" else b}
+        execution.enregistrer_config(self.config)
+        return garde
+
+    def _garder_un_seul(self, garde):
+        """Retire l'autre lettre de l'affichage et utilise celle qui est gardée."""
+        autre = "A" if garde == "B" else "B"
+        self.lecteurs.pop(autre, None)
+        self.config["lecteurs"] = self.lecteurs
+        execution.enregistrer_config(self.config)
+        self.journaliser(_f("Un seul lecteur, qui répond en A et en B : GreasED l'utilise en {0}. Laissez-le seul "
+                            "sur la nappe, sinon il répondrait en même temps que l'autre lecteur.", garde), "info")
+        if self.config.get("drive") != garde:
+            self.utiliser_lecteur(garde)
+        else:
+            self._afficher_lecteurs()
+
+    def _fusionner_a_et_b(self):
+        vu = {c: self.lecteurs.get(c, {}).get("rpm") for c in ("A", "B")
+              if self.lecteurs.get(c, {}).get("etat") not in (None, "absent")}
+        garde = self._un_seul_lecteur_a_b(vu.get("A"), vu.get("B"))
+        if garde:
+            self._garder_un_seul(garde)
+
+    def _doublon_affiche(self, code):
+        """Lettre où ce lecteur répond aussi (mention sur sa carte), sinon None."""
+        m = self.config.get("meme_lecteur_ab") or {}
+        if m.get("reponse") != "un" or m.get("garde") != code or self._noms_a_b().get(code) != m.get("nom", ""):
+            return None
+        rpm = self.lecteurs.get(code, {}).get("rpm")
+        if rpm and abs(rpm - m.get("rpm", 0)) > 0.01 * rpm:
+            return None
+        return "A" if code == "B" else "B"
+
+    def _corriger_doublon(self, code):
+        autre = "A" if code == "B" else "B"
+        if not question(self.racine, _("Un autre lecteur est branché ?"), _f(
+                "Vous aviez indiqué qu'un seul lecteur répond en A et en B.\n\nSi un deuxième lecteur est "
+                "maintenant branché en {0}, GreasED oublie cette réponse et refait la vérification.", autre),
+                oui=_("Oui, vérifier à nouveau"), non=_("Non, un seul lecteur")):
+            return
+        self.config.pop("meme_lecteur_ab", None)
+        execution.enregistrer_config(self.config)
+        self._afficher_lecteurs()
+        self.lancer_verification()
+
     def _verifier_meme_lecteur(self):
         """Le Tandon a pris l'adresse 0 du Toshiba : même adresse, donc aucune question, et la colonne de gauche
         gardait « Toshiba FDD 5623A0K » et sa santé (12/12/2026). Un lecteur sain tourne à vitesse très
@@ -833,14 +1002,8 @@ class VerificationMixin:
                 return self.racine.after(300, self._relancer_verification_quand_libre)
         self._reverification = False
         self._fusionner_adresses_multiples()
+        self._fusionner_a_et_b()
         self._verifier_meme_lecteur()
-        # A et B à la même vitesse : peut-être un seul lecteur qui répond aux deux adresses (Tandon, 6/12/2026)
-        a, b = self.lecteurs.get("A", {}), self.lecteurs.get("B", {})
-        if a.get("etat") not in (None, "absent") and b.get("etat") not in (None, "absent") \
-                and a.get("rpm") and b.get("rpm") and abs(a["rpm"] - b["rpm"]) <= 0.005 * b["rpm"]:
-            self.journaliser(_f("A et B tournent exactement à la même vitesse ({0} tours/min) : c'est peut-être "
-                                "un seul lecteur qui répond aux deux adresses. Le bouton « Lecteur pas trouvé ? » "
-                                "(colonne de gauche) permet de le savoir.", langue.nombre(b["rpm"], 0)), "alerte")
         n = sum(1 for l in self.lecteurs.values() if l["etat"] != "absent")
         self.var_statut.set(_f('Vérification terminée — {0} lecteur(s) détecté(s).', n) if n else _("Vérification terminée."))
         self._afficher_solutions()

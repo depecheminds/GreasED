@@ -749,6 +749,12 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
             for w in (ligne, badge, col, t, d):
                 w.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self.utiliser_lecteur, c))
             self._appel_modele(col, code, nom, fond)
+            autre = self._doublon_affiche(code)
+            if autre:
+                m = tk.Label(col, text=_f("répond aussi en {0}", autre), font=(P, 8), fg=T.COQUE_TEXTE_PALE,
+                             bg=fond, anchor="w", cursor="hand2")
+                m.pack(fill="x")
+                m.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self._corriger_doublon, c))
             if l["etat"] == "disquette":
                 self._ligne_protection(col, code, l.get("protegee"), fond)
             if l.get("bilan"):
@@ -1463,7 +1469,12 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
             self._afficher_depannage(fiches)
             motif = analyse.motif_regulier(sortie)
             decale = analyse.pas_de_tete_decale(sortie)
-            if decale:
+            rien = analyse.absence_de_secteurs(sortie)
+            if rien and not decale:
+                motif = "⚠ " + analyse.texte_absence_de_secteurs(rien)
+                self.journaliser(_("Aucun signal : le lecteur n'envoie rien.") if rien == "muet" else
+                                 _("Signal présent, mais aucun secteur reconnu : format à vérifier d'abord."), "alerte")
+            elif decale:
                 # le diagnostic précis remplace les causes génériques (disquette abîmée, têtes sales…)
                 motif = "⚠ " + _("Mauvais pas de tête") + "\n" + analyse.texte_pas_de_tete_decale(decale[0])
                 self.journaliser(analyse.texte_pas_de_tete_decale(decale[0]), "alerte")

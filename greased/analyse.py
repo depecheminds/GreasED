@@ -744,6 +744,11 @@ def vitesse_mediane(sortie):
 VITESSE_MIN, VITESSE_MAX = 240, 400       # 300 ou 360 attendus ; 407 et 539 tr/min vus le 11/12/2026
 
 
+def meme_vitesse(a, b):
+    """Deux vitesses égales à 0,5 % près : sans doute le même lecteur, ou deux lecteurs réglés pareil."""
+    return abs(a - b) <= 0.005 * b
+
+
 def vitesse_plausible(rpm):
     """Un lecteur de disquettes tourne à 300 ou 360 tours/min. Hors de 240–400, la « vitesse » vient d'un signal
     d'index parasité, pas de la rotation (4297 et 4696 tr/min affichés tels quels le 11/12/2026, après
@@ -1207,6 +1212,55 @@ def texte_fiche(fiche):
 def echec_detecte(texte):
     """Échec réel de l'opération (les secteurs illisibles sont traités à part)."""
     return bool(re.search(r"\*\* FATAL ERROR|Command Failed:|^ERROR:|UPDATE FAILED", texte, re.M))
+
+
+def conseil_sans_index(reponse):
+    """Pistes quand la tête répond mais que l'index manque, selon ce que l'utilisateur a vu (oui / non / ?)."""
+    if reponse == "oui":
+        return _("Le moteur fonctionne : la panne est plutôt du côté de la détection du trou d'index.\n\n"
+                 "Pistes possibles, de la plus simple à la plus longue :\n"
+                 "  1. Essayez une autre disquette, étiquette vers le haut.\n"
+                 "  2. Lecteur éteint, dépoussiérez la LED et le capteur d'index, de part et d'autre du disque.\n"
+                 "  3. La LED d'index est faible ou morte, ou le capteur est mal aligné : cela se mesure.\n\n"
+                 "Le câble et l'adresse sont peu probables, puisque la tête obéit.")
+    if reponse == "non":
+        return _("Le lecteur reçoit bien les ordres (la tête répond), mais son moteur ne tourne pas.\n\n"
+                 "Pistes possibles :\n"
+                 "  1. La disquette est mal enfoncée ou le levier ouvert : certains lecteurs ne démarrent pas.\n"
+                 "  2. Sur un 5¼\", le 12 V manque ou est trop faible (connecteur Molex).\n"
+                 "  3. Lecteur éteint, la courroie est détendue, collante ou tombée, ou le moteur est grippé.\n"
+                 "  4. Sur un lecteur ancien, un cavalier commande le moteur autrement : voir sa fiche ou son manuel.")
+    return _("Ce n'est pas grave. Pour le savoir, lecteur éteint, collez un petit repère de papier sur la poulie ou "
+             "le volant, sous le lecteur, puis refaites le test : le repère bouge si le moteur tourne.\n\n"
+             "En attendant, essayez une autre disquette, bien enfoncée, levier fermé.")
+
+
+def absence_de_secteurs(texte):
+    """Aucun secteur lu : « muet » (le lecteur n'envoie aucun signal), « format » (signal bien présent, mais pas
+    celui du format choisi), sinon None. Les deux cas donnaient le même message (demande du 18/12/2026)."""
+    m = None
+    for m in re.finditer(r"Found (\d+) sectors of (\d+)", texte):
+        pass
+    if not m or int(m.group(1)):
+        return None
+    mesures = [(int(f), float(t)) for f, t in re.findall(r"\((\d+) flux in ([\d.]+)ms\)", texte)]
+    if not mesures:
+        return None
+    if all(f < 1000 for f, _t in mesures):
+        return "muet"
+    denses = sum(1 for f, t in mesures if t and f / t >= 50)
+    return "format" if denses >= 0.8 * len(mesures) else None
+
+
+def texte_absence_de_secteurs(cas):
+    if cas == "muet":
+        return _("Le lecteur n'a envoyé presque aucun signal : ce n'est pas une question de format.\n\n"
+                 "Causes possibles : disquette vierge ou à l'envers, tête qui ne se pose pas sur la disquette, tête "
+                 "très encrassée, ou panne de l'électronique de lecture. Essayez d'abord une autre disquette, dont "
+                 "vous savez qu'elle contient des données.")
+    return _("Le lecteur capte bien un signal, mais aucun secteur n'est reconnu dans le format choisi.\n\n"
+             "Causes possibles : mauvais format (essayez « Examiner »), disquette d'une autre machine, pas de tête "
+             "inadapté (40 ou 80 pistes), face jamais écrite, ou signal de mauvaise qualité.")
 
 
 def secteurs_illisibles(texte):
