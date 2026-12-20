@@ -723,6 +723,174 @@ class TestMisesAJour(unittest.TestCase):
         self.assertFalse(m.a_signaler(None, "0.22.0"))
 
 
+class TestUpdatED(unittest.TestCase):
+    """Recherche et installation par UpdatED (manifeste signé), sans réseau : les téléchargements sont simulés."""
+
+    SECRET = bytes(range(32))
+
+    def setUp(self):
+        from greased import updated
+        self.updated = updated
+        self.publique = updated.cle_publique(self.SECRET).hex()
+        self.fichiers = {}
+        self._vrai_telecharger = updated._telecharger
+        updated._telecharger = self._faux_telecharger
+        self.dossier = tempfile.mkdtemp()
+
+    def tearDown(self):
+        import shutil
+        self.updated._telecharger = self._vrai_telecharger
+        shutil.rmtree(self.dossier, ignore_errors=True)
+
+    def _faux_telecharger(self, url, taille_max=0, delai=0):
+        if url not in self.fichiers:
+            raise self.updated.ErreurMaj("introuvable : " + url)
+        return self.fichiers[url]
+
+    def _publier(self, version, contenu, secret=None):
+        """Comme outils/publier.py d'UpdatED : zip, manifeste et signature, servis à https://exemple.test/."""
+        import hashlib
+        import io
+        import json
+        import zipfile
+        tampon = io.BytesIO()
+        with zipfile.ZipFile(tampon, "w") as z:
+            for nom, donnees in contenu.items():
+                z.writestr(nom, donnees)
+        donnees = tampon.getvalue()
+        m = {"app": "greased", "version": version, "fichier": "greased-%s.zip" % version, "taille": len(donnees),
+             "sha256": hashlib.sha256(donnees).hexdigest(), "notes": {"fr": "Nouveau", "en": "New"}}
+        brut = json.dumps(m).encode("utf-8")
+        base = "https://exemple.test/greased/"
+        self.fichiers[base + "manifeste.json"] = brut
+        self.fichiers[base + "manifeste.sig"] = self.updated.signer(secret or self.SECRET, brut).hex().encode()
+        self.fichiers[base + m["fichier"]] = donnees
+
+    def _outil(self, dossier=None):
+        return self.updated.UpdatED("greased", "0.25.0", self.publique, dossier or self.dossier,
+                                    base="https://exemple.test/")
+
+    def test_cle_publique_d_updated(self):
+        from greased import CLE_UPDATED
+        self.assertEqual(len(bytes.fromhex(CLE_UPDATED)), 32)
+
+    def test_nouvelle_version_signee(self):
+        from greased import mises_a_jour as m
+        self._publier("0.26.0", {"GreasED/GreasED.exe": b"exe"})
+        r = m.derniere_version_updated(self._outil)
+        self.assertEqual((r["version"], r["notes"], r["page"]), ("0.26.0", "Nouveau", m.PAGE_GREASED))
+        self.assertEqual(r["manifeste"]["version"], "0.26.0")
+        self.assertTrue(m.a_signaler(r, "0.25.0"))
+
+    def test_a_jour_et_echecs(self):
+        from greased import VERSION, mises_a_jour as m
+        self._publier(VERSION, {"GreasED/GreasED.exe": b"exe"})
+        r = m.derniere_version_updated(self._outil)
+        self.assertEqual((r["version"], r["manifeste"]), (VERSION, None))
+        self.assertFalse(m.a_signaler(r, VERSION))
+        self._publier("0.26.0", {"GreasED/GreasED.exe": b"exe"}, secret=bytes(32))      # mauvaise clé
+        self.assertIsNone(m.derniere_version_updated(self._outil))
+        self.fichiers.clear()                                                       # pas encore publié
+        self.assertIsNone(m.derniere_version_updated(self._outil))
+        repli = m.derniere_version_greased(self._outil, lecteur=lambda u: {"tag_name": "v0.26.0", "html_url": "p"})
+        self.assertEqual((repli["version"], repli.get("manifeste")), ("0.26.0", None))
+
+    def test_installation_possible(self):
+        from greased import mises_a_jour as m
+        self.assertFalse(m.installation_possible(self.dossier, gele=False, plateforme="win32")[0])
+        self.assertFalse(m.installation_possible(self.dossier, gele=True, plateforme="linux")[0])
+        self.assertTrue(m.installation_possible(self.dossier, gele=True, plateforme="win32")[0])
+        os.mkdir(os.path.join(self.dossier, ".git"))
+        self.assertFalse(m.installation_possible(self.dossier, gele=True, plateforme="win32")[0])
+
+    def _preparer(self, contenu):
+        from greased import mises_a_jour as m
+        self._publier("0.26.0", contenu)
+        release = m.derniere_version_updated(self._outil)
+        return m.preparer_installation(release, self.dossier, outil=self._outil, exe="GreasED.exe")
+
+    def test_preparation_dans_le_dossier_maj(self):
+        script = self._preparer({"GreasED/GreasED.exe": b"exe neuf", "GreasED/_internal/a.dll": b"dll"})
+        neuf = os.path.join(self.dossier, ".maj", "neuf")
+        self.assertEqual(sorted(os.listdir(neuf)), ["GreasED.exe", "_internal"])     # rien d'autre, déballé à part
+        self.assertEqual(open(os.path.join(neuf, "GreasED.exe"), "rb").read(), b"exe neuf")
+        self.assertEqual(os.path.dirname(script), os.path.join(self.dossier, ".maj"))
+        with open(script, "rb") as f:
+            brut = f.read()
+        brut.decode("ascii")
+        self.assertIn(b"\r\n", brut)
+        self.assertEqual(sorted(os.listdir(self.dossier)), [".maj"])                 # GreasED pas encore touché
+
+    def test_archive_sans_exe_refusee(self):
+        with self.assertRaises(self.updated.ErreurMaj):
+            self._preparer({"GreasED/autre.exe": b"x"})
+        self.assertFalse(os.path.exists(os.path.join(self.dossier, ".maj")))
+
+    def test_zip_modifie_refuse(self):
+        self._publier("0.26.0", {"GreasED/GreasED.exe": b"exe"})
+        from greased import mises_a_jour as m
+        release = m.derniere_version_updated(self._outil)
+        self.fichiers["https://exemple.test/greased/greased-0.26.0.zip"] += b"!"
+        with self.assertRaises(self.updated.ErreurMaj):
+            m.preparer_installation(release, self.dossier, outil=self._outil, exe="GreasED.exe")
+        self.assertFalse(os.path.exists(os.path.join(self.dossier, "GreasED.exe")))
+
+    def test_script_sans_bloc_autour_des_chemins(self):
+        # un « ) » dans le chemin (C:\\Program Files (x86)) casserait un bloc ( ) : les chemins restent hors blocs
+        from greased import mises_a_jour as m
+        for ligne in m.SCRIPT_INSTALLATION.splitlines():
+            if "%" in ligne:
+                self.assertNotIn("(", ligne.replace('("%N%\\*")', ""), ligne)
+
+    def test_bilan(self):
+        from greased import mises_a_jour as m
+        self.assertIsNone(m.bilan_installation(self.dossier))
+        os.makedirs(os.path.join(self.dossier, ".maj"))
+        with open(os.path.join(self.dossier, ".maj", "resultat.txt"), "w") as f:
+            f.write("ok 0.26.0 \n")
+        self.assertEqual(m.bilan_installation(self.dossier), ("ok", "0.26.0"))
+        self.assertFalse(os.path.exists(os.path.join(self.dossier, ".maj")))
+
+    @unittest.skipUnless(sys.platform.startswith("win"), "script Windows")
+    def test_script_windows_de_bout_en_bout(self):
+        """Le vrai script : attend la fin du processus, garde l'ancienne version, remplace, relance."""
+        import subprocess
+        from greased import mises_a_jour as m
+        app = os.path.join(self.dossier, "GreasED (essai) é")
+        os.makedirs(os.path.join(app, "_internal"))
+        os.makedirs(os.path.join(app, "journaux"))
+        for rel, txt in (("relance.cmd", "ancien"), ("_internal/a.dll", "ancienne dll"),
+                         ("journaux/j.txt", "journal")):
+            with open(os.path.join(app, *rel.split("/")), "w") as f:
+                f.write(txt)
+        marque = os.path.join(self.dossier, "relance.txt")
+        nouveau = '@echo neuf>"%s"\r\n' % marque
+        self._publier("0.26.0", {"GreasED/relance.cmd": nouveau, "GreasED/_internal/a.dll": "dll neuve",
+                                 "GreasED/_internal/b.dll": "b"})
+        release = m.derniere_version_updated(self._outil)
+        script = m.preparer_installation(release, app, outil=lambda d: self._outil(d), exe="relance.cmd")
+        attente = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(4)"])
+        env = dict(os.environ, GREASED_PID=str(attente.pid), GREASED_APP=app, GREASED_MAJ=os.path.join(app, ".maj"),
+                   GREASED_EXE="relance.cmd", GREASED_VERSION="0.25.0", GREASED_NOUVELLE="0.26.0")
+        subprocess.run([os.path.join(os.environ["SystemRoot"], "System32", "cmd.exe"), "/d", "/c", script],
+                       env=env, cwd=os.path.dirname(script), timeout=120)
+        attente.wait()
+        lire = lambda *c: open(os.path.join(app, *c)).read().strip()
+        self.assertEqual(lire(".maj", "resultat.txt"), "ok 0.26.0", lire(".maj", "installation.txt"))
+        self.assertEqual(lire("_internal", "a.dll"), "dll neuve")
+        self.assertEqual(lire("_internal", "b.dll"), "b")
+        self.assertEqual(lire("journaux", "j.txt"), "journal")
+        self.assertEqual(lire(".ancienne-version", "_internal", "a.dll"), "ancienne dll")
+        self.assertEqual(lire(".ancienne-version", "relance.cmd"), "ancien")
+        self.assertFalse(os.path.exists(os.path.join(app, ".maj", "neuf")))
+        for _i in range(100):
+            if os.path.exists(marque):
+                break
+            time.sleep(0.2)
+        self.assertEqual(open(marque).read().strip(), "neuf")
+        self.assertEqual(m.bilan_installation(app), ("ok", "0.26.0"))
+
+
 class TestNouveautes(unittest.TestCase):
     def test_quoi_de_neuf_une_seule_fois(self):
         from greased import nouveautes as n

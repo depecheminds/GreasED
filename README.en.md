@@ -218,11 +218,15 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 
 ### Updating
 
-- At startup, at most once a day, GreasED checks whether a new version of GreasED or of the Greaseweazle
-  tools exists, and shows it in a banner with a button to the download page. You can also check yourself:
-  *Greaseweazle* page → “Check for updates”, or turn the automatic check off on the same page.
-  **Nothing is downloaded or installed on its own.**
-- To move to the new version: download the zip, extract it **into a new folder**, and run the new
+- At startup, at most once a day, GreasED checks whether a new version of GreasED (in
+  [UpdatED](https://github.com/depecheminds/UpdatED), the public release repository) or of the Greaseweazle
+  tools exists, and shows it in a banner. You can also check yourself: *Greaseweazle* page → “Check for
+  updates”, or turn the automatic check off on the same page. **Nothing is installed without your consent.**
+- **One-click update** (`GreasED.exe`): “Install” downloads the new version, checks its **signature**
+  (Ed25519), size and SHA-256 checksum, then GreasED closes, replaces its files and restarts. The old version
+  is kept in the `.ancienne-version` folder; your settings, logs and disks are not touched. If the GreasED
+  folder is write-protected (Program Files), the banner offers the download instead.
+- Or by hand: download the zip, extract it **into a new folder**, and run the new
   `GreasED.exe`. Your settings are kept, because they are stored separately
   (`%APPDATA%\GreasED\reglages.json`): drives and their names, collection folder, saved settings, drive
   datasheets you created. Once you have tried the new version, the old folder can be deleted.

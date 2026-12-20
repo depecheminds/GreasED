@@ -3233,8 +3233,46 @@ EN = {
         'Choose',
     'Comment fonctionnent les mises à jour ?':
         'How do updates work?',
-    "GreasED demande à GitHub quelle est la dernière version de GreasED et des outils Greaseweazle (gw), puis compare avec celles que vous avez. S'il y a du nouveau, un bandeau apparaît en haut de la fenêtre ; « Télécharger… » ouvre la page dans votre navigateur. Rien n'est téléchargé ni installé tout seul : vous décompressez le nouveau zip dans un nouveau dossier, vos réglages sont conservés.\n\nSeule votre adresse IP est connue de GitHub lors de cette demande, comme pour toute page web ; aucune information sur vous ou vos disquettes n'est envoyée. Décochez la case pour ne jamais faire de recherche automatique.":
-        'GreasED asks GitHub for the latest version of GreasED and of the Greaseweazle tools (gw), then compares them with yours. If there is something new, a banner appears at the top of the window; “Download…” opens the page in your browser. Nothing is downloaded or installed on its own: you unzip the new zip into a new folder, and your settings are kept.\n\nGitHub only sees your IP address during this request, as with any web page; no information about you or your disks is sent. Untick the box to never check automatically.',
+    "GreasED demande à UpdatED, le dépôt public des versions de ses applications, puis à GitHub pour les outils Greaseweazle (gw), quelles sont les dernières versions, et compare avec celles que vous avez. S'il y a du nouveau, un bandeau apparaît en haut de la fenêtre. Rien n'est installé sans votre accord : « Installer » télécharge la nouvelle version de GreasED, vérifie qu'elle est intacte et signée par son auteur, puis GreasED se ferme, remplace ses fichiers et redémarre ; l'ancienne version est gardée dans le dossier « .ancienne-version ». Vos réglages et vos disquettes ne sont pas touchés. Pour les outils gw, « Télécharger… » ouvre la page dans votre navigateur.\n\nSeule votre adresse IP est connue de GitHub lors de cette demande, comme pour toute page web ; aucune information sur vous ou vos disquettes n'est envoyée. Décochez la case pour ne jamais faire de recherche automatique.":
+        "GreasED asks UpdatED, the public release repository of its author's applications, and then GitHub for the Greaseweazle tools (gw), what the latest versions are, and compares them with yours. If there is something new, a banner appears at the top of the window. Nothing is installed without your consent: “Install” downloads the new version of GreasED, checks that it is intact and signed by its author, then GreasED closes, replaces its files and restarts; the old version is kept in the “.ancienne-version” folder. Your settings and your disks are not touched. For the gw tools, “Download…” opens the page in your browser.\n\nGitHub only sees your IP address during this request, as with any web page; no information about you or your disks is sent. Untick the box to never check automatically.",
+    'GreasED est lancé depuis ses sources : téléchargez la nouvelle version, ou mettez-la à jour avec git.':
+        'GreasED is running from its sources: download the new version, or update it with git.',
+    'Version de développement (dossier git) : mettez-la à jour avec git.':
+        'Development version (git folder): update it with git.',
+    'Le dossier de GreasED est protégé en écriture (par exemple dans « Program Files ») : téléchargez la nouvelle version et décompressez-la dans un dossier à vous.':
+        'The GreasED folder is write-protected (for example in “Program Files”): download the new version and unzip it into a folder of your own.',
+    'La version téléchargée ne contient pas {0} : mise à jour annulée.':
+        'The downloaded version does not contain {0}: update cancelled.',
+    'Installer':
+        'Install',
+    'Installer GreasED {0} ?':
+        'Install GreasED {0}?',
+    "GreasED va télécharger la version {0} ({1} Mo), vérifier qu'elle est intacte et bien signée, puis se fermer, remplacer ses fichiers et redémarrer.":
+        'GreasED will download version {0} ({1} MB), check that it is intact and properly signed, then close, replace its files and restart.',
+    "Vos réglages, vos journaux et vos disquettes ne sont pas touchés. L'ancienne version est gardée dans le dossier « .ancienne-version » de GreasED.":
+        'Your settings, logs and disks are not touched. The old version is kept in the “.ancienne-version” folder of GreasED.',
+    'Téléchargement et vérification de GreasED {0}…':
+        'Downloading and checking GreasED {0}…',
+    'Mise à jour non installée : {0}':
+        'Update not installed: {0}',
+    'Mise à jour non installée':
+        'Update not installed',
+    "Rien n'a été changé. {0}":
+        'Nothing was changed. {0}',
+    'Vous pouvez réessayer plus tard, ou télécharger la nouvelle version depuis la page des versions (bouton « Nouveautés » puis la page de téléchargement).':
+        "You can try again later, or download the new version from the releases page (“What's new” button, then the download page).",
+    'GreasED se ferme pour installer la mise à jour, puis redémarre.':
+        'GreasED is closing to install the update, then restarts.',
+    "Mise à jour installée : GreasED {0}. L'ancienne version est gardée dans le dossier « .ancienne-version ».":
+        'Update installed: GreasED {0}. The old version is kept in the “.ancienne-version” folder.',
+    "GreasED ne s'est pas fermé à temps.":
+        'GreasED did not close in time.',
+    "L'ancienne version n'a pas pu être mise de côté.":
+        'The old version could not be set aside.',
+    "Des fichiers n'ont pas pu être remplacés ; l'ancienne version a été remise.":
+        'Some files could not be replaced; the old version was put back.',
+    'GreasED fonctionne comme avant. Fermez les autres fenêtres de GreasED et réessayez, ou téléchargez la nouvelle version depuis la page des versions.':
+        'GreasED works as before. Close any other GreasED windows and try again, or download the new version from the releases page.',
     'Rechercher les mises à jour':
         'Check for updates',
     'Rechercher au démarrage (une fois par jour)':
