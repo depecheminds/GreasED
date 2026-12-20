@@ -37,11 +37,14 @@ class AppareilMixin:
         ttk.Checkbutton(f, text=_("Rechercher au démarrage (une fois par jour)"), variable=self.var_maj_auto,
                         command=memoriser_maj).pack(side="left", padx=(12, 0))
         aide_repliable(c, _("Comment fonctionnent les mises à jour ?"),
-                       _("GreasED demande à GitHub quelle est la dernière version de GreasED et des outils "
-                         "Greaseweazle (gw), puis compare avec celles que vous avez. S'il y a du nouveau, un "
-                         "bandeau apparaît en haut de la fenêtre ; « Télécharger… » ouvre la page dans votre "
-                         "navigateur. Rien n'est téléchargé ni installé tout seul : vous décompressez le nouveau "
-                         "zip dans un nouveau dossier, vos réglages sont conservés.\n\n"
+                       _("GreasED demande à UpdatED, le dépôt public des versions de ses applications, puis à "
+                         "GitHub pour les outils Greaseweazle (gw), quelles sont les dernières versions, et compare "
+                         "avec celles que vous avez. S'il y a du nouveau, un bandeau apparaît en haut de la fenêtre. "
+                         "Rien n'est installé sans votre accord : « Installer » télécharge la nouvelle version de "
+                         "GreasED, vérifie qu'elle est intacte et signée par son auteur, puis GreasED se ferme, "
+                         "remplace ses fichiers et redémarre ; l'ancienne version est gardée dans le dossier "
+                         "« .ancienne-version ». Vos réglages et vos disquettes ne sont pas touchés. Pour les "
+                         "outils gw, « Télécharger… » ouvre la page dans votre navigateur.\n\n"
                          "Seule votre adresse IP est connue de GitHub lors de cette demande, comme pour toute "
                          "page web ; aucune information sur vous ou vos disquettes n'est envoyée. Décochez la "
                          "case pour ne jamais faire de recherche automatique.")).grid(

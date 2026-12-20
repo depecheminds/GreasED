@@ -7,3 +7,5 @@ __pycache__/
 journal-greased.txt
 greased-erreur.txt
 journaux/
+.maj/
+.ancienne-version/
