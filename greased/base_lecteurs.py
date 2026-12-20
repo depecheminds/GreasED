@@ -134,6 +134,14 @@ def fiches():
                "https://gesrepair.com/products/part_number_nd-3561gr_drives_repair_maintenance_and_troubleshooting_service_-__replacement_parts_sales-nd-3561gr/",
                notes=[_("Fiche Toshiba introuvable : on sait seulement que c'est un lecteur 1,44 Mo. 80 pistes, "
                         "2 faces et 300 tr/min sont les valeurs de ce format ; temps de pas non documenté.")], constructeur=False),
+        _fiche("Toshiba ND-0801GR", ["ND0801"], "Toshiba", "5", 80, 2, "DD / HD", "360", None,
+               "https://dreamhardware.com/product/toshiba-nd-0801gr-1-2mb-5-25-inch-hh-floppy-drive/",
+               tpi=96, constructeur=False, notes=[
+                   _("Fiche Toshiba introuvable : vendu comme lecteur 5¼\" 1,2 Mo demi-hauteur par des revendeurs "
+                     "(dreamhardware.com, radwell.com). 80 pistes, 2 faces, 96 tpi et 360 tr/min sont les valeurs "
+                     "du format 1,2 Mo ; temps de pas non documenté."),
+                   _("Double vitesse (300 tr/min pour les disquettes double densité) non documentée : vérifiez-la "
+                     "avec « Double vitesse ? » sur la page Lecteurs.")]),
         _fiche("Sony MP-F11W", ["MPF11W"], "Sony", "35", 80, 2, "DD", "300", None,
                "https://www.atari-forum.com/viewtopic.php?t=33305", notes=[
                    _("Lecteur d'origine de nombreux Atari ST / STE (720 Ko, double densité seulement). Fiche Sony "
