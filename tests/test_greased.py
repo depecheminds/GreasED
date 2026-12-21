@@ -2177,12 +2177,13 @@ class TestPasDeTeteEcriture(unittest.TestCase):
         self.assertIn("c=0-34:step=2", args)
         self.assertIn("Pas de tête : 2", app._ligne_pas_de_tete("apple2.appledos.140", pas)[0])
 
-    def test_reponse_40_contraire_a_la_fiche_corrigee(self):
+    def test_reponse_40_contraire_a_la_fiche_reposee(self):
         from unittest import mock
         app = self._app("40")
         with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            dlg.return_value.resultat = "80"
             self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
-            dlg.assert_not_called()     # fiche TEAC FD-55GFR = 80 pistes : corrigé sans question
+            self.assertIn("80 pistes", dlg.call_args[0][2])     # le nom peut être périmé : on demande
         self.assertEqual(app.e_pas.get(), "2")
         self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
 
@@ -2200,14 +2201,27 @@ class TestPasDeTeteEcriture(unittest.TestCase):
             app._memoriser_lecteur_80_pistes("B")
         self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
 
-    def test_double_vitesse_impose_le_double_pas(self):
+    def test_360_tr_min_mesure_impose_le_double_pas(self):
         """21/12/2026 : TEAC noté « 40 pistes » ; relecture de DiagED en pas simple, piste 1 vide."""
+        import datetime
         from unittest import mock
         app = self._app("40@300")
         app.config["nom_lecteur"] = {}
-        app.double_vitesse = lambda code: {"300": "L", "360": "H"}
+        app.lecteurs = {"B": {"etat": "ok", "rpm": 359.0,
+                              "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}}
         with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
             self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
             dlg.assert_not_called()
         self.assertEqual(app.e_pas.get(), "2")
-        self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
+        self.assertTrue(app.config["pistes_lecteur"]["B"].startswith("80"))
+
+    def test_tandon_a_la_place_du_teac_pas_force(self):
+        """Tandon 40 pistes (300 tr/min) branché en B, où le TEAC était noté : rien n'est forcé en 80."""
+        import datetime
+        app = self._app("40@300")
+        app.double_vitesse = lambda code: {"300": "L", "360": "H"}      # souvenir du TEAC, même nom
+        app.lecteurs = {"B": {"etat": "ok", "rpm": 299.5,
+                              "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}}
+        self.assertIsNone(app._preuve_80_pistes("B"))
+        app.lecteurs["B"] = {"etat": "ok", "rpm": 359.0, "date": "01/01 à 00:01"}   # mesure ancienne
+        self.assertIsNone(app._preuve_80_pistes("B"))

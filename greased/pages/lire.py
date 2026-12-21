@@ -427,10 +427,9 @@ class LectureMixin:
         from .. import base_lecteurs
         fiche = base_lecteurs.chercher(str(self.config.get("nom_lecteur", {}).get(code) or ""),
                                        self.config.get("modeles_perso"))
-        preuve = self._preuve_80_pistes(code, fiche)
+        preuve = self._preuve_80_pistes(code)
         if choix != "80" and preuve:
-            # Un lecteur qui tourne à 360 tr/min (ou suit la broche 2 entre 300 et 360) est un 5¼" haute densité,
-            # donc 96 tpi : le pas simple y est toujours faux pour un format 40 pistes. Constaté le 21/12/2026 :
+            # Un lecteur qui tourne à 360 tr/min est un 5¼" haute densité, donc 96 tpi : le pas simple y est toujours faux pour un format 40 pistes. Constaté le 21/12/2026 :
             # TEAC FD-55GFR noté « 40 pistes », DiagED écrit puis relu en pas simple (« piste 2 » vue en piste 1).
             if choix == "40":
                 self.journaliser(_f("Lecteur {0} : noté « 40 pistes », mais {1} : c'est un lecteur 80 pistes. "
@@ -1147,15 +1146,23 @@ class LectureMixin:
         suivant()
 
     def _preuve_80_pistes(self, code, fiche=None):
-        """Raison certaine de savoir que ce lecteur a 80 pistes (96 tpi ou plus), sinon None : double vitesse ou
-        360 tr/min fixe vérifiées, vitesse mesurée du jour à 360 tr/min, ou fiche du modèle déclaré."""
-        if self.double_vitesse(code):
-            return _("il suit la broche 2 entre 300 et 360 tours/min (lecteur 5¼\" 1,2 Mo)")
-        if self.vitesse_fixe_360(code) or self._classe_vitesse(code) == "360":
-            return _("il tourne à 360 tours/min (lecteur 5¼\" 1,2 Mo)")
-        if fiche and fiche.get("pistes") == 80:
-            return _f("la fiche de votre {0} indique 80 pistes", fiche["modele"])
-        return None
+        """Raison certaine de savoir que le lecteur branché MAINTENANT a 80 pistes, sinon None. Seule la vitesse
+        mesurée depuis moins de 30 minutes compte : aucun lecteur 40 pistes ne tourne à 360 tr/min. Le nom du
+        modèle, la double vitesse ou la fiche ne suffisent pas : ils restent attachés à l'adresse quand on
+        branche un autre lecteur à la place (TEAC remplacé par un Tandon 40 pistes en B, 21/12/2026)."""
+        l = self.lecteurs.get(code, {})
+        rpm = l.get("rpm")
+        if not rpm or rpm < 330 or l.get("etat") == "absent":
+            return None
+        try:
+            quand = datetime.datetime.strptime(str(l.get("date", "")), "%d/%m à %H:%M")
+        except ValueError:
+            return None
+        maintenant = datetime.datetime.now()
+        quand = quand.replace(year=maintenant.year)
+        if not datetime.timedelta(0) <= maintenant - quand <= datetime.timedelta(minutes=30):
+            return None
+        return _f("il tourne à {0} tours/min (lecteur 5¼\" 1,2 Mo)", round(rpm))
 
     def _memoriser_lecteur_80_pistes(self, code):
         """L'examen vient de le prouver (la piste 1 d'une disquette 40 pistes relit la piste 0) : ce lecteur est un
