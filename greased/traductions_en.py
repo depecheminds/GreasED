@@ -3737,8 +3737,6 @@ EN = {
         'Failed for {0}: {1}',
     'Atari 8 bits : format non géré par Greaseweazle':
         'Atari 8-bit: format not supported by Greaseweazle',
-    "Apple II / IIGS (.2mg) : à convertir d'abord en .po":
-        'Apple II / IIGS (.2mg): convert to .po first',
     "Apple II (.nib) : Greaseweazle ne sait pas l'écrire":
         'Apple II (.nib): Greaseweazle cannot write it',
     "Apple II (.woz) : Greaseweazle ne sait pas l'écrire":
@@ -5365,4 +5363,22 @@ EN = {
         'Does the drive write? (3/3: reading again)',
     "c'est un {0}, lecteur 80 pistes (fiche constructeur)":
         "it is a {0}, an 80-track drive (manufacturer's data sheet)",
+    "Ce fichier n'a pas l'en-tête « 2IMG » d'une image .2mg.":
+        'This file does not have the “2IMG” header of a .2mg image.',
+    'Cette image .2mg contient des « nibbles » (pistes brutes), que Greaseweazle ne sait pas écrire.':
+        'This .2mg image contains “nibbles” (raw tracks), which Greaseweazle cannot write.',
+    "Format inconnu dans l'en-tête .2mg ({0}).":
+        'Unknown format in the .2mg header ({0}).',
+    'En-tête .2mg incohérent : les données annoncées dépassent la fin du fichier.':
+        'Inconsistent .2mg header: the declared data runs past the end of the file.',
+    'Taille des données {0} octets : ni une disquette Apple II 140 Ko, ni une disquette 3½" 800 Ko.':
+        'Data size {0} bytes: neither a 140 KB Apple II disk nor an 800 KB 3½" disk.',
+    'Image .2mg inutilisable':
+        '.2mg image cannot be used',
+    "Image « {0} » : en-tête .2mg retiré, copie « {1} » utilisée (l'original n'est pas modifié).":
+        'Image “{0}”: .2mg header removed, copy “{1}” used (the original is not modified).',
+    'Images .2mg (Apple II, IIGS)':
+        '.2mg images (Apple II, IIGS)',
+    "Écrire une disquette accepte les .2mg, seuls ou dans un .zip : GreasED retire l'en-tête et écrit une copie .po ou .do (140 Ko ou 800 Ko pour UniDisk 3.5). Le fichier d'origine n'est pas modifié.":
+        'Write a disk now accepts .2mg files, on their own or inside a .zip: GreasED removes the header and writes a .po or .do copy (140 KB, or 800 KB for the UniDisk 3.5). The original file is not modified.',
 }
