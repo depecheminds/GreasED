@@ -293,6 +293,9 @@ class EcritureMixin:
                               "que ce format est prévu pour 300. L'écriture peut réussir ici et échouer sur la "
                               "machine d'origine. Si vous avez un autre lecteur qui tourne à 300, préférez-le ; "
                               "sinon, essayez d'abord sur une disquette sans valeur.", self.e_drive.get()))
+        alerte_pas = self._alerte_pas_simple(nom, pas)
+        if alerte_pas:
+            alertes.append(alerte_pas)
         auto = "" if self.e_densel.get().strip() else self._densel_effectif(self.e_drive.get(), nom, "")
         ecart = formats.taille_incoherente(chemin, nom) if nom and self.serie is None else None
         if ecart:
@@ -391,12 +394,27 @@ class EcritureMixin:
         if pas.strip() not in ("", "1"):
             return [_f("Pas de tête : {0} (lecteur 80 pistes : une piste physique sur deux, comme le lecteur "
                        "d'origine).", pas.strip())]
-        choix = str(self.config.get("pistes_lecteur", {}).get(self.e_drive.get()) or "").partition("@")[0]
-        if choix == "40":
-            return [_f("Pas de tête : 1 (lecteur {0} noté 40 pistes). S'il s'agit en fait d'un lecteur 80 pistes "
-                       "(5¼\" 1,2 Mo, 720 Ko, ou 3½\"), annulez et corrigez-le dans « Mes lecteurs » : la disquette "
-                       "serait vérifiée ici mais illisible sur la machine d'origine.", self.e_drive.get())]
-        return [_("Pas de tête : 1.")]
+        return [_("Pas de tête : 1 (lecteur 40 pistes).")]
+
+    def _alerte_pas_simple(self, nom, pas):
+        """Format 40 pistes écrit en pas simple : juste sur un vrai lecteur 40 pistes, désastreux sur un 80 pistes.
+        La vérification de gw ne le voit pas (elle relit aux mêmes positions) : seule la connaissance du lecteur
+        protège. Alerte en tête du récapitulatif tant que le modèle déclaré ne confirme pas « 40 pistes »."""
+        cyls = commandes._cyl_profil(nom) if nom else formats.cylindres_image(self.e_fichier.get().strip())
+        if not cyls or cyls > 42 or pas.strip() not in ("", "1") or (self.e_cyl.get() or "").strip():
+            return None
+        from .. import base_lecteurs
+        code = self.e_drive.get()
+        fiche = base_lecteurs.chercher(str(self.config.get("nom_lecteur", {}).get(code) or ""),
+                                       self.config.get("modeles_perso"))
+        if fiche and fiche.get("pistes") == 40:
+            return None
+        return _f("Écriture en pas simple (lecteur {0} noté 40 pistes). Si c'est en fait un lecteur 80 pistes "
+                  "(5¼\" 1,2 Mo ou 720 Ko, tous les 3½\"), la vérification réussira quand même ici, mais la machine "
+                  "d'origine ne lira que la piste 0 (« piste 2 » trouvée à la place de la piste 1). Dans le doute, "
+                  "annulez, insérez une disquette d'origine de ce format et lancez « Examiner la disquette » : "
+                  "GreasED reconnaît alors un lecteur 80 pistes et le retient. Ou indiquez son modèle dans « Mes "
+                  "lecteurs ».", code)
 
     def _commande_ecriture(self, nom, pas=None):
         return commandes.ecrire(self.prefixe, self.e_fichier.get(), self.e_drive.get(), nom,

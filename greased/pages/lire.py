@@ -1135,6 +1135,31 @@ class LectureMixin:
             self.executer(args, _f('Recherche du format : décodage complet avec {0}', profil), apres=fini)
         suivant()
 
+    def _memoriser_lecteur_80_pistes(self, code):
+        """L'examen vient de le prouver (la piste 1 d'une disquette 40 pistes relit la piste 0) : ce lecteur est un
+        80 pistes. Mémorisé, pour que l'écriture d'un format 40 pistes s'y fasse en double pas : une réponse
+        « 40 pistes » restée d'un autre lecteur faisait écrire en pas simple, et la disquette, pourtant vérifiée,
+        ne lisait plus que la piste 0 sur la machine d'origine (DiagED sur //c, 21/12/2026).
+        L'inverse (« 40 pistes ») ne se déduit pas d'un examen : une disquette déjà écrite en pas simple sur un
+        80 pistes se lit comme un original dans un lecteur 40 pistes."""
+        if not code:
+            return
+        types = self.config.setdefault("pistes_lecteur", {})
+        avant = str(types.get(code) or "").partition("@")[0]
+        if avant == "80":
+            return
+        classe = self._classe_vitesse(code)
+        types[code] = "80" + ("@" + classe if classe else "")
+        if not hasattr(self, "_pistes_confirmees"):
+            self._pistes_confirmees = set()
+        self._pistes_confirmees.add(code)
+        execution.enregistrer_config(self.config)
+        if avant == "40":
+            self.journaliser(_f("Lecteur {0} : noté « 40 pistes », mais l'examen montre un lecteur 80 pistes. "
+                                "Réponse corrigée : les formats 40 pistes s'y écriront en double pas.", code), "alerte")
+        else:
+            self.journaliser(_f("Lecteur {0} : lecteur 80 pistes (vu à l'examen), mémorisé.", code), "info")
+
     def _double_pas_probable(self, d, profil):
         """Signature d'une disquette 40 pistes lue dans un lecteur 80 pistes sans double pas : la piste 0
         se décode, mais la piste 1 relit la même piste 0 (mauvais numéro de piste) et rien ne passe."""
@@ -1168,6 +1193,7 @@ class LectureMixin:
                                "(pas de tête 2, réglage gardé pour la lecture)."), "alerte")
             self.l_pas.set("2")
             self._pas_pour_cette_disquette = True     # remis à 1 après la lecture de cette disquette
+            self._memoriser_lecteur_80_pistes(self.l_drive.get())
             self._suite_examen_prochaine = suite
             self._double_pas_auto = True
             return self.racine.after(200, self.examiner_disquette)

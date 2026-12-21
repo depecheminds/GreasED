@@ -2184,3 +2184,17 @@ class TestPasDeTeteEcriture(unittest.TestCase):
             self.assertIn("80 pistes", dlg.call_args[0][2])
         self.assertEqual(app.e_pas.get(), "2")
         self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
+
+    def test_alerte_pas_simple_et_memorisation_80(self):
+        from unittest import mock
+        app = self._app("40")
+        app.config["nom_lecteur"] = {}
+        alerte = app._alerte_pas_simple("apple2.appledos.140", "")
+        self.assertIn("pas simple", alerte)
+        self.assertIsNone(app._alerte_pas_simple("apple2.appledos.140", "2"))
+        self.assertIsNone(app._alerte_pas_simple("ibm.1440", ""))
+        app.config["nom_lecteur"] = {"B": "Tandon TM100-2"}
+        self.assertIsNone(app._alerte_pas_simple("apple2.appledos.140", ""))
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._memoriser_lecteur_80_pistes("B")
+        self.assertEqual(app.config["pistes_lecteur"]["B"], "80")

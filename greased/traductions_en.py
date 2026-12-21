@@ -5299,12 +5299,16 @@ EN = {
         'No Toshiba data sheet found: sold as a 5¼" 1.2 MB half-height drive by resellers (dreamhardware.com, radwell.com). 80 tracks, 2 sides, 96 tpi and 360 rpm are the values of the 1.2 MB format; step time not documented.',
     'Double vitesse (300 tr/min pour les disquettes double densité) non documentée : vérifiez-la avec « Double vitesse ? » sur la page Lecteurs.':
         'Dual speed (300 rpm for double-density disks) not documented: check it with “Dual speed?” on the Drives page.',
-    'Pas de tête : 1.':
-        'Head step: 1.',
     "Pas de tête : {0} (lecteur 80 pistes : une piste physique sur deux, comme le lecteur d'origine).":
         'Head step: {0} (80-track drive: every other physical track, like the original drive).',
-    'Pas de tête : 1 (lecteur {0} noté 40 pistes). S\'il s\'agit en fait d\'un lecteur 80 pistes (5¼" 1,2 Mo, 720 Ko, ou 3½"), annulez et corrigez-le dans « Mes lecteurs » : la disquette serait vérifiée ici mais illisible sur la machine d\'origine.':
-        'Head step: 1 (drive {0} recorded as 40-track). If it is actually an 80-track drive (5¼" 1.2 MB, 720 KB, or 3½"), cancel and correct it in “My drives”: the disk would verify here but be unreadable on the original machine.',
     'Vous aviez répondu « {0} pistes » pour le lecteur {1}, mais le modèle indiqué dans « Mes lecteurs » ({2}) est un lecteur {3} pistes.\n\n':
         'You had answered “{0} tracks” for drive {1}, but the model given in “My drives” ({2}) is a {3}-track drive.\n\n',
+    'Pas de tête : 1 (lecteur 40 pistes).':
+        'Head step: 1 (40-track drive).',
+    'Écriture en pas simple (lecteur {0} noté 40 pistes). Si c\'est en fait un lecteur 80 pistes (5¼" 1,2 Mo ou 720 Ko, tous les 3½"), la vérification réussira quand même ici, mais la machine d\'origine ne lira que la piste 0 (« piste 2 » trouvée à la place de la piste 1). Dans le doute, annulez, insérez une disquette d\'origine de ce format et lancez « Examiner la disquette » : GreasED reconnaît alors un lecteur 80 pistes et le retient. Ou indiquez son modèle dans « Mes lecteurs ».':
+        'Single-step writing (drive {0} recorded as 40-track). If it is actually an 80-track drive (5¼" 1.2 MB or 720 KB, all 3½"), verification will still succeed here, but the original machine will only read track 0 (“track 2” found instead of track 1). If in doubt, cancel, insert an original disk of this format and run “Examine the disk”: GreasED then recognises an 80-track drive and remembers it. Or enter its model in “My drives”.',
+    "Lecteur {0} : noté « 40 pistes », mais l'examen montre un lecteur 80 pistes. Réponse corrigée : les formats 40 pistes s'y écriront en double pas.":
+        'Drive {0}: recorded as “40 tracks”, but the examination shows an 80-track drive. Answer corrected: 40-track formats will be written with double stepping.',
+    "Lecteur {0} : lecteur 80 pistes (vu à l'examen), mémorisé.":
+        'Drive {0}: 80-track drive (seen during examination), remembered.',
 }
