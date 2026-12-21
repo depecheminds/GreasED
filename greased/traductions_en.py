@@ -5389,4 +5389,6 @@ EN = {
         'Apple IIGS, and Apple IIe or IIc with a UniDisk 3.5 or Apple 3.5 Drive',
     'Disquettes 3½" des Apple II : jeux et logiciels du IIGS (GS/OS, ProDOS 16), ProDOS 8 sur IIe/IIc. Images .po ou .2mg de 800 Ko. Utilisez des disquettes double densité (DD), pas HD, et un lecteur 3½" de PC qui écrit bien ce format (le Mitsumi D359M3 a réussi, un Citizen Z1DE a échoué).':
         'Apple II 3½" disks: IIGS games and software (GS/OS, ProDOS 16), ProDOS 8 on the IIe/IIc. 800 KB .po or .2mg images. Use double-density (DD) disks, not HD, and a PC 3½" drive that writes this format well (a Mitsumi D359M3 succeeded, a Citizen Z1DE failed).',
+    'D\'expérience (21/12/2026) : image .2mg 800 Ko d\'Apple II DeskTop écrite par GreasED, démarrée sur un Apple //c (ROM 4) avec lecteur 3½" en SmartPort.':
+        'From experience (21/12/2026): an 800 KB .2mg image of Apple II DeskTop written by GreasED boots on an Apple //c (ROM 4) with a SmartPort 3½" drive.',
 }
