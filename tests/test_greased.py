@@ -2161,6 +2161,8 @@ class TestPasDeTeteEcriture(unittest.TestCase):
             setattr(app, nom, Var(False))
         app.e_retries, app.var_device, app.e_densel, app.e_fake = Var(), Var(), Var(), Var()
         app._densel_effectif = lambda code, nom, v: v
+        app.double_vitesse = lambda code: None
+        app.vitesse_fixe_360 = lambda code: False
         return app
 
     def test_pas_garde_apres_remise_a_zero_du_champ(self):
@@ -2175,13 +2177,12 @@ class TestPasDeTeteEcriture(unittest.TestCase):
         self.assertIn("c=0-34:step=2", args)
         self.assertIn("Pas de tête : 2", app._ligne_pas_de_tete("apple2.appledos.140", pas)[0])
 
-    def test_reponse_40_contraire_a_la_fiche_reposee(self):
+    def test_reponse_40_contraire_a_la_fiche_corrigee(self):
         from unittest import mock
         app = self._app("40")
         with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
-            dlg.return_value.resultat = "80"
             self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
-            self.assertIn("80 pistes", dlg.call_args[0][2])
+            dlg.assert_not_called()     # fiche TEAC FD-55GFR = 80 pistes : corrigé sans question
         self.assertEqual(app.e_pas.get(), "2")
         self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
 
@@ -2197,4 +2198,16 @@ class TestPasDeTeteEcriture(unittest.TestCase):
         self.assertIsNone(app._alerte_pas_simple("apple2.appledos.140", ""))
         with mock.patch("greased.execution.enregistrer_config"):
             app._memoriser_lecteur_80_pistes("B")
+        self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
+
+    def test_double_vitesse_impose_le_double_pas(self):
+        """21/12/2026 : TEAC noté « 40 pistes » ; relecture de DiagED en pas simple, piste 1 vide."""
+        from unittest import mock
+        app = self._app("40@300")
+        app.config["nom_lecteur"] = {}
+        app.double_vitesse = lambda code: {"300": "L", "360": "H"}
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+            dlg.assert_not_called()
+        self.assertEqual(app.e_pas.get(), "2")
         self.assertEqual(app.config["pistes_lecteur"]["B"], "80")

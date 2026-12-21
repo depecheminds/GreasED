@@ -427,6 +427,17 @@ class LectureMixin:
         from .. import base_lecteurs
         fiche = base_lecteurs.chercher(str(self.config.get("nom_lecteur", {}).get(code) or ""),
                                        self.config.get("modeles_perso"))
+        preuve = self._preuve_80_pistes(code, fiche)
+        if choix != "80" and preuve:
+            # Un lecteur qui tourne à 360 tr/min (ou suit la broche 2 entre 300 et 360) est un 5¼" haute densité,
+            # donc 96 tpi : le pas simple y est toujours faux pour un format 40 pistes. Constaté le 21/12/2026 :
+            # TEAC FD-55GFR noté « 40 pistes », DiagED écrit puis relu en pas simple (« piste 2 » vue en piste 1).
+            if choix == "40":
+                self.journaliser(_f("Lecteur {0} : noté « 40 pistes », mais {1} : c'est un lecteur 80 pistes. "
+                                    "Réponse corrigée, double pas utilisé.", code, preuve), "alerte")
+            types[code] = "80" + ("@" + classe if classe else "")
+            execution.enregistrer_config(self.config)
+            choix = "80"
         if choix in ("40", "80") and fiche and fiche.get("pistes") in (40, 80) and str(fiche["pistes"]) != choix \
                 and code not in getattr(self, "_pistes_confirmees", set()):
             # Réponse mémorisée contraire à la fiche du modèle déclaré : un Tandon 40 pistes et un TEAC 80 pistes
@@ -1134,6 +1145,17 @@ class LectureMixin:
                 suivant(i + 1)
             self.executer(args, _f('Recherche du format : décodage complet avec {0}', profil), apres=fini)
         suivant()
+
+    def _preuve_80_pistes(self, code, fiche=None):
+        """Raison certaine de savoir que ce lecteur a 80 pistes (96 tpi ou plus), sinon None : double vitesse ou
+        360 tr/min fixe vérifiées, vitesse mesurée du jour à 360 tr/min, ou fiche du modèle déclaré."""
+        if self.double_vitesse(code):
+            return _("il suit la broche 2 entre 300 et 360 tours/min (lecteur 5¼\" 1,2 Mo)")
+        if self.vitesse_fixe_360(code) or self._classe_vitesse(code) == "360":
+            return _("il tourne à 360 tours/min (lecteur 5¼\" 1,2 Mo)")
+        if fiche and fiche.get("pistes") == 80:
+            return _f("la fiche de votre {0} indique 80 pistes", fiche["modele"])
+        return None
 
     def _memoriser_lecteur_80_pistes(self, code):
         """L'examen vient de le prouver (la piste 1 d'une disquette 40 pistes relit la piste 0) : ce lecteur est un

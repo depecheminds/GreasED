@@ -5311,4 +5311,12 @@ EN = {
         'Drive {0}: recorded as “40 tracks”, but the examination shows an 80-track drive. Answer corrected: 40-track formats will be written with double stepping.',
     "Lecteur {0} : lecteur 80 pistes (vu à l'examen), mémorisé.":
         'Drive {0}: 80-track drive (seen during examination), remembered.',
+    "Lecteur {0} : noté « 40 pistes », mais {1} : c'est un lecteur 80 pistes. Réponse corrigée, double pas utilisé.":
+        'Drive {0}: recorded as “40 tracks”, but {1}: it is an 80-track drive. Answer corrected, double stepping used.',
+    'il suit la broche 2 entre 300 et 360 tours/min (lecteur 5¼" 1,2 Mo)':
+        'it follows pin 2 between 300 and 360 rpm (5¼" 1.2 MB drive)',
+    'il tourne à 360 tours/min (lecteur 5¼" 1,2 Mo)':
+        'it spins at 360 rpm (5¼" 1.2 MB drive)',
+    'la fiche de votre {0} indique 80 pistes':
+        'the data sheet of your {0} says 80 tracks',
 }
