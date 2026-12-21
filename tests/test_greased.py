@@ -2281,3 +2281,25 @@ class TestGardeFousEcriture(unittest.TestCase):
         with mock.patch("greased.execution.enregistrer_config"):
             app._controler_modele("B", 359.0)
         self.assertIn("B", app._modele_douteux)
+
+    def test_modele_80_pistes_verifie_suffit(self):
+        """« Je ne mets pas automatiquement ce réglage ? » (Lyssois, 21/12/2026) : TEAC déclaré et vu à la
+        vérification, le double pas se règle seul, sans question."""
+        from unittest import mock
+        try:
+            from greased.pages import ecrire, lire
+        except ImportError:
+            self.skipTest("tkinter absent")
+        app = TestPasDeTeteEcriture._app(self, "")
+        app.config["vitesse_repos"] = {"B": {"nom": "TEAC FD-55GFR", "classe": "300"}}
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+            dlg.assert_not_called()
+        self.assertEqual(app.e_pas.get(), "2")
+        app2 = TestPasDeTeteEcriture._app(self, "")
+        app2.config["vitesse_repos"] = {"B": {"nom": "TEAC FD-55GFR", "classe": "300"}}
+        app2._modele_douteux = {"B": "autre vitesse"}          # autre lecteur soupçonné : on demande
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            dlg.return_value.resultat = None
+            self.assertFalse(app2._pas_pour_format_40_pistes("B", "apple2.appledos.140", app2.e_pas, app2.e_cyl))
+            dlg.assert_called_once()

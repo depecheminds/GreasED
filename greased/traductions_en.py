@@ -5363,4 +5363,6 @@ EN = {
         'Does the drive write? — ',
     'Le lecteur écrit-il ? (3/3 : relecture)':
         'Does the drive write? (3/3: reading again)',
+    "c'est un {0}, lecteur 80 pistes (fiche constructeur)":
+        "it is a {0}, an 80-track drive (manufacturer's data sheet)",
 }

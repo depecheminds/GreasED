@@ -432,7 +432,7 @@ class LectureMixin:
         from .. import base_lecteurs
         fiche = base_lecteurs.chercher(str(self.config.get("nom_lecteur", {}).get(code) or ""),
                                        self.config.get("modeles_perso"))
-        preuve = self._preuve_80_pistes(code)
+        preuve = self._preuve_80_pistes(code, fiche)
         if choix != "80" and preuve:
             # Un lecteur qui tourne à 360 tr/min est un 5¼" haute densité, donc 96 tpi : le pas simple y est toujours faux pour un format 40 pistes. Constaté le 21/12/2026 :
             # TEAC FD-55GFR noté « 40 pistes », DiagED écrit puis relu en pas simple (« piste 2 » vue en piste 1).
@@ -1157,6 +1157,13 @@ class LectureMixin:
         branche un autre lecteur à la place (TEAC remplacé par un Tandon 40 pistes en B, 21/12/2026)."""
         l = self.lecteurs.get(code, {})
         rpm = l.get("rpm")
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "").strip()
+        repos = (self.config.get("vitesse_repos") or {}).get(code) or {}
+        if fiche and fiche.get("pistes") == 80 and nom and repos.get("nom") == nom \
+                and code not in getattr(self, "_modele_douteux", {}):
+            # modèle déclaré 80 pistes, et la vitesse vue à la dernière vérification lui correspond (sinon
+            # _controler_modele l'aurait signalé comme un autre lecteur) : on peut s'y fier
+            return _f("c'est un {0}, lecteur 80 pistes (fiche constructeur)", fiche["modele"])
         if not rpm or rpm < 330 or l.get("etat") == "absent":
             return None
         try:
