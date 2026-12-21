@@ -112,6 +112,19 @@ def synthese(points):
     return OK, _("Copie réussie : la nouvelle disquette est identique à l'original.")
 
 
+class _Valeur:
+    """Valeur réglable comme une variable Tk (get/set), sans fenêtre : le pas de tête d'une copie."""
+
+    def __init__(self, v=""):
+        self.v = v
+
+    def get(self):
+        return self.v
+
+    def set(self, v):
+        self.v = v
+
+
 # -- Enchaînement dans l'interface -------------------------------------------------------------
 class DuplicationMixin:
     """Méthodes ajoutées à l'application (voir interface.Application)."""
@@ -162,8 +175,14 @@ class DuplicationMixin:
             ext = machines.extension_conseillee(nom)
             if formats.categorie(ext) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
                 ext = ".img"
+        # Pas de tête fixé une fois pour toute la copie : le champ de la page Lire est remis à vide après chaque
+        # lancement, et l'écriture (étape 3, plusieurs fenêtres plus tard) le relisait vide : un original Apple II
+        # lu en double pas était recopié en pas simple sur un lecteur 80 pistes, illisible sur la machine.
+        pas = _Valeur(self.l_pas.get())
+        if not self._pas_pour_format_40_pistes(lecteur, nom, pas, self.l_cyl):
+            return
         dossier = tempfile.mkdtemp(prefix="greased-copie-")
-        self._dup = {"lecteur": lecteur, "profil": nom, "ext": ext, "dossier": dossier, "points": [],
+        self._dup = {"lecteur": lecteur, "profil": nom, "pas": pas.get(), "ext": ext, "dossier": dossier, "points": [],
                      "original": os.path.join(dossier, "original" + ext),
                      "copie": os.path.join(dossier, "copie" + ext)}
         self._afficher_details(True)
@@ -174,7 +193,7 @@ class DuplicationMixin:
         try:
             args = commandes.lire(self.prefixe, cible, self._dup["lecteur"], self._dup["profil"],
                                   self.l_revs.get(), self.l_retries.get(), self.l_seek.get(),
-                                  self.l_cyl.get(), self.l_faces.get(), self.l_pas.get(),
+                                  self.l_cyl.get(), self.l_faces.get(), self._dup["pas"],
                                   self.l_raw.get(), self.var_device.get(), self.l_densel.get(),
                                   self.l_reverse.get(), self.l_hard.get(), self.l_fake.get())
         except commandes.ErreurParametre as err:
@@ -248,7 +267,7 @@ class DuplicationMixin:
         self._dup["points"].append(p)
         try:
             args = commandes.ecrire(self.prefixe, self._dup["original"], self._dup["lecteur"], self._dup["profil"],
-                                    self.l_cyl.get(), self.l_faces.get(), self.l_pas.get(),
+                                    self.l_cyl.get(), self.l_faces.get(), self._dup["pas"],
                                     device=self.var_device.get())
         except commandes.ErreurParametre as err:
             self._dup["points"].append(point_ecriture(False, str(err)))

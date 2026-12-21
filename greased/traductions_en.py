@@ -5299,4 +5299,12 @@ EN = {
         'No Toshiba data sheet found: sold as a 5¼" 1.2 MB half-height drive by resellers (dreamhardware.com, radwell.com). 80 tracks, 2 sides, 96 tpi and 360 rpm are the values of the 1.2 MB format; step time not documented.',
     'Double vitesse (300 tr/min pour les disquettes double densité) non documentée : vérifiez-la avec « Double vitesse ? » sur la page Lecteurs.':
         'Dual speed (300 rpm for double-density disks) not documented: check it with “Dual speed?” on the Drives page.',
+    'Pas de tête : 1.':
+        'Head step: 1.',
+    "Pas de tête : {0} (lecteur 80 pistes : une piste physique sur deux, comme le lecteur d'origine).":
+        'Head step: {0} (80-track drive: every other physical track, like the original drive).',
+    'Pas de tête : 1 (lecteur {0} noté 40 pistes). S\'il s\'agit en fait d\'un lecteur 80 pistes (5¼" 1,2 Mo, 720 Ko, ou 3½"), annulez et corrigez-le dans « Mes lecteurs » : la disquette serait vérifiée ici mais illisible sur la machine d\'origine.':
+        'Head step: 1 (drive {0} recorded as 40-track). If it is actually an 80-track drive (5¼" 1.2 MB, 720 KB, or 3½"), cancel and correct it in “My drives”: the disk would verify here but be unreadable on the original machine.',
+    'Vous aviez répondu « {0} pistes » pour le lecteur {1}, mais le modèle indiqué dans « Mes lecteurs » ({2}) est un lecteur {3} pistes.\n\n':
+        'You had answered “{0} tracks” for drive {1}, but the model given in “My drives” ({2}) is a {3}-track drive.\n\n',
 }

@@ -270,16 +270,22 @@ class EcritureMixin:
         if not self._pas_pour_format_40_pistes(self.e_drive.get(), nom, self.e_pas, self.e_cyl,
                                                image=self.e_fichier.get().strip()):
             return
+        # Le pas de tête est lu MAINTENANT : _pas_pour_format_40_pistes remet le champ à vide dès que la boucle
+        # d'événements reprend la main (fenêtre de confirmation). Une série ou une étape suivante qui relisait le
+        # champ écrivait alors un format 40 pistes en pas simple sur un lecteur 80 pistes : piste 1 de l'image
+        # entre les pistes 0 et 1 de l'Apple II, qui lit « piste 2 » à la place de la piste 1 (//c, 21/12/2026).
+        pas = self.e_pas.get()
+        self._pas_ecriture = pas
         try:
-            args = self._commande_ecriture(nom)
+            args = self._commande_ecriture(nom, pas)
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         chemin = args[-1]
         # Double pas avec un lecteur 80 pistes : effacer d'abord les 80 pistes (les pistes intermédiaires
         # gardent sinon l'ancien contenu). Pas pour une série : chaque disquette demanderait son effacement.
-        effacer_avant = (self.e_pas.get().strip() not in ("", "1") and self.e_effacer_double.get()
+        effacer_avant = (pas.strip() not in ("", "1") and self.e_effacer_double.get()
                          and self.serie is None)
-        alertes = self._alertes_lecteur(self.e_drive.get(), nom, self.e_pas.get(), self.e_profil_cb._entree_courante(nom),
+        alertes = self._alertes_lecteur(self.e_drive.get(), nom, pas, self.e_profil_cb._entree_courante(nom),
                                         ecriture=True)
         if self.vitesse_fixe_360(self.e_drive.get()) and formats.vitesse_profil(nom) == 300 \
                 and not self.e_densel.get().strip():
@@ -312,7 +318,7 @@ class EcritureMixin:
             _f('Lecteur : {0}', self.e_drive.get()),
             _f('Profil : {0}', nom or _('aucun (celui de l’image ou par défaut)')),
             _f('Vérification après écriture : {0}', _('NON') if self.e_noverify.get() else _('oui')),
-        ] + ([_f("Vitesse : {0} tours/min, comme ce format le demande (broche 2 = {1}, réglée par GreasED : "
+        ] + self._ligne_pas_de_tete(nom, pas) + ([_f("Vitesse : {0} tours/min, comme ce format le demande (broche 2 = {1}, réglée par GreasED : "
                  "lecteur à double vitesse).", formats.vitesse_profil(nom), auto)] if auto else []) + ([_("Avant l'écriture : effacement complet de la disquette (80 pistes, les deux faces), car "
                 "l'écriture se fait en double pas.")] if effacer_avant else []) + [
             "",
@@ -375,9 +381,26 @@ class EcritureMixin:
         if inventaire.noter_ecriture(self.config, self.e_drive.get(), profil, ok):
             execution.enregistrer_config(self.config)
 
-    def _commande_ecriture(self, nom):
+    def _ligne_pas_de_tete(self, nom, pas):
+        """Format de 40 pistes ou moins : le récapitulatif dit en clair le pas de tête utilisé. Un pas simple sur un
+        lecteur 80 pistes donne une disquette « vérifiée » par gw mais illisible sur la machine d'origine : la
+        ligne permet de le voir avant d'écrire."""
+        cyls = commandes._cyl_profil(nom) if nom else formats.cylindres_image(self.e_fichier.get().strip())
+        if not cyls or cyls > 42:
+            return []
+        if pas.strip() not in ("", "1"):
+            return [_f("Pas de tête : {0} (lecteur 80 pistes : une piste physique sur deux, comme le lecteur "
+                       "d'origine).", pas.strip())]
+        choix = str(self.config.get("pistes_lecteur", {}).get(self.e_drive.get()) or "").partition("@")[0]
+        if choix == "40":
+            return [_f("Pas de tête : 1 (lecteur {0} noté 40 pistes). S'il s'agit en fait d'un lecteur 80 pistes "
+                       "(5¼\" 1,2 Mo, 720 Ko, ou 3½\"), annulez et corrigez-le dans « Mes lecteurs » : la disquette "
+                       "serait vérifiée ici mais illisible sur la machine d'origine.", self.e_drive.get())]
+        return [_("Pas de tête : 1.")]
+
+    def _commande_ecriture(self, nom, pas=None):
         return commandes.ecrire(self.prefixe, self.e_fichier.get(), self.e_drive.get(), nom,
-                                self.e_cyl.get(), self.e_faces.get(), self.e_pas.get(),
+                                self.e_cyl.get(), self.e_faces.get(), self.e_pas.get() if pas is None else pas,
                                 self.e_noverify.get(), self.e_retries.get(), self.e_preerase.get(),
                                 self.e_eraseempty.get(), self.var_device.get(),
                                 self._densel_effectif(self.e_drive.get(), nom, self.e_densel.get()),
@@ -455,7 +478,7 @@ class EcritureMixin:
     def _ecrire_serie(self, nom):
         self.e_fichier.set(self.serie.courant())
         try:
-            args = self._commande_ecriture(nom)
+            args = self._commande_ecriture(nom, getattr(self, "_pas_ecriture", None))
         except commandes.ErreurParametre as err:
             return info(self.racine, _("Réglage à corriger"), str(err))
         self._maj_cadre_serie()

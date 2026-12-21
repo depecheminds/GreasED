@@ -423,11 +423,19 @@ class LectureMixin:
             # mesurée aujourd'hui, pour pouvoir reposer la question si le lecteur change ensuite.
             types[code] = choix + "@" + classe
             execution.enregistrer_config(self.config)
+        # le modèle indiqué dans « Mes lecteurs » donne souvent la réponse (fiche constructeur)
+        from .. import base_lecteurs
+        fiche = base_lecteurs.chercher(str(self.config.get("nom_lecteur", {}).get(code) or ""),
+                                       self.config.get("modeles_perso"))
+        if choix in ("40", "80") and fiche and fiche.get("pistes") in (40, 80) and str(fiche["pistes"]) != choix \
+                and code not in getattr(self, "_pistes_confirmees", set()):
+            # Réponse mémorisée contraire à la fiche du modèle déclaré : un Tandon 40 pistes et un TEAC 80 pistes
+            # réglé à 300 tr/min tournent à la même vitesse, le contrôle par la vitesse ne les distingue pas.
+            change = _f("Vous aviez répondu « {0} pistes » pour le lecteur {1}, mais le modèle indiqué dans « Mes "
+                        "lecteurs » ({2}) est un lecteur {3} pistes.\n\n", choix, code, fiche["modele"],
+                        fiche["pistes"])
+            choix = None
         if choix not in ("40", "80"):
-            # le modèle indiqué dans « Mes lecteurs » donne souvent la réponse (fiche constructeur)
-            from .. import base_lecteurs
-            fiche = base_lecteurs.chercher(str(self.config.get("nom_lecteur", {}).get(code) or ""),
-                                           self.config.get("modeles_perso"))
             if fiche and fiche.get("pistes") in (40, 80):
                 change += _f("D'après la fiche de votre {0} : lecteur {1} pistes.\n\n", fiche["modele"],
                              fiche["pistes"])

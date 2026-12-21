@@ -2122,3 +2122,65 @@ class TestEcrituresTestees(unittest.TestCase):
         self.assertIn("Mac/IIGS 800 Ko", d["ecrit_oui"])
         self.assertIn("PC 1,44 Mo", d["ecrit_non"])
         self.assertIn("Écriture testée", etiquettes.page([d]))
+
+
+class TestPasDeTeteEcriture(unittest.TestCase):
+    """21/12/2026 : DiagED (.do) écrit pour un //c, démarrage OK puis « piste 2 » lue à la place de la piste 1 :
+    signature d'un format 40 pistes écrit en pas simple sur un lecteur 80 pistes."""
+
+    def _app(self, memo):
+        try:
+            from greased.pages import ecrire, lire
+        except ImportError:
+            self.skipTest("tkinter absent")
+
+        class Var:
+            def __init__(self, v=""):
+                self.v = v
+
+            def get(self):
+                return self.v
+
+            def set(self, v):
+                self.v = v
+
+        class App(ecrire.EcritureMixin, lire.LectureMixin):
+            pass
+        app = App.__new__(App)
+        app.config = {"pistes_lecteur": {"B": memo}, "nom_lecteur": {"B": "TEAC FD-55GFR"}}
+        app.lecteurs = {}
+        app.journaliser = lambda *a, **k: None
+        app.racine = type("R", (), {"after_idle": lambda self, f: None})()
+        app.prefixe = ["gw"]
+        app.e_drive, app.e_cyl, app.e_faces, app.e_pas = Var("B"), Var(), Var(), Var("1")
+        f = os.path.join(tempfile.mkdtemp(), "diag2.do")
+        with open(f, "wb") as fh:
+            fh.write(bytes(143360))
+        app.e_fichier = Var(f)
+        for nom in ("e_noverify", "e_preerase", "e_eraseempty", "e_reverse", "e_hard"):
+            setattr(app, nom, Var(False))
+        app.e_retries, app.var_device, app.e_densel, app.e_fake = Var(), Var(), Var(), Var()
+        app._densel_effectif = lambda code, nom, v: v
+        return app
+
+    def test_pas_garde_apres_remise_a_zero_du_champ(self):
+        from unittest import mock
+        app = self._app("80")
+        app._pistes_confirmees = {"B"}
+        with mock.patch("greased.execution.enregistrer_config"):
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+        pas = app.e_pas.get()
+        app.e_pas.set("")          # ce que fait after_idle pendant la fenêtre de confirmation
+        args = app._commande_ecriture("apple2.appledos.140", pas)
+        self.assertIn("c=0-34:step=2", args)
+        self.assertIn("Pas de tête : 2", app._ligne_pas_de_tete("apple2.appledos.140", pas)[0])
+
+    def test_reponse_40_contraire_a_la_fiche_reposee(self):
+        from unittest import mock
+        app = self._app("40")
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            dlg.return_value.resultat = "80"
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+            self.assertIn("80 pistes", dlg.call_args[0][2])
+        self.assertEqual(app.e_pas.get(), "2")
+        self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
