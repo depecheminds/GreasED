@@ -2122,3 +2122,184 @@ class TestEcrituresTestees(unittest.TestCase):
         self.assertIn("Mac/IIGS 800 Ko", d["ecrit_oui"])
         self.assertIn("PC 1,44 Mo", d["ecrit_non"])
         self.assertIn("Écriture testée", etiquettes.page([d]))
+
+
+class TestPasDeTeteEcriture(unittest.TestCase):
+    """21/12/2026 : DiagED (.do) écrit pour un //c, démarrage OK puis « piste 2 » lue à la place de la piste 1 :
+    signature d'un format 40 pistes écrit en pas simple sur un lecteur 80 pistes."""
+
+    def _app(self, memo):
+        try:
+            from greased.pages import ecrire, lire
+        except ImportError:
+            self.skipTest("tkinter absent")
+
+        class Var:
+            def __init__(self, v=""):
+                self.v = v
+
+            def get(self):
+                return self.v
+
+            def set(self, v):
+                self.v = v
+
+        class App(ecrire.EcritureMixin, lire.LectureMixin):
+            pass
+        app = App.__new__(App)
+        app.config = {"pistes_lecteur": {"B": memo}, "nom_lecteur": {"B": "TEAC FD-55GFR"}}
+        app.lecteurs = {}
+        app.journaliser = lambda *a, **k: None
+        app.racine = type("R", (), {"after_idle": lambda self, f: None})()
+        app.prefixe = ["gw"]
+        app.e_drive, app.e_cyl, app.e_faces, app.e_pas = Var("B"), Var(), Var(), Var("1")
+        f = os.path.join(tempfile.mkdtemp(), "diag2.do")
+        with open(f, "wb") as fh:
+            fh.write(bytes(143360))
+        app.e_fichier = Var(f)
+        for nom in ("e_noverify", "e_preerase", "e_eraseempty", "e_reverse", "e_hard"):
+            setattr(app, nom, Var(False))
+        app.e_retries, app.var_device, app.e_densel, app.e_fake = Var(), Var(), Var(), Var()
+        app._densel_effectif = lambda code, nom, v: v
+        app.double_vitesse = lambda code: None
+        app.vitesse_fixe_360 = lambda code: False
+        return app
+
+    def test_pas_garde_apres_remise_a_zero_du_champ(self):
+        from unittest import mock
+        app = self._app("80")
+        app._pistes_confirmees = {"B"}
+        with mock.patch("greased.execution.enregistrer_config"):
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+        pas = app.e_pas.get()
+        app.e_pas.set("")          # ce que fait after_idle pendant la fenêtre de confirmation
+        args = app._commande_ecriture("apple2.appledos.140", pas)
+        self.assertIn("c=0-34:step=2", args)
+        self.assertIn("Double pas : OUI", app._ligne_pas_de_tete("apple2.appledos.140", pas)[0])
+
+    def test_reponse_40_contraire_a_la_fiche_reposee(self):
+        from unittest import mock
+        app = self._app("40")
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            dlg.return_value.resultat = "80"
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+            self.assertIn("80 pistes", dlg.call_args[0][2])     # le nom peut être périmé : on demande
+        self.assertEqual(app.e_pas.get(), "2")
+        self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
+
+    def test_alerte_pas_simple_et_memorisation_80(self):
+        from unittest import mock
+        app = self._app("40")
+        app.config["nom_lecteur"] = {}
+        alerte = app._alerte_pas_simple("apple2.appledos.140", "")
+        self.assertIn("pas simple", alerte)
+        self.assertIsNone(app._alerte_pas_simple("apple2.appledos.140", "2"))
+        self.assertIsNone(app._alerte_pas_simple("ibm.1440", ""))
+        app.config["nom_lecteur"] = {"B": "Tandon TM100-2"}
+        self.assertIsNone(app._alerte_pas_simple("apple2.appledos.140", ""))
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._memoriser_lecteur_80_pistes("B")
+        self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
+
+    def test_360_tr_min_mesure_impose_le_double_pas(self):
+        """21/12/2026 : TEAC noté « 40 pistes » ; relecture de DiagED en pas simple, piste 1 vide."""
+        import datetime
+        from unittest import mock
+        app = self._app("40@300")
+        app.config["nom_lecteur"] = {}
+        app.lecteurs = {"B": {"etat": "ok", "rpm": 359.0,
+                              "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}}
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+            dlg.assert_not_called()
+        self.assertEqual(app.e_pas.get(), "2")
+        self.assertTrue(app.config["pistes_lecteur"]["B"].startswith("80"))
+
+    def test_tandon_a_la_place_du_teac_pas_force(self):
+        """Tandon 40 pistes (300 tr/min) branché en B, où le TEAC était noté : rien n'est forcé en 80."""
+        import datetime
+        app = self._app("40@300")
+        app.double_vitesse = lambda code: {"300": "L", "360": "H"}      # souvenir du TEAC, même nom
+        app.lecteurs = {"B": {"etat": "ok", "rpm": 299.5,
+                              "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}}
+        self.assertIsNone(app._preuve_80_pistes("B"))
+        app.lecteurs["B"] = {"etat": "ok", "rpm": 359.0, "date": "01/01 à 00:01"}   # mesure ancienne
+        self.assertIsNone(app._preuve_80_pistes("B"))
+
+
+class TestGardeFousEcriture(unittest.TestCase):
+    """21/12/2026 : DiagED pour Apple II, TEAC puis Tandon, « Verify Failure » à la piste 0."""
+
+    def test_lecteur_qui_n_ecrit_pas(self):
+        avant = "Reading c=0:h=0 revs=1\nT0.0: Raw Flux (43638 flux in 213.46ms)"
+        niveau, texte = analyse.verdict_ecriture(avant, "T0.0: Raw Flux (81758 flux in 398.50ms)")
+        self.assertEqual(niveau, "erreur")          # deux tours (index manqué) : toujours ~41 000 par tour
+        self.assertIn("Rien n'a été écrit", texte)
+        self.assertIn("broche 24", texte)
+        self.assertEqual(analyse.verdict_ecriture(avant, "T0.0: Raw Flux (212 flux in 200.10ms)")[0], "ok")
+        self.assertEqual(analyse.verdict_ecriture("T0.0: Raw Flux (30 flux in 200.0ms)", avant)[0], "alerte")
+        self.assertEqual(analyse.verdict_ecriture("", avant)[0], "erreur")
+
+    def test_no_index_sans_rien_avoir_fait(self):
+        self.assertTrue(analyse.no_index_avant_toute_piste(
+            "Format apple2.appledos.140\nWriting c=0-34:h=0:step=2\nCommand Failed: GetFluxStatus: No Index"))
+        self.assertTrue(analyse.no_index_avant_toute_piste(
+            "Reading c=0-1,17-18,40:h=0-1 revs=2\nCommand Failed: GetFluxStatus: No Index"))
+        self.assertFalse(analyse.no_index_avant_toute_piste(
+            "T0.0: Writing Track (Flux: 200.0ms period)\nT1.0 -> Drive 2.0: Writing Track\nNo Index"))
+        self.assertFalse(analyse.no_index_avant_toute_piste("T0.0: Verify Failure"))
+
+    def test_outil_au_catalogue(self):
+        from greased import outils
+        o = outils.outil("ecrit")
+        self.assertTrue(o["ecrit"])
+        self.assertIn("piste 0", o["aide"])
+
+    def test_echange_de_lecteur_vu_par_la_vitesse(self):
+        from unittest import mock
+        try:
+            from greased.pages import verification
+        except ImportError:
+            self.skipTest("tkinter absent")
+
+        class App(verification.VerificationMixin):
+            pass
+        app = App.__new__(App)
+        app.config = {"nom_lecteur": {"B": "TEAC FD-55GFR"}}
+        notes = []
+        app.journaliser = lambda t, *a: notes.append(t)
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._controler_modele("B", 359.0)                 # le TEAC au repos : référence notée
+            self.assertNotIn("B", app._modele_douteux)
+            app._controler_modele("B", 298.1)                 # Tandon à sa place, même nom : signalé
+        self.assertIn("B", app._modele_douteux)
+        self.assertIn("Mes lecteurs", notes[-1])
+        app.config["nom_lecteur"]["B"] = "Tandon TM100-2"     # fiche : 300 tr/min
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._controler_modele("B", 298.1)
+        self.assertNotIn("B", app._modele_douteux)
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._controler_modele("B", 359.0)
+        self.assertIn("B", app._modele_douteux)
+
+    def test_modele_80_pistes_verifie_suffit(self):
+        """« Je ne mets pas automatiquement ce réglage ? » (Lyssois, 21/12/2026) : TEAC déclaré et vu à la
+        vérification, le double pas se règle seul, sans question."""
+        from unittest import mock
+        try:
+            from greased.pages import ecrire, lire
+        except ImportError:
+            self.skipTest("tkinter absent")
+        app = TestPasDeTeteEcriture._app(self, "")
+        app.config["vitesse_repos"] = {"B": {"nom": "TEAC FD-55GFR", "classe": "300"}}
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+            dlg.assert_not_called()
+        self.assertEqual(app.e_pas.get(), "2")
+        app2 = TestPasDeTeteEcriture._app(self, "")
+        app2.config["vitesse_repos"] = {"B": {"nom": "TEAC FD-55GFR", "classe": "300"}}
+        app2._modele_douteux = {"B": "autre vitesse"}          # autre lecteur soupçonné : on demande
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            dlg.return_value.resultat = None
+            self.assertFalse(app2._pas_pour_format_40_pistes("B", "apple2.appledos.140", app2.e_pas, app2.e_cyl))
+            dlg.assert_called_once()

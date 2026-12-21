@@ -587,6 +587,7 @@ class VerificationMixin:
             self._noter_lecteur(lecteur, "defaut", rpm=self._verif_rpm)
         elif e.get("rotation") in ("ok", "alerte") and getattr(self, "_rotation_ok", False):
             self._noter_lecteur(lecteur, "disquette", rpm=self._verif_rpm, sup=self._verif_support)
+            self._controler_modele(lecteur, self._verif_rpm)
         elif e.get("tete") == "ok":
             self._noter_lecteur(lecteur, "vide")
         elif e.get("tete") == "erreur":
@@ -686,8 +687,8 @@ class VerificationMixin:
         if self._doublon_connu(code, rpm):
             # déjà répondu « un seul lecteur » : ne pas le faire réapparaître, même un instant
             self.lecteurs.pop(code, None)
-            self.journaliser(_f("Adresse {0} : c'est le même lecteur qu'en {1}, il répond aux deux.", code,
-                                "B" if code == "A" else "A"), "info")
+            self.journaliser(_f("Adresse {0} : c'est le même lecteur qu'en {1}, il répond aux deux (réglage du "
+                                "lecteur, pas une panne).", code, "B" if code == "A" else "A"), "info")
             return self._sonde_suivante()
         import tempfile
         dossier = tempfile.mkdtemp(prefix="greased-test-")
@@ -701,6 +702,7 @@ class VerificationMixin:
         shutil.rmtree(dossier, ignore_errors=True)
         sup = analyse.support(sortie, rpm=rpm) if retour == 0 and not analyse.echec_detecte(sortie) else None
         self._noter_lecteur(code, "disquette", rpm=rpm, sup=sup)
+        self._controler_modele(code, rpm)
         self.journaliser(_f('Lecteur {0} : branché — ', code) + self._description_lecteur(self.lecteurs[code]) + ".", "ok")
         self._verifier_protection(code, self._sonde_suivante)
 
@@ -807,6 +809,40 @@ class VerificationMixin:
                          "alerte")
         self._afficher_lecteurs()
 
+    # -- Le lecteur branché est-il bien celui de « Mes lecteurs » ? ----------------------
+    def _controler_modele(self, code, rpm):
+        """Vitesse au repos comparée à celle déjà vue pour le même modèle à cette adresse, et à sa fiche. Les
+        réglages (40/80 pistes, double vitesse) restent attachés à l'adresse : un Tandon 40 pistes branché en B
+        à la place du TEAC 80 pistes en héritait (21/12/2026). Un écart de vitesse trahit l'échange."""
+        from .. import base_lecteurs
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "").strip()
+        douteux = self.__dict__.setdefault("_modele_douteux", {})
+        douteux.pop(code, None)
+        if not nom or not rpm or not analyse.vitesse_plausible(rpm):
+            return
+        classe = "360" if rpm >= 330 else "300"
+        repos = self.config.setdefault("vitesse_repos", {})
+        vu = repos.get(code) or {}
+        raison = None
+        if vu.get("nom") == nom and vu.get("classe") in ("300", "360") and vu["classe"] != classe:
+            raison = _f("le {0} tournait à {1} tours/min au repos, le lecteur branché tourne à {2}", nom,
+                        vu["classe"], langue.nombre(rpm, 0))
+        else:
+            fiche = base_lecteurs.chercher(nom, self.config.get("modeles_perso"))
+            attendu = str((fiche or {}).get("rpm") or "").strip()
+            if attendu in ("300", "360") and attendu != classe:
+                raison = _f("un {0} tourne à {1} tours/min, le lecteur branché tourne à {2}", fiche["modele"],
+                            attendu, langue.nombre(rpm, 0))
+        if not raison:
+            repos[code] = {"nom": nom, "classe": classe}
+            execution.enregistrer_config(self.config)
+            return
+        douteux[code] = raison
+        self.journaliser(_f("Lecteur {0} : ce n'est peut-être plus le {1} noté dans « Mes lecteurs » ({2}). Si vous "
+                            "avez changé de lecteur, indiquez le nouveau dans « Mes lecteurs ». En attendant, GreasED "
+                            "redemande « 40 ou 80 pistes ? » et ne règle plus la broche 2 à sa place.", code, nom,
+                            raison), "alerte")
+
     # -- Un seul lecteur qui répond en A et en B ---------------------------------------
     # Tandon TM50-1 du TRS-80 Model 4P, seul sur la nappe (18/12/2026) : affiché deux fois, « 2 lecteur(s)
     # détecté(s) ». La vitesse ne prouve rien (un Sony et un Panasonic tournent pareil) : on demande, une seule
@@ -878,8 +914,10 @@ class VerificationMixin:
         self.lecteurs.pop(autre, None)
         self.config["lecteurs"] = self.lecteurs
         execution.enregistrer_config(self.config)
-        self.journaliser(_f("Un seul lecteur, qui répond en A et en B : GreasED l'utilise en {0}. Laissez-le seul "
-                            "sur la nappe, sinon il répondrait en même temps que l'autre lecteur.", garde), "info")
+        self.journaliser(_f("Un seul lecteur, qui répond en A et en B : GreasED l'utilise en {0}. Ce n'est pas une "
+                            "panne : certains lecteurs (Tandon TM50, lecteurs d'ordinateurs anciens) sont réglés "
+                            "ainsi d'usine. Lecture et écriture fonctionnent normalement ; laissez-le seul sur la "
+                            "nappe, sinon il répondrait en même temps que l'autre lecteur.", garde), "info")
         if self.config.get("drive") != garde:
             self.utiliser_lecteur(garde)
         else:
