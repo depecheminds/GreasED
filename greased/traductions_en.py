@@ -5381,4 +5381,12 @@ EN = {
         '.2mg images (Apple II, IIGS)',
     "Écrire une disquette accepte les .2mg, seuls ou dans un .zip : GreasED retire l'en-tête et écrit une copie .po ou .do (140 Ko ou 800 Ko pour UniDisk 3.5). Le fichier d'origine n'est pas modifié.":
         'Write a disk now accepts .2mg files, on their own or inside a .zip: GreasED removes the header and writes a .po or .do copy (140 KB, or 800 KB for the UniDisk 3.5). The original file is not modified.',
+    'Apple II, IIGS':
+        'Apple II, IIGS',
+    'ProDOS 3½" — 800 Ko (Apple IIGS, UniDisk 3.5)':
+        'ProDOS 3½" — 800 KB (Apple IIGS, UniDisk 3.5)',
+    'Apple IIGS, et Apple IIe ou IIc avec un lecteur UniDisk 3.5 ou Apple 3.5 Drive':
+        'Apple IIGS, and Apple IIe or IIc with a UniDisk 3.5 or Apple 3.5 Drive',
+    'Disquettes 3½" des Apple II : jeux et logiciels du IIGS (GS/OS, ProDOS 16), ProDOS 8 sur IIe/IIc. Images .po ou .2mg de 800 Ko. Utilisez des disquettes double densité (DD), pas HD, et un lecteur 3½" de PC qui écrit bien ce format (le Mitsumi D359M3 a réussi, un Citizen Z1DE a échoué).':
+        'Apple II 3½" disks: IIGS games and software (GS/OS, ProDOS 16), ProDOS 8 on the IIe/IIc. 800 KB .po or .2mg images. Use double-density (DD) disks, not HD, and a PC 3½" drive that writes this format well (a Mitsumi D359M3 succeeded, a Citizen Z1DE failed).',
 }

@@ -156,13 +156,22 @@ FAMILLES = [
          _("Macintosh 128K et 512K ; ces disquettes restent lisibles par les lecteurs 800 Ko et SuperDrive"),
          _f('{0} DD, simple face, codage GCR Apple', _3), _("Les toutes premières disquettes Mac (1984-1986)."), ".img"),
     ]),
-    ("apple2", _("Apple II"), [
+    ("apple2", _("Apple II, IIGS"), [
         ("apple2.appledos.140", _("DOS 3.3 — 140 Ko"), _("Apple II, II+, IIe, IIc"),
          _f('{0} simple face, 16 secteurs', _5), _("Disquettes Apple DOS 3.3 (la plupart des jeux).") + " " + NOTE_APPLE2, ".do"),
         ("apple2.prodos.140", _("ProDOS — 140 Ko"), _("Apple IIe, IIc, IIgs"),
          _f('{0} simple face, 16 secteurs', _5), _("Disquettes ProDOS.") + " " + NOTE_APPLE2, ".po"),
         ("apple2.nofs.140", _("Ordre physique des secteurs — 140 Ko"), _("Apple II (usage avancé)"),
          _f('{0} simple face', _5), _("Sans hypothèse sur le système de fichiers.") + " " + NOTE_APPLE2, ".scp"),
+        # Même profil que le 800 Ko Mac : la disquette 3½" Apple est identique ; seul le contenu (ProDOS ou
+        # GS/OS) diffère. Ajouté le 21/12/2026 (UniDisk 3.5 d'Emmanuel).
+        ("mac.800", _("ProDOS 3½\" — 800 Ko (Apple IIGS, UniDisk 3.5)"),
+         _("Apple IIGS, et Apple IIe ou IIc avec un lecteur UniDisk 3.5 ou Apple 3.5 Drive"),
+         _f('{0} DD, double face, codage GCR Apple', _3),
+         _("Disquettes 3½\" des Apple II : jeux et logiciels du IIGS (GS/OS, ProDOS 16), ProDOS 8 sur IIe/IIc. "
+           "Images .po ou .2mg de 800 Ko. Utilisez des disquettes double densité (DD), pas HD, et un lecteur "
+           "3½\" de PC qui écrit bien ce format (le Mitsumi D359M3 a réussi, un Citizen Z1DE a échoué)."),
+         ".po"),
     ]),
     ("cpc", _("Amstrad CPC, PCW"), [
         ("", _("Pas de profil dédié — copie flux brute"),
