@@ -2175,7 +2175,7 @@ class TestPasDeTeteEcriture(unittest.TestCase):
         app.e_pas.set("")          # ce que fait after_idle pendant la fenêtre de confirmation
         args = app._commande_ecriture("apple2.appledos.140", pas)
         self.assertIn("c=0-34:step=2", args)
-        self.assertIn("Pas de tête : 2", app._ligne_pas_de_tete("apple2.appledos.140", pas)[0])
+        self.assertIn("Double pas : OUI", app._ligne_pas_de_tete("apple2.appledos.140", pas)[0])
 
     def test_reponse_40_contraire_a_la_fiche_reposee(self):
         from unittest import mock
@@ -2225,3 +2225,59 @@ class TestPasDeTeteEcriture(unittest.TestCase):
         self.assertIsNone(app._preuve_80_pistes("B"))
         app.lecteurs["B"] = {"etat": "ok", "rpm": 359.0, "date": "01/01 à 00:01"}   # mesure ancienne
         self.assertIsNone(app._preuve_80_pistes("B"))
+
+
+class TestGardeFousEcriture(unittest.TestCase):
+    """21/12/2026 : DiagED pour Apple II, TEAC puis Tandon, « Verify Failure » à la piste 0."""
+
+    def test_lecteur_qui_n_ecrit_pas(self):
+        avant = "Reading c=0:h=0 revs=1\nT0.0: Raw Flux (43638 flux in 213.46ms)"
+        niveau, texte = analyse.verdict_ecriture(avant, "T0.0: Raw Flux (81758 flux in 398.50ms)")
+        self.assertEqual(niveau, "erreur")          # deux tours (index manqué) : toujours ~41 000 par tour
+        self.assertIn("Rien n'a été écrit", texte)
+        self.assertIn("broche 24", texte)
+        self.assertEqual(analyse.verdict_ecriture(avant, "T0.0: Raw Flux (212 flux in 200.10ms)")[0], "ok")
+        self.assertEqual(analyse.verdict_ecriture("T0.0: Raw Flux (30 flux in 200.0ms)", avant)[0], "alerte")
+        self.assertEqual(analyse.verdict_ecriture("", avant)[0], "erreur")
+
+    def test_no_index_sans_rien_avoir_fait(self):
+        self.assertTrue(analyse.no_index_avant_toute_piste(
+            "Format apple2.appledos.140\nWriting c=0-34:h=0:step=2\nCommand Failed: GetFluxStatus: No Index"))
+        self.assertTrue(analyse.no_index_avant_toute_piste(
+            "Reading c=0-1,17-18,40:h=0-1 revs=2\nCommand Failed: GetFluxStatus: No Index"))
+        self.assertFalse(analyse.no_index_avant_toute_piste(
+            "T0.0: Writing Track (Flux: 200.0ms period)\nT1.0 -> Drive 2.0: Writing Track\nNo Index"))
+        self.assertFalse(analyse.no_index_avant_toute_piste("T0.0: Verify Failure"))
+
+    def test_outil_au_catalogue(self):
+        from greased import outils
+        o = outils.outil("ecrit")
+        self.assertTrue(o["ecrit"])
+        self.assertIn("piste 0", o["aide"])
+
+    def test_echange_de_lecteur_vu_par_la_vitesse(self):
+        from unittest import mock
+        try:
+            from greased.pages import verification
+        except ImportError:
+            self.skipTest("tkinter absent")
+
+        class App(verification.VerificationMixin):
+            pass
+        app = App.__new__(App)
+        app.config = {"nom_lecteur": {"B": "TEAC FD-55GFR"}}
+        notes = []
+        app.journaliser = lambda t, *a: notes.append(t)
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._controler_modele("B", 359.0)                 # le TEAC au repos : référence notée
+            self.assertNotIn("B", app._modele_douteux)
+            app._controler_modele("B", 298.1)                 # Tandon à sa place, même nom : signalé
+        self.assertIn("B", app._modele_douteux)
+        self.assertIn("Mes lecteurs", notes[-1])
+        app.config["nom_lecteur"]["B"] = "Tandon TM100-2"     # fiche : 300 tr/min
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._controler_modele("B", 298.1)
+        self.assertNotIn("B", app._modele_douteux)
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._controler_modele("B", 359.0)
+        self.assertIn("B", app._modele_douteux)

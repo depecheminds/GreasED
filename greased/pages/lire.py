@@ -405,6 +405,11 @@ class LectureMixin:
         choix, _sep, classe_memo = str(types.get(code) or "").partition("@")
         classe = self._classe_vitesse(code)
         change = ""
+        douteux = getattr(self, "_modele_douteux", {}).get(code)
+        if douteux and choix in ("40", "80") and code not in getattr(self, "_pistes_confirmees", set()):
+            change = _f("Le lecteur branché en {0} n'est peut-être plus celui que vous aviez décrit ({1}). Votre "
+                        "réponse « {2} pistes » était pour l'autre.\n\n", code, douteux, choix)
+            choix = None
         if choix in ("40", "80") and classe_memo and classe and classe_memo != classe:
             change = _f("Le lecteur {0} tourne maintenant à {1} tours/min ; quand vous aviez répondu « {2} pistes », "
                         "il tournait à {3} : il a sans doute été changé.\n\n", code, classe, choix, classe_memo)
@@ -1011,7 +1016,7 @@ class LectureMixin:
             self._examen_flux = max(flux) if flux else None
             self.deviner_format(scp, examen=True)
         self.journaliser(_("Examen rapide : lecture de quelques pistes…"), "titre")
-        self.executer(args, _("Examen rapide de la disquette"), apres=apres)
+        self.executer(args, _("Examen rapide de la disquette"), apres=apres, reessai_index=True)
 
     def _proposer_examen_lecture(self, numero_serie=None, raison=None):
         """Format inconnu au moment de lire : plutôt que renvoyer l'utilisateur à l'étape 2,

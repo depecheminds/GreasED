@@ -652,6 +652,8 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         """Résultat mémorisé de « Double vitesse ? » pour ce lecteur, s'il porte toujours le même nom :
         {"300": "L", "360": "H", "rpm": [299.2, 359.0], "date": "17/12/2026", "nom": …}, sinon None."""
         dv = self.config.get("double_vitesse", {}).get(code) if code else None
+        if code in getattr(self, "_modele_douteux", {}):
+            return None          # le lecteur branché n'est peut-être plus celui qui a été mesuré
         if not dv or dv.get("nom", "") != str(self.config.get("nom_lecteur", {}).get(code) or ""):
             return None
         return dv
@@ -753,10 +755,15 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
             self._appel_modele(col, code, nom, fond)
             autre = self._doublon_affiche(code)
             if autre:
-                m = tk.Label(col, text=_f("répond aussi en {0}", autre), font=(P, 8), fg=T.COQUE_TEXTE_PALE,
+                # « répond aussi en A » faisait croire à une panne (21/12/2026) : c'est un réglage du lecteur
+                m = tk.Label(col, text=_f("répond aussi en {0} (réglage du lecteur, normal)", autre), font=(P, 8),
+                             fg=T.COQUE_TEXTE_PALE,
                              bg=fond, anchor="w", cursor="hand2")
                 m.pack(fill="x")
                 m.bind("<Button-1>", lambda e, c=code: self.racine.after_idle(self._corriger_doublon, c))
+            if code in getattr(self, "_modele_douteux", {}):
+                tk.Label(col, text=_("⚠ autre lecteur ? Vérifiez « Mes lecteurs »"), font=(P, 8), fg="#f59e0b",
+                         bg=fond, anchor="w", wraplength=140, justify="left").pack(fill="x")
             if l["etat"] == "disquette":
                 self._ligne_protection(col, code, l.get("protegee"), fond)
             if l.get("bilan"):
@@ -1211,7 +1218,11 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         return True
 
     # -- Exécution ---------------------------------------------------------------------
-    def executer(self, args, titre, apres=None):
+    def executer(self, args, titre, apres=None, reessai_index=False):
+        """reessai_index : sur « No Index » avant toute piste traitée, une remise à zéro et un second essai, sans
+        fenêtre d'erreur (le disque n'avait pas fini de prendre sa vitesse : TEAC FD-55GFR, 21/12/2026, juste
+        après un effacement complet ou une écriture, une fois sur trois)."""
+        self._reessai_index = (args, titre, apres) if reessai_index else None
         execution.enregistrer_config(self.config)
         import time
         self._debut_op = time.monotonic()
@@ -1415,6 +1426,17 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
             self._noter_protection_ecriture(self._action_lecteur(ex.args), sortie, echec)
         self._dernier_echec = echec
         self._dernier_arret = bool(ex and ex.arret_demande)
+        reessai, self._reessai_index = getattr(self, "_reessai_index", None), None
+        if reessai and echec and not self._dernier_arret and analyse.no_index_avant_toute_piste(sortie):
+            args_r, titre_r, apres_r = reessai
+            self.journaliser(_("« No Index » avant la première piste : le disque n'avait sans doute pas fini de "
+                               "prendre sa vitesse. Rien n'a été lu ni écrit ; GreasED réinitialise le "
+                               "Greaseweazle et recommence une fois."), "alerte")
+            self._muet = False
+            self.racine.after(300, lambda: self.executer(
+                commandes.reset(self.prefixe, self.var_device.get()), _("Réinitialisation de l'appareil"),
+                apres=lambda c, s: self.executer(args_r, titre_r + _(" (nouvel essai)"), apres=apres_r)))
+            return
         if self._dernier_arret and self._action(ex.args) in ("read", "write", "erase", "clean", "rpm", "seek"):
             self.racine.after(600, self._remise_au_repos)
         if ex and ex.arret_demande:

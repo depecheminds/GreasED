@@ -296,6 +296,11 @@ class EcritureMixin:
         alerte_pas = self._alerte_pas_simple(nom, pas)
         if alerte_pas:
             alertes.append(alerte_pas)
+        douteux = getattr(self, "_modele_douteux", {}).get(self.e_drive.get())
+        if douteux:
+            alertes.append(_f("Le lecteur {0} n'est peut-être plus celui décrit dans « Mes lecteurs » ({1}). Ses "
+                              "réglages mémorisés ne sont pas appliqués : si vous avez changé de lecteur, "
+                              "indiquez le nouveau dans « Mes lecteurs ».", self.e_drive.get(), douteux))
         auto = "" if self.e_densel.get().strip() else self._densel_effectif(self.e_drive.get(), nom, "")
         ecart = formats.taille_incoherente(chemin, nom) if nom and self.serie is None else None
         if ecart:
@@ -321,7 +326,7 @@ class EcritureMixin:
             _f('Lecteur : {0}', self.e_drive.get()),
             _f('Profil : {0}', nom or _('aucun (celui de l’image ou par défaut)')),
             _f('Vérification après écriture : {0}', _('NON') if self.e_noverify.get() else _('oui')),
-        ] + self._ligne_pas_de_tete(nom, pas) + ([_f("Vitesse : {0} tours/min, comme ce format le demande (broche 2 = {1}, réglée par GreasED : "
+        ] + self._ligne_pas_de_tete(nom, pas) + self._ligne_broche_2(nom) + ([_f("Vitesse : {0} tours/min, comme ce format le demande (broche 2 = {1}, réglée par GreasED : "
                  "lecteur à double vitesse).", formats.vitesse_profil(nom), auto)] if auto else []) + ([_("Avant l'écriture : effacement complet de la disquette (80 pistes, les deux faces), car "
                 "l'écriture se fait en double pas.")] if effacer_avant else []) + [
             "",
@@ -344,9 +349,10 @@ class EcritureMixin:
             return self.executer(effacement, _("Effacement de la disquette avant écriture"),
                                  apres=lambda code, _s: self.executer(
                                      args, _("Écriture de la disquette"),
-                                     apres=lambda c, so, n=nom: self._noter_ecriture(n, c, so))
-                                 if code == 0 else None)
-        self.executer(args, _("Écriture de la disquette"), apres=lambda c, so, n=nom: self._noter_ecriture(n, c, so))
+                                     apres=lambda c, so, n=nom: self._noter_ecriture(n, c, so), reessai_index=True)
+                                 if code == 0 else None, reessai_index=True)
+        self.executer(args, _("Écriture de la disquette"), apres=lambda c, so, n=nom: self._noter_ecriture(n, c, so),
+                      reessai_index=True)
 
     def _vitesse_a_verifier_avant(self, nom):
         """Format à 300 tours/min sur un 5¼" haute densité dont on ne sait pas encore s'il passe à 300 : écrit à
@@ -392,9 +398,25 @@ class EcritureMixin:
         if not cyls or cyls > 42:
             return []
         if pas.strip() not in ("", "1"):
-            return [_f("Pas de tête : {0} (lecteur 80 pistes : une piste physique sur deux, comme le lecteur "
-                       "d'origine).", pas.strip())]
-        return [_("Pas de tête : 1 (lecteur 40 pistes).")]
+            return [_f("Double pas : OUI (pas de tête {0}). Ce format n'a que {1} pistes et le lecteur en a 80 : "
+                       "la tête saute une piste sur deux, pour les placer là où le lecteur d'origine les lira.",
+                       pas.strip(), cyls)]
+        return [_f("Double pas : NON. Juste avec un lecteur 40 pistes (5¼\" 360 Ko, Apple II) ; faux avec un "
+                   "lecteur 80 pistes (5¼\" 1,2 Mo, 3½\") : ce format n'a que {0} pistes.", cyls)]
+
+    def _ligne_broche_2(self, nom):
+        """Broche 2 (densité / vitesse) dite en clair pour les formats à 300 tr/min des micros 8 bits."""
+        v = formats.vitesse_profil(nom) if nom else None
+        if not v:
+            return []
+        choisi = self.e_densel.get().strip()
+        if choisi:
+            return [_f("Broche 2 (vitesse) : {0}, choisie dans les options avancées.", choisi)]
+        auto = self._densel_effectif(self.e_drive.get(), nom, "")
+        if auto:
+            return []        # déjà dit par la ligne « Vitesse : … réglée par GreasED »
+        return [_f("Broche 2 (vitesse) : non réglée. Le lecteur tourne à sa vitesse habituelle ; ce format "
+                   "demande {0} tours/min.", v)]
 
     def _alerte_pas_simple(self, nom, pas):
         """Format 40 pistes écrit en pas simple : juste sur un vrai lecteur 40 pistes, désastreux sur un 80 pistes.
