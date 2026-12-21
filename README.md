@@ -42,6 +42,8 @@ l'état de l'appareil et la progression de l'opération en cours.
 - une **étiquette à imprimer pour identifier chaque lecteur**, avec ses caractéristiques (taille, densités,
   pistes, vitesse) et les mesures réalisées par GreasED (vitesse, bilan de santé, formats vraiment écrits) ;
 - un mode « Original du commerce » pour lire jeux et logiciels achetés en gardant leurs protections ;
+- les **images .2mg** (Apple II, IIGS) écrites directement, avec une entrée « Apple IIGS, UniDisk 3.5 » pour les
+  disquettes 3½" 800 Ko : déjà essayé, Apple II DeskTop démarre sur un vrai Apple //c ;
 - des disquettes de test Apple II (DOS 3.3 et ProDOS) et Commodore 64, et l'export de Ma collection.
 
 ## Nouveau dans la version 0.24
