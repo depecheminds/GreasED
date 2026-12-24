@@ -297,8 +297,6 @@ EN = {
         'Copies an image file to a disk.',
     'Copier le journal':
         'Copy the log',
-    'Copier les détails de la dernière erreur':
-        'Copy the details of the last error',
     'Copié dans le presse-papiers.':
         'Copied to the clipboard.',
     "Création de l'image {0} à partir de l'archive":
@@ -645,8 +643,6 @@ EN = {
         'Drive {0}: connected, no readable disk.',
     'Lecteur {0} choisi dans toutes les pages.':
         'Drive {0} selected on every page.',
-    'Lecteur à :':
-        'Drive type:',
     "Lecture d'une piste":
         'Reading a track',
     'Lecture de la disquette':
@@ -3409,8 +3405,6 @@ EN = {
         'GreasED internal error (not your fault). Please report it with the details below:',
     "La sauvegarder dans un fichier image, pour la garder ou l'utiliser dans un émulateur.":
         'Back it up to an image file, to keep it or use it in an emulator.',
-    "Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe, .zip…).":
-        'Recreate a disk from an image file (.adf, .st, .img, .hfe, .zip…).',
     "Premier branchement : contrôler l'appareil et le lecteur, voir le schéma de branchement.":
         'First connection: check the device and the drive, see the wiring diagram.',
     "Aide et dépannage : les explications des messages d'erreur et les solutions.":
@@ -4659,8 +4653,6 @@ EN = {
         'PC 1.44 MB — 3½" high density',
     'Fabriquer une image de test…':
         'Make a test image…',
-    "Une disquette PC ou Apple IIGS dont chaque secteur porte son adresse (« C05 H1 S3 ») : pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun logiciel dedans.":
-        'A PC or Apple IIGS disk whose every sector carries its address (“C05 H1 S3”): to check that a drive writes properly, or to compare two drives. Made by GreasED, with no software on it.',
     'Fabriquer une image de test':
         'Make a test image',
     "Choisissez le format de la disquette à tester. GreasED crée le fichier dans votre dossier de lecture, puis le choisit ici : il ne reste qu'à écrire, avec la confirmation habituelle. Prenez une disquette que vous pouvez effacer.":
@@ -4725,16 +4717,8 @@ EN = {
         'Connected drives',
     'Tous mes lecteurs…':
         'All my drives…',
-    '⏏  Mes lecteurs : modèle, fiche technique…':
-        '⏏  My drives: model, data sheet…',
-    "Effacer une disquette (sans y écrire d'image)":
-        'Erase a disk (without writing an image)',
     "Facultatif. Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur choisi à l'étape 2, sans rien écrire ensuite. Utile avant de réutiliser une disquette pour un autre système. Pour écrire une image, inutile : l'écriture remplace tout.":
         'Optional. Magnetically erases every track of the disk in the drive chosen in step 2, without writing anything afterwards. Useful before reusing a disk for another system. Not needed to write an image: writing replaces everything.',
-    "Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à l'étape 2. À faire si les lectures échouent sur plusieurs disquettes.":
-        'Moves the head back and forth over a cleaning disk, in the drive chosen in step 2. Do this if reads fail on several disks.',
-    "Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils utilisent le lecteur choisi à l'étape 2. Ouvrez « Journal et carte » en bas pour suivre les essais.":
-        'Tests that write nothing, to understand why a drive does not work. They use the drive chosen in step 2. Open “Log and map” at the bottom to follow the tests.',
     "L'outil gw, la carte Greaseweazle, son firmware et vos profils de format personnels. Les lecteurs de disquettes ont leur propre page : Lecteurs.":
         'The gw tool, the Greaseweazle board, its firmware and your personal format profiles. Floppy drives have their own page: Drives.',
     "Vos lecteurs de disquettes : fiches, inventaire et étiquettes, bilan de santé, outils de dépannage et nettoyage des têtes. Rien n'est écrit sur une disquette ici, sauf avec une disquette de nettoyage.":
@@ -4913,10 +4897,6 @@ EN = {
         'Choose a flux archive (.scp, .raw…) in step 1: it holds the raw signal that can be decoded again. A sector image (.img, .st…) only contains data that has already been decoded.',
     'Image de secteurs nécessaire':
         'Sector image needed',
-    "Choisissez à l'étape 2 un type d'image de secteurs (.img, .st, .adf, .po…) : c'est le nombre de secteurs récupérés qui permet de comparer les réglages.":
-        'Choose a sector image type (.img, .st, .adf, .po…) in step 2: the number of recovered sectors is what compares the settings.',
-    "Choisissez à l'étape 3 le format de la disquette d'origine (ou « Deviner le format »).":
-        'Choose the format of the original disk in step 3 (or “Guess the format”).',
     "GreasED va redécoder l'archive avec plusieurs réglages et garder l'image la plus complète. L'archive n'est pas modifiée ; aucune disquette n'est lue.":
         'GreasED will decode the archive again with several settings and keep the most complete image. The archive is not modified; no disk is read.',
     'Archive : {0}':
@@ -5391,4 +5371,22 @@ EN = {
         'Apple II 3½" disks: IIGS games and software (GS/OS, ProDOS 16), ProDOS 8 on the IIe/IIc. 800 KB .po or .2mg images. Use double-density (DD) disks, not HD, and a PC 3½" drive that writes this format well (a Mitsumi D359M3 succeeded, a Citizen Z1DE failed).',
     'D\'expérience (21/12/2026) : image .2mg 800 Ko d\'Apple II DeskTop écrite par GreasED, démarrée sur un Apple //c (ROM 4) avec lecteur 3½" en SmartPort.':
         'From experience (21/12/2026): an 800 KB .2mg image of Apple II DeskTop written by GreasED boots on an Apple //c (ROM 4) with a SmartPort 3½" drive.',
+    "Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe, .2mg, .zip…).":
+        'Recreate a disk from an image file (.adf, .st, .img, .hfe, .2mg, .zip…).',
+    "Autre tâche : effacer une disquette (sans y écrire d'image)":
+        'Other task: erase a disk (without writing an image)',
+    'Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi dans « Lecteurs branchés ». À faire si les lectures échouent sur plusieurs disquettes.':
+        'Moves the head back and forth over a cleaning disk, in the drive chosen under “Connected drives”. Do this if reads fail on several disks.',
+    'Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils utilisent le lecteur choisi dans « Lecteurs branchés ». Ouvrez « Journal et carte » en bas pour suivre les essais.':
+        'Tests that write nothing, to understand why a drive does not work. They use the drive chosen under “Connected drives”. Open “Log and map” at the bottom to follow the tests.',
+    'Nombre de pistes du lecteur :':
+        'Number of tracks of the drive:',
+    "Choisissez à l'étape 3 un type d'image de secteurs (.img, .st, .adf, .po…) : c'est le nombre de secteurs récupérés qui permet de comparer les réglages.":
+        'Choose a sector image type (.img, .st, .adf, .po…) in step 3: the number of recovered sectors is what compares the settings.',
+    "Choisissez à l'étape 2 le format de la disquette d'origine (ou « Deviner le format »).":
+        'Choose the format of the original disk in step 2 (or “Guess the format”).',
+    "Une disquette PC, Apple II, Apple IIGS ou Commodore 64, fabriquée par GreasED sans aucun logiciel dedans : pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Sur les modèles PC et IIGS, chaque secteur porte son adresse (« C05 H1 S3 »).":
+        'A PC, Apple II, Apple IIGS or Commodore 64 disk, made by GreasED with no software on it: to check that a drive writes properly, or to compare two drives. On the PC and IIGS models, every sector carries its address (“C05 H1 S3”).',
+    'Copier la dernière erreur':
+        'Copy the last error',
 }

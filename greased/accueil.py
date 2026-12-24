@@ -19,7 +19,7 @@ def cartes(app):
          _("La sauvegarder dans un fichier image, pour la garder ou l'utiliser dans un émulateur."),
          lambda: app._choisir_page(PAGE_LIRE)),
         ("ecrire", T.BLEU, _("Écrire une disquette"),
-         _("Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe, .zip…)."),
+         _("Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe, .2mg, .zip…)."),
          lambda: app._choisir_page(PAGE_ECRIRE)),
         ("dupliquer", "#b8860b", _("Dupliquer une disquette"),
          _("Copier une disquette sur une autre, pas à pas, avec vérification de la copie."),
