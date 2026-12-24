@@ -241,6 +241,12 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         self.var_etat_gw.set(texte)
         self._niveau_gw = niveau
         self._maj_lcd()
+        b = getattr(self, "_choisir_gw_haut", None)
+        if b is not None and hasattr(self, "_cadre_lcd"):
+            if niveau == "erreur" and not b.winfo_manager():
+                b.pack(side="right", before=self._cadre_lcd)
+            elif niveau == "ok":
+                b.pack_forget()
 
     def _maj_lcd(self, *_args):
         """Afficheur du bandeau : l'opération en cours, sinon le lecteur choisi et l'état de l'appareil.
@@ -405,7 +411,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
                 w.configure(background=fond)
             barre.configure(background=T.ORANGE if sel else LATERAL)
             lab.configure(foreground=T.SUR_ORANGE if sel else T.COQUE_TEXTE,
-                          font=(self.police, 11, "bold" if sel else "normal"),
+                          font=(self.police, 11, "bold" if sel and self._gras_nav else "normal"),
                           image=self._icones_nav[i]["actif" if sel else "normal"])
 
     def _construire(self):
@@ -421,12 +427,17 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         tk.Label(nom, text="ED", font=(P, 17, "bold"), fg=T.ORANGE, bg=BANDEAU, padx=0).pack(side="left")
         tk.Label(titres, text=_("Sauvegarde et écriture de disquettes avec Greaseweazle"),
                  font=(P, 8), fg=T.COQUE_TEXTE_PALE, bg=BANDEAU).pack(anchor="w")
-        Bouton(haut, icone="dossier", text=_("Choisir gw…"), style="Sombre.TButton", command=self.choisir_gw).pack(side="right")
+        # Raccourci « Choisir gw… » du bandeau : seulement quand gw manque ou ne répond pas. Quand tout va bien,
+        # il encombrait chaque écran, en double du bouton de la page Greaseweazle (24/12/2026).
+        self._choisir_gw_haut = Bouton(haut, icone="dossier", text=_("Choisir gw…"), style="Sombre.TButton",
+                                       command=self.choisir_gw)
+        self._choisir_gw_haut.pack(side="right")
         # afficheur LCD : état de l'appareil, lecteur choisi, opération en cours
         cadre_lcd = tk.Frame(haut, background=T.LCD_CADRE, padx=3, pady=3)
         cadre_lcd.pack(side="left", fill="x", expand=True, padx=(22, 16))
         self.lcd = tk.Label(cadre_lcd, text="", font=(self.police_mono, 11, "bold"), anchor="w", padx=12, pady=6)
         self.lcd.pack(fill="x")
+        self._cadre_lcd = cadre_lcd
         self.var_progression.trace_add("write", self._maj_lcd)
         self._etat_gw(_("Recherche de Greaseweazle…"), "attente")
 
@@ -443,6 +454,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         # sortait de l'écran une fois « Mes lecteurs » ajouté au menu (12/12/2026)
         self._pady_nav = 10 if self.racine.winfo_screenheight() > 1000 else 6
         self._icones_nav = {}
+        self._gras_nav = True
         for i in ORDRE_NAVIGATION:
             if i is None:
                 tk.Frame(lateral, background=T.COQUE_LIGNE, height=1).pack(fill="x", padx=18, pady=6)
@@ -461,8 +473,8 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
             barre.pack(side="left", fill="y")
             lab = tk.Label(ligne, text="  " + nom, image=self._icones_nav[i]["normal"], compound="left",
                            anchor="w", font=(P, 11),
-                           fg=T.COQUE_TEXTE, bg=LATERAL, padx=16, pady=self._pady_nav, cursor="hand2")
-            lab.pack(side="left", fill="x", expand=True)
+                           fg=T.COQUE_TEXTE, bg=LATERAL, padx=0, pady=self._pady_nav, cursor="hand2")
+            lab.pack(side="left", fill="x", expand=True, padx=(16, 0))
             for w in (ligne, lab):
                 w.bind("<Button-1>", lambda e, n=i: self._choisir_page(n))
                 w.bind("<Enter>", lambda e, n=i: self._survol(n, True))
@@ -474,6 +486,17 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
                                                    bg=T.ORANGE, padx=3, pady=1)
                 self._pastille_lecteurs.pack(side="right", padx=(0, 6), before=lab)
                 self._pastille_lecteurs.bind("<Button-1>", lambda e: self._choisir_page(PAGE_LECTEURS))
+        # Le libellé de la page choisie passe en gras : « Écrire une disquette » ou « Convertir une image »
+        # dépassaient alors des 220 px de la colonne (constaté le 24/12/2026). Libellés collés à droite (la
+        # marge de 16 px reste à gauche, alignée sur les titres de groupe) ; si le plus long libellé en gras
+        # ne tient toujours pas (autre police), la page choisie reste en maigre, sur son fond orange.
+        dispo = 220 - 4 - 16 - 2
+        plus_long = 0
+        for _ligne, _barre, lab in self.navigation.values():
+            lab.configure(font=(P, 11, "bold"))
+            plus_long = max(plus_long, lab.winfo_reqwidth())
+            lab.configure(font=(P, 11))
+        self._gras_nav = plus_long <= dispo
         self._selecteur_langue(lateral)
         tk.Label(lateral, text=_f('GreasED {0}', VERSION) + (_f(' · essai {0}', BUILD) if BUILD else ""), font=(P, 8), fg=T.COQUE_TEXTE_DISCRET, bg=LATERAL,
                  anchor="w", padx=18, pady=(0)).pack(side="bottom", fill="x", pady=(0, 12))

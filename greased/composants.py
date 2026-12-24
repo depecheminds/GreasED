@@ -252,7 +252,10 @@ class Bouton(ttk.Button):
 
 
 def etape(parent, numero, titre):
-    cadre = ttk.LabelFrame(parent, text=f"  {numero}  ·  {titre}  ", padding=(14, 8, 14, 10),
+    """Cadre d'une étape. numero=None : section d'une page « boîte à outils » (Greaseweazle, Lecteurs), dont
+    les parties ne s'enchaînent pas ; les numéros y faisaient croire à un ordre à suivre (24/12/2026)."""
+    texte = f"  {titre}  " if numero is None else f"  {numero}  ·  {titre}  "
+    cadre = ttk.LabelFrame(parent, text=texte, padding=(14, 8, 14, 10),
                            style="Carte.TLabelframe")
     cadre.pack(fill="x", pady=(0, 10))
     cadre.columnconfigure(1, weight=1)

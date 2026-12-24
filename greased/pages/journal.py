@@ -19,6 +19,15 @@ class JournalMixin:
         ttk.Label(cadre, text=_("Journal et aide"), style="Page.TLabel").pack(anchor="w")
         explication(cadre, _("Déroulement des opérations, détails techniques à copier en cas de problème, "
                     "pistes de dépannage et explication des termes.")).pack(fill="x", pady=(2, 14))
+        # « Signaler un résultat » et « Quoi de neuf ? » concernent tout GreasED, pas seulement le journal :
+        # au-dessus des onglets. La barre du journal ne garde que ce qui agit sur le journal ; à sept boutons,
+        # elle était coupée à 1240 px (24/12/2026).
+        general = ttk.Frame(cadre)
+        general.pack(fill="x", pady=(0, 10))
+        Bouton(general, text=_("✉  Signaler un résultat…"), style="Primaire.TButton",
+               command=self.signaler_resultat).pack(side="left")
+        Bouton(general, icone="info", text=_("Quoi de neuf ?"), command=self._revoir_quoi_de_neuf).pack(
+            side="left", padx=(8, 0))
         sous = ttk.Notebook(cadre)
         sous.pack(fill="both", expand=True)
 
@@ -27,12 +36,9 @@ class JournalMixin:
         barre = ttk.Frame(j)
         barre.pack(fill="x", pady=(0, 6))
         Bouton(barre, icone="copier", text=_("Copier le journal"), command=self.copier_journal).pack(side="left")
-        Bouton(barre, icone="copier", text=_("Copier les détails de la dernière erreur"),
+        Bouton(barre, icone="copier", text=_("Copier la dernière erreur"),
                    command=self.copier_erreur).pack(side="left", padx=6)
         Bouton(barre, icone="exporter", text=_("Enregistrer…"), command=self.enregistrer_journal).pack(side="left")
-        Bouton(barre, text=_("✉  Signaler un résultat…"), style="Primaire.TButton",
-                   command=self.signaler_resultat).pack(side="left", padx=6)
-        Bouton(barre, icone="info", text=_("Quoi de neuf ?"), command=self._revoir_quoi_de_neuf).pack(side="left")
         Bouton(barre, icone="supprimer", text=_("Vider"), command=self.effacer_journal).pack(side="right")
         Bouton(barre, icone="dossier", text=_("Dossier des journaux"), command=self._ouvrir_dossier_journaux).pack(
             side="right", padx=(0, 6))
