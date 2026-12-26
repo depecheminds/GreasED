@@ -30,21 +30,28 @@ Nouveau look « disquette » depuis la version 0.22 : coque anthracite, étiquet
 et un **afficheur d'état** façon écran à cristaux liquides qui indique en permanence le lecteur choisi,
 l'état de l'appareil et la progression de l'opération en cours.
 
-## ⏳ Bientôt : la version 0.25 — pas encore disponible
+## Nouveau dans la version 0.25
 
-> **Pour le moment, la version disponible est la 0.24** (voir « Télécharger » plus bas). La 0.25 est en cours
-> d'essai sur du vrai matériel et prévue pour janvier 2027. Au programme :
+La 0.25 range GreasED par objet : vos disquettes et vos images d'un côté, votre matériel de l'autre. Essais
+faits sur du vrai matériel, notamment deux TEAC FD-55GFR réglés différemment et un Apple //c.
 
-- une barre de gauche rangée par objet (vos disquettes d'un côté, votre matériel de l'autre), avec une page
-  Lecteurs qui réunit fiches, bilan de santé et outils de dépannage ;
-- la **double vitesse** des lecteurs 5¼" haute densité vérifiée et réglée toute seule (300 ou 360 tours/min
-  selon la disquette) ;
-- une **étiquette à imprimer pour identifier chaque lecteur**, avec ses caractéristiques (taille, densités,
-  pistes, vitesse) et les mesures réalisées par GreasED (vitesse, bilan de santé, formats vraiment écrits) ;
-- un mode « Original du commerce » pour lire jeux et logiciels achetés en gardant leurs protections ;
-- les **images .2mg** (Apple II, IIGS) écrites directement, avec une entrée « Apple IIGS, UniDisk 3.5 » pour les
-  disquettes 3½" 800 Ko : déjà essayé, Apple II DeskTop démarre sur un vrai Apple //c ;
-- des disquettes de test Apple II (DOS 3.3 et ProDOS) et Commodore 64, et l'export de Ma collection.
+- 🍎 **Images .2mg** (Apple II, IIGS) écrites directement, seules ou dans un .zip, sans jamais modifier
+  l'original. Les disquettes 3½" de 800 Ko ont leur entrée « Apple II, IIGS » → « ProDOS 3½" — 800 Ko (Apple
+  IIGS, UniDisk 3.5) ». **Essayé** : Apple II DeskTop démarre sur un vrai Apple //c.
+- 🗂️ **Barre de gauche par objet** : « Disquettes et images » (Lire, Écrire, Convertir, Ma collection) et
+  « Matériel » (Lecteurs, Greaseweazle). Une page **Lecteurs** réunit fiches, inventaire, étiquettes, bilan de
+  santé, outils de dépannage et nettoyage des têtes.
+- 🔄 **Double vitesse** des lecteurs 5¼" haute densité vérifiée et réglée toute seule (300 ou 360 tours/min
+  selon la disquette), avec un avertissement pour un lecteur à vitesse fixe.
+- 💾 **Disquettes Apple II 40 pistes** : double pas gardé pour l'écriture en série et la copie, affiché avant
+  d'écrire ; nouvel outil « Le lecteur écrit-il ? ».
+- 🏷️ **Une étiquette à imprimer pour identifier chaque lecteur**, avec ses caractéristiques et les mesures
+  réalisées par GreasED ; étiquette d'essai et réglage de position.
+- 📀 Mode **« Original du commerce »** pour lire jeux et logiciels achetés en gardant leurs protections.
+- 🧪 **Disquettes de test** Apple II (DOS 3.3 et ProDOS) et Commodore 64, **export de Ma collection** (page web,
+  CSV), **« Essayer plusieurs réglages… »** dans Convertir et **« Quel outil ? »** dans Journal et aide.
+- ✨ **Interface plus claire** : les étapes suivent le même ordre d'une page à l'autre, chaque réglage est placé
+  avant les boutons qui s'en servent, et plus rien n'est coupé sur un écran de 1240 px.
 
 ## Nouveau dans la version 0.24
 

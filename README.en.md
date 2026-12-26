@@ -29,21 +29,28 @@ New “floppy disk” look since version 0.22: charcoal shell, cream label, oran
 LCD-style **status display** that always shows the selected drive, the device state and the
 progress of the current operation.
 
-## ⏳ Coming soon: version 0.25 — not available yet
+## New in version 0.25
 
-> **For now, the available version is 0.24** (see “Download” below). Version 0.25 is being tested on real
-> hardware and is planned for January 2027. On the way:
+Version 0.25 organises GreasED by object: your disks and images on one side, your hardware on the other. Tested
+on real hardware, including two TEAC FD-55GFR drives set up differently and an Apple //c.
 
-- a left bar organised by object (your disks on one side, your hardware on the other), with a Drives page
-  that brings together drive cards, the health check and troubleshooting tools;
-- **dual speed** on 5¼" high-density drives, checked and set automatically (300 or 360 rpm depending on the
-  disk);
-- a **printable label to identify each drive**, with its specifications (size, densities, tracks, speed)
-  and the measurements taken by GreasED (speed, health check, formats actually written);
-- a “Commercial original” mode to read bought games and software while keeping their protections;
-- **.2mg images** (Apple II, IIGS) written directly, with an "Apple IIGS, UniDisk 3.5" entry for 800 KB 3½"
-  disks: already tried, Apple II DeskTop boots on a real Apple //c;
-- Apple II (DOS 3.3 and ProDOS) and Commodore 64 test disks, and exporting My collection.
+- 🍎 **.2mg images** (Apple II, IIGS) written directly, on their own or inside a .zip, never modifying the
+  original. 800 KB 3½" disks have their own entry, "Apple II, IIGS" → "ProDOS 3½" — 800 KB (Apple IIGS,
+  UniDisk 3.5)". **Tried**: Apple II DeskTop boots on a real Apple //c.
+- 🗂️ **Left bar by object**: "Disks and images" (Read, Write, Convert, My collection) and "Hardware" (Drives,
+  Greaseweazle). A **Drives** page brings together drive cards, inventory, labels, the health check,
+  troubleshooting tools and head cleaning.
+- 🔄 **Dual speed** on 5¼" high-density drives, checked and set automatically (300 or 360 rpm depending on the
+  disk), with a warning for a fixed-speed drive.
+- 💾 **40-track Apple II disks**: double step kept for batch writing and copying, shown before writing; new
+  "Does the drive write?" tool.
+- 🏷️ **A printable label to identify each drive**, with its specifications and the measurements taken by
+  GreasED; test label and position adjustment.
+- 📀 **"Commercial original"** mode to read bought games and software while keeping their protections.
+- 🧪 Apple II (DOS 3.3 and ProDOS) and Commodore 64 **test disks**, **exporting My collection** (web page, CSV),
+  **"Try several settings…"** in Convert and **"Which tool?"** in Log and help.
+- ✨ **Clearer interface**: the steps follow the same order from one page to the next, every setting comes before
+  the buttons that use it, and nothing is cut off on a 1240 px screen.
 
 ## New in version 0.24
 
