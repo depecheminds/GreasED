@@ -185,9 +185,9 @@ def _telecharger(url, taille_max=TAILLE_MAX, delai=20):
                 morceaux.append(b)
             return b"".join(morceaux)
     except ssl.SSLError as e:
-        raise ErreurMaj("Connexion non sûre refusée (certificat) : %s" % e)
+        raise ErreurMaj("Connexion non sûre refusée : le certificat du serveur des mises à jour n'est pas valable.") from e
     except OSError as e:
-        raise ErreurMaj("Pas de connexion au serveur des mises à jour : %s" % getattr(e, "reason", e))
+        raise ErreurMaj("Pas de connexion au serveur des mises à jour. Ce PC est-il relié à Internet ?") from e
 
 
 # ====================================================================== l'outil
@@ -221,8 +221,10 @@ class UpdatED:
 
     def verifier(self):
         """La nouvelle version disponible (dict du manifeste), ou None si l'appli est à jour."""
-        brut = _telecharger(self.base + self.app + "/manifeste.json", 256 * 1024)
-        sig = _telecharger(self.base + self.app + "/manifeste.sig", 1024)
+        # ?t=… : contourne le cache du serveur (jusqu'à 5 min) ; la signature garantit le contenu
+        t = "?t=%d" % int(time.time())
+        brut = _telecharger(self.base + self.app + "/manifeste.json" + t, 256 * 1024)
+        sig = _telecharger(self.base + self.app + "/manifeste.sig" + t, 1024)
         m = self.lire_manifeste(brut, sig)
         if version_tuple(m["version"]) <= version_tuple(self.version):
             return None

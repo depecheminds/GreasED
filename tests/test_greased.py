@@ -743,6 +743,7 @@ class TestUpdatED(unittest.TestCase):
         shutil.rmtree(self.dossier, ignore_errors=True)
 
     def _faux_telecharger(self, url, taille_max=0, delai=0):
+        url = url.split("?")[0]                  # updated.py ajoute ?t=… contre le cache du serveur
         if url not in self.fichiers:
             raise self.updated.ErreurMaj("introuvable : " + url)
         return self.fichiers[url]
