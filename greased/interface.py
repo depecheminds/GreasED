@@ -73,6 +73,7 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         self._activer_molette()
         self.racine.protocol("WM_DELETE_WINDOW", self._quitter)
         self.racine.after(100, self.localiser_gw)
+        self.racine.after(900, self._bilan_maj_installee)     # compte rendu d'une mise à jour installée
         self.racine.after(4000, self._recherche_maj_auto)     # après la vérification de gw
         self.racine.after(1200, self._afficher_quoi_de_neuf)
         self.racine.after(100, self._lire_file)

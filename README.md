@@ -228,11 +228,17 @@ vérifier que le fichier téléchargé est intact :
 
 ### Mettre à jour
 
-- GreasED vérifie au démarrage, une fois par jour au plus, s'il existe une nouvelle version de GreasED ou
-  des outils Greaseweazle, et l'affiche dans un bandeau avec un bouton vers la page de téléchargement. Vous
-  pouvez aussi lancer la recherche vous-même : page *Greaseweazle* → « Rechercher les mises à jour », ou
-  la désactiver sur la même page. **Rien ne se télécharge ni ne s'installe tout seul.**
-- Pour passer à la nouvelle version : téléchargez le zip, décompressez-le **dans un nouveau dossier**, et
+- GreasED vérifie au démarrage, une fois par jour au plus, s'il existe une nouvelle version de GreasED
+  (dans [UpdatED](https://github.com/depecheminds/UpdatED), le dépôt public des versions) ou des outils
+  Greaseweazle, et l'affiche dans un bandeau. Vous pouvez aussi lancer la recherche vous-même : page
+  *Greaseweazle* → « Rechercher les mises à jour », ou la désactiver sur la même page.
+  **Rien ne s'installe sans votre accord.**
+- **Mise à jour d'un clic** (`GreasED.exe`) : « Installer » télécharge la nouvelle version, vérifie sa
+  **signature** (Ed25519), sa taille et son empreinte SHA-256, puis GreasED se ferme, remplace ses fichiers
+  et redémarre. L'ancienne version est gardée dans le dossier `.ancienne-version` ; vos réglages, journaux
+  et disquettes ne sont pas touchés. Si le dossier de GreasED est protégé en écriture (Program Files),
+  le bandeau propose le téléchargement à la place.
+- Ou à la main : téléchargez le zip, décompressez-le **dans un nouveau dossier**, et
   lancez le nouveau `GreasED.exe`. Vos réglages sont conservés, car ils sont rangés à part
   (`%APPDATA%\GreasED\reglages.json`) : lecteurs et leurs noms, dossier de collection, réglages
   enregistrés, fiches de lecteurs que vous avez créées. Une fois la nouvelle version essayée, l'ancien
