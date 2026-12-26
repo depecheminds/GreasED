@@ -31,24 +31,48 @@ progress of the current operation.
 
 ## New in version 0.25
 
-Version 0.25 organises GreasED by object: your disks and images on one side, your hardware on the other. Tested
-on real hardware, including two TEAC FD-55GFR drives set up differently and an Apple //c.
+Version 0.25 organises GreasED **by object**: your disks and images on one side, your hardware on the other.
+It was tested on real hardware, including two TEAC FD-55GFR drives set up differently and an Apple //c.
 
+- 🧭 **A left bar organised by object**: “Disks and images” (Read, Write, Convert, My collection) and
+  “Hardware” (Drives, Greaseweazle). Each function has a single name and a single place, and a **colour
+  icon**, the same everywhere.
+- 💽 **The Drives page**: data sheets and inventory, labels, connected drives, “Drive not found?”, health
+  check, troubleshooting tools and head cleaning, all in one place. The Greaseweazle board and its firmware
+  have their own page.
+- ⏱️ **Dual speed of 5¼" high-density drives**: a 1.2 MB drive should spin at 300 rpm for double-density
+  disks (PC 360 KB, Apple II…) and at 360 for 1.2 MB disks. The health check verifies it by itself, GreasED
+  remembers it, and Read and Write then set the right speed (density signal, `--densel`). A drive set to a
+  fixed 360 rpm is reported, with what to do, and GreasED warns you before writing a double-density disk on it.
+- 🏷️ **A label to identify each drive**: in “My drives” you enter the model (picked from the drive database
+  or described by you); GreasED turns it into a label to print and stick on the drive, with its
+  specifications (size, densities, tracks, sides, speed), the measurements taken (measured speed, dual speed,
+  health check and its date) and the formats it has actually written. One label per real drive, to reprint
+  when new measurements come in.
+- 📋 **“All my drives”**: a
+  list of all your drives, connected or not, with the number of reads since the last cleaning and “Wrong
+  measurements?” to erase measurements recorded by mistake.
+- 🤝 **Share my results**: what your drives have actually read and written, ready to share; only the model
+  is sent. These reports feed the [compatibility table](docs/compatibility.md).
+- 🧽 **Protect your drives from mouldy disks**: a daily reminder before the first read, and a cleaning tip
+  after a very bad read (except for a disk that looks copy-protected).
+- 🧪 **Apple II and Commodore 64 test disks**: *Write a disk* → “Make a test image…” now also offers the
+  Apple II 5¼" (DOS 3.3 and ProDOS) and the C64 (1541 drive). The disk is empty; the original computer lists
+  it (`CATALOG` on Apple II, `LOAD"$",8` on C64), which proves it reads back what the PC drive wrote. It does
+  not boot: it contains no Apple or Commodore software.
+- 💿 **Commercial originals**: a box in *Read a disk* keeps the flux archive with its copy protections and
+  checks that the disk is write-protected before reading it. Copy protections are explained in
+  *Understanding the terms*.
+- 🔁 **Recover more sectors**: *Convert* → “Try several settings…” decodes a `.scp` archive again with
+  several Greaseweazle settings and keeps the most complete image, without spinning the disk again.
+- 🧰 **Which tool?**: in *Log and help*, every tool sorted by problem, with where to find it, what it needs
+  and whether it writes to the disk.
+- 📤 **Export My collection** as a web page or a spreadsheet (CSV).
 - 🍎 **.2mg images** (Apple II, IIGS) written directly, on their own or inside a .zip, never modifying the
   original. 800 KB 3½" disks have their own entry, "Apple II, IIGS" → "ProDOS 3½" — 800 KB (Apple IIGS,
   UniDisk 3.5)". **Tried**: Apple II DeskTop boots on a real Apple //c.
-- 🗂️ **Left bar by object**: "Disks and images" (Read, Write, Convert, My collection) and "Hardware" (Drives,
-  Greaseweazle). A **Drives** page brings together drive cards, inventory, labels, the health check,
-  troubleshooting tools and head cleaning.
-- 🔄 **Dual speed** on 5¼" high-density drives, checked and set automatically (300 or 360 rpm depending on the
-  disk), with a warning for a fixed-speed drive.
 - 💾 **40-track Apple II disks**: double step kept for batch writing and copying, shown before writing; new
   "Does the drive write?" tool.
-- 🏷️ **A printable label to identify each drive**, with its specifications and the measurements taken by
-  GreasED; test label and position adjustment.
-- 📀 **"Commercial original"** mode to read bought games and software while keeping their protections.
-- 🧪 Apple II (DOS 3.3 and ProDOS) and Commodore 64 **test disks**, **exporting My collection** (web page, CSV),
-  **"Try several settings…"** in Convert and **"Which tool?"** in Log and help.
 - ✨ **Clearer interface**: the steps follow the same order from one page to the next, every setting comes before
   the buttons that use it, and nothing is cut off on a 1240 px screen.
 
@@ -200,14 +224,14 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 
 - At startup, at most once a day, GreasED checks whether a new version of GreasED or of the Greaseweazle
   tools exists, and shows it in a banner with a button to the download page. You can also check yourself:
-  *Device and tools* → “Check for updates”, or turn the automatic check off on the same page.
+  *Greaseweazle* page → “Check for updates”, or turn the automatic check off on the same page.
   **Nothing is downloaded or installed on its own.**
 - To move to the new version: download the zip, extract it **into a new folder**, and run the new
   `GreasED.exe`. Your settings are kept, because they are stored separately
   (`%APPDATA%\GreasED\reglages.json`): drives and their names, collection folder, saved settings, drive
   datasheets you created. Once you have tried the new version, the old folder can be deleted.
 - The Greaseweazle **firmware** is updated separately: *Check the setup* offers it when the tools come with
-  a newer version, and *Device and tools* → “Update the firmware…” does it on request. GreasED explains the
+  a newer version, and the *Greaseweazle* page → “Update the firmware…” does it on request. GreasED explains the
   risks and always asks for confirmation first.
 
 ## Features
@@ -258,7 +282,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Write-protect padlock** in “Detected drives”: disk write-protected or not (`gw pin get 28`),
   re-read automatically when opening “Write a disk”, when choosing a drive and before each write
   (a protected disk is flagged before the confirmations), or with one click on the padlock.
-- **Drive troubleshooting tools** (no writing): exercise the head, sweep the full range, long
+- **Drive troubleshooting tools** (Drives page, no writing): exercise the head, sweep the full range, long
   speed measurement, quick surface test of both heads, head step speed (`gw delays --step`).
 - **Live troubleshooting view**: during these tests, the disk view shows what is happening — the
   disk spins at the measured speed (index hole flashing on each turn, steadiness curve), the head
@@ -383,7 +407,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **New versions announced** *(new)*: at startup (at most once a day), GreasED checks GitHub for a newer
   version of GreasED or of the Greaseweazle tools. If there is one, a banner says so, with what's new
   and a button that opens the download page. Nothing is downloaded or installed on its own. Manual
-  check and opt-out in *Device and tools*; without Internet, nothing is shown.
+  check and opt-out on the *Greaseweazle* page; without Internet, nothing is shown.
 
 - **English or French**: **FR | EN** switch at the bottom of the left column (GreasED restarts in
   the chosen language). On first launch, the language follows Windows.
@@ -393,7 +417,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Log saved automatically** in a `journaux` folder next to GreasED (one file per day, one section
   per session, including the raw Greaseweazle output) — handy when asking for help.
 - **Log and help**: plain-language progress, raw `gw` output, copy of error details,
-  troubleshooting cards, glossary.
+  troubleshooting cards, “Which tool?”, glossary.
 
 ## Your feedback
 
@@ -410,8 +434,24 @@ writing TRS-80 `.dmk` images. The **health check**
 needs your results to fine-tune its green, orange and red thresholds: the “Copy the report” button
 is made for that.
 
+### 🤝 Share what your drives can really do
+
+A PC drive can write 1.44 MB perfectly and fail completely with Mac disks: only a real test tells.
+GreasED records, drive by drive, what each one has **actually** read and written (verified writes,
+sectors read out of expected). **Drives** page → **“Share my results…”**:
+
+1. GreasED prepares the text: the drive **model** (never the name you gave it, nor your files or
+   folders), the format, the result and the date. You review it before anything is sent.
+2. **“Open on GitHub”** creates a prefilled report, or **“Copy the text”** for an e-mail or a forum.
+   Nothing is sent on its own.
+3. The reports received feed the **[drive compatibility table](docs/compatibility.md)**.
+
+<p align="center"><img src="docs/captures/en/18-partager.jpg" width="640" alt="Share my results: text prepared by GreasED, with the drive models and their results, Copy the text and Open on GitHub buttons"></p>
+
+<p align="center"><img src="docs/captures/19-partage-github.jpg" width="640" alt="The shared result on GitHub: table of drives, formats and results"></p>
+
 **Which drive should I use?** Drive-by-drive field reports are collected in
-[docs/drives.md](docs/drives.md). Add yours!
+[docs/drives.md](docs/drives.md) and in the [compatibility table](docs/compatibility.md). Add yours!
 
 Good to know: Greaseweazle measures the drive's actual speed and compensates when reading and
 writing. A Japanese 2HD disk (360 rpm) can therefore be read in a 300 rpm drive, as long as the
