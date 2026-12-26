@@ -86,8 +86,11 @@ class LectureMixin:
                         command=self._maj_apercu_nom).pack(side="left")
         ttk.Checkbutton(options, text=_("Série de disquettes : numéroter et enchaîner (-001, -002…)"),
                         variable=self.l_serie, command=self._maj_apercu_nom).pack(side="left", padx=(18, 0))
+        # Ordre (24/12/2026) : d'abord tout ce qui fait le NOM (date, série, Gotek), puis ce qui est GARDÉ
+        # (original, archive, rapport), et en dernier la liste des fichiers qui seront créés, qui dépend
+        # de tout le reste. Avant, « Nommer pour un Gotek » venait après cette liste.
         options2 = ttk.Frame(c)
-        options2.grid(row=6, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        options2.grid(row=8, column=0, columnspan=2, sticky="we", pady=(10, 0))
         # original du commerce (0.25) : archive flux d'office et rappel de protection en écriture. Pas
         # mémorisé d'une session à l'autre : c'est une question sur la disquette, pas un réglage.
         self.l_original = tk.BooleanVar(value=False)
@@ -107,7 +110,7 @@ class LectureMixin:
                         command=self._maj_apercu_nom).pack(side="left", padx=(18, 0))
         self.l_gotek = tk.BooleanVar(value=self.config.get("gotek_lecture", False))
         options3 = ttk.Frame(c)
-        options3.grid(row=9, column=0, columnspan=2, sticky="we", pady=(4, 0))
+        options3.grid(row=6, column=0, columnspan=2, sticky="we", pady=(4, 0))
         ttk.Checkbutton(options3, text=_("Nommer pour un Gotek (DSKA0000, DSKA0001…)"), variable=self.l_gotek,
                         command=self._maj_apercu_nom).pack(side="left")
         aide_repliable(c, _("Quand nommer les fichiers pour un Gotek ?"),
@@ -119,7 +122,7 @@ class LectureMixin:
                          "saisi plus haut est alors ignoré.\n\n"
                          "Avec FlashFloppy en mode normal, n'importe quel nom convient : inutile de cocher. "
                          "FlashFloppy lit le .hfe pour presque tous les formats ; le firmware d'origine "
-                         "n'accepte souvent que des images .img.")).grid(row=10, column=0, columnspan=2, sticky="we", pady=(4, 0))
+                         "n'accepte souvent que des images .img.")).grid(row=7, column=0, columnspan=2, sticky="we", pady=(4, 0))
         aide_repliable(c, _("À quoi servent le mode archivage et le rapport ?"),
                        _("Mode archivage : la disquette est lue une seule fois vers une archive flux .scp "
                        "(la copie la plus fidèle), puis l'image choisie (.adf, .st, .img…) est fabriquée à "
@@ -129,9 +132,9 @@ class LectureMixin:
                        "lecteur, le format, les commandes, le résultat, la carte des pistes et les "
                        "empreintes (CRC32, MD5, SHA-1) des fichiers. Les empreintes permettent de vérifier "
                        "plus tard qu'une copie est intacte, ou de comparer l'image à une base de données "
-                       "de préservation.")).grid(row=7, column=0, columnspan=2, sticky="we", pady=(4, 0))
+                       "de préservation.")).grid(row=9, column=0, columnspan=2, sticky="we", pady=(4, 0))
         ttk.Label(c, textvariable=self.l_apercu, style="Aide.TLabel", justify="left").grid(
-            row=8, column=0, columnspan=2, sticky="w", pady=(4, 0))
+            row=10, column=0, columnspan=2, sticky="w", pady=(8, 0))
         self.l_ext_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_ext_lecture())
         for v in (self.l_nom, self.l_dossier):
             v.trace_add("write", lambda *a: self._maj_apercu_nom())

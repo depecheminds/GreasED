@@ -27,7 +27,25 @@ class ConversionMixin:
         Bouton(f, icone="dossier", text=_("Parcourir…"), command=self._choisir_entree_conversion).pack(side="left", padx=(6, 0))
         self.c_entree.trace_add("write", lambda *a: self._maj_conversion())
 
-        c = etape(p, 2, _("Fichier de sortie"))
+        # Ordre (24/12/2026) : fichier d'entrée, profil, puis fichier de sortie, comme dans « Lire une
+        # disquette » (lecteur, profil, fichier). « Deviner le format » suit ainsi directement le choix de
+        # l'archive, et le profil peut conseiller le type du fichier de sortie juste en dessous.
+        c = etape(p, 2, _("Profil de format"))
+        self.c_profil_cb = SelecteurProfil(c)
+        self.c_profil_cb.grid(row=0, column=0, columnspan=2, sticky="we")
+        self.c_profil_cb.bind("<<ComboboxSelected>>", lambda e: (self._maj_conversion(), self._proposer_deviner()))
+        # le bouton juste sous les listes : plus bas, on ne le voyait pas (constaté le 16/12/2026)
+        self.c_bouton_deviner = Bouton(c, text=_("🔍  Deviner le format de l'archive"),
+                                           command=lambda: self.deviner_format(self.c_entree.get().strip()))
+        self.c_bouton_deviner.grid(row=1, column=0, sticky="w", pady=(8, 0))
+        explication(c, _("Pour une archive .scp dont on ignore l'origine : GreasED essaie les formats courants "
+                    "sur les premières pistes et identifie le contenu. Rien n'est modifié.")).grid(
+            row=2, column=0, columnspan=2, sticky="we", pady=(2, 0))
+        self.c_trouve = ttk.Label(c, text="", style="Aide.TLabel", foreground=T.ACCENT, justify="left")
+        self.c_trouve.grid(row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        replier_auto(self.c_trouve)
+
+        c = etape(p, 3, _("Fichier de sortie"))
         self.c_dossier, self.c_nom = tk.StringVar(), tk.StringVar()
         self.c_ext_cb = ttk.Combobox(c, state="readonly", width=70,
                                      values=[formats.libelle_extension(e) for e in formats.extensions_creables()])
@@ -44,23 +62,9 @@ class ConversionMixin:
         ttk.Label(c, text=_("Type d'image :")).grid(row=2, column=0, sticky="w", padx=(0, 8))
         self.c_ext_cb.grid(row=2, column=1, sticky="we", pady=2)
         self.c_ext_cb.bind("<<ComboboxSelected>>", lambda e: self._maj_conversion())
-
-        c = etape(p, 3, _("Profil de format"))
-        self.c_profil_cb = SelecteurProfil(c)
-        self.c_profil_cb.grid(row=0, column=0, columnspan=2, sticky="we")
-        self.c_profil_cb.bind("<<ComboboxSelected>>", lambda e: (self._maj_conversion(), self._proposer_deviner()))
-        # le bouton juste sous les listes : plus bas, on ne le voyait pas (constaté le 16/12/2026)
-        self.c_bouton_deviner = Bouton(c, text=_("🔍  Deviner le format de l'archive"),
-                                           command=lambda: self.deviner_format(self.c_entree.get().strip()))
-        self.c_bouton_deviner.grid(row=1, column=0, sticky="w", pady=(8, 0))
-        explication(c, _("Pour une archive .scp dont on ignore l'origine : GreasED essaie les formats courants "
-                    "sur les premières pistes et identifie le contenu. Rien n'est modifié.")).grid(
-            row=2, column=0, columnspan=2, sticky="we", pady=(2, 0))
-        self.c_trouve = ttk.Label(c, text="", style="Aide.TLabel", foreground=T.ACCENT, justify="left")
-        self.c_trouve.grid(row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
+        # conseils sur la conversion choisie (entrée → sortie) : sous le type de sortie, qu'ils commentent
         self.c_aide = explication(c, "")
-        self.c_aide.grid(row=4, column=0, columnspan=2, sticky="we", pady=(6, 0))
-        replier_auto(self.c_trouve)
+        self.c_aide.grid(row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
 
         a = self._cadre_avance(p)
         self.c_cyl, self.c_faces, self.c_pas = tk.StringVar(), tk.StringVar(), tk.StringVar(value="1")
@@ -183,12 +187,12 @@ class ConversionMixin:
         ext = self._ext_conversion()
         if formats.categorie(ext) not in (formats.SECTEURS, formats.SECTEURS_PLUS):
             return info(self.racine, _("Image de secteurs nécessaire"),
-                        _("Choisissez à l'étape 2 un type d'image de secteurs (.img, .st, .adf, .po…) : c'est le "
+                        _("Choisissez à l'étape 3 un type d'image de secteurs (.img, .st, .adf, .po…) : c'est le "
                           "nombre de secteurs récupérés qui permet de comparer les réglages."))
         nom = self.c_profil_cb.get()
         if not nom:
             return info(self.racine, _("Profil manquant"),
-                        _("Choisissez à l'étape 3 le format de la disquette d'origine (ou « Deviner le format »)."))
+                        _("Choisissez à l'étape 2 le format de la disquette d'origine (ou « Deviner le format »)."))
         base = self.c_nom.get().strip()
         if not base or re.search(r'[\\/:*?"<>|]', base):
             return info(self.racine, _("Nom de fichier invalide"),

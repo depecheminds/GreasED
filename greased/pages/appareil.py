@@ -18,7 +18,7 @@ class AppareilMixin:
         p = self._page(_("Appareil Greaseweazle"), _("L'outil gw, la carte Greaseweazle, son firmware et vos "
                        "profils de format personnels. Les lecteurs de disquettes ont leur propre page : Lecteurs."))
 
-        c = etape(p, 1, _("Outil Greaseweazle (gw)"))
+        c = etape(p, None, _("Outil Greaseweazle (gw)"))
         self.lbl_gw = explication(c, "")
         self.lbl_gw.grid(row=0, column=0, columnspan=2, sticky="we")
         f = ttk.Frame(c)
@@ -47,7 +47,7 @@ class AppareilMixin:
                          "case pour ne jamais faire de recherche automatique.")).grid(
             row=3, column=0, columnspan=2, sticky="we", pady=(6, 0))
 
-        c = etape(p, 2, _("Appareil Greaseweazle"))
+        c = etape(p, None, _("Appareil Greaseweazle"))
         ttk.Label(c, text=_("Port (facultatif) :")).grid(row=0, column=0, sticky="w", padx=(0, 8))
         ttk.Entry(c, textvariable=self.var_device, width=24).grid(row=0, column=1, sticky="w")
         aide_repliable(c, _("Faut-il indiquer un port ?"),
@@ -66,7 +66,7 @@ class AppareilMixin:
         self.tableau_info.column("#0", width=180, stretch=False)
         self.tableau_info.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
 
-        c = etape(p, 3, _("Réinitialiser l'appareil"))
+        c = etape(p, None, _("Réinitialiser l'appareil"))
         explication(c, _("Remet l'appareil dans son état de démarrage (moteurs arrêtés, lecteurs "
                     "désélectionnés). Utile après une opération interrompue ou si un lecteur reste "
                     "allumé.")).grid(row=0, column=0, columnspan=2, sticky="we")
@@ -74,7 +74,7 @@ class AppareilMixin:
         b.grid(row=1, column=0, sticky="w", pady=(8, 0))
         self.boutons_action.append(b)
 
-        c = etape(p, 4, _("Mettre à jour le firmware"))
+        c = etape(p, None, _("Mettre à jour le firmware"))
         explication(c, _("Installe dans l'appareil le firmware fourni avec les outils (ou téléchargé depuis "
                     "GitHub). Risques : si le câble est débranché ou l'ordinateur s'éteint pendant "
                     "l'opération, l'appareil peut rester en mode mise à jour ; il faudra alors relancer "
@@ -110,25 +110,28 @@ class AppareilMixin:
         p = self._page(_("Lecteurs"), _("Vos lecteurs de disquettes : fiches, inventaire et étiquettes, bilan de "
                        "santé, outils de dépannage et nettoyage des têtes. Rien n'est écrit sur une disquette ici, "
                        "sauf avec une disquette de nettoyage."))
-        c = etape(p, 1, _("Mes lecteurs"))
+        c = etape(p, None, _("Mes lecteurs"))
         explication(c, _("Le modèle de chaque lecteur, sa fiche technique et sa source, et la liste de tous vos "
                     "lecteurs, branchés ou non, avec leurs dernières mesures et les formats qu'ils ont réellement "
                     "écrits. Les étiquettes à coller sur les boîtiers en sont tirées.")).grid(
             row=0, column=0, columnspan=2, sticky="we")
         f = ttk.Frame(c)
         f.grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        Bouton(f, text=_("⏏  Mes lecteurs : modèle, fiche technique…"), style="Primaire.TButton",
-                   command=self.mes_lecteurs).pack(side="left")
+        # Quatre boutons sur une ligne, dans l'ordre d'usage. « Étiquettes à imprimer… » était coupé à 1240 px
+        # (libellé du premier bouton trop long, « Partager » rangé à droite) : constaté le 24/12/2026.
+        # Même icône et même libellé que « Mes lecteurs… » de l'accueil : une fonction, une icône.
+        Bouton(f, text=_("Mes lecteurs…"), icone="lecteur", style="Primaire.TButton",
+               command=self.mes_lecteurs).pack(side="left")
         Bouton(f, text=_("Tous mes lecteurs…"), icone="presse_papiers",
                command=lambda: self.mes_lecteurs(inventaire=True)).pack(
             side="left", padx=(8, 0))
-        Bouton(f, text=_("Partager mes résultats…"), icone="enveloppe", command=self.partager_resultats).pack(
-            side="right")
         Bouton(f, text=_("Étiquettes à imprimer…"), icone="etiquette",
                command=lambda: self.mes_lecteurs(etiquettes=True)).pack(
             side="left", padx=(8, 0))
+        Bouton(f, text=_("Partager mes résultats…"), icone="enveloppe", command=self.partager_resultats).pack(
+            side="left", padx=(8, 0))
 
-        c = etape(p, 2, _("Lecteurs branchés"))
+        c = etape(p, None, _("Lecteurs branchés"))
         f0 = ttk.Frame(c)
         f0.grid(row=0, column=0, columnspan=2, sticky="we")
         explication(f0, _("Le test complet d'un lecteur (rotation, tête, lecture d'une piste) se fait dans "
@@ -167,9 +170,9 @@ class AppareilMixin:
 
         self._outils_depannage(p, 3)
 
-        c = etape(p, 4, _("Nettoyer les têtes du lecteur"))
-        explication(c, _("Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à "
-                    "l'étape 2. À faire si les lectures échouent sur plusieurs disquettes.")).grid(
+        c = etape(p, None, _("Nettoyer les têtes du lecteur"))
+        explication(c, _("Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi dans "
+                    "« Lecteurs branchés ». À faire si les lectures échouent sur plusieurs disquettes.")).grid(
             row=0, column=0, columnspan=2, sticky="we")
         self.nt_passes = tk.StringVar(value="3")
         f = ttk.Frame(c)
@@ -229,7 +232,7 @@ class AppareilMixin:
     def _section_effacer(self, p, numero, variable):
         """« Effacer » est une opération sur une disquette : page Écrire (0.25), avec le lecteur de cette page."""
         self._ef_drive = variable
-        c = etape(p, numero, _("Effacer une disquette (sans y écrire d'image)"))
+        c = etape(p, None, _("Autre tâche : effacer une disquette (sans y écrire d'image)"))
         explication(c, _("Facultatif. Efface magnétiquement toutes les pistes de la disquette insérée dans le "
                     "lecteur choisi à l'étape 2, sans rien écrire ensuite. Utile avant de réutiliser une disquette "
                     "pour un autre système. Pour écrire une image, inutile : l'écriture remplace tout.")).grid(
@@ -343,7 +346,7 @@ class AppareilMixin:
         return _f("Fichier : {0}\n{1} profil(s) : {2}", chemin, len(noms), ", ".join(noms[:12]) + (" …" if len(noms) > 12 else ""))
 
     def _etape_profils_perso(self, p, numero):
-        c = etape(p, numero, _("Profils personnels (usage avancé)"))
+        c = etape(p, None, _("Profils personnels (usage avancé)"))
         explication(c, _("Pour un format que Greaseweazle ne connaît pas (DEC RX50, machine rare…), vous pouvez "
                     "écrire vos propres définitions dans un fichier texte, avec la même syntaxe que les fichiers "
                     "diskdefs*.cfg de Greaseweazle. Ses profils apparaissent alors dans une famille « Profils "
@@ -393,9 +396,9 @@ class AppareilMixin:
                      ("30000", _("30 ms par pas (très lent)"))]
 
     def _outils_depannage(self, p, numero=4):
-        c = etape(p, numero, _("Outils de dépannage du lecteur"))
+        c = etape(p, None, _("Outils de dépannage du lecteur"))
         explication(c, _("Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils "
-                    "utilisent le lecteur choisi à l'étape 2. Ouvrez « Journal et carte » en bas pour suivre "
+                    "utilisent le lecteur choisi dans « Lecteurs branchés ». Ouvrez « Journal et carte » en bas pour suivre "
                     "les essais.")).grid(row=0, column=0, columnspan=3, sticky="we", pady=(0, 6))
         # Le plus simple d'abord : un encadré « Commencez par là » pour le bilan de santé
         carte_b = tk.Frame(c, background=T.ENCART, highlightbackground=T.ENCART_BORD, highlightthickness=1)
@@ -426,17 +429,12 @@ class AppareilMixin:
                   (_("◎  Test de surface rapide"), self.test_surface, catalogue_outils.outil("surface")["aide"]),
                   (_("✎  Le lecteur écrit-il ?"), self.lecteur_ecrit_il, catalogue_outils.outil("ecrit")["aide"]),
         ]
-        for n, (texte, cmd, aide) in enumerate(outils, 3):
-            b = Bouton(c, text=texte, command=cmd, width=30)
-            b.grid(row=n, column=0, sticky="nw", pady=4, padx=(0, 12))
-            self.boutons_action.append(b)
-            e = explication(c, aide)
-            e.grid(row=n, column=1, columnspan=2, sticky="we", pady=4)
-        n = len(outils) + 3
+        # Le nombre de pistes, réglage utilisé par « Balayer » et « Test de surface », passe AVANT les boutons
+        # qui s'en servent : placé après, on le découvrait une fois le test lancé (24/12/2026).
         self.d_cylmax = tk.StringVar(value="79")
         f = ttk.Frame(c)
-        f.grid(row=n, column=0, columnspan=3, sticky="w", pady=(6, 0))
-        ttk.Label(f, text=_("Lecteur à :")).pack(side="left")
+        f.grid(row=3, column=0, columnspan=3, sticky="w", pady=(2, 0))
+        ttk.Label(f, text=_("Nombre de pistes du lecteur :")).pack(side="left")
         cb = ttk.Combobox(f, state="readonly", width=40, values=[
             _("80 pistes (3½\", 5¼\" haute densité)"), _("40 pistes (5¼\" double densité, 3\" Amstrad)")])
         cb.current(0)
@@ -445,8 +443,14 @@ class AppareilMixin:
         self.d_cylmax_cb = cb
         explication(c, _("Utilisé par « Balayer » et « Test de surface ». Dans le doute, choisissez 40 pistes : "
                     "un lecteur 40 pistes poussé jusqu'à la piste 79 force contre sa butée.")).grid(
-            row=n + 1, column=0, columnspan=3, sticky="we")
-        n += 2
+            row=4, column=0, columnspan=3, sticky="we", pady=(0, 6))
+        for n, (texte, cmd, aide) in enumerate(outils, 5):
+            b = Bouton(c, text=texte, command=cmd, width=30)
+            b.grid(row=n, column=0, sticky="nw", pady=4, padx=(0, 12))
+            self.boutons_action.append(b)
+            e = explication(c, aide)
+            e.grid(row=n, column=1, columnspan=2, sticky="we", pady=4)
+        n = len(outils) + 5
         f = ttk.Frame(c)
         f.grid(row=n, column=0, columnspan=3, sticky="w", pady=(10, 0))
         ttk.Label(f, text=_("Vitesse de déplacement de la tête :")).pack(side="left")

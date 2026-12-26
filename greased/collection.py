@@ -424,8 +424,10 @@ class CollectionMixin:
         self.col_bouton_maj = Bouton(haut, icone="actualiser", text=_("Mettre à jour l'index"), style="Primaire.TButton",
                                          command=self.col_mettre_a_jour)
         self.col_bouton_maj.pack(side="right")
-        self.col_etat = ttk.Label(p, text="", style="Aide.TLabel")
+        self.col_etat = ttk.Label(p, text="", style="Aide.TLabel", justify="left")
         self.col_etat.pack(fill="x", pady=(6, 0))
+        from .composants import replier_auto
+        replier_auto(self.col_etat)          # message long coupé à 1240 px sinon (24/12/2026)
         self.col_barre = ttk.Progressbar(p, mode="determinate", maximum=100)
 
         filtres = ttk.Frame(p)

@@ -41,9 +41,9 @@ class EcritureMixin:
         f = ttk.Frame(c)
         f.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
         Bouton(f, icone="image_test", text=_("Fabriquer une image de test…"), command=self._image_de_test).pack(side="left")
-        explication(f, _("Une disquette PC ou Apple IIGS dont chaque secteur porte son adresse (« C05 H1 S3 ») : "
-                    "pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun "
-                    "logiciel dedans.")).pack(side="left", fill="x", expand=True, padx=(10, 0))
+        explication(f, _("Une disquette PC, Apple II, Apple IIGS ou Commodore 64, fabriquée par GreasED sans aucun "
+                    "logiciel dedans : pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Sur les "
+                    "modèles PC et IIGS, chaque secteur porte son adresse (« C05 H1 S3 »).")).pack(side="left", fill="x", expand=True, padx=(10, 0))
         self.e_serie_cadre = ttk.Frame(c)
         self.e_serie_cadre.grid(row=4, column=0, columnspan=2, sticky="we", pady=(6, 0))
         self.serie = None
@@ -110,7 +110,7 @@ class EcritureMixin:
         self.boutons_action.append(b)
         self.e_drive.trace_add("write", lambda *a: self._maj_fichier_ecriture())
         self.e_compris.trace_add("write", lambda *a: self._maj_fichier_ecriture())
-        self._section_effacer(p, 5, self.e_drive)
+        self._section_effacer(p, None, self.e_drive)
 
     def _choisir_fichier_ecriture(self):
         f = filedialog.askopenfilename(parent=self.racine, title=_("Choisir l'image à écrire"),
