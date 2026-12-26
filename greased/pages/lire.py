@@ -405,6 +405,11 @@ class LectureMixin:
         choix, _sep, classe_memo = str(types.get(code) or "").partition("@")
         classe = self._classe_vitesse(code)
         change = ""
+        douteux = getattr(self, "_modele_douteux", {}).get(code)
+        if douteux and choix in ("40", "80") and code not in getattr(self, "_pistes_confirmees", set()):
+            change = _f("Le lecteur branché en {0} n'est peut-être plus celui que vous aviez décrit ({1}). Votre "
+                        "réponse « {2} pistes » était pour l'autre.\n\n", code, douteux, choix)
+            choix = None
         if choix in ("40", "80") and classe_memo and classe and classe_memo != classe:
             change = _f("Le lecteur {0} tourne maintenant à {1} tours/min ; quand vous aviez répondu « {2} pistes », "
                         "il tournait à {3} : il a sans doute été changé.\n\n", code, classe, choix, classe_memo)
@@ -423,11 +428,29 @@ class LectureMixin:
             # mesurée aujourd'hui, pour pouvoir reposer la question si le lecteur change ensuite.
             types[code] = choix + "@" + classe
             execution.enregistrer_config(self.config)
+        # le modèle indiqué dans « Mes lecteurs » donne souvent la réponse (fiche constructeur)
+        from .. import base_lecteurs
+        fiche = base_lecteurs.chercher(str(self.config.get("nom_lecteur", {}).get(code) or ""),
+                                       self.config.get("modeles_perso"))
+        preuve = self._preuve_80_pistes(code, fiche)
+        if choix != "80" and preuve:
+            # Un lecteur qui tourne à 360 tr/min est un 5¼" haute densité, donc 96 tpi : le pas simple y est toujours faux pour un format 40 pistes. Constaté le 21/12/2026 :
+            # TEAC FD-55GFR noté « 40 pistes », DiagED écrit puis relu en pas simple (« piste 2 » vue en piste 1).
+            if choix == "40":
+                self.journaliser(_f("Lecteur {0} : noté « 40 pistes », mais {1} : c'est un lecteur 80 pistes. "
+                                    "Réponse corrigée, double pas utilisé.", code, preuve), "alerte")
+            types[code] = "80" + ("@" + classe if classe else "")
+            execution.enregistrer_config(self.config)
+            choix = "80"
+        if choix in ("40", "80") and fiche and fiche.get("pistes") in (40, 80) and str(fiche["pistes"]) != choix \
+                and code not in getattr(self, "_pistes_confirmees", set()):
+            # Réponse mémorisée contraire à la fiche du modèle déclaré : un Tandon 40 pistes et un TEAC 80 pistes
+            # réglé à 300 tr/min tournent à la même vitesse, le contrôle par la vitesse ne les distingue pas.
+            change = _f("Vous aviez répondu « {0} pistes » pour le lecteur {1}, mais le modèle indiqué dans « Mes "
+                        "lecteurs » ({2}) est un lecteur {3} pistes.\n\n", choix, code, fiche["modele"],
+                        fiche["pistes"])
+            choix = None
         if choix not in ("40", "80"):
-            # le modèle indiqué dans « Mes lecteurs » donne souvent la réponse (fiche constructeur)
-            from .. import base_lecteurs
-            fiche = base_lecteurs.chercher(str(self.config.get("nom_lecteur", {}).get(code) or ""),
-                                           self.config.get("modeles_perso"))
             if fiche and fiche.get("pistes") in (40, 80):
                 change += _f("D'après la fiche de votre {0} : lecteur {1} pistes.\n\n", fiche["modele"],
                              fiche["pistes"])
@@ -993,7 +1016,7 @@ class LectureMixin:
             self._examen_flux = max(flux) if flux else None
             self.deviner_format(scp, examen=True)
         self.journaliser(_("Examen rapide : lecture de quelques pistes…"), "titre")
-        self.executer(args, _("Examen rapide de la disquette"), apres=apres)
+        self.executer(args, _("Examen rapide de la disquette"), apres=apres, reessai_index=True)
 
     def _proposer_examen_lecture(self, numero_serie=None, raison=None):
         """Format inconnu au moment de lire : plutôt que renvoyer l'utilisateur à l'étape 2,
@@ -1127,6 +1150,57 @@ class LectureMixin:
             self.executer(args, _f('Recherche du format : décodage complet avec {0}', profil), apres=fini)
         suivant()
 
+    def _preuve_80_pistes(self, code, fiche=None):
+        """Raison certaine de savoir que le lecteur branché MAINTENANT a 80 pistes, sinon None. Seule la vitesse
+        mesurée depuis moins de 30 minutes compte : aucun lecteur 40 pistes ne tourne à 360 tr/min. Le nom du
+        modèle, la double vitesse ou la fiche ne suffisent pas : ils restent attachés à l'adresse quand on
+        branche un autre lecteur à la place (TEAC remplacé par un Tandon 40 pistes en B, 21/12/2026)."""
+        l = self.lecteurs.get(code, {})
+        rpm = l.get("rpm")
+        nom = str(self.config.get("nom_lecteur", {}).get(code) or "").strip()
+        repos = (self.config.get("vitesse_repos") or {}).get(code) or {}
+        if fiche and fiche.get("pistes") == 80 and nom and repos.get("nom") == nom \
+                and code not in getattr(self, "_modele_douteux", {}):
+            # modèle déclaré 80 pistes, et la vitesse vue à la dernière vérification lui correspond (sinon
+            # _controler_modele l'aurait signalé comme un autre lecteur) : on peut s'y fier
+            return _f("c'est un {0}, lecteur 80 pistes (fiche constructeur)", fiche["modele"])
+        if not rpm or rpm < 330 or l.get("etat") == "absent":
+            return None
+        try:
+            quand = datetime.datetime.strptime(str(l.get("date", "")), "%d/%m à %H:%M")
+        except ValueError:
+            return None
+        maintenant = datetime.datetime.now()
+        quand = quand.replace(year=maintenant.year)
+        if not datetime.timedelta(0) <= maintenant - quand <= datetime.timedelta(minutes=30):
+            return None
+        return _f("il tourne à {0} tours/min (lecteur 5¼\" 1,2 Mo)", round(rpm))
+
+    def _memoriser_lecteur_80_pistes(self, code):
+        """L'examen vient de le prouver (la piste 1 d'une disquette 40 pistes relit la piste 0) : ce lecteur est un
+        80 pistes. Mémorisé, pour que l'écriture d'un format 40 pistes s'y fasse en double pas : une réponse
+        « 40 pistes » restée d'un autre lecteur faisait écrire en pas simple, et la disquette, pourtant vérifiée,
+        ne lisait plus que la piste 0 sur la machine d'origine (DiagED sur //c, 21/12/2026).
+        L'inverse (« 40 pistes ») ne se déduit pas d'un examen : une disquette déjà écrite en pas simple sur un
+        80 pistes se lit comme un original dans un lecteur 40 pistes."""
+        if not code:
+            return
+        types = self.config.setdefault("pistes_lecteur", {})
+        avant = str(types.get(code) or "").partition("@")[0]
+        if avant == "80":
+            return
+        classe = self._classe_vitesse(code)
+        types[code] = "80" + ("@" + classe if classe else "")
+        if not hasattr(self, "_pistes_confirmees"):
+            self._pistes_confirmees = set()
+        self._pistes_confirmees.add(code)
+        execution.enregistrer_config(self.config)
+        if avant == "40":
+            self.journaliser(_f("Lecteur {0} : noté « 40 pistes », mais l'examen montre un lecteur 80 pistes. "
+                                "Réponse corrigée : les formats 40 pistes s'y écriront en double pas.", code), "alerte")
+        else:
+            self.journaliser(_f("Lecteur {0} : lecteur 80 pistes (vu à l'examen), mémorisé.", code), "info")
+
     def _double_pas_probable(self, d, profil):
         """Signature d'une disquette 40 pistes lue dans un lecteur 80 pistes sans double pas : la piste 0
         se décode, mais la piste 1 relit la même piste 0 (mauvais numéro de piste) et rien ne passe."""
@@ -1160,6 +1234,7 @@ class LectureMixin:
                                "(pas de tête 2, réglage gardé pour la lecture)."), "alerte")
             self.l_pas.set("2")
             self._pas_pour_cette_disquette = True     # remis à 1 après la lecture de cette disquette
+            self._memoriser_lecteur_80_pistes(self.l_drive.get())
             self._suite_examen_prochaine = suite
             self._double_pas_auto = True
             return self.racine.after(200, self.examiner_disquette)

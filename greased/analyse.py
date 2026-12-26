@@ -332,6 +332,52 @@ def regularites(sortie):
     return {int(h): float(v) for h, v in re.findall(r"(\d+)=([\d.]+)", m.group(1))}
 
 
+def flux_par_tour(sortie):
+    """Transitions lues par tour sur la première piste d'une sortie « Tn.h: Raw Flux (N flux in T ms) »,
+    ramenées à 200 ms (un tour à 300 tr/min), ou None. Ramené au temps : un index manqué double la durée."""
+    m = re.search(r"^T\d+\.\d+: (?:Raw )?Flux \((\d+) flux in ([\d.]+)ms\)", sortie or "", re.M)
+    if not m or float(m.group(2)) <= 0:
+        return None
+    return int(m.group(1)) * 200.0 / float(m.group(2))
+
+
+def no_index_avant_toute_piste(sortie):
+    """« No Index » alors qu'aucune piste n'a encore été lue, écrite ou effacée : on peut recommencer sans
+    risque, rien n'a changé sur la disquette."""
+    return bool(re.search(r"No Index", sortie or "")) and not re.search(
+        r"^T\d+\.\d+(?: -> Drive \d+\.\d+)?: (?:Raw Flux|Flux|Writing Track|Erasing Track|Apple2|IBM|"
+        r"Amiga|Commodore)", sortie or "", re.M)
+
+
+SEUIL_PISTE_EFFACEE = 2000      # transitions par tour : au-dessous, la piste ne porte plus d'enregistrement
+
+
+def verdict_ecriture(avant, apres):
+    """Test « Le lecteur écrit-il ? » : la piste 0 lue, effacée, relue. (niveau, texte).
+    Cas réel (21/12/2026) : 43 638 transitions avant et après l'effacement, avec deux lecteurs et deux nappes :
+    le Greaseweazle n'écrivait plus rien, alors que tout se lisait normalement."""
+    a, b = flux_par_tour(avant), flux_par_tour(apres)
+    if a is None or b is None:
+        return "erreur", _("La piste n'a pas pu être lue : le test n'a pas abouti. Vérifiez qu'une disquette est "
+                           "insérée et qu'elle tourne, puis recommencez.")
+    if a < SEUIL_PISTE_EFFACEE:
+        return "alerte", _("La piste 0 était déjà vide avant l'effacement : le test ne peut pas conclure. "
+                           "Recommencez avec une disquette déjà écrite (n'importe laquelle, sans valeur).")
+    if b < SEUIL_PISTE_EFFACEE or b <= 0.1 * a:
+        return "ok", _f("✔ Le lecteur écrit : la piste 0 portait {0} transitions par tour, il n'en reste que {1} "
+                        "après l'effacement. La commande d'écriture arrive bien jusqu'à la tête.",
+                        langue.nombre(a, 0), langue.nombre(b, 0))
+    return "erreur", _f("✖ Rien n'a été écrit : {0} transitions par tour avant l'effacement, {1} après. L'ancien "
+                        "contenu est intact.\n\nLa lecture marche, mais l'ordre d'écriture n'arrive pas jusqu'à "
+                        "la tête. Dans l'ordre :\n"
+                        "  • disquette protégée ? (5¼\" : encoche couverte ; 3½\" : taquet ouvert) ;\n"
+                        "  • rebranchez la nappe aux deux bouts, fil rouge sur la broche 1, sans décalage ;\n"
+                        "  • essayez une autre nappe, puis un autre lecteur ;\n"
+                        "  • si rien ne change avec deux lecteurs et deux nappes : c'est la sortie écriture du "
+                        "Greaseweazle (broche 24). Mettez son firmware à jour, puis contactez le vendeur.",
+                        langue.nombre(a, 0), langue.nombre(b, 0))
+
+
 def verdict_surface(sortie, simple_face=False):
     """Résultat du test de surface pour un débutant : la conclusion d'abord, les chiffres ensuite.
     simple_face : lecteur à une seule tête (Tandon TM100-1…) déclaré par l'utilisateur, la face 1 est ignorée.

@@ -3543,8 +3543,6 @@ EN = {
         'Apple II or Commodore format: 5¼" disk',
     'Lecteur pas trouvé ?':
         'Drive not found?',
-    "Adresse {0} : c'est le même lecteur qu'en {1}, il répond aux deux.":
-        'Address {0}: this is the same drive as {1}, it answers at both.',
     'Combien de lecteurs sont branchés ?':
         'How many drives are connected?',
     "A et B répondent tous les deux, à la même vitesse ({0} tours/min).\n\nCombien de lecteurs sont branchés sur la nappe en ce moment ?\n\n• Un seul : il répond aux deux adresses (ses cavaliers de sélection, ou son « shunt », en ferment plusieurs). GreasED ne l'affichera plus qu'une fois.\n• Deux : ils tournent simplement à la même vitesse. Rien ne change.":
@@ -3557,8 +3555,6 @@ EN = {
         'Which drive is this?',
     "Deux modèles sont notés pour ce même lecteur : {0} (en A) et {1} (en B).\n\nLequel est branché ? GreasED oublie l'autre à cette adresse ; il reste dans « Tous mes lecteurs ».":
         'Two models are recorded for this same drive: {0} (as A) and {1} (as B).\n\nWhich one is connected? GreasED forgets the other one at this address; it stays in “All my drives”.',
-    "Un seul lecteur, qui répond en A et en B : GreasED l'utilise en {0}. Laissez-le seul sur la nappe, sinon il répondrait en même temps que l'autre lecteur.":
-        'A single drive, answering as both A and B: GreasED uses it as {0}. Keep it alone on the cable, otherwise it would answer at the same time as the other drive.',
     'Un autre lecteur est branché ?':
         'Is another drive connected?',
     "Vous aviez indiqué qu'un seul lecteur répond en A et en B.\n\nSi un deuxième lecteur est maintenant branché en {0}, GreasED oublie cette réponse et refait la vérification.":
@@ -3567,8 +3563,6 @@ EN = {
         'Yes, check again',
     'Non, un seul lecteur':
         'No, only one drive',
-    'répond aussi en {0}':
-        'also answers as {0}',
     'Pas de retour en piste 0 : réinitialisation de la carte, puis nouvel essai…':
         'No return to track 0: resetting the board, then trying again…',
     'Vérification : réinitialisation avant un nouvel essai':
@@ -5299,4 +5293,76 @@ EN = {
         'No Toshiba data sheet found: sold as a 5¼" 1.2 MB half-height drive by resellers (dreamhardware.com, radwell.com). 80 tracks, 2 sides, 96 tpi and 360 rpm are the values of the 1.2 MB format; step time not documented.',
     'Double vitesse (300 tr/min pour les disquettes double densité) non documentée : vérifiez-la avec « Double vitesse ? » sur la page Lecteurs.':
         'Dual speed (300 rpm for double-density disks) not documented: check it with “Dual speed?” on the Drives page.',
+    'Vous aviez répondu « {0} pistes » pour le lecteur {1}, mais le modèle indiqué dans « Mes lecteurs » ({2}) est un lecteur {3} pistes.\n\n':
+        'You had answered “{0} tracks” for drive {1}, but the model given in “My drives” ({2}) is a {3}-track drive.\n\n',
+    'Écriture en pas simple (lecteur {0} noté 40 pistes). Si c\'est en fait un lecteur 80 pistes (5¼" 1,2 Mo ou 720 Ko, tous les 3½"), la vérification réussira quand même ici, mais la machine d\'origine ne lira que la piste 0 (« piste 2 » trouvée à la place de la piste 1). Dans le doute, annulez, insérez une disquette d\'origine de ce format et lancez « Examiner la disquette » : GreasED reconnaît alors un lecteur 80 pistes et le retient. Ou indiquez son modèle dans « Mes lecteurs ».':
+        'Single-step writing (drive {0} recorded as 40-track). If it is actually an 80-track drive (5¼" 1.2 MB or 720 KB, all 3½"), verification will still succeed here, but the original machine will only read track 0 (“track 2” found instead of track 1). If in doubt, cancel, insert an original disk of this format and run “Examine the disk”: GreasED then recognises an 80-track drive and remembers it. Or enter its model in “My drives”.',
+    "Lecteur {0} : noté « 40 pistes », mais l'examen montre un lecteur 80 pistes. Réponse corrigée : les formats 40 pistes s'y écriront en double pas.":
+        'Drive {0}: recorded as “40 tracks”, but the examination shows an 80-track drive. Answer corrected: 40-track formats will be written with double stepping.',
+    "Lecteur {0} : lecteur 80 pistes (vu à l'examen), mémorisé.":
+        'Drive {0}: 80-track drive (seen during examination), remembered.',
+    "Lecteur {0} : noté « 40 pistes », mais {1} : c'est un lecteur 80 pistes. Réponse corrigée, double pas utilisé.":
+        'Drive {0}: recorded as “40 tracks”, but {1}: it is an 80-track drive. Answer corrected, double stepping used.',
+    'il tourne à {0} tours/min (lecteur 5¼" 1,2 Mo)':
+        'it spins at {0} rpm (5¼" 1.2 MB drive)',
+    'Le lecteur écrit-il ?':
+        'Does the drive write?',
+    'Une écriture échoue dès la piste 0 (« Verify Failure ») : le lecteur écrit-il vraiment ?':
+        'A write fails from track 0 (“Verify Failure”): does the drive really write?',
+    "Avec une disquette sans valeur, déjà écrite. Lit la piste 0, l'efface, puis la relit : si l'ancien contenu est toujours là, rien n'arrive à la tête (protection, nappe, lecteur ou Greaseweazle). Efface la piste 0 de la face 0, rien d'autre.":
+        'With a worthless disk that has already been written. Reads track 0, erases it, then reads it again: if the old content is still there, nothing reaches the head (protection, ribbon cable, drive or Greaseweazle). Erases track 0 of side 0, nothing else.',
+    '✖ Rien n\'a été écrit : {0} transitions par tour avant l\'effacement, {1} après. L\'ancien contenu est intact.\n\nLa lecture marche, mais l\'ordre d\'écriture n\'arrive pas jusqu\'à la tête. Dans l\'ordre :\n  • disquette protégée ? (5¼" : encoche couverte ; 3½" : taquet ouvert) ;\n  • rebranchez la nappe aux deux bouts, fil rouge sur la broche 1, sans décalage ;\n  • essayez une autre nappe, puis un autre lecteur ;\n  • si rien ne change avec deux lecteurs et deux nappes : c\'est la sortie écriture du Greaseweazle (broche 24). Mettez son firmware à jour, puis contactez le vendeur.':
+        '✖ Nothing was written: {0} transitions per revolution before erasing, {1} after. The old content is intact.\n\nReading works, but the write command does not reach the head. In this order:\n  • is the disk write-protected? (5¼": notch covered; 3½": tab open);\n  • reconnect the ribbon cable at both ends, red wire on pin 1, not offset;\n  • try another ribbon cable, then another drive;\n  • if nothing changes with two drives and two cables: it is the Greaseweazle\'s write output (pin 24). Update its firmware, then contact the seller.',
+    "La piste n'a pas pu être lue : le test n'a pas abouti. Vérifiez qu'une disquette est insérée et qu'elle tourne, puis recommencez.":
+        'The track could not be read: the test did not complete. Check that a disk is inserted and spinning, then try again.',
+    "La piste 0 était déjà vide avant l'effacement : le test ne peut pas conclure. Recommencez avec une disquette déjà écrite (n'importe laquelle, sans valeur).":
+        'Track 0 was already blank before erasing: the test cannot conclude. Try again with a disk that has already been written (any worthless one).',
+    "✔ Le lecteur écrit : la piste 0 portait {0} transitions par tour, il n'en reste que {1} après l'effacement. La commande d'écriture arrive bien jusqu'à la tête.":
+        '✔ The drive writes: track 0 had {0} transitions per revolution, only {1} remain after erasing. The write command does reach the head.',
+    "« No Index » avant la première piste : le disque n'avait sans doute pas fini de prendre sa vitesse. Rien n'a été lu ni écrit ; GreasED réinitialise le Greaseweazle et recommence une fois.":
+        '“No Index” before the first track: the disk had probably not reached full speed yet. Nothing was read or written; GreasED resets the Greaseweazle and tries once more.',
+    'répond aussi en {0} (réglage du lecteur, normal)':
+        'also answers as {0} (drive setting, normal)',
+    '⚠ autre lecteur ? Vérifiez « Mes lecteurs »':
+        '⚠ different drive? Check “My drives”',
+    ' (nouvel essai)':
+        ' (new attempt)',
+    "Le lecteur branché en {0} n'est peut-être plus celui que vous aviez décrit ({1}). Votre réponse « {2} pistes » était pour l'autre.\n\n":
+        'The drive connected as {0} may no longer be the one you described ({1}). Your answer “{2} tracks” was for the other one.\n\n',
+    'Double pas : NON. Juste avec un lecteur 40 pistes (5¼" 360 Ko, Apple II) ; faux avec un lecteur 80 pistes (5¼" 1,2 Mo, 3½") : ce format n\'a que {0} pistes.':
+        'Double stepping: NO. Right with a 40-track drive (5¼" 360 KB, Apple II); wrong with an 80-track drive (5¼" 1.2 MB, 3½"): this format has only {0} tracks.',
+    'Broche 2 (vitesse) : non réglée. Le lecteur tourne à sa vitesse habituelle ; ce format demande {0} tours/min.':
+        'Pin 2 (speed): not set. The drive spins at its usual speed; this format needs {0} rpm.',
+    "Le lecteur {0} n'est peut-être plus celui décrit dans « Mes lecteurs » ({1}). Ses réglages mémorisés ne sont pas appliqués : si vous avez changé de lecteur, indiquez le nouveau dans « Mes lecteurs ».":
+        'Drive {0} may no longer be the one described in “My drives” ({1}). Its remembered settings are not applied: if you changed drives, enter the new one in “My drives”.',
+    "Double pas : OUI (pas de tête {0}). Ce format n'a que {1} pistes et le lecteur en a 80 : la tête saute une piste sur deux, pour les placer là où le lecteur d'origine les lira.":
+        'Double stepping: YES (head step {0}). This format has only {1} tracks and the drive has 80: the head skips every other track, to place them where the original drive will read them.',
+    'Broche 2 (vitesse) : {0}, choisie dans les options avancées.':
+        'Pin 2 (speed): {0}, chosen in the advanced options.',
+    'le {0} tournait à {1} tours/min au repos, le lecteur branché tourne à {2}':
+        'the {0} spun at {1} rpm at rest, the connected drive spins at {2}',
+    "Lecteur {0} : ce n'est peut-être plus le {1} noté dans « Mes lecteurs » ({2}). Si vous avez changé de lecteur, indiquez le nouveau dans « Mes lecteurs ». En attendant, GreasED redemande « 40 ou 80 pistes ? » et ne règle plus la broche 2 à sa place.":
+        'Drive {0}: this may no longer be the {1} recorded in “My drives” ({2}). If you changed drives, enter the new one in “My drives”. Meanwhile, GreasED asks “40 or 80 tracks?” again and no longer sets pin 2 by itself.',
+    "Un seul lecteur, qui répond en A et en B : GreasED l'utilise en {0}. Ce n'est pas une panne : certains lecteurs (Tandon TM50, lecteurs d'ordinateurs anciens) sont réglés ainsi d'usine. Lecture et écriture fonctionnent normalement ; laissez-le seul sur la nappe, sinon il répondrait en même temps que l'autre lecteur.":
+        'A single drive that answers as A and as B: GreasED uses it as {0}. This is not a fault: some drives (Tandon TM50, drives from old computers) are set this way at the factory. Reading and writing work normally; keep it alone on the cable, otherwise it would answer at the same time as the other drive.',
+    "Adresse {0} : c'est le même lecteur qu'en {1}, il répond aux deux (réglage du lecteur, pas une panne).":
+        'Address {0}: it is the same drive as {1}, it answers to both (drive setting, not a fault).',
+    'un {0} tourne à {1} tours/min, le lecteur branché tourne à {2}':
+        'a {0} spins at {1} rpm, the connected drive spins at {2}',
+    'Le lecteur écrit-il ? (1/3 : lecture de la piste 0)':
+        'Does the drive write? (1/3: reading track 0)',
+    '✎  Le lecteur écrit-il ?':
+        '✎  Does the drive write?',
+    "GreasED va lire la piste 0 de la disquette du lecteur {0}, l'effacer, puis la relire. Si l'ancien contenu est encore là, rien n'arrive à la tête.\n\n⚠ La piste 0 (face 0) de cette disquette sera effacée : la disquette ne sera plus lisible. Prenez une disquette sans valeur, déjà écrite, non protégée.":
+        'GreasED will read track 0 of the disk in drive {0}, erase it, then read it again. If the old content is still there, nothing reaches the head.\n\n⚠ Track 0 (side 0) of this disk will be erased: the disk will no longer be readable. Use a worthless disk that has already been written and is not write-protected.',
+    'Le lecteur écrit-il ? (2/3 : effacement de la piste 0)':
+        'Does the drive write? (2/3: erasing track 0)',
+    'Effacer la piste 0 et tester':
+        'Erase track 0 and test',
+    'Le lecteur écrit-il ? — ':
+        'Does the drive write? — ',
+    'Le lecteur écrit-il ? (3/3 : relecture)':
+        'Does the drive write? (3/3: reading again)',
+    "c'est un {0}, lecteur 80 pistes (fiche constructeur)":
+        "it is a {0}, an 80-track drive (manufacturer's data sheet)",
 }

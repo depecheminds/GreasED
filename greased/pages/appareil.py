@@ -424,6 +424,7 @@ class AppareilMixin:
                   (_("◉  Disquette ou lecteur ?"), self.disquette_ou_lecteur,
                    catalogue_outils.outil("disquette_ou_lecteur")["aide"]),
                   (_("◎  Test de surface rapide"), self.test_surface, catalogue_outils.outil("surface")["aide"]),
+                  (_("✎  Le lecteur écrit-il ?"), self.lecteur_ecrit_il, catalogue_outils.outil("ecrit")["aide"]),
         ]
         for n, (texte, cmd, aide) in enumerate(outils, 3):
             b = Bouton(c, text=texte, command=cmd, width=30)
@@ -612,6 +613,50 @@ class AppareilMixin:
             Dialogue(self.racine, titre, texte + _("\n\nC'est une piste, pas un diagnostic certain : le test "
                      "compare la quantité de transitions magnétiques lues, sans décoder les secteurs."), hauteur=14)
         self._lire_surface(_("Disquette ou lecteur ? (1/2 : disquette à tester)"), temoin)
+
+    # -- Le lecteur écrit-il ? ------------------------------------------------------------
+    def lecteur_ecrit_il(self):
+        """Piste 0 lue, effacée, relue : le test fait à la main le 21/12/2026 pour trouver qu'un Greaseweazle
+        n'écrivait plus (deux lecteurs, deux nappes, « Verify Failure » partout dès la piste 0)."""
+        import tempfile
+        import shutil
+        if not self._gw_pret():
+            return
+        lecteur, device = self.t_drive.get(), self.var_device.get()
+        if not question(self.racine, _("Le lecteur écrit-il ?"),
+                        _f("GreasED va lire la piste 0 de la disquette du lecteur {0}, l'effacer, puis la relire. "
+                           "Si l'ancien contenu est encore là, rien n'arrive à la tête.\n\n"
+                           "⚠ La piste 0 (face 0) de cette disquette sera effacée : la disquette ne sera plus "
+                           "lisible. Prenez une disquette sans valeur, déjà écrite, non protégée.", lecteur),
+                        oui=_("Effacer la piste 0 et tester"), danger=True):
+            return
+        dossier = tempfile.mkdtemp(prefix="greased-ecrit-")
+
+        def lire(titre, suite):
+            try:
+                args = lecture_ciblee.commande(self.prefixe, lecteur, os.path.join(dossier, "t0.scp"), [0],
+                                               faces="0", revs="1", device=device)
+            except commandes.ErreurParametre as err:
+                shutil.rmtree(dossier, ignore_errors=True)
+                return info(self.racine, _("Réglage à corriger"), str(err))
+            self.executer(args, titre, apres=lambda c, s: suite(s) if not self._dernier_arret
+                          else shutil.rmtree(dossier, ignore_errors=True))
+
+        def effacer(avant):
+            if analyse.flux_par_tour(avant) is None:
+                return conclure(avant, "")
+            self.executer(commandes.effacer(self.prefixe, lecteur, device, False, "0", "0"),
+                          _("Le lecteur écrit-il ? (2/3 : effacement de la piste 0)"),
+                          apres=lambda c, s: lire(_("Le lecteur écrit-il ? (3/3 : relecture)"),
+                                                  lambda apres: conclure(avant, apres))
+                          if not self._dernier_arret else shutil.rmtree(dossier, ignore_errors=True))
+
+        def conclure(avant, apres):
+            shutil.rmtree(dossier, ignore_errors=True)
+            niveau, texte = analyse.verdict_ecriture(avant, apres)
+            self.journaliser(_("Le lecteur écrit-il ? — ") + texte.replace("\n", " "), niveau)
+            Dialogue(self.racine, _("Le lecteur écrit-il ?"), texte, hauteur=14)
+        lire(_("Le lecteur écrit-il ? (1/3 : lecture de la piste 0)"), effacer)
 
     def _caler_pistes_outils(self, code):
         """« Lecteur à 40 / 80 pistes » des outils suit la réponse déjà donnée pour ce lecteur (question

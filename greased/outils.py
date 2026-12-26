@@ -74,6 +74,11 @@ def catalogue():
            _("Deux lectures du signal brut dans le même lecteur : la disquette qui pose problème, puis une "
              "disquette témoin qui se lit bien. La comparaison indique si c'est la disquette ou le lecteur qu'il "
              "faut soupçonner."), AVEC),
+        _o("ecrit", _("Le lecteur écrit-il ?"), LECTEURS, c[3],
+           _("Une écriture échoue dès la piste 0 (« Verify Failure ») : le lecteur écrit-il vraiment ?"),
+           _("Avec une disquette sans valeur, déjà écrite. Lit la piste 0, l'efface, puis la relit : si "
+             "l'ancien contenu est toujours là, rien n'arrive à la tête (protection, nappe, lecteur ou "
+             "Greaseweazle). Efface la piste 0 de la face 0, rien d'autre."), AVEC, ecrit=True),
         _o("examiner", _("Examiner la disquette"), LIRE, c[4],
            _("Vous ne connaissez pas le format d'une disquette."),
            _("Lit seulement quelques pistes, devine le format et montre le contenu quand c'est possible. Rien "
