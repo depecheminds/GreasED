@@ -30,21 +30,53 @@ Nouveau look « disquette » depuis la version 0.22 : coque anthracite, étiquet
 et un **afficheur d'état** façon écran à cristaux liquides qui indique en permanence le lecteur choisi,
 l'état de l'appareil et la progression de l'opération en cours.
 
-## ⏳ Bientôt : la version 0.25 — pas encore disponible
+## Nouveau dans la version 0.25
 
-> **Pour le moment, la version disponible est la 0.24** (voir « Télécharger » plus bas). La 0.25 est en cours
-> d'essai sur du vrai matériel et prévue pour janvier 2027. Au programme :
+La 0.25 range GreasED **par objet** : vos disquettes et vos images d'un côté, votre matériel de l'autre. Les
+essais ont été faits sur du vrai matériel, notamment deux TEAC FD-55GFR réglés différemment et un Apple //c.
 
-- une barre de gauche rangée par objet (vos disquettes d'un côté, votre matériel de l'autre), avec une page
-  Lecteurs qui réunit fiches, bilan de santé et outils de dépannage ;
-- la **double vitesse** des lecteurs 5¼" haute densité vérifiée et réglée toute seule (300 ou 360 tours/min
-  selon la disquette) ;
-- une **étiquette à imprimer pour identifier chaque lecteur**, avec ses caractéristiques (taille, densités,
-  pistes, vitesse) et les mesures réalisées par GreasED (vitesse, bilan de santé, formats vraiment écrits) ;
-- un mode « Original du commerce » pour lire jeux et logiciels achetés en gardant leurs protections ;
-- les **images .2mg** (Apple II, IIGS) écrites directement, avec une entrée « Apple IIGS, UniDisk 3.5 » pour les
-  disquettes 3½" 800 Ko : déjà essayé, Apple II DeskTop démarre sur un vrai Apple //c ;
-- des disquettes de test Apple II (DOS 3.3 et ProDOS) et Commodore 64, et l'export de Ma collection.
+- 🧭 **Une barre de gauche rangée par objet** : « Disquettes et images » (Lire, Écrire, Convertir, Ma
+  collection) et « Matériel » (Lecteurs, Greaseweazle). Chaque fonction a un seul nom et une seule place, et
+  une **icône en couleur**, la même partout.
+- 💽 **La page Lecteurs** : fiches et inventaire, étiquettes, lecteurs branchés, « Lecteur pas trouvé ? »,
+  bilan de santé, outils de dépannage et nettoyage des têtes, au même endroit. La carte Greaseweazle et son
+  firmware ont leur propre page.
+- ⏱️ **Double vitesse des lecteurs 5¼" haute densité** : un lecteur 1,2 Mo doit tourner à 300 tours/min pour
+  les disquettes double densité (PC 360 Ko, Apple II…) et à 360 pour les 1,2 Mo. Le bilan de santé le vérifie
+  tout seul, GreasED s'en souvient, et Lire et Écrire règlent ensuite la bonne vitesse (signal de densité,
+  `--densel`). Un lecteur réglé en vitesse fixe 360 est signalé, avec quoi faire, et GreasED prévient avant
+  d'y écrire une disquette double densité.
+- 🏷️ **Une étiquette pour identifier chaque lecteur** : dans « Mes lecteurs », vous indiquez le modèle
+  (choisi dans la base de lecteurs ou décrit par vous) ; GreasED en fait une étiquette à imprimer et à coller
+  sur le lecteur, avec ses caractéristiques (taille, densités, pistes, faces, vitesse), les mesures réalisées
+  (vitesse mesurée, double vitesse, bilan de santé et sa date) et les formats qu'il a vraiment écrits. Une seule
+  étiquette par lecteur réel, à refaire quand de nouvelles mesures arrivent.
+- 📋 **« Tous mes lecteurs »** : une liste de tous vos lecteurs, branchés ou non, avec le nombre de lectures depuis le
+  dernier nettoyage et « Mesures fausses ? » pour effacer des mesures notées par erreur.
+- 🤝 **Partager mes résultats** : ce que vos lecteurs ont réellement lu et écrit, prêt à partager ; seul le
+  modèle est envoyé. Ces témoignages alimentent le [tableau de compatibilité](docs/compatibilite.md).
+- 🧽 **Protéger vos lecteurs des disquettes moisies** : rappel quotidien avant la première lecture, conseil de
+  nettoyage après une lecture très mauvaise (sauf disquette visiblement protégée).
+- 🧪 **Disquettes de test Apple II et Commodore 64** : *Écrire une disquette* → « Fabriquer une image de
+  test… » propose aussi l'Apple II 5¼" (DOS 3.3 et ProDOS) et le C64 (lecteur 1541). La disquette est vide ;
+  l'ordinateur d'origine la liste (`CATALOG` sur Apple II, `LOAD"$",8` sur C64) : c'est la preuve qu'il relit
+  ce que le lecteur du PC a écrit. Elle ne démarre pas : elle ne contient aucun logiciel d'Apple ni de Commodore.
+- 💿 **Originaux du commerce** : une case dans *Lire une disquette* garde l'archive flux avec ses protections
+  et vérifie que la disquette est protégée en écriture avant de la lire. Les protections sont expliquées dans
+  *Comprendre les termes*.
+- 🔁 **Récupérer davantage de secteurs** : *Convertir* → « Essayer plusieurs réglages… » redécode une archive
+  `.scp` avec plusieurs réglages de Greaseweazle et garde l'image la plus complète, sans refaire tourner la
+  disquette.
+- 🧰 **Quel outil ?** : dans *Journal et aide*, tous les outils rangés par problème, avec où les trouver, ce
+  qu'il leur faut et s'ils écrivent sur la disquette.
+- 📤 **Exporter Ma collection** en page web ou en tableur (CSV).
+- 🍎 **Images .2mg** (Apple II, IIGS) écrites directement, seules ou dans un .zip, sans jamais modifier
+  l'original. Les disquettes 3½" de 800 Ko ont leur entrée « Apple II, IIGS » → « ProDOS 3½" — 800 Ko (Apple
+  IIGS, UniDisk 3.5) ». **Essayé** : Apple II DeskTop démarre sur un vrai Apple //c.
+- 💾 **Disquettes Apple II 40 pistes** : double pas gardé pour l'écriture en série et la copie, affiché avant
+  d'écrire ; nouvel outil « Le lecteur écrit-il ? ».
+- ✨ **Interface plus claire** : les étapes suivent le même ordre d'une page à l'autre, chaque réglage est placé
+  avant les boutons qui s'en servent, et plus rien n'est coupé sur un écran de 1240 px.
 
 ## Nouveau dans la version 0.24
 

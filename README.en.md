@@ -29,21 +29,52 @@ New “floppy disk” look since version 0.22: charcoal shell, cream label, oran
 LCD-style **status display** that always shows the selected drive, the device state and the
 progress of the current operation.
 
-## ⏳ Coming soon: version 0.25 — not available yet
+## New in version 0.25
 
-> **For now, the available version is 0.24** (see “Download” below). Version 0.25 is being tested on real
-> hardware and is planned for January 2027. On the way:
+Version 0.25 organises GreasED **by object**: your disks and images on one side, your hardware on the other.
+It was tested on real hardware, including two TEAC FD-55GFR drives set up differently and an Apple //c.
 
-- a left bar organised by object (your disks on one side, your hardware on the other), with a Drives page
-  that brings together drive cards, the health check and troubleshooting tools;
-- **dual speed** on 5¼" high-density drives, checked and set automatically (300 or 360 rpm depending on the
-  disk);
-- a **printable label to identify each drive**, with its specifications (size, densities, tracks, speed)
-  and the measurements taken by GreasED (speed, health check, formats actually written);
-- a “Commercial original” mode to read bought games and software while keeping their protections;
-- **.2mg images** (Apple II, IIGS) written directly, with an "Apple IIGS, UniDisk 3.5" entry for 800 KB 3½"
-  disks: already tried, Apple II DeskTop boots on a real Apple //c;
-- Apple II (DOS 3.3 and ProDOS) and Commodore 64 test disks, and exporting My collection.
+- 🧭 **A left bar organised by object**: “Disks and images” (Read, Write, Convert, My collection) and
+  “Hardware” (Drives, Greaseweazle). Each function has a single name and a single place, and a **colour
+  icon**, the same everywhere.
+- 💽 **The Drives page**: data sheets and inventory, labels, connected drives, “Drive not found?”, health
+  check, troubleshooting tools and head cleaning, all in one place. The Greaseweazle board and its firmware
+  have their own page.
+- ⏱️ **Dual speed of 5¼" high-density drives**: a 1.2 MB drive should spin at 300 rpm for double-density
+  disks (PC 360 KB, Apple II…) and at 360 for 1.2 MB disks. The health check verifies it by itself, GreasED
+  remembers it, and Read and Write then set the right speed (density signal, `--densel`). A drive set to a
+  fixed 360 rpm is reported, with what to do, and GreasED warns you before writing a double-density disk on it.
+- 🏷️ **A label to identify each drive**: in “My drives” you enter the model (picked from the drive database
+  or described by you); GreasED turns it into a label to print and stick on the drive, with its
+  specifications (size, densities, tracks, sides, speed), the measurements taken (measured speed, dual speed,
+  health check and its date) and the formats it has actually written. One label per real drive, to reprint
+  when new measurements come in.
+- 📋 **“All my drives”**: a
+  list of all your drives, connected or not, with the number of reads since the last cleaning and “Wrong
+  measurements?” to erase measurements recorded by mistake.
+- 🤝 **Share my results**: what your drives have actually read and written, ready to share; only the model
+  is sent. These reports feed the [compatibility table](docs/compatibility.md).
+- 🧽 **Protect your drives from mouldy disks**: a daily reminder before the first read, and a cleaning tip
+  after a very bad read (except for a disk that looks copy-protected).
+- 🧪 **Apple II and Commodore 64 test disks**: *Write a disk* → “Make a test image…” now also offers the
+  Apple II 5¼" (DOS 3.3 and ProDOS) and the C64 (1541 drive). The disk is empty; the original computer lists
+  it (`CATALOG` on Apple II, `LOAD"$",8` on C64), which proves it reads back what the PC drive wrote. It does
+  not boot: it contains no Apple or Commodore software.
+- 💿 **Commercial originals**: a box in *Read a disk* keeps the flux archive with its copy protections and
+  checks that the disk is write-protected before reading it. Copy protections are explained in
+  *Understanding the terms*.
+- 🔁 **Recover more sectors**: *Convert* → “Try several settings…” decodes a `.scp` archive again with
+  several Greaseweazle settings and keeps the most complete image, without spinning the disk again.
+- 🧰 **Which tool?**: in *Log and help*, every tool sorted by problem, with where to find it, what it needs
+  and whether it writes to the disk.
+- 📤 **Export My collection** as a web page or a spreadsheet (CSV).
+- 🍎 **.2mg images** (Apple II, IIGS) written directly, on their own or inside a .zip, never modifying the
+  original. 800 KB 3½" disks have their own entry, "Apple II, IIGS" → "ProDOS 3½" — 800 KB (Apple IIGS,
+  UniDisk 3.5)". **Tried**: Apple II DeskTop boots on a real Apple //c.
+- 💾 **40-track Apple II disks**: double step kept for batch writing and copying, shown before writing; new
+  "Does the drive write?" tool.
+- ✨ **Clearer interface**: the steps follow the same order from one page to the next, every setting comes before
+  the buttons that use it, and nothing is cut off on a 1240 px screen.
 
 ## New in version 0.24
 
