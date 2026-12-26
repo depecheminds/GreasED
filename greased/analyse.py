@@ -332,6 +332,52 @@ def regularites(sortie):
     return {int(h): float(v) for h, v in re.findall(r"(\d+)=([\d.]+)", m.group(1))}
 
 
+def flux_par_tour(sortie):
+    """Transitions lues par tour sur la première piste d'une sortie « Tn.h: Raw Flux (N flux in T ms) »,
+    ramenées à 200 ms (un tour à 300 tr/min), ou None. Ramené au temps : un index manqué double la durée."""
+    m = re.search(r"^T\d+\.\d+: (?:Raw )?Flux \((\d+) flux in ([\d.]+)ms\)", sortie or "", re.M)
+    if not m or float(m.group(2)) <= 0:
+        return None
+    return int(m.group(1)) * 200.0 / float(m.group(2))
+
+
+def no_index_avant_toute_piste(sortie):
+    """« No Index » alors qu'aucune piste n'a encore été lue, écrite ou effacée : on peut recommencer sans
+    risque, rien n'a changé sur la disquette."""
+    return bool(re.search(r"No Index", sortie or "")) and not re.search(
+        r"^T\d+\.\d+(?: -> Drive \d+\.\d+)?: (?:Raw Flux|Flux|Writing Track|Erasing Track|Apple2|IBM|"
+        r"Amiga|Commodore)", sortie or "", re.M)
+
+
+SEUIL_PISTE_EFFACEE = 2000      # transitions par tour : au-dessous, la piste ne porte plus d'enregistrement
+
+
+def verdict_ecriture(avant, apres):
+    """Test « Le lecteur écrit-il ? » : la piste 0 lue, effacée, relue. (niveau, texte).
+    Cas réel (21/12/2026) : 43 638 transitions avant et après l'effacement, avec deux lecteurs et deux nappes :
+    le Greaseweazle n'écrivait plus rien, alors que tout se lisait normalement."""
+    a, b = flux_par_tour(avant), flux_par_tour(apres)
+    if a is None or b is None:
+        return "erreur", _("La piste n'a pas pu être lue : le test n'a pas abouti. Vérifiez qu'une disquette est "
+                           "insérée et qu'elle tourne, puis recommencez.")
+    if a < SEUIL_PISTE_EFFACEE:
+        return "alerte", _("La piste 0 était déjà vide avant l'effacement : le test ne peut pas conclure. "
+                           "Recommencez avec une disquette déjà écrite (n'importe laquelle, sans valeur).")
+    if b < SEUIL_PISTE_EFFACEE or b <= 0.1 * a:
+        return "ok", _f("✔ Le lecteur écrit : la piste 0 portait {0} transitions par tour, il n'en reste que {1} "
+                        "après l'effacement. La commande d'écriture arrive bien jusqu'à la tête.",
+                        langue.nombre(a, 0), langue.nombre(b, 0))
+    return "erreur", _f("✖ Rien n'a été écrit : {0} transitions par tour avant l'effacement, {1} après. L'ancien "
+                        "contenu est intact.\n\nLa lecture marche, mais l'ordre d'écriture n'arrive pas jusqu'à "
+                        "la tête. Dans l'ordre :\n"
+                        "  • disquette protégée ? (5¼\" : encoche couverte ; 3½\" : taquet ouvert) ;\n"
+                        "  • rebranchez la nappe aux deux bouts, fil rouge sur la broche 1, sans décalage ;\n"
+                        "  • essayez une autre nappe, puis un autre lecteur ;\n"
+                        "  • si rien ne change avec deux lecteurs et deux nappes : c'est la sortie écriture du "
+                        "Greaseweazle (broche 24). Mettez son firmware à jour, puis contactez le vendeur.",
+                        langue.nombre(a, 0), langue.nombre(b, 0))
+
+
 def verdict_surface(sortie, simple_face=False):
     """Résultat du test de surface pour un débutant : la conclusion d'abord, les chiffres ensuite.
     simple_face : lecteur à une seule tête (Tandon TM100-1…) déclaré par l'utilisateur, la face 1 est ignorée.
@@ -744,6 +790,11 @@ def vitesse_mediane(sortie):
 VITESSE_MIN, VITESSE_MAX = 240, 400       # 300 ou 360 attendus ; 407 et 539 tr/min vus le 11/12/2026
 
 
+def meme_vitesse(a, b):
+    """Deux vitesses égales à 0,5 % près : sans doute le même lecteur, ou deux lecteurs réglés pareil."""
+    return abs(a - b) <= 0.005 * b
+
+
 def vitesse_plausible(rpm):
     """Un lecteur de disquettes tourne à 300 ou 360 tours/min. Hors de 240–400, la « vitesse » vient d'un signal
     d'index parasité, pas de la rotation (4297 et 4696 tr/min affichés tels quels le 11/12/2026, après
@@ -803,6 +854,57 @@ def verdict_vitesse(rpm):
     return "alerte", (_f('{0} tours/min — vitesse inhabituelle (attendu : 300 ou 360). Courroie, moteur ou réglage de vitesse à vérifier.', fr(rpm, '.1f')))
 
 
+def _proche(rpm, nominal, tolerance=3.0):
+    return rpm is not None and abs(rpm - nominal) / nominal * 100 <= tolerance
+
+
+def niveaux_double_vitesse(rpm_h, rpm_l):
+    """{"300": niveau, "360": niveau} si le lecteur suit la broche 2, sinon None."""
+    if _proche(rpm_h, 300) and _proche(rpm_l, 360):
+        return {"300": "H", "360": "L"}
+    if _proche(rpm_h, 360) and _proche(rpm_l, 300):
+        return {"300": "L", "360": "H"}
+    return None
+
+
+def verdict_double_vitesse(rpm_h, rpm_l):
+    """(niveau, texte) : vitesses mesurées avec la broche 2 haute (H) puis basse (L).
+    Un lecteur 5¼" à double vitesse tourne à 300 dans un sens, 360 dans l'autre."""
+    def fr(x):
+        t = format(x, ".1f")
+        return t if langue.LANGUE == "en" else t.replace(".", ",")
+    if rpm_h is None or rpm_l is None or not (vitesse_plausible(rpm_h) and vitesse_plausible(rpm_l)):
+        return "erreur", _("La vitesse n'a pas pu être mesurée deux fois. Vérifiez qu'une disquette est insérée "
+                           "et que le lecteur choisi est le bon, puis recommencez.")
+    mesures = _f('Broche 2 haute (H) : {0} tours/min. Broche 2 basse (L) : {1} tours/min.', fr(rpm_h), fr(rpm_l))
+    if _proche(rpm_h, 300) and _proche(rpm_l, 360) or _proche(rpm_h, 360) and _proche(rpm_l, 300):
+        lent = "H" if _proche(rpm_h, 300) else "L"
+        rapide = "L" if lent == "H" else "H"
+        return "ok", (mesures + "\n\n" + _f(
+            "Double vitesse : le lecteur suit le signal de densité. GreasED s'en souvient pour ce lecteur : Lire "
+            "et Écrire règlent seuls la broche 2, « Broche 2 = {0} » pour les disquettes double densité (PC 360 Ko, "
+            "Apple II…, 300 tours/min) et « Broche 2 = {1} » pour les haute densité 1,2 Mo (360 tours/min). Un "
+            "réglage choisi vous-même dans les options avancées reste prioritaire. Le bilan de santé, lui, "
+            "mesure la vitesse au repos.", lent, rapide)).replace(
+            "Broche 2 = ", "Broche\u00a02\u00a0=\u00a0").replace("Pin 2 = ", "Pin\u00a02\u00a0=\u00a0").replace(
+            "« ", "«\u00a0").replace(" »", "\u00a0»")
+    if _proche(rpm_h, 360) and _proche(rpm_l, 360):
+        return "alerte", (mesures + "\n\n" + _(
+            "Vitesse fixe de 360 tours/min : le lecteur ignore le signal de densité. La lecture reste possible "
+            "(Greaseweazle mesure le temps réel), mais l'écriture d'une disquette double densité prévue pour "
+            "300 tours/min n'est pas garantie : essayez d'abord sur une disquette sans valeur, ou utilisez un "
+            "autre lecteur. Sur un TEAC FD-55GFR, la double vitesse se règle avec le cavalier « I » "
+            "(documentation TEAC) : lecteur débranché, posez un cavalier sur I, puis refaites ce test."))
+    if _proche(rpm_h, 300) and _proche(rpm_l, 300):
+        return "ok", (mesures + "\n\n" + _(
+            "Vitesse fixe de 300 tours/min : c'est normal pour un lecteur 3½\" ou un lecteur 5¼\" double "
+            "densité. Un lecteur 5¼\" haute densité réglé ainsi ne pourra pas lire ni écrire les disquettes "
+            "1,2 Mo."))
+    return "alerte", (mesures + "\n\n" + _(
+        "Ces vitesses ne correspondent à aucun réglage connu (300 ou 360 tours/min). Faites une mesure longue "
+        "pour vérifier la régularité, et faites réviser le lecteur si l'écart persiste."))
+
+
 def _spec_fr(spec):
     c = re.search(r"c=([^:]+)", spec)
     h = re.search(r"h=([^:]+)", spec)
@@ -856,7 +958,7 @@ DEPANNAGE = [
             _("Lancez « Vérifier l'installation » : elle essaie aussi l'autre lecteur et montre le schéma "
             "de branchement (A en bout de nappe après la torsade, B au milieu)."),
             _("Repère : lecteur de PC sur nappe droite (sans torsade) → B ; lecteur d'Amiga, d'Atari ou "
-              "ancien réglé sur DS0 → 0. L'outil « Trouver mon lecteur » essaie toutes les adresses."),
+              "ancien réglé sur DS0 → 0. L'outil « Lecteur pas trouvé ? » essaie toutes les adresses."),
         ],
     },
     {
@@ -874,7 +976,7 @@ DEPANNAGE = [
             _("Écoutez si la tête se déplace au lancement ; nettoyez et lubrifiez légèrement les rails si besoin."),
             _("Essayez de ralentir le déplacement de la tête (bouton dans « Vérifier l'installation »)."),
             _("Si aucune lettre ne fonctionne, la nappe est souvent à l'envers : la broche 1 de l'appareil "
-              "doit aller à la broche 1 du lecteur. « Trouver mon lecteur » essaie toutes les adresses."),
+              "doit aller à la broche 1 du lecteur. « Lecteur pas trouvé ? » essaie toutes les adresses."),
         ],
     },
     {
@@ -983,7 +1085,7 @@ DEPANNAGE = [
               "vérifiée."),
             _("Contrôlez le résultat : « Examiner la disquette » doit reconnaître le format attendu, ou relisez "
               "la disquette et essayez l'image dans un émulateur."),
-            _("Si rien n'a changé, lancez « Trouver mon lecteur » : un lecteur d'Amiga ou d'Atari se trouve "
+            _("Si rien n'a changé, lancez « Lecteur pas trouvé ? » : un lecteur d'Amiga ou d'Atari se trouve "
               "souvent en 0, pas en A."),
         ],
     },
@@ -1124,7 +1226,7 @@ DEPANNAGE = [
         "motifs": [r"Firmware Update Mode", r"firmware version .* is unsupported"],
         "titre": _("Problème de firmware"),
         "causes": [_("Firmware trop ancien pour ces outils, ou appareil resté en mode mise à jour.")],
-        "actions": [_("Utilisez « Mettre à jour le firmware » dans Appareil et outils.")],
+        "actions": [_("Utilisez « Mettre à jour le firmware » dans Appareil Greaseweazle.")],
     },
     {
         "motifs": [r"Out of range for format"],
@@ -1156,6 +1258,55 @@ def texte_fiche(fiche):
 def echec_detecte(texte):
     """Échec réel de l'opération (les secteurs illisibles sont traités à part)."""
     return bool(re.search(r"\*\* FATAL ERROR|Command Failed:|^ERROR:|UPDATE FAILED", texte, re.M))
+
+
+def conseil_sans_index(reponse):
+    """Pistes quand la tête répond mais que l'index manque, selon ce que l'utilisateur a vu (oui / non / ?)."""
+    if reponse == "oui":
+        return _("Le moteur fonctionne : la panne est plutôt du côté de la détection du trou d'index.\n\n"
+                 "Pistes possibles, de la plus simple à la plus longue :\n"
+                 "  1. Essayez une autre disquette, étiquette vers le haut.\n"
+                 "  2. Lecteur éteint, dépoussiérez la LED et le capteur d'index, de part et d'autre du disque.\n"
+                 "  3. La LED d'index est faible ou morte, ou le capteur est mal aligné : cela se mesure.\n\n"
+                 "Le câble et l'adresse sont peu probables, puisque la tête obéit.")
+    if reponse == "non":
+        return _("Le lecteur reçoit bien les ordres (la tête répond), mais son moteur ne tourne pas.\n\n"
+                 "Pistes possibles :\n"
+                 "  1. La disquette est mal enfoncée ou le levier ouvert : certains lecteurs ne démarrent pas.\n"
+                 "  2. Sur un 5¼\", le 12 V manque ou est trop faible (connecteur Molex).\n"
+                 "  3. Lecteur éteint, la courroie est détendue, collante ou tombée, ou le moteur est grippé.\n"
+                 "  4. Sur un lecteur ancien, un cavalier commande le moteur autrement : voir sa fiche ou son manuel.")
+    return _("Ce n'est pas grave. Pour le savoir, lecteur éteint, collez un petit repère de papier sur la poulie ou "
+             "le volant, sous le lecteur, puis refaites le test : le repère bouge si le moteur tourne.\n\n"
+             "En attendant, essayez une autre disquette, bien enfoncée, levier fermé.")
+
+
+def absence_de_secteurs(texte):
+    """Aucun secteur lu : « muet » (le lecteur n'envoie aucun signal), « format » (signal bien présent, mais pas
+    celui du format choisi), sinon None. Les deux cas donnaient le même message (demande du 18/12/2026)."""
+    m = None
+    for m in re.finditer(r"Found (\d+) sectors of (\d+)", texte):
+        pass
+    if not m or int(m.group(1)):
+        return None
+    mesures = [(int(f), float(t)) for f, t in re.findall(r"\((\d+) flux in ([\d.]+)ms\)", texte)]
+    if not mesures:
+        return None
+    if all(f < 1000 for f, _t in mesures):
+        return "muet"
+    denses = sum(1 for f, t in mesures if t and f / t >= 50)
+    return "format" if denses >= 0.8 * len(mesures) else None
+
+
+def texte_absence_de_secteurs(cas):
+    if cas == "muet":
+        return _("Le lecteur n'a envoyé presque aucun signal : ce n'est pas une question de format.\n\n"
+                 "Causes possibles : disquette vierge ou à l'envers, tête qui ne se pose pas sur la disquette, tête "
+                 "très encrassée, ou panne de l'électronique de lecture. Essayez d'abord une autre disquette, dont "
+                 "vous savez qu'elle contient des données.")
+    return _("Le lecteur capte bien un signal, mais aucun secteur n'est reconnu dans le format choisi.\n\n"
+             "Causes possibles : mauvais format (essayez « Examiner »), disquette d'une autre machine, pas de tête "
+             "inadapté (40 ou 80 pistes), face jamais écrite, ou signal de mauvaise qualité.")
 
 
 def secteurs_illisibles(texte):
@@ -1289,3 +1440,17 @@ def flux_minimum(sortie):
     """Plus petit nombre de transitions lues sur une piste (lignes « Tn.h: Raw Flux (N flux… »), ou None."""
     nombres = [int(n) for n in re.findall(r"^T\d+\.\d+: (?:Raw )?Flux \((\d+) flux", sortie or "", re.M)]
     return min(nombres) if nombres else None
+
+
+def protection_probable(sortie):
+    """Vrai si les secteurs manquants tiennent presque tous dans des pistes entièrement illisibles, alors que
+    les autres pistes sont complètes. Une tête sale ou une surface abîmée donnent au contraire des secteurs
+    perdus un peu partout. Simple indice, tiré de la grille de Greaseweazle : rien n'est décodé."""
+    grille = grille_secteurs(sortie)
+    if not grille:
+        return False
+    vides = [v for v in grille.values() if v and not any(v)]
+    partielles = [v for v in grille.values() if v and any(v) and not all(v)]
+    manquants = sum(v.count(False) for v in grille.values())
+    dans_vides = sum(len(v) for v in vides)
+    return bool(vides) and manquants > 0 and dans_vides / manquants >= 0.9 and len(partielles) <= 2

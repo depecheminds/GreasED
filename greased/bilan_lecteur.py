@@ -22,7 +22,7 @@ def point_reponse(reussi, sortie):
         return point("reponse", titre, OK, _("Le lecteur obéit aux ordres et sa tête retrouve la piste 0."))
     return point("reponse", titre, ERREUR,
                  _("Le lecteur ne répond pas, ou sa tête ne retrouve pas la piste 0."),
-                 _("Vérifiez l'alimentation et le sens de la nappe, puis lancez « Trouver mon lecteur ». "
+                 _("Vérifiez l'alimentation et le sens de la nappe, puis lancez « Lecteur pas trouvé ? ». "
                    "Si la tête est grippée, « Exercer la tête » peut aider."))
 
 
@@ -40,7 +40,7 @@ def _conseil_vitesse(ecart):
              "le disque). Si le défaut persiste, le moteur ou la courroie du lecteur est à réviser.")
 
 
-def point_vitesse(sortie, fiche=None):
+def point_vitesse(sortie, fiche=None, double=None, fixe=None):
     titre = _("Vitesse de rotation")
     if "No Index" in sortie or not analyse.stabilite_vitesse(sortie):
         return point("vitesse", titre, ERREUR, _("Aucun trou d'index détecté : pas de disquette, levier ouvert, ou disque qui ne tourne pas."),
@@ -99,6 +99,26 @@ def point_vitesse(sortie, fiche=None):
                         fiche["modele"], " / ".join(str(v) for v in prevues))
             conseil = _("Soit les cavaliers de vitesse du lecteur ne sont pas sur la position d'origine, soit le "
                         "modèle choisi dans « Mes lecteurs » n'est pas le bon (vérifiez l'étiquette du lecteur).")
+    if double and attendue == 300:
+        # le bilan a réglé la broche 2 comme Lire et Écrire le feront pour une disquette double densité
+        resume += " " + _("Mesurée comme pour vos disquettes double densité ; le lecteur passe seul à 360 pour "
+                          "les 1,2 Mo (double vitesse).")
+    elif double:
+        resume += " " + _("Double vitesse attendue, mais le lecteur n'a pas changé de vitesse : refaites « Double "
+                          "vitesse ? » (page Lecteurs).")
+    elif fixe and all(r and abs(r - 360) <= 11 for r in fixe):
+        # 5¼" HD qui ignore la broche 2 (cavalier de vitesse fixe) : rien de cassé, mais l'écriture DD en pâtit
+        resume += " " + _("Vitesse fixe : le lecteur reste à 360 même pour les disquettes double densité.")
+        niveau = ALERTE if niveau == OK else niveau          # orange : le « Que faire ? » doit être vu
+        conseil = (conseil + "\n\n" if conseil else "") + _(
+            "La lecture fonctionne quand même. Pour écrire des disquettes double densité (PC 360 Ko, Apple II…), "
+            "préférez un autre lecteur, ou réglez celui-ci en double vitesse : sur un TEAC FD-55GFR, un cavalier "
+            "sur « I » (documentation TEAC), lecteur débranché. Refaites ensuite le bilan.")
+    elif prevues == [300, 360] and attendue == 360:
+        # 2e TEAC FD-55GFR, 17/12/2026 : « 359 (attendu : 360) » avec une DD déroutait. Au repos, Greaseweazle
+        # laisse la broche 2 haute ; un lecteur à double vitesse tourne alors à 360, quelle que soit la disquette.
+        resume += " " + _("Lecteur à double vitesse, mesuré au repos. Sa vitesse pour les disquettes double "
+                          "densité : bouton « Double vitesse ? » (page Lecteurs).")
     return point("vitesse", titre, niveau, resume, conseil)
 
 

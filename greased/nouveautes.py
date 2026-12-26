@@ -10,6 +10,84 @@ from .langue import _
 def liste(version, vue=None):
     """Nouveautés d'une version : liste de (symbole, titre, explication) ; vide si rien à signaler.
     vue : dernière version vue par l'utilisateur. Qui passe de la 0.22 à la 0.24 voit aussi la 0.23."""
+    if mises_a_jour.numeros(version) == (0, 25):
+        nouveau = [
+            ("•", _("Une barre de gauche rangée par objet"),
+             _("Deux groupes : « Disquettes et images » (Lire, Écrire, Convertir, Ma collection) et « Matériel » "
+               "(Lecteurs, Greaseweazle). L'ancienne page « Appareil et outils » est partagée en deux : tout ce qui "
+               "concerne vos lecteurs est sur la page Lecteurs, la carte et son firmware sur la page Greaseweazle. "
+               "« Effacer une disquette » se trouve maintenant à la fin de la page Écrire.")),
+            ("•", _("La page Lecteurs"),
+             _("Fiches et inventaire, étiquettes, lecteurs branchés, « Lecteur pas trouvé ? », bilan de santé, "
+               "outils de dépannage et nettoyage des têtes : tout ce qui touche à un lecteur, au même endroit.")),
+            ("•", _("Des icônes en couleur"),
+             _("Chaque fonction a désormais son icône, la même partout : dans la barre de gauche et sur les "
+               "boutons. Un coup d'œil suffit pour reconnaître Lire, Écrire, Convertir ou le bilan.")),
+            ("•", _("Étiquettes des lecteurs"),
+             _("Page Lecteurs → « Étiquettes à imprimer… » : une étiquette à coller sur chaque lecteur pour "
+               "l'identifier (format DYMO 99012, 36 × 89 mm). Elle reprend le modèle indiqué dans « Mes "
+               "lecteurs », ses caractéristiques, les mesures réalisées (vitesse, bilan de santé) et les formats "
+               "qu'il a réellement écrits. Un même lecteur ne donne plus qu'une étiquette.")),
+            ("•", _("Tous mes lecteurs"),
+             _("La liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures : un lecteur "
+               "nommé y entre dès qu'il passe une vérification ou un bilan. Les étiquettes la reprennent ; "
+               "elle s'exporte et s'importe pour la sauvegarder.")),
+            ("•", _("Récupérer davantage de secteurs d'une archive"),
+             _("Page Convertir, « Essayer plusieurs réglages… » : GreasED redécode une archive .scp avec plusieurs réglages de "
+               "Greaseweazle et garde l'image la plus complète. Utile pour une disquette fragile : elle ne "
+               "tourne qu'une fois, tout le reste se fait à partir de l'archive.")),
+            ("•", _("Protéger vos lecteurs des disquettes moisies"),
+             _("Une fois par jour, avant la première lecture, un rappel pour inspecter les disquettes anciennes "
+               "et vérifier les têtes. Après une lecture très mauvaise, GreasED propose de nettoyer les têtes "
+               "avant la disquette suivante. « Tous mes lecteurs » compte les lectures depuis le dernier "
+               "nettoyage.")),
+            ("•", _("Partager mes résultats"),
+             _("Page Lecteurs : ce que vos lecteurs ont réellement lu et écrit, prêt à partager (page GitHub "
+               "préremplie ou texte à copier). Seul le modèle du lecteur est envoyé. Ces témoignages "
+               "alimentent le tableau de compatibilité des lecteurs.")),
+            ("•", _("Double vitesse ?"),
+             _("Page Lecteurs : mesure la vitesse avec le signal de densité (broche 2) haut puis bas. Un lecteur "
+               "5¼\" haute densité réglé en vitesse fixe de 360 tours/min est reconnu, et le test indique quel "
+               "réglage « Broche 2 » convient aux disquettes double densité. GreasED s'en souvient : Lire et Écrire "
+               "règlent ensuite seuls la broche 2 pour ce lecteur.")),
+            ("•", _("Les protections contre la copie expliquées"),
+             _("Journal et aide → Comprendre les termes : pourquoi une image de secteurs ne reproduit pas une "
+               "protection, et pourquoi faire une archive flux d'un original du commerce.")),
+            ("•", _("Les adresses qui ne répondent plus"),
+             _("Dans « Mes lecteurs », un bandeau signale les adresses où plus aucun lecteur ne répond (après "
+               "un changement de câble, par exemple) et les oublie d'un clic. Le lecteur reste dans « Tous mes "
+               "lecteurs ».")),
+            ("•", _("Un lecteur vu deux fois"),
+             _("Certains lecteurs anciens répondent en A et en B. GreasED demande combien de lecteurs sont branchés, "
+               "retient la réponse et n'affiche plus qu'un seul lecteur.")),
+            ("•", _("Des pistes de panne plus précises"),
+             _("Sans index, GreasED fait tourner le moteur et vous demande ce que vous voyez. Après une lecture "
+               "sans aucun secteur, il distingue un lecteur muet d'un mauvais format. Si la piste 0 ne répond pas, "
+               "il réinitialise d'abord la carte.")),
+            ("•", _("Une note sur chaque lecteur"),
+             _("Dans « Tous mes lecteurs » : sa provenance, une réparation, un réglage. Elle s'imprime aussi sur "
+               "l'étiquette.")),
+            ("•", _("Originaux du commerce"),
+             _("Lire une disquette, étape 3 : cochez « Original du commerce ». L'archive flux est gardée avec ses "
+               "protections, et GreasED vérifie que la disquette est protégée en écriture avant de la lire.")),
+            ("•", _("Quel outil ?"),
+             _("Journal et aide → « Quel outil ? » : tous les outils de GreasED rangés par problème, avec où les "
+               "trouver, ce qu'il leur faut et s'ils écrivent sur la disquette.")),
+            ("•", _("Exporter Ma collection"),
+             _("Ma collection → « Exporter la liste… » : la liste affichée, avec ses filtres, en page web à lire "
+               "ou imprimer, ou en tableur (CSV).")),
+            ("•", _("Images .2mg (Apple II, IIGS)"),
+             _("Écrire une disquette accepte les .2mg, seuls ou dans un .zip : GreasED retire l'en-tête et écrit "
+               "une copie .po ou .do (140 Ko ou 800 Ko pour UniDisk 3.5). Le fichier d'origine n'est pas modifié.")),
+            ("•", _("Disquettes de test Apple II et Commodore 64"),
+             _("Écrire une disquette → « Fabriquer une image de test… » propose aussi l'Apple II 5¼\" (DOS 3.3 et "
+               "ProDOS) et le Commodore 64 (lecteur 1541) : une disquette vide que l'ordinateur sait lister "
+               "(CATALOG sur Apple II, LOAD\"$\",8 sur C64), pour vérifier qu'il relit ce que le lecteur du PC a "
+               "écrit.")),
+        ]
+        if not vue or mises_a_jour.plus_recente("0.24.0", vue):
+            nouveau += liste("0.24.0", vue)
+        return nouveau
     if mises_a_jour.numeros(version) == (0, 24):
         nouveau = [
             ("•", _("Bilan de santé en direct"),
@@ -66,7 +144,7 @@ def liste(version, vue=None):
             ("•", _("Afficheur d'état"),
              _("En haut de la fenêtre : lecteur choisi, appareil prêt, progression de l'opération.")),
             ("•", _("Nouvelles versions signalées"),
-             _("Un bandeau vous prévient quand une mise à jour existe (désactivable dans Appareil et outils).")),
+             _("Un bandeau vous prévient quand une mise à jour existe (désactivable dans Appareil Greaseweazle).")),
             ("•", _("Images dans un .zip"),
              _("Écrire ou convertir directement depuis l'archive, sans décompresser.")),
             ("•", _("Nouveau look"),

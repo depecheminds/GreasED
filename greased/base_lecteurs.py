@@ -28,9 +28,28 @@ SPEC_TANDON_TM100 = ("https://minuszerodegrees.net/manuals/Tandon/Tandon%20TM100
                      "Specification%20-%20Manual%20part%20number%20179037-001%200682.pdf")
 
 
+# Marque toujours en MAJUSCULES, pour tous les modèles (demande du 18/12/2026 : « TANDON TM50-1 » et
+# « Tandon TM50-1 » faisaient deux lecteurs différents dans « Tous mes lecteurs »).
+MARQUES = {m.upper(): m.upper() for m in (
+    "ALPS", "Amstrad", "BASF", "Canon", "Chinon", "Citizen", "Commodore", "CDC", "DEC", "Digital", "Epson", "Fujitsu",
+    "Hitachi", "IBM", "Matsushita", "Mitsubishi", "Mitsumi", "MPI", "NEC", "Newtronics", "Olivetti", "Panasonic", "Qume",
+    "Samsung", "Sankyo", "Seagate", "Seiko", "Shugart", "Siemens", "Sony", "Tandon", "Tandy", "TEAC", "TEC",
+    "Texas Peripherals", "Toshiba", "Y-E Data")}
+MARQUES.update({"YE-DATA": "Y-E DATA", "YE DATA": "Y-E DATA"})
+_MOTIF_MARQUE = re.compile(r"(" + "|".join(re.escape(m) for m in sorted(MARQUES, key=len, reverse=True)) + r")(?=\s|$)",
+                           re.I)
+
+
+def uniforme(nom):
+    """« Tandon TM50-1 » → « TANDON TM50-1 » ; le reste du nom ne change pas, un nom libre non plus."""
+    nom = " ".join(str(nom or "").split())
+    m = _MOTIF_MARQUE.match(nom)
+    return MARQUES[m.group(1).upper()] + nom[m.end():] if m else nom
+
+
 def _fiche(modele, cles, fabricant, fmt, pistes, faces, densites, rpm, pas_ms, source, stabilisation_ms=None,
            tpi=None, notes=(), tolerance_pct=None, constructeur=True):
-    return {"modele": modele, "cles": cles, "fabricant": fabricant, "format": fmt, "pistes": pistes,
+    return {"modele": uniforme(modele), "cles": cles, "fabricant": uniforme(fabricant), "format": fmt, "pistes": pistes,
             "faces": faces, "densites": densites, "rpm": rpm, "pas_ms": pas_ms,
             "stabilisation_ms": stabilisation_ms, "tpi": tpi, "notes": list(notes), "source": source,
             "tolerance_pct": tolerance_pct, "constructeur": constructeur}
@@ -77,7 +96,9 @@ def fiches():
         _fiche("Mitsumi D359M3", ["D359M3", "D359T"], "Mitsumi", "35", 80, 2, "DD / HD", "300", 3,
                DATASHEET_MITSUMI, 15, 135, notes=[
                    _("D'expérience (banc GreasED, déc. 2026) : écrit le format Apple 3½\" 800 Ko (mac.800, Mac et "
-                     "Apple IIGS) : 160 pistes écrites et vérifiées, là où deux autres lecteurs 3½\" échouaient.")]),
+                     "Apple IIGS) : 160 pistes écrites et vérifiées, là où deux autres lecteurs 3½\" échouaient."),
+                   _("D'expérience (21/12/2026) : image .2mg 800 Ko d'Apple II DeskTop écrite par GreasED, démarrée "
+                     "sur un Apple //c (ROM 4) avec lecteur 3½\" en SmartPort.")]),
         _fiche("Panasonic JU-256A", ["JU256A", "JU257A"], "Panasonic (Matsushita)", "35", 80, 2, "DD / HD", "300",
                3, "https://www.farnell.com/datasheets/24468.pdf", tpi=135, notes=[
                    _("Fiche Panasonic : JU-256A « 3 modes » (1,0 / 1,6 / 2,0 Mo non formatés), JU-257A 2 modes "
@@ -115,6 +136,14 @@ def fiches():
                "https://gesrepair.com/products/part_number_nd-3561gr_drives_repair_maintenance_and_troubleshooting_service_-__replacement_parts_sales-nd-3561gr/",
                notes=[_("Fiche Toshiba introuvable : on sait seulement que c'est un lecteur 1,44 Mo. 80 pistes, "
                         "2 faces et 300 tr/min sont les valeurs de ce format ; temps de pas non documenté.")], constructeur=False),
+        _fiche("Toshiba ND-0801GR", ["ND0801"], "Toshiba", "5", 80, 2, "DD / HD", "360", None,
+               "https://dreamhardware.com/product/toshiba-nd-0801gr-1-2mb-5-25-inch-hh-floppy-drive/",
+               tpi=96, constructeur=False, notes=[
+                   _("Fiche Toshiba introuvable : vendu comme lecteur 5¼\" 1,2 Mo demi-hauteur par des revendeurs "
+                     "(dreamhardware.com, radwell.com). 80 pistes, 2 faces, 96 tpi et 360 tr/min sont les valeurs "
+                     "du format 1,2 Mo ; temps de pas non documenté."),
+                   _("Double vitesse (300 tr/min pour les disquettes double densité) non documentée : vérifiez-la "
+                     "avec « Double vitesse ? » sur la page Lecteurs.")]),
         _fiche("Sony MP-F11W", ["MPF11W"], "Sony", "35", 80, 2, "DD", "300", None,
                "https://www.atari-forum.com/viewtopic.php?t=33305", notes=[
                    _("Lecteur d'origine de nombreux Atari ST / STE (720 Ko, double densité seulement). Fiche Sony "
@@ -194,10 +223,16 @@ def fiches():
                "https://theretroweb.com/floppydrives/1813", tpi=135, constructeur=False, notes=[
                    _("Version Compaq de la série Z1D (Z1DE-57A, -57B, -58A, -64A…). Pas de fiche du fabricant pour "
                      "le Z1DE : haute densité d'après The Retro Web ; 300 tr/min, 80 pistes et 135 tpi d'après la "
-                     "fiche du Z1DA-78A, de la même famille (pas 3 ms pour celui-ci, non confirmé pour le Z1DE).")]),
+                     "fiche du Z1DA-78A, de la même famille (pas 3 ms pour celui-ci, non confirmé pour le Z1DE)."),
+                   _("Le Z1DE-62A (pièce 3892B531-00) est vendu comme lecteur 1,44 Mo par des revendeurs de pièces "
+                     "HP/Compaq (cpumedics.com, eBay) : sources de revendeurs, pas du fabricant."),
+                   _("D'expérience (banc GreasED, déc. 2026, un Z1DE-62A) : écrit sans erreur les formats PC 720 Ko "
+                     "et 1,44 Mo ; échoue dès la piste 0 au format Apple 3½\" 800 Ko (mac.800), alors que la même "
+                     "disquette passe dans un Mitsumi D359M3.")]),
         _fiche("Tandon TM50-1", ["TM501"], "Tandon", "5", 40, 1, "DD", "300", 20,
                SPEC_TANDON_TM50, tpi=48, tolerance_pct=1.5,
-               notes=[_("Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut)."),
+               notes=[_("Monté notamment dans le TRS-80 Model 4P."),
+                      _("Demi-hauteur, 48 tpi, une seule tête (un patin de feutre la remplace en face du haut)."),
                       _("Temps piste à piste : 20 ms ; 6 ms avec le moteur pas à pas rapide proposé en option "
                         "(carte moteur 210437-003)."),
                       _("Cartes d'origine : 210440-001 (lecture/écriture, 48 tpi) et 210437-002 ou -003 (moteur)."),
@@ -232,7 +267,7 @@ def fiches():
                "https://static.elitesecurity.org/uploads/3/5/3547487/Amiga%20Drive%20Compatibility.pdf",
                notes=[_("Lecteur d'origine des Amiga 500 / 600 / 1200 (double densité seulement)."),
                       _("Temps de pas non documenté ici.")], constructeur=False),
-        _fiche(_("Lecteur 3\" Amstrad (CPC 664 / 6128, DDI-1 / FD-1)"),
+        _fiche(_("Lecteur 3\" Amstrad (CPC 664 / 6128, DDI-1 / FD-1)").replace("Amstrad", "AMSTRAD"),
                ["AMSTRADFD1", "DDI1", "CPC6128", "CPC664", "EME150", "EME156", "EME157"], "Amstrad", "3", 40, 1,
                "DD", "300", None, "https://cpcwiki.eu/index.php/Amstrad_FDD_part", notes=[
                    _("Une seule tête : chaque côté de la disquette 3\" se lit séparément, en la retournant."),

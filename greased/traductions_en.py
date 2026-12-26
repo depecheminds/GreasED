@@ -135,8 +135,6 @@ EN = {
         'Greaseweazle device connected',
     'Appareil détecté : {0}, firmware {1}, port {2}.':
         'Device detected: {0}, firmware {1}, port {2}.',
-    'Appareil et outils':
-        'Device and tools',
     'Appareil non trouvé':
         'Device not found',
     'Appareil non trouvé. Voir « 3 · Solutions à vérifier ».':
@@ -179,8 +177,6 @@ EN = {
         'Other formats tried: ',
     'Autres problèmes courants\n\n':
         'Other common problems\n\n',
-    'Avec un câble PC à torsade, le lecteur branché sur le connecteur au bout de la nappe (après la partie croisée) est A ; celui du milieu est B. Avec un câble droit, ou un lecteur Amiga/Mac adapté, utilisez 0 ou 1. En cas de doute, essayez A puis vérifiez avec « Mesurer la vitesse » (page Appareil et outils).':
-        'With a PC cable with a twist, the drive on the connector at the end of the ribbon (after the crossed section) is A; the one in the middle is B. With a straight cable, or an adapted Amiga/Mac drive, use 0 or 1. If unsure, try A and then check with “Measure the speed” (Device and tools page).',
     'Avec un profil et une archive .scp : conserve tout le flux lu, y compris pendant les nouvelles tentatives, au lieu de garder seulement la meilleure lecture.':
         'With a profile and a .scp archive: keeps all the flux read, including during retries, instead of only the best read.',
     'Avec une disquette remplie, idéalement double face. Lit le signal brut au bord, au milieu et au centre, sur les deux faces, sans rien décoder. Montre si chaque tête lit bien : une face muette signale une tête encrassée ou défectueuse.':
@@ -301,8 +297,6 @@ EN = {
         'Copies an image file to a disk.',
     'Copier le journal':
         'Copy the log',
-    'Copier les détails de la dernière erreur':
-        'Copy the details of the last error',
     'Copié dans le presse-papiers.':
         'Copied to the clipboard.',
     "Création de l'image {0} à partir de l'archive":
@@ -365,8 +359,6 @@ EN = {
         'Detecting drive {0}: disk type',
     "Efface aussi les pistes que l'image ne contient pas, pour ne laisser aucune trace de l'ancien contenu.":
         'Also erases the tracks the image does not contain, so that no trace of the old content remains.',
-    "Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur choisi à l'étape 3. Utile avant de réutiliser une disquette pour un autre système.":
-        'Magnetically erases all the tracks of the disk in the drive chosen in step 3. Useful before reusing a disk for another system.',
     'Effacement de la disquette':
         'Erasing the disk',
     'Effacement haute fréquence (--hfreq)':
@@ -379,8 +371,6 @@ EN = {
         'Erase the disk…',
     'Effacer les pistes vides (--erase-empty)':
         'Erase empty tracks (--erase-empty)',
-    'Effacer une disquette':
-        'Erase a disk',
     "Enregistre les transitions magnétiques brutes telles que la tête les a lues, sur plusieurs rotations. C'est la copie la plus fidèle, adaptée à l'archivage et aux disquettes protégées ou abîmées. Les fichiers sont gros, et on peut les convertir plus tard en image de secteurs.":
         'Records the raw magnetic transitions exactly as the head read them, over several revolutions. This is the most faithful copy, suited to archiving and to protected or damaged disks. The files are large, and they can be converted later into a sector image.',
     'Enregistrement impossible':
@@ -419,8 +409,6 @@ EN = {
         'Optional: leave empty to use the latest published version (Internet connection required).',
     'Facultatif, réservé aux cas particuliers (ex. v1.6 pour revenir à une version précédente).':
         'Optional, for special cases only (e.g. v1.6 to go back to an earlier version).',
-    "Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi à l'étape 3. À faire si les lectures échouent sur plusieurs disquettes.":
-        'Moves the head back and forth over a cleaning disk, in the drive chosen in step 3. Do this if reads fail on several disks.',
     'Faut-il indiquer un port ?':
         'Do I need to enter a port?',
     'Fermez tout autre logiciel qui pourrait utiliser le port (autre fenêtre de GreasED, terminal série…).':
@@ -483,8 +471,6 @@ EN = {
         'GreasED — a front end for Greaseweazle',
     'Greaseweazle (gw) est introuvable. ':
         'Greaseweazle (gw) cannot be found. ',
-    "Greaseweazle (gw) est introuvable. Voir l'onglet Appareil et outils.":
-        'Greaseweazle (gw) cannot be found. See the Device and tools tab.',
     "Greaseweazle (l'outil « gw ») est introuvable.\n\nPour l'installer :\n• Windows : téléchargez l'archive Windows des outils depuis\n  https://github.com/keirf/Greaseweazle/releases et décompressez-la EN ENTIER.\n  gw.exe ne fonctionne pas seul : il a besoin des fichiers qui l'accompagnent\n  (python3xx.dll, dossier lib…). Laissez-le dans son dossier, puis cliquez sur\n  « Choisir gw… » et sélectionnez ce gw.exe.\n• Linux / macOS : installez les outils avec pip, par exemple\n  « pipx install git+https://github.com/keirf/greaseweazle@latest »,\n  puis vérifiez que la commande gw fonctionne dans un terminal.\n  Sous Linux, installez aussi la règle udev indiquée dans le wiki\n  pour pouvoir accéder à l'appareil sans être administrateur.":
         'Greaseweazle (the “gw” tool) cannot be found.\n\nTo install it:\n• Windows: download the Windows archive of the tools from\n  https://github.com/keirf/Greaseweazle/releases and extract ALL of it.\n  gw.exe does not work on its own: it needs the files that come with it\n  (python3xx.dll, lib folder…). Leave it in its folder, then click\n  “Choose gw…” and select that gw.exe.\n• Linux / macOS: install the tools with pip, for example\n  “pipx install git+https://github.com/keirf/greaseweazle@latest”,\n  then check that the gw command works in a terminal.\n  On Linux, also install the udev rule given in the wiki\n  so you can access the device without being an administrator.',
     'Greaseweazle (outils)':
@@ -559,8 +545,6 @@ EN = {
         'The --raw option only makes sense with a flux archive (.scp, .raw).',
     "L'opération a échoué.":
         'The operation failed.',
-    "L'opération en cours va être interrompue. Si une écriture était en cours, la disquette sera incomplète. Pensez ensuite à « Réinitialiser » l'appareil (onglet Appareil et outils).":
-        'The current operation will be stopped. If a write was in progress, the disk will be incomplete. Remember to “Reset” the device afterwards (Device and tools tab).',
     'La disquette est-elle bien enfoncée ? En 5¼", le levier est-il fermé ?':
         'Is the disk fully inserted? On a 5¼" drive, is the lever closed?',
     "La disquette n° {0} a été lue.\n\nRetirez-la, insérez la disquette n° {1}, puis cliquez sur « Lire la suivante ».\n\nLes réglages restent identiques ; le récapitulatif n'est plus affiché pour les disquettes suivantes.":
@@ -659,10 +643,6 @@ EN = {
         'Drive {0}: connected, no readable disk.',
     'Lecteur {0} choisi dans toutes les pages.':
         'Drive {0} selected on every page.',
-    'Lecteur à :':
-        'Drive type:',
-    'Lecteurs de disquettes':
-        'Floppy drives',
     "Lecture d'une piste":
         'Reading a track',
     'Lecture de la disquette':
@@ -731,8 +711,6 @@ EN = {
         'Clean the drive heads',
     'Nettoyer les têtes…':
         'Clean the heads…',
-    'Nettoyez les têtes du lecteur (page Appareil et outils → Nettoyer les têtes).':
-        'Clean the drive heads (Device and tools page → Clean the heads).',
     'Nom de fichier invalide':
         'Invalid file name',
     'Nom de port invalide. Exemples valides : COM3 (Windows), /dev/ttyACM0 (Linux), /dev/cu.usbmodem1 (macOS). Laissez vide pour la détection automatique.':
@@ -973,8 +951,6 @@ EN = {
         'Quick surface test',
     'Test de surface — résultat':
         'Surface test — result',
-    "Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils utilisent le lecteur choisi à l'étape 3. Ouvrez « Journal et carte » en bas pour suivre les essais.":
-        'Tests that write nothing, to understand why a drive is not working. They use the drive chosen in step 3. Open “Log and map” at the bottom to follow the attempts.',
     'Thomson MO/TO':
         'Thomson MO/TO',
     'Tous les fichiers':
@@ -1007,10 +983,6 @@ EN = {
         'Use drive {0} on every page',
     "Utilisez un câble USB qui transporte les données : certains câbles ne servent qu'à la charge.":
         'Use a USB cable that carries data: some cables are for charging only.',
-    "Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes avant de lire une disquette.":
-        'Use a cleaning disk (fabric disk) slightly moistened with the intended fluid or isopropyl alcohol, never a data disk: it would be scratched. 3 passes are usually enough; let it dry for a few minutes before reading a disk.',
-    'Utilisez « Choisir gw… » en haut à droite ; voir aussi la page Appareil et outils.':
-        'Use “Choose gw…” at the top right; see also the Device and tools page.',
     'Utilisé : {0}\nVersion des outils : {1} — {2} profils disponibles.{3}':
         'In use: {0}\nTools version: {1} — {2} profiles available.{3}',
     'Utilisé : {0}\nVérification de la version…':
@@ -1087,8 +1059,6 @@ EN = {
         'Check finished.',
     "Vérifier l'installation":
         'Check the setup',
-    "Vérifier l'installation, interroger l'appareil, tester un lecteur et mettre à jour le firmware.":
-        'Check the setup, query the device, test a drive and update the firmware.',
     "Vérifiez l'alimentation : un bloc trop faible peut faire tourner le disque mais pas déplacer la tête. Utilisez une alimentation d'au moins 1 A.":
         'Check the power supply: a weak supply can spin the disk but not move the head. Use a supply rated at least 1 A.',
     "Vérifiez le connecteur, le sens de la nappe (fil rouge = broche 1) et l'alimentation du lecteur. Un seul lecteur sur la nappe pendant les tests.":
@@ -1631,8 +1601,6 @@ EN = {
         'Click “Refresh” to reload the list of available profiles.',
     'Firmware trop ancien pour ces outils, ou appareil resté en mode mise à jour.':
         'Firmware too old for these tools, or the device stayed in update mode.',
-    'Utilisez « Mettre à jour le firmware » dans Appareil et outils.':
-        'Use “Update the firmware” in Device and tools.',
     "La disquette ou l'image contient plus de pistes que le profil choisi n'en décrit.":
         'The disk or image contains more tracks than the chosen profile describes.',
     'Vérifiez le profil ; ces pistes sont souvent vides et peuvent être ignorées.':
@@ -2559,8 +2527,6 @@ EN = {
         'Stop using',
     'Définitions Greaseweazle':
         'Greaseweazle definitions',
-    "Le profil personnel « {0} » vient d'un fichier de profils qui n'est plus disponible. Choisissez-le de nouveau dans « Appareil et outils ».":
-        'The personal profile “{0}” comes from a profiles file that is no longer available. Choose it again in “Device and tools”.',
     'Epson PF-10 : lecture des cylindres 0 à 39 avec un pas de tête de 2 (disquette 40 pistes dans un lecteur 80 pistes). Voir les options avancées pour modifier.':
         'Epson PF-10: reading cylinders 0 to 39 with a head step of 2 (40-track disk in an 80-track drive). See the advanced options to change this.',
     'profil personnel':
@@ -2833,12 +2799,8 @@ EN = {
         'Finding the drive: address {0}, does the head respond?',
     'Recherche du lecteur : adresse {0}, le disque tourne-t-il ?':
         'Finding the drive: address {0}, is the disk spinning?',
-    '◉  Trouver mon lecteur':
-        '◉  Find my drive',
-    "Sans écriture, disquette conseillée. Essaie chaque adresse (A, B, puis 0 à 3) : la tête répond-elle, le disque tourne-t-il ? Utile quand aucun lecteur n'est trouvé, ou pas celui attendu : câble avec ou sans croisement, cavalier DS0/DS1, alimentation.":
-        'No writing, a disk is recommended. Tries each address (A, B, then 0 to 3): does the head respond, does the disk spin? Useful when no drive is found, or not the expected one: cable with or without twist, DS0/DS1 jumper, power.',
-    '⇄  Disquette ou lecteur ?':
-        '⇄  Disk or drive?',
+    '◉  Disquette ou lecteur ?':
+        '◉  Disk or drive?',
     "Deux lectures du signal brut dans le même lecteur : la disquette qui pose problème, puis une disquette témoin qui se lit bien. La comparaison indique si c'est la disquette ou le lecteur qu'il faut soupçonner.":
         'Two raw-signal reads in the same drive: the problem disk, then a reference disk that reads well. The comparison tells whether the disk or the drive should be suspected.',
     'Disquette ou lecteur ?':
@@ -2849,8 +2811,8 @@ EN = {
         'Disk or drive? (2/2: reference disk)',
     'Verdict : matériel en bon état':
         'Verdict: hardware in good shape',
-    'Trouver mon lecteur — résultat':
-        'Find my drive — result',
+    'Lecteur pas trouvé ? — résultat':
+        'Drive not found? — result',
     'Commencer':
         'Start',
     'Première lecture terminée.\n\nRetirez la disquette et insérez la disquette témoin, celle qui se lit bien.':
@@ -2875,8 +2837,6 @@ EN = {
         'Write protection',
     'Réponse :':
         'Answer:',
-    "Greaseweazle n'a pas donné l'état de la protection pour le lecteur {0}. Un firmware ancien ne connaît pas cette commande : la mise à jour du firmware (page Appareil et outils) peut l'ajouter.":
-        'Greaseweazle did not report the write-protect state for drive {0}. Older firmware does not know this command: updating the firmware (Device and tools page) may add it.',
     'écriture bloquée':
         'write-protected',
     'Aucun lecteur trouvé.':
@@ -2893,8 +2853,8 @@ EN = {
         '  {0}: the drive responds and the disk spins',
     '  {0} : pas de lecteur à cette adresse (normal)':
         '  {0}: no drive at this address (normal)',
-    'Trouver mon lecteur : ':
-        'Find my drive: ',
+    'Lecteur pas trouvé ? : ':
+        'Drive not found?: ',
     "Ce lecteur est réglé « à l'ancienne » (on dit adressage Shugart), comme sur Amiga, Atari ou PC-98 : cela fonctionne très bien, il suffit d'utiliser ce numéro.":
         'This drive is set up “the old way” (called Shugart addressing), as on Amiga, Atari or PC-98: it works perfectly well, just use this number.',
     'Utiliser {0} dans toutes les pages de GreasED ?':
@@ -2909,10 +2869,10 @@ EN = {
         'This profile is double density. In a 3½" 1.44 MB drive, use a DD (720 KB) disk or cover the HD hole with tape: written to an HD disk, this format often fails verification.',
     'Le profil personnel « {0} » remplit {1} % de la piste : il reste très peu de place entre les secteurs, et la vérification peut échouer sur un lecteur qui tourne un peu vite.':
         'The personal profile “{0}” fills {1} % of the track: there is very little room between sectors, and verification may fail on a drive that spins slightly fast.',
-    "Repère : lecteur de PC sur nappe droite (sans torsade) → B ; lecteur d'Amiga, d'Atari ou ancien réglé sur DS0 → 0. L'outil « Trouver mon lecteur » essaie toutes les adresses.":
-        'Rule of thumb: PC drive on a straight cable (no twist) → B; Amiga, Atari or older drive set to DS0 → 0. The “Find my drive” tool tries every address.',
-    "Si aucune lettre ne fonctionne, la nappe est souvent à l'envers : la broche 1 de l'appareil doit aller à la broche 1 du lecteur. « Trouver mon lecteur » essaie toutes les adresses.":
-        'If no letter works, the ribbon cable is often reversed: pin 1 of the device must go to pin 1 of the drive. “Find my drive” tries every address.',
+    "Repère : lecteur de PC sur nappe droite (sans torsade) → B ; lecteur d'Amiga, d'Atari ou ancien réglé sur DS0 → 0. L'outil « Lecteur pas trouvé ? » essaie toutes les adresses.":
+        'Rule of thumb: PC drive on a straight cable (no twist) → B; Amiga, Atari or older drive set to DS0 → 0. The “Drive not found?” tool tries every address.',
+    "Si aucune lettre ne fonctionne, la nappe est souvent à l'envers : la broche 1 de l'appareil doit aller à la broche 1 du lecteur. « Lecteur pas trouvé ? » essaie toutes les adresses.":
+        'If no letter works, the ribbon cable is often reversed: pin 1 of the device must go to pin 1 of the drive. “Drive not found?” tries every address.',
     'Format double densité écrit sur une disquette HD dans un lecteur 1,44 Mo : le lecteur voit le trou HD et passe en haute densité. Cause très fréquente avec les formats de micros 8 bits.':
         'Double-density format written to an HD disk in a 1.44 MB drive: the drive sees the HD hole and switches to high density. A very common cause with 8-bit computer formats.',
     "Profil ne correspondant pas au contenu de l'image, ou profil personnel trop rempli (trop de secteurs pour la piste).":
@@ -2943,8 +2903,8 @@ EN = {
         'When available, prefer a sector image (.adf, .img, .st…): every track is then verified.',
     "Contrôlez le résultat : « Examiner la disquette » doit reconnaître le format attendu, ou relisez la disquette et essayez l'image dans un émulateur.":
         'Check the result: “Examine the disk” should recognise the expected format, or read the disk back and try the image in an emulator.',
-    "Si rien n'a changé, lancez « Trouver mon lecteur » : un lecteur d'Amiga ou d'Atari se trouve souvent en 0, pas en A.":
-        'If nothing changed, run “Find my drive”: an Amiga or Atari drive is often at 0, not A.',
+    "Si rien n'a changé, lancez « Lecteur pas trouvé ? » : un lecteur d'Amiga ou d'Atari se trouve souvent en 0, pas en A.":
+        'If nothing changed, run “Drive not found?”: an Amiga or Atari drive is often at 0, not A.',
     "Vérification désactivée : l'écriture n'a pas été relue.":
         'Verification disabled: the write was not read back.',
     "{0} pistes vérifiées, {1} pistes impossibles à vérifier avec ce type d'image.":
@@ -3057,8 +3017,8 @@ EN = {
         '{0} rpm (expected: {1}), steadiness {2}.',
     'Le lecteur ne répond pas, ou sa tête ne retrouve pas la piste 0.':
         'The drive does not respond, or its head cannot find track 0.',
-    "Vérifiez l'alimentation et le sens de la nappe, puis lancez « Trouver mon lecteur ». Si la tête est grippée, « Exercer la tête » peut aider.":
-        'Check the power supply and the ribbon cable orientation, then run “Find my drive”. If the head is stuck, “Exercise the head” may help.',
+    "Vérifiez l'alimentation et le sens de la nappe, puis lancez « Lecteur pas trouvé ? ». Si la tête est grippée, « Exercer la tête » peut aider.":
+        'Check the power supply and the ribbon cable orientation, then run “Drive not found?”. If the head is stuck, “Exercise the head” may help.',
     "La tête n'a pas pu faire l'aller-retour complet.":
         'The head could not complete the round trip.',
     'Lancez « Balayer toute la course » en écoutant le lecteur : un à-coup signale un point dur. Nettoyez et graissez légèrement les rails de la tête.':
@@ -3121,8 +3081,8 @@ EN = {
         'Connection order, so nothing gets damaged:\n  1. ribbon cable between the device and the drive;\n  2. USB cable to the computer;\n  3. the drive\'s power supply, if it has a separate one.\nTo disconnect, do the reverse. If the device drops out when the disk spins up, power the drive separately (5 V, and 12 V for a 5¼").',
     "Câble droit (sans torsade) : un lecteur de PC répond en B. Lecteur d'Amiga, d'Atari":
         'Straight cable (no twist): a PC drive responds as B. Amiga or Atari drive,',
-    'ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Trouver mon lecteur ».':
-        'or one set to DS0: choose “0”. If unsure: “Find my drive”.',
+    'ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Lecteur pas trouvé ? ».':
+        'or one set to DS0: choose “0”. If unsure: “Drive not found?”.',
     'Port occupé (Linux)':
         'Port busy (Linux)',
     'Image DSK : une piste ne peut pas être écrite':
@@ -3269,8 +3229,46 @@ EN = {
         'Choose',
     'Comment fonctionnent les mises à jour ?':
         'How do updates work?',
-    "GreasED demande à GitHub quelle est la dernière version de GreasED et des outils Greaseweazle (gw), puis compare avec celles que vous avez. S'il y a du nouveau, un bandeau apparaît en haut de la fenêtre ; « Télécharger… » ouvre la page dans votre navigateur. Rien n'est téléchargé ni installé tout seul : vous décompressez le nouveau zip dans un nouveau dossier, vos réglages sont conservés.\n\nSeule votre adresse IP est connue de GitHub lors de cette demande, comme pour toute page web ; aucune information sur vous ou vos disquettes n'est envoyée. Décochez la case pour ne jamais faire de recherche automatique.":
-        'GreasED asks GitHub for the latest version of GreasED and of the Greaseweazle tools (gw), then compares them with yours. If there is something new, a banner appears at the top of the window; “Download…” opens the page in your browser. Nothing is downloaded or installed on its own: you unzip the new zip into a new folder, and your settings are kept.\n\nGitHub only sees your IP address during this request, as with any web page; no information about you or your disks is sent. Untick the box to never check automatically.',
+    "GreasED demande à UpdatED, le dépôt public des versions de ses applications, puis à GitHub pour les outils Greaseweazle (gw), quelles sont les dernières versions, et compare avec celles que vous avez. S'il y a du nouveau, un bandeau apparaît en haut de la fenêtre. Rien n'est installé sans votre accord : « Installer » télécharge la nouvelle version de GreasED, vérifie qu'elle est intacte et signée par son auteur, puis GreasED se ferme, remplace ses fichiers et redémarre ; l'ancienne version est gardée dans le dossier « .ancienne-version ». Vos réglages et vos disquettes ne sont pas touchés. Pour les outils gw, « Télécharger… » ouvre la page dans votre navigateur.\n\nSeule votre adresse IP est connue de GitHub lors de cette demande, comme pour toute page web ; aucune information sur vous ou vos disquettes n'est envoyée. Décochez la case pour ne jamais faire de recherche automatique.":
+        "GreasED asks UpdatED, the public release repository of its author's applications, and then GitHub for the Greaseweazle tools (gw), what the latest versions are, and compares them with yours. If there is something new, a banner appears at the top of the window. Nothing is installed without your consent: “Install” downloads the new version of GreasED, checks that it is intact and signed by its author, then GreasED closes, replaces its files and restarts; the old version is kept in the “.ancienne-version” folder. Your settings and your disks are not touched. For the gw tools, “Download…” opens the page in your browser.\n\nGitHub only sees your IP address during this request, as with any web page; no information about you or your disks is sent. Untick the box to never check automatically.",
+    'GreasED est lancé depuis ses sources : téléchargez la nouvelle version, ou mettez-la à jour avec git.':
+        'GreasED is running from its sources: download the new version, or update it with git.',
+    'Version de développement (dossier git) : mettez-la à jour avec git.':
+        'Development version (git folder): update it with git.',
+    'Le dossier de GreasED est protégé en écriture (par exemple dans « Program Files ») : téléchargez la nouvelle version et décompressez-la dans un dossier à vous.':
+        'The GreasED folder is write-protected (for example in “Program Files”): download the new version and unzip it into a folder of your own.',
+    'La version téléchargée ne contient pas {0} : mise à jour annulée.':
+        'The downloaded version does not contain {0}: update cancelled.',
+    'Installer':
+        'Install',
+    'Installer GreasED {0} ?':
+        'Install GreasED {0}?',
+    "GreasED va télécharger la version {0} ({1} Mo), vérifier qu'elle est intacte et bien signée, puis se fermer, remplacer ses fichiers et redémarrer.":
+        'GreasED will download version {0} ({1} MB), check that it is intact and properly signed, then close, replace its files and restart.',
+    "Vos réglages, vos journaux et vos disquettes ne sont pas touchés. L'ancienne version est gardée dans le dossier « .ancienne-version » de GreasED.":
+        'Your settings, logs and disks are not touched. The old version is kept in the “.ancienne-version” folder of GreasED.',
+    'Téléchargement et vérification de GreasED {0}…':
+        'Downloading and checking GreasED {0}…',
+    'Mise à jour non installée : {0}':
+        'Update not installed: {0}',
+    'Mise à jour non installée':
+        'Update not installed',
+    "Rien n'a été changé. {0}":
+        'Nothing was changed. {0}',
+    'Vous pouvez réessayer plus tard, ou télécharger la nouvelle version depuis la page des versions (bouton « Nouveautés » puis la page de téléchargement).':
+        "You can try again later, or download the new version from the releases page (“What's new” button, then the download page).",
+    'GreasED se ferme pour installer la mise à jour, puis redémarre.':
+        'GreasED is closing to install the update, then restarts.',
+    "Mise à jour installée : GreasED {0}. L'ancienne version est gardée dans le dossier « .ancienne-version ».":
+        'Update installed: GreasED {0}. The old version is kept in the “.ancienne-version” folder.',
+    "GreasED ne s'est pas fermé à temps.":
+        'GreasED did not close in time.',
+    "L'ancienne version n'a pas pu être mise de côté.":
+        'The old version could not be set aside.',
+    "Des fichiers n'ont pas pu être remplacés ; l'ancienne version a été remise.":
+        'Some files could not be replaced; the old version was put back.',
+    'GreasED fonctionne comme avant. Fermez les autres fenêtres de GreasED et réessayez, ou téléchargez la nouvelle version depuis la page des versions.':
+        'GreasED works as before. Close any other GreasED windows and try again, or download the new version from the releases page.',
     'Rechercher les mises à jour':
         'Check for updates',
     'Rechercher au démarrage (une fois par jour)':
@@ -3331,8 +3329,6 @@ EN = {
         'At the top of the window: selected drive, device ready, progress of the operation.',
     'Nouvelles versions signalées':
         'New versions announced',
-    'Un bandeau vous prévient quand une mise à jour existe (désactivable dans Appareil et outils).':
-        'A banner tells you when an update exists (can be turned off in Device and tools).',
     'Images dans un .zip':
         'Images in a .zip',
     "Écrire ou convertir directement depuis l'archive, sans décompresser.":
@@ -3447,8 +3443,6 @@ EN = {
         'GreasED internal error (not your fault). Please report it with the details below:',
     "La sauvegarder dans un fichier image, pour la garder ou l'utiliser dans un émulateur.":
         'Back it up to an image file, to keep it or use it in an emulator.',
-    "Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe, .zip…).":
-        'Recreate a disk from an image file (.adf, .st, .img, .hfe, .zip…).',
     "Premier branchement : contrôler l'appareil et le lecteur, voir le schéma de branchement.":
         'First connection: check the device and the drive, see the wiring diagram.',
     "Aide et dépannage : les explications des messages d'erreur et les solutions.":
@@ -3581,8 +3575,102 @@ EN = {
         'Apple II or Commodore format: 5¼" disk',
     'Lecteur pas trouvé ?':
         'Drive not found?',
-    "A et B tournent exactement à la même vitesse ({0} tours/min) : c'est peut-être un seul lecteur qui répond aux deux adresses. Le bouton « Lecteur pas trouvé ? » (colonne de gauche) permet de le savoir.":
-        'A and B spin at exactly the same speed ({0} rpm): it may be a single drive answering at both addresses. The “Drive not found?” button (left column) will tell.',
+    'Combien de lecteurs sont branchés ?':
+        'How many drives are connected?',
+    "A et B répondent tous les deux, à la même vitesse ({0} tours/min).\n\nCombien de lecteurs sont branchés sur la nappe en ce moment ?\n\n• Un seul : il répond aux deux adresses (ses cavaliers de sélection, ou son « shunt », en ferment plusieurs). GreasED ne l'affichera plus qu'une fois.\n• Deux : ils tournent simplement à la même vitesse. Rien ne change.":
+        'A and B both answer, at the same speed ({0} rpm).\n\nHow many drives are connected to the cable right now?\n\n• Only one: it answers at both addresses (its select jumpers, or its “shunt”, close several of them). GreasED will show it only once from now on.\n• Two: they simply spin at the same speed. Nothing changes.',
+    'Deux lecteurs':
+        'Two drives',
+    'Un seul lecteur':
+        'Only one drive',
+    'Quel est ce lecteur ?':
+        'Which drive is this?',
+    "Deux modèles sont notés pour ce même lecteur : {0} (en A) et {1} (en B).\n\nLequel est branché ? GreasED oublie l'autre à cette adresse ; il reste dans « Tous mes lecteurs ».":
+        'Two models are recorded for this same drive: {0} (as A) and {1} (as B).\n\nWhich one is connected? GreasED forgets the other one at this address; it stays in “All my drives”.',
+    'Un autre lecteur est branché ?':
+        'Is another drive connected?',
+    "Vous aviez indiqué qu'un seul lecteur répond en A et en B.\n\nSi un deuxième lecteur est maintenant branché en {0}, GreasED oublie cette réponse et refait la vérification.":
+        'You said that a single drive answers as both A and B.\n\nIf a second drive is now connected as {0}, GreasED forgets that answer and runs the check again.',
+    'Oui, vérifier à nouveau':
+        'Yes, check again',
+    'Non, un seul lecteur':
+        'No, only one drive',
+    'Pas de retour en piste 0 : réinitialisation de la carte, puis nouvel essai…':
+        'No return to track 0: resetting the board, then trying again…',
+    'Vérification : réinitialisation avant un nouvel essai':
+        'Check: reset before trying again',
+    'Vérification : tête de lecture (après réinitialisation)':
+        'Check: read head (after reset)',
+    "La tête répond, mais aucun trou d'index n'est détecté":
+        'The head answers, but no index hole is detected',
+    "Une disquette est-elle dans le lecteur ? Sans disquette, il n'y a pas d'index : c'est normal.":
+        'Is there a disk in the drive? Without a disk there is no index: this is normal.',
+    'Est-elle bien enfoncée, étiquette vers le haut ? En 5¼", le levier est-il fermé ?':
+        'Is it fully inserted, label up? On a 5¼" drive, is the lever closed?',
+    'Sinon, il faut savoir si le disque tourne : cliquez sur le bouton ci-dessous et regardez le lecteur.':
+        'If so, find out whether the disk is spinning: click the button below and watch the drive.',
+    'Le disque tourne-t-il ?':
+        'Is the disk spinning?',
+    'GreasED va faire tourner le moteur du lecteur {0} quelques secondes.\n\nLaissez la disquette dans le lecteur, levier fermé, et regardez le moyeu au centre du disque (ou la poulie, si le capot est ouvert). Ne touchez à rien pendant que ça tourne.':
+        'GreasED will spin the motor of drive {0} for a few seconds.\n\nLeave the disk in the drive, lever closed, and watch the hub at the centre of the disk (or the pulley, if the cover is open). Do not touch anything while it spins.',
+    'Faire tourner':
+        'Spin it',
+    "Cette fois, l'index est détecté. S'il disparaît encore sans que vous touchiez à rien, pensez à un faux contact ou à un capteur d'index fatigué.":
+        'This time the index is detected. If it disappears again without you touching anything, suspect a bad contact or a tired index sensor.',
+    "Toujours aucun trou d'index. Avez-vous vu le disque tourner ?":
+        'Still no index hole. Did you see the disk spin?',
+    'Je ne sais pas':
+        "I don't know",
+    'Oui, il tournait':
+        'Yes, it was spinning',
+    "Pas d'index : le disque tourne.":
+        'No index: the disk is spinning.',
+    "Pas d'index : le disque ne tourne pas.":
+        'No index: the disk is not spinning.',
+    "Pas d'index : rotation non observée.":
+        'No index: rotation not observed.',
+    "Pas d'index : où chercher":
+        'No index: where to look',
+    "Le moteur fonctionne : la panne est plutôt du côté de la détection du trou d'index.\n\nPistes possibles, de la plus simple à la plus longue :\n  1. Essayez une autre disquette, étiquette vers le haut.\n  2. Lecteur éteint, dépoussiérez la LED et le capteur d'index, de part et d'autre du disque.\n  3. La LED d'index est faible ou morte, ou le capteur est mal aligné : cela se mesure.\n\nLe câble et l'adresse sont peu probables, puisque la tête obéit.":
+        'The motor works: the fault is more likely in the detection of the index hole.\n\nPossible causes, from the simplest to the longest to check:\n  1. Try another disk, label up.\n  2. With the drive off, dust the index LED and sensor, on either side of the disk.\n  3. The index LED is weak or dead, or the sensor is misaligned: this can be measured.\n\nThe cable and the address are unlikely, since the head obeys.',
+    'Le lecteur reçoit bien les ordres (la tête répond), mais son moteur ne tourne pas.\n\nPistes possibles :\n  1. La disquette est mal enfoncée ou le levier ouvert : certains lecteurs ne démarrent pas.\n  2. Sur un 5¼", le 12 V manque ou est trop faible (connecteur Molex).\n  3. Lecteur éteint, la courroie est détendue, collante ou tombée, ou le moteur est grippé.\n  4. Sur un lecteur ancien, un cavalier commande le moteur autrement : voir sa fiche ou son manuel.':
+        'The drive does receive commands (the head answers), but its motor does not spin.\n\nPossible causes:\n  1. The disk is not fully inserted or the lever is open: some drives then do not start.\n  2. On a 5¼" drive, the 12 V supply is missing or too weak (Molex connector).\n  3. With the drive off: the belt is loose, sticky or has come off, or the motor is seized.\n  4. On an old drive, a jumper controls the motor differently: see its sheet or manual.',
+    "Ce n'est pas grave. Pour le savoir, lecteur éteint, collez un petit repère de papier sur la poulie ou le volant, sous le lecteur, puis refaites le test : le repère bouge si le moteur tourne.\n\nEn attendant, essayez une autre disquette, bien enfoncée, levier fermé.":
+        'No problem. To find out, with the drive off, stick a small paper marker on the pulley or flywheel under the drive, then run the test again: the marker moves if the motor spins.\n\nMeanwhile, try another disk, fully inserted, lever closed.',
+    "Le lecteur n'a envoyé presque aucun signal : ce n'est pas une question de format.\n\nCauses possibles : disquette vierge ou à l'envers, tête qui ne se pose pas sur la disquette, tête très encrassée, ou panne de l'électronique de lecture. Essayez d'abord une autre disquette, dont vous savez qu'elle contient des données.":
+        'The drive sent almost no signal: this is not a format problem.\n\nPossible causes: blank or upside-down disk, head not landing on the disk, very dirty head, or faulty read electronics. First try another disk that you know contains data.',
+    "Le lecteur capte bien un signal, mais aucun secteur n'est reconnu dans le format choisi.\n\nCauses possibles : mauvais format (essayez « Examiner »), disquette d'une autre machine, pas de tête inadapté (40 ou 80 pistes), face jamais écrite, ou signal de mauvaise qualité.":
+        'The drive does pick up a signal, but no sector is recognised in the chosen format.\n\nPossible causes: wrong format (try “Examine”), disk from another machine, wrong head step (40 or 80 tracks), side never written, or poor signal quality.',
+    "Aucun signal : le lecteur n'envoie rien.":
+        'No signal: the drive sends nothing.',
+    "Signal présent, mais aucun secteur reconnu : format à vérifier d'abord.":
+        'Signal present, but no sector recognised: check the format first.',
+    'Un lecteur vu deux fois':
+        'A drive shown twice',
+    "Certains lecteurs anciens répondent en A et en B. GreasED demande combien de lecteurs sont branchés, retient la réponse et n'affiche plus qu'un seul lecteur.":
+        'Some old drives answer as both A and B. GreasED asks how many drives are connected, remembers the answer and shows a single drive.',
+    'Des pistes de panne plus précises':
+        'More precise fault hints',
+    "Sans index, GreasED fait tourner le moteur et vous demande ce que vous voyez. Après une lecture sans aucun secteur, il distingue un lecteur muet d'un mauvais format. Si la piste 0 ne répond pas, il réinitialise d'abord la carte.":
+        'Without an index, GreasED spins the motor and asks what you see. After a read with no sector at all, it tells a silent drive from a wrong format. If track 0 does not answer, it resets the board first.',
+    'Note : {0}':
+        'Note: {0}',
+    'Modifier la note':
+        'Edit the note',
+    'Ajouter une note':
+        'Add a note',
+    'Note sur ce lecteur':
+        'Note about this drive',
+    "Sa provenance, une réparation, un réglage… Elle s'imprime aussi sur l'étiquette : restez court (120 caractères au plus).":
+        'Where it comes from, a repair, a setting… It is also printed on the label: keep it short (120 characters at most).',
+    'Note :':
+        'Note:',
+    'Monté notamment dans le TRS-80 Model 4P.':
+        'Fitted in the TRS-80 Model 4P, among others.',
+    'Une note sur chaque lecteur':
+        'A note on each drive',
+    "Dans « Tous mes lecteurs » : sa provenance, une réparation, un réglage. Elle s'imprime aussi sur l'étiquette.":
+        'In “All my drives”: where it comes from, a repair, a setting. It is also printed on the label.',
     'GreasED essaie toutes les adresses (A, B, 0, 1, 2).':
         'GreasED tries every address (A, B, 0, 1, 2).',
     '✔  Tout fonctionne : GreasED utilise le lecteur {0}, le seul branché.':
@@ -3681,8 +3769,6 @@ EN = {
         'Failed for {0}: {1}',
     'Atari 8 bits : format non géré par Greaseweazle':
         'Atari 8-bit: format not supported by Greaseweazle',
-    "Apple II / IIGS (.2mg) : à convertir d'abord en .po":
-        'Apple II / IIGS (.2mg): convert to .po first',
     "Apple II (.nib) : Greaseweazle ne sait pas l'écrire":
         'Apple II (.nib): Greaseweazle cannot write it',
     "Apple II (.woz) : Greaseweazle ne sait pas l'écrire":
@@ -3887,8 +3973,6 @@ EN = {
         'GreasED sends the head to the edge of the disk (track 0): the drive must obey and its track 0 sensor must confirm it.',
     'Si rien ne bouge : branchement, alimentation, adresse du lecteur ou capteur de piste 0.':
         'If nothing moves: cabling, power supply, drive address or track 0 sensor.',
-    "Une vitesse fausse ou irrégulière (courroie fatiguée, moteur) rend les lectures fragiles ; aucun top : pas de disquette, levier ouvert ou capteur d'index en panne.":
-        'A wrong or uneven speed (worn belt, motor) makes reads fragile; no pulse: no disk, lever open or faulty index sensor.',
     "La tête va jusqu'à la dernière piste, vers le centre, puis revient au bord.":
         'The head goes to the last track, towards the centre, then back to the edge.',
     'Un à-coup ou un retour raté : rails secs ou encrassés, moteur pas à pas fatigué.':
@@ -4067,8 +4151,6 @@ EN = {
         'No drive known yet: run “Check installation”.',
     'Mesuré : ':
         'Measured: ',
-    '⚙  Mes lecteurs…':
-        '⚙  My drives…',
     'Clic : utiliser ce lecteur partout.':
         'Click: use this drive everywhere.',
     "Une tête qui ne lit que du bruit est repérée, avec la bonne explication (lecteur simple face, disquette écrite d'un seul côté, tête sale) ; le bilan suit votre réponse « 40 ou 80 pistes ». Une vitesse impossible, ou deux lecteurs qui se gênent sur la même nappe, sont signalés au lieu d'être affichés comme une vitesse.":
@@ -4143,8 +4225,6 @@ EN = {
         'One head only: each side of the 3" disk is read separately, by turning it over.',
     'Alimentation 5 V et 12 V (sauf EME-157 : 5 V seulement).':
         '5 V and 12 V supply (except EME-157: 5 V only).',
-    '⚙  Mes lecteurs : modèle, fiche technique…':
-        '⚙  My drives: model, datasheet…',
     'Modèles connus qui correspondent — cliquez pour choisir :':
         'Known models that match — click to choose:',
     "Modèle absent de la base de GreasED (ouvrez la liste ▾ pour voir ceux qu'elle connaît). Indiquez ce que vous savez ci-dessus : ce sera retenu pour ce modèle, et « Chercher la fiche technique » ouvre une recherche sur le web.":
@@ -4219,8 +4299,6 @@ EN = {
         'Unnamed drive',
     'À savoir':
         'Good to know',
-    'Réglage conseillé : la tête ne doit pas être déplacée plus vite que {0} ms par pas (Appareil et outils → « Vitesse de déplacement de la tête »). Plus lent ne gêne jamais.':
-        'Recommended setting: the head must not be moved faster than {0} ms per step (Device and tools → “Head movement speed”). Slower never hurts.',
     "Revenir à la fiche d'origine":
         'Back to the original datasheet',
     'Supprimer ma fiche':
@@ -4399,6 +4477,52 @@ EN = {
         'Is it the same drive, with its jumper or cable position changed? If so, GreasED moves what you noted for it (disks, tracks, sides) from {0} to {1}.',
     'Indiquez le modèle du lecteur {0} dans « Mes lecteurs » (colonne de gauche, « ＋ Indiquer le modèle »).':
         'Enter the model of drive {0} in “My drives” (left column, “＋ Enter the model”).',
+    '1,2 Mo PC (haute densité)':
+        '1.2 MB PC (high density)',
+    '80 pistes double densité (720 Ko 5¼")':
+        '80-track double density (720 KB 5¼")',
+    '40 pistes en double pas (PC 360 Ko, Apple II…)':
+        '40-track disks with double step (PC 360 KB, Apple II…)',
+    '40 pistes (PC 360 Ko, Apple II…)':
+        '40-track disks (PC 360 KB, Apple II…)',
+    'disquettes 80 pistes':
+        '80-track disks',
+    '1,2 Mo (pas de haute densité)':
+        '1.2 MB (no high density)',
+    '1,44 Mo':
+        '1.44 MB',
+    'et 720 Ko':
+        'and 720 KB',
+    '720 Ko':
+        '720 KB',
+    '2,88 Mo':
+        '2.88 MB',
+    '1,44 Mo (pas de haute densité)':
+        '1.44 MB (no high density)',
+    'la 2ᵉ face (une seule tête)':
+        'the second side (single head)',
+    'Adresse {0}':
+        'Address {0}',
+    'mesuré {0} tr/min':
+        'measured {0} rpm',
+    'santé : {0} ({1})':
+        'health: {0} ({1})',
+    'Bon pour :':
+        'Good for:',
+    'Pas pour :':
+        'Not for:',
+    'Imprimer l’étiquette du lecteur {0}':
+        'Print the label of drive {0}',
+    'Étiquettes des lecteurs — GreasED':
+        'Drive labels — GreasED',
+    'Étiquettes des lecteurs':
+        'Drive labels',
+    'Tourner':
+        'Rotate',
+    'Étiquettes à imprimer…':
+        'Labels to print…',
+    'Étiquettes des lecteurs ouvertes dans le navigateur ({0}).':
+        'Drive labels opened in the browser ({0}).',
     "Les adresses 0, 1 et 2 répondent toutes, à la même vitesse ({0} tours/min) : c'est un seul lecteur dont toutes les sélections sont fermées (cavaliers DS0 à DS3, courant sur les lecteurs récupérés dans un TRS-80 ou une machine ancienne). GreasED le garde en {1}. Seul sur la nappe, il fonctionne ainsi ; pour le brancher avec un autre lecteur, ne laissez fermée qu'une seule sélection.":
         'Addresses 0, 1 and 2 all answer, at the same speed ({0} rpm): it is a single drive with all its selects closed (jumpers DS0 to DS3, common on drives taken from a TRS-80 or an old machine). GreasED keeps it as {1}. Alone on the cable it works this way; to connect it with another drive, leave only one select closed.',
     'Est-ce toujours le {0} ?':
@@ -4495,6 +4619,38 @@ EN = {
         'Panasonic data sheet: JU-256A “3-mode” (1.0 / 1.6 / 2.0 MB unformatted), JU-257A 2-mode (1.0 / 2.0 MB); track-to-track 3 ms; 135 tpi; 5 V ±10 %; direct-drive spindle motor. The sheet gives neither the speed nor its tolerance.',
     'Nombreuses versions selon le client (JU-256A198PC, -216P, -428P…) : même mécanique, réglages de sélection éventuellement différents.':
         'Many customer variants (JU-256A198PC, -216P, -428P…): same mechanism, drive-select settings may differ.',
+    'Tous mes lecteurs ({0})…':
+        'All my drives ({0})…',
+    'Tous mes lecteurs':
+        'All my drives',
+    'Chaque lecteur nommé dans « Mes lecteurs » est ajouté ici quand il passe une vérification ou un bilan, et y reste même débranché. Les étiquettes reprennent toute la liste.':
+        'Every drive named in “My drives” is added here when it goes through a check or a health check, and stays here even when unplugged. Labels use the whole list.',
+    "Aucun lecteur pour l'instant.":
+        'No drive yet.',
+    'adresse {0}':
+        'address {0}',
+    'Retirer':
+        'Remove',
+    'Importer…':
+        'Import…',
+    'Exporter…':
+        'Export…',
+    'Retirer « {0} » de la liste ? Ses réglages dans « Mes lecteurs » ne changent pas.':
+        'Remove “{0}” from the list? Its settings in “My drives” do not change.',
+    'Importer une liste de lecteurs':
+        'Import a list of drives',
+    'Liste de lecteurs':
+        'List of drives',
+    'Ce fichier ne contient pas de liste de lecteurs lisible ({0}).':
+        'This file does not contain a readable list of drives ({0}).',
+    'Tous mes lecteurs : {0} lecteur(s) importé(s).':
+        'All my drives: {0} drive(s) imported.',
+    'Exporter la liste de lecteurs':
+        'Export the list of drives',
+    'Tous mes lecteurs : {0} lecteur(s) exporté(s) vers {1}.':
+        'All my drives: {0} drive(s) exported to {1}.',
+    "La liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures : un lecteur nommé y entre dès qu'il passe une vérification ou un bilan. Les étiquettes la reprennent ; elle s'exporte et s'importe pour la sauvegarder.":
+        'The list of all your drives, plugged in or not, with their latest measurements: a named drive is added as soon as it goes through a check or a health check. Labels use it; it can be exported and imported as a backup.',
     'fiche complétée par vous':
         'sheet completed by you',
     'fiche sans document du fabricant':
@@ -4535,8 +4691,6 @@ EN = {
         'PC 1.44 MB — 3½" high density',
     'Fabriquer une image de test…':
         'Make a test image…',
-    "Une disquette PC ou Apple IIGS dont chaque secteur porte son adresse (« C05 H1 S3 ») : pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Fabriquée par GreasED, sans aucun logiciel dedans.":
-        'A PC or Apple IIGS disk whose every sector carries its address (“C05 H1 S3”): to check that a drive writes properly, or to compare two drives. Made by GreasED, with no software on it.',
     'Fabriquer une image de test':
         'Make a test image',
     "Choisissez le format de la disquette à tester. GreasED crée le fichier dans votre dossier de lecture, puis le choisit ici : il ne reste qu'à écrire, avec la confirmation habituelle. Prenez une disquette que vous pouvez effacer.":
@@ -4573,10 +4727,704 @@ EN = {
         'To check that the disk and the drive are fine: write a PC 720 KB test image (“Make a test image…”). If it passes, the problem is the Apple format on this drive.',
     'Utilisez une vraie disquette DD (un seul trou).':
         'Use a true DD disk (a single hole).',
+    'Mac/IIGS {0} Ko':
+        'Mac/IIGS {0} KB',
+    'Mac {0} Ko':
+        'Mac {0} KB',
+    'PC {0} Ko':
+        'PC {0} KB',
+    'PC {0} Mo':
+        'PC {0} MB',
+    'Écriture testée ✔ :':
+        'Write tested ✔:',
+    'Écriture testée ✘ :':
+        'Write tested ✘:',
     'Quoi de neuf ?':
         "What's new?",
     'Rien de particulier à signaler pour cette version.':
         'Nothing in particular to report for this version.',
     "Ce résumé s'ouvre seul une seule fois : vous pouvez le relire avec le bouton « Quoi de neuf ? » de Journal et aide.":
         "This summary opens by itself only once: you can read it again with the “What's new?” button in Log and help.",
+    'Disquettes et images':
+        'Disks and images',
+    'Matériel':
+        'Hardware',
+    'Lecteurs':
+        'Drives',
+    'Lecteurs branchés':
+        'Connected drives',
+    'Tous mes lecteurs…':
+        'All my drives…',
+    "Facultatif. Efface magnétiquement toutes les pistes de la disquette insérée dans le lecteur choisi à l'étape 2, sans rien écrire ensuite. Utile avant de réutiliser une disquette pour un autre système. Pour écrire une image, inutile : l'écriture remplace tout.":
+        'Optional. Magnetically erases every track of the disk in the drive chosen in step 2, without writing anything afterwards. Useful before reusing a disk for another system. Not needed to write an image: writing replaces everything.',
+    "L'outil gw, la carte Greaseweazle, son firmware et vos profils de format personnels. Les lecteurs de disquettes ont leur propre page : Lecteurs.":
+        'The gw tool, the Greaseweazle board, its firmware and your personal format profiles. Floppy drives have their own page: Drives.',
+    "Vos lecteurs de disquettes : fiches, inventaire et étiquettes, bilan de santé, outils de dépannage et nettoyage des têtes. Rien n'est écrit sur une disquette ici, sauf avec une disquette de nettoyage.":
+        'Your floppy drives: data sheets, inventory and labels, health check, troubleshooting tools and head cleaning. Nothing is written to a disk here, except with a cleaning disk.',
+    "Le modèle de chaque lecteur, sa fiche technique et sa source, et la liste de tous vos lecteurs, branchés ou non, avec leurs dernières mesures et les formats qu'ils ont réellement écrits. Les étiquettes à coller sur les boîtiers en sont tirées.":
+        "Each drive's model, its data sheet and source, and the list of all your drives, connected or not, with their latest measurements and the formats they have actually written. The labels for the drive cases are made from it.",
+    'Avec un câble PC à torsade, le lecteur branché sur le connecteur au bout de la nappe (après la partie croisée) est A ; celui du milieu est B. Avec un câble droit, ou un lecteur Amiga/Mac adapté, utilisez 0 ou 1. En cas de doute, essayez A puis vérifiez avec « Mesurer la vitesse » (page Lecteurs).':
+        'With a twisted PC cable, the drive on the connector at the end of the cable (after the twisted part) is A; the one in the middle is B. With a straight cable, or an adapted Amiga/Mac drive, use 0 or 1. If in doubt, try A and check with “Measure speed” (Drives page).',
+    'Greaseweazle (gw) est introuvable. Voir la page Appareil Greaseweazle.':
+        'Greaseweazle (gw) cannot be found. See the Greaseweazle device page.',
+    "Greaseweazle n'a pas donné l'état de la protection pour le lecteur {0}. Un firmware ancien ne connaît pas cette commande : la mise à jour du firmware (page Appareil Greaseweazle) peut l'ajouter.":
+        'Greaseweazle did not report the write-protect state for drive {0}. An old firmware does not know this command: a firmware update (Greaseweazle device page) can add it.',
+    "L'opération en cours va être interrompue. Si une écriture était en cours, la disquette sera incomplète. Pensez ensuite à « Réinitialiser » l'appareil (page Appareil Greaseweazle).":
+        'The current operation will be stopped. If a write was in progress, the disk will be incomplete. Afterwards, remember to “Reset” the device (Greaseweazle device page).',
+    "Le profil personnel « {0} » vient d'un fichier de profils qui n'est plus disponible. Choisissez-le de nouveau dans « Appareil Greaseweazle ».":
+        'The personal profile “{0}” comes from a profile file that is no longer available. Choose it again in “Greaseweazle device”.',
+    'Nettoyez les têtes du lecteur (page Lecteurs → Nettoyer les têtes).':
+        'Clean the drive heads (Drives page → Clean the heads).',
+    'Réglage conseillé : la tête ne doit pas être déplacée plus vite que {0} ms par pas (Lecteurs → « Vitesse de déplacement de la tête »). Plus lent ne gêne jamais.':
+        'Recommended setting: the head should not be stepped faster than {0} ms per step (Drives → “Head movement speed”). Slower never hurts.',
+    'Un bandeau vous prévient quand une mise à jour existe (désactivable dans Appareil Greaseweazle).':
+        'A banner tells you when an update is available (can be turned off in Greaseweazle device).',
+    'Utilisez « Choisir gw… » en haut à droite ; voir aussi la page Appareil Greaseweazle.':
+        'Use “Choose gw…” at the top right; see also the Greaseweazle device page.',
+    'Utilisez « Mettre à jour le firmware » dans Appareil Greaseweazle.':
+        'Use “Update the firmware” in Greaseweazle device.',
+    '◉  Lecteur pas trouvé ?':
+        '◉  Drive not found?',
+    "« Lecteur pas trouvé ? » essaie toutes les adresses (A, B, puis 0 à 3), sans écrire : pour un lecteur branché qui n'apparaît pas dans la colonne de gauche.":
+        '“Drive not found?” tries every address (A, B, then 0 to 3) without writing anything: for a connected drive that does not show up in the left column.',
+    'Oublier cette adresse':
+        'Forget this address',
+    "Oublier l'adresse {0} ? Aucun lecteur n'y a répondu lors de la dernière vérification.":
+        'Forget address {0}? No drive answered there at the last check.',
+    "« {0} » reste dans « Tous mes lecteurs », avec ses mesures et ses écritures testées : seule l'adresse est oubliée.":
+        '“{0}” stays in “All my drives”, with its measurements and tested writes: only the address is forgotten.',
+    'Oublier':
+        'Forget',
+    'Mes lecteurs : adresse {0} oubliée.':
+        'My drives: address {0} forgotten.',
+    "Adresse(s) qui n'ont pas répondu à la dernière vérification : {0}. Si aucun lecteur n'y est branché, vous pouvez les oublier (le lecteur reste dans « Tous mes lecteurs »).":
+        'Address(es) that did not answer at the last check: {0}. If no drive is connected there, you can forget them (the drive stays in “All my drives”).',
+    'Oublier ces adresses…':
+        'Forget these addresses…',
+    "Oublier les adresses {0} ? Aucun lecteur n'y a répondu lors de la dernière vérification.":
+        'Forget addresses {0}? No drive answered there at the last check.',
+    '{0} restent dans « Tous mes lecteurs », avec leurs mesures et leurs écritures testées : seules les adresses sont oubliées.':
+        '{0} stay in “All my drives”, with their measurements and tested writes: only the addresses are forgotten.',
+    'Oublier ces adresses':
+        'Forget these addresses',
+    '{0} reste dans « Tous mes lecteurs », avec ses mesures et ses écritures testées : seules les adresses sont oubliées.':
+        '{0} stays in “All my drives”, with its measurements and tested writes: only the addresses are forgotten.',
+    'Une barre de gauche rangée par objet':
+        'A left bar organised by object',
+    "Deux groupes : « Disquettes et images » (Lire, Écrire, Convertir, Ma collection) et « Matériel » (Lecteurs, Greaseweazle). L'ancienne page « Appareil et outils » est partagée en deux : tout ce qui concerne vos lecteurs est sur la page Lecteurs, la carte et son firmware sur la page Greaseweazle. « Effacer une disquette » se trouve maintenant à la fin de la page Écrire.":
+        'Two groups: “Disks and images” (Read, Write, Convert, My collection) and “Hardware” (Drives, Greaseweazle). The former “Device and tools” page is split in two: everything about your drives is on the Drives page, the board and its firmware on the Greaseweazle page. “Erase a disk” is now at the end of the Write page.',
+    'La page Lecteurs':
+        'The Drives page',
+    'Fiches et inventaire, étiquettes, lecteurs branchés, « Lecteur pas trouvé ? », bilan de santé, outils de dépannage et nettoyage des têtes : tout ce qui touche à un lecteur, au même endroit.':
+        'Data sheets and inventory, labels, connected drives, “Drive not found?”, health check, troubleshooting tools and head cleaning: everything about a drive, in one place.',
+    'Des icônes en couleur':
+        'Colour icons',
+    "Chaque fonction a désormais son icône, la même partout : dans la barre de gauche et sur les boutons. Un coup d'œil suffit pour reconnaître Lire, Écrire, Convertir ou le bilan.":
+        'Each function now has its own icon, the same everywhere: in the left bar and on the buttons. A glance is enough to recognise Read, Write, Convert or the health check.',
+    'Les adresses qui ne répondent plus':
+        'Addresses that no longer answer',
+    "Dans « Mes lecteurs », un bandeau signale les adresses où plus aucun lecteur ne répond (après un changement de câble, par exemple) et les oublie d'un clic. Le lecteur reste dans « Tous mes lecteurs ».":
+        'In “My drives”, a banner lists the addresses where no drive answers any more (after changing a cable, for example) and forgets them in one click. The drive stays in “All my drives”.',
+    'Résultats de compatibilité des lecteurs (GreasED)':
+        'Drive compatibility results (GreasED)',
+    'GreasED {0} · Greaseweazle (outils) {1}':
+        'GreasED {0} · Greaseweazle (tools) {1}',
+    'Essai':
+        'Test',
+    'Profil gw':
+        'gw profile',
+    'Date':
+        'Date',
+    'écriture vérifiée':
+        'verified write',
+    'lecture':
+        'read',
+    '{0}/{1} secteurs':
+        '{0}/{1} sectors',
+    '{0} lecture(s) complète(s) sur {1}':
+        '{0} complete read(s) out of {1}',
+    'modèle inconnu':
+        'unknown model',
+    "Un résultat concerne un exemplaire de lecteur : il n'engage pas forcément tout le modèle.":
+        'A result concerns one unit of a drive: it does not necessarily apply to the whole model.',
+    "« modèle inconnu » : lecteur absent de la base de GreasED ; son nom n'est pas envoyé. Indiquez la référence exacte (étiquette du lecteur) si vous le souhaitez.":
+        '“unknown model”: drive not in the GreasED database; its name is not sent. Add the exact reference (drive label) if you wish.',
+    'Partager mes résultats…':
+        'Share my results…',
+    'Partager mes résultats':
+        'Share my results',
+    "Aucun résultat pour l'instant. GreasED note ce que chaque lecteur nommé réussit ou rate : les écritures vérifiées et les lectures terminées. Lisez ou écrivez quelques disquettes, puis revenez ici.":
+        'No results yet. GreasED records what each named drive succeeds or fails at: verified writes and completed reads. Read or write a few disks, then come back here.',
+    'Vos résultats aident les autres à choisir un lecteur pour un format donné (par exemple : quel lecteur 3½" écrit le format Apple 800 Ko). Ils alimenteront le tableau de compatibilité de GreasED.\n\nSeul le modèle du lecteur est envoyé, tel qu\'il figure dans la base de GreasED : ni le nom que vous lui avez donné, ni chemin, ni nom de fichier. Rien ne part tout seul :\n• « Ouvrir sur GitHub » ouvre une page préremplie que vous relisez et validez vous-même (compte GitHub gratuit nécessaire) ;\n• « Copier le texte » le place dans le presse-papiers pour un e-mail ou un groupe.\n\nTexte préparé :\n\n':
+        'Your results help others choose a drive for a given format (for example: which 3½" drive writes the Apple 800 KB format). They will feed the GreasED compatibility table.\n\nOnly the drive model is sent, as it appears in the GreasED database: not the name you gave it, no path, no file name. Nothing is sent on its own:\n• “Open on GitHub” opens a pre-filled page that you review and submit yourself (free GitHub account required);\n• “Copy the text” puts it on the clipboard for an e-mail or a group.\n\nPrepared text:\n\n',
+    '[Compatibilité] résultats de {0} lecteur(s)':
+        '[Compatibility] results for {0} drive(s)',
+    '(texte raccourci : collez le reste avec « Copier le texte »)':
+        '(text shortened: paste the rest with “Copy the text”)',
+    'Page de partage ouverte dans le navigateur : relisez-la avant de valider.':
+        'Sharing page opened in the browser: review it before submitting.',
+    '{0} lecture(s) depuis le dernier nettoyage':
+        '{0} read(s) since the last cleaning',
+    '{0} lecture(s), nettoyage non noté':
+        '{0} read(s), no cleaning recorded',
+    'Pendant la lecture : un sifflement aigu ou un raclement signale une tête qui arrache la couche magnétique. Cliquez aussitôt « Arrêter », puis nettoyez les têtes.':
+        'During the read: a high-pitched squeal or a scraping noise means the head is tearing off the magnetic coating. Click “Stop” at once, then clean the heads.',
+    'Dernier nettoyage des têtes de ce lecteur : {0}, {1} lecture(s) depuis.':
+        'Last head cleaning of this drive: {0}, {1} read(s) since.',
+    'Beaucoup de secteurs illisibles : si cette disquette est vieille, moisie ou si elle a crissé, nettoyez les têtes du lecteur {0} avant la suivante.':
+        'Many unreadable sectors: if this disk is old, mouldy or squealed, clean the heads of drive {0} before the next one.',
+    "Aucun nettoyage des têtes de ce lecteur n'a été noté dans GreasED.":
+        'No head cleaning of this drive has been recorded in GreasED.',
+    'Avant de lire des disquettes anciennes':
+        'Before reading old disks',
+    'Nettoyer les têtes avant la disquette suivante ?':
+        'Clean the heads before the next disk?',
+    "Cette lecture a laissé beaucoup de secteurs illisibles. La disquette est peut-être simplement abîmée, mais si elle est ancienne, tachée ou si elle a crissé pendant la lecture, elle a pu encrasser la tête du lecteur. Une tête encrassée raye les disquettes saines : nettoyez-la avant d'insérer la suivante.\n\nRegardez aussi la surface de cette disquette (volet ouvert) : des anneaux ou des rayures circulaires confirment un frottement.":
+        'This read left many unreadable sectors. The disk may simply be damaged, but if it is old, stained or squealed during the read, it may have fouled the drive head. A fouled head scratches healthy disks: clean it before inserting the next one.\n\nAlso look at the surface of this disk (shutter open): rings or circular scratches confirm rubbing.',
+    "Ce rappel s'affiche une fois par jour, avant la première lecture.":
+        'This reminder appears once a day, before the first read.',
+    'Si vous lisez des disquettes anciennes, prenez une minute pour les regarder avant de les insérer. Une disquette moisie encrasse la tête du lecteur, et la tête encrassée raye ensuite les disquettes saines.':
+        'If you are reading old disks, take a minute to look at them before inserting them. A mouldy disk fouls the drive head, and the fouled head then scratches healthy disks.',
+    'Pour chaque disquette :':
+        'For each disk:',
+    '  • ouvrez le volet (3½") ou regardez par la fenêtre de la pochette (5¼"), et faites tourner le disque à la main par le moyeu ;':
+        '  • open the shutter (3½") or look through the window of the jacket (5¼"), and turn the disk by hand by its hub;',
+    '  • cherchez des points noirs ou blancs, un voile blanchâtre, des anneaux, une surface terne ou collante, une odeur de moisi ;':
+        '  • look for black or white dots, a whitish haze, rings, a dull or sticky surface, a musty smell;',
+    '  • au moindre doute, ne la lisez pas dans votre bon lecteur : mettez-la de côté (ou utilisez un lecteur sacrifiable), et manipulez-la avec des gants.':
+        '  • if in any doubt, do not read it in your good drive: set it aside (or use a sacrificial drive), and handle it with gloves.',
+    "Têtes du lecteur : propres ? Si le dernier nettoyage est ancien, ou si une disquette douteuse est passée depuis, nettoyez-les d'abord (disquette de nettoyage en tissu, jamais abrasive).":
+        'Drive heads: clean? If the last cleaning is old, or if a doubtful disk has gone through since, clean them first (fabric cleaning disk, never an abrasive one).',
+    'Ne plus me le rappeler':
+        "Don't remind me again",
+    "Nettoyer les têtes d'abord":
+        'Clean the heads first',
+    "C'est vérifié, lire":
+        'Checked, read',
+    'Nettoyer les têtes':
+        'Clean the heads',
+    'Têtes du lecteur {0} nettoyées : le compteur de lectures repart de zéro.':
+        'Heads of drive {0} cleaned: the read counter starts again from zero.',
+    "Utilisez une disquette de nettoyage (disque en tissu) légèrement humidifiée avec le produit prévu ou de l'alcool isopropylique, jamais une disquette de données : elle serait rayée. 3 passages suffisent en général ; laissez sécher quelques minutes avant de lire une disquette. N'utilisez pas de disquette de nettoyage abrasive (surface rugueuse) : elle use les têtes. Après une disquette moisie ou qui crisse, nettoyez avant la disquette suivante : les dépôts sur la tête rayent les disquettes saines. Pour les disquettes douteuses, gardez si possible un lecteur sacrifiable.":
+        'Use a cleaning disk (fabric disk) slightly moistened with the intended fluid or isopropyl alcohol, never a data disk: it would be scratched. 3 passes are usually enough; let it dry a few minutes before reading a disk. Do not use an abrasive cleaning disk (rough surface): it wears the heads. After a mouldy or squealing disk, clean before the next disk: deposits on the head scratch healthy disks. For doubtful disks, keep a sacrificial drive if possible.',
+    'Première commande :':
+        'First command:',
+    'Redécodage {0}/{1} : {2}':
+        'Re-decoding {0}/{1}: {2}',
+    'Image gardée : {0}':
+        'Image kept: {0}',
+    'Redécodage : {0}/{1} secteurs ({2}).':
+        'Re-decoding: {0}/{1} sectors ({2}).',
+    'Récupérer davantage de secteurs':
+        'Recover more sectors',
+    'Essayer plusieurs réglages…':
+        'Try several settings…',
+    'Réglages de Greaseweazle (défaut, puis prudent)':
+        'Greaseweazle settings (default, then cautious)',
+    'Très souple : suit une vitesse qui varie beaucoup':
+        'Very flexible: follows a speed that varies a lot',
+    'Intermédiaire':
+        'Intermediate',
+    'Très stable : ignore davantage les parasites':
+        'Very stable: ignores more noise',
+    'Filtre anti-parasites (impulsions très courtes ignorées)':
+        'Noise filter (very short pulses ignored)',
+    'moins de {0} µs':
+        'under {0} µs',
+    "Choisissez à l'étape 1 une archive flux (.scp, .raw…) : c'est elle qui contient le signal brut que l'on peut redécoder. Une image de secteurs (.img, .st…) ne contient plus que les données déjà décodées.":
+        'Choose a flux archive (.scp, .raw…) in step 1: it holds the raw signal that can be decoded again. A sector image (.img, .st…) only contains data that has already been decoded.',
+    'Image de secteurs nécessaire':
+        'Sector image needed',
+    "GreasED va redécoder l'archive avec plusieurs réglages et garder l'image la plus complète. L'archive n'est pas modifiée ; aucune disquette n'est lue.":
+        'GreasED will decode the archive again with several settings and keep the most complete image. The archive is not modified; no disk is read.',
+    'Archive : {0}':
+        'Archive: {0}',
+    'Réglages essayés :':
+        'Settings tried:',
+    'Lancer les essais':
+        'Start the trials',
+    "Aucun essai n'a abouti. Regardez le journal : le profil choisi ne correspond peut-être pas à l'archive (essayez « Deviner le format »).":
+        'No trial succeeded. Look at the log: the chosen profile may not match the archive (try “Guess the format”).',
+    '{0} : {1}/{2} secteurs':
+        '{0}: {1}/{2} sectors',
+    'gardé':
+        'kept',
+    'Résultat des essais :':
+        'Results of the trials:',
+    'Image complète : tous les secteurs ont été retrouvés.':
+        'Complete image: all sectors were recovered.',
+    'Les réglages supplémentaires ont récupéré {0} secteur(s) de plus que ceux de Greaseweazle.':
+        "The extra settings recovered {0} more sector(s) than Greaseweazle's own.",
+    "Aucun réglage n'a fait mieux que ceux de Greaseweazle : les secteurs manquants sont probablement abîmés sur la disquette elle-même.":
+        "No setting did better than Greaseweazle's own: the missing sectors are probably damaged on the disk itself.",
+    'En combinant les meilleurs essais piste par piste, {0} secteur(s) de plus seraient lisibles : cette combinaison est prévue dans une prochaine version.':
+        'By combining the best trials track by track, {0} more sector(s) would be readable: this combination is planned for a future version.',
+    'Essais interrompus : seuls les essais terminés sont comparés.':
+        'Trials interrupted: only completed trials are compared.',
+    "Récupérer davantage de secteurs d'une archive":
+        'Recover more sectors from an archive',
+    "Page Convertir, « Essayer plusieurs réglages… » : GreasED redécode une archive .scp avec plusieurs réglages de Greaseweazle et garde l'image la plus complète. Utile pour une disquette fragile : elle ne tourne qu'une fois, tout le reste se fait à partir de l'archive.":
+        'Convert page, “Try several settings…”: GreasED decodes a .scp archive again with several Greaseweazle settings and keeps the most complete image. Useful for a fragile disk: it spins only once, everything else is done from the archive.',
+    'Protéger vos lecteurs des disquettes moisies':
+        'Protect your drives from mouldy disks',
+    'Une fois par jour, avant la première lecture, un rappel pour inspecter les disquettes anciennes et vérifier les têtes. Après une lecture très mauvaise, GreasED propose de nettoyer les têtes avant la disquette suivante. « Tous mes lecteurs » compte les lectures depuis le dernier nettoyage.':
+        'Once a day, before the first read, a reminder to inspect old disks and check the heads. After a very bad read, GreasED offers to clean the heads before the next disk. “All my drives” counts the reads since the last cleaning.',
+    'Page Lecteurs : ce que vos lecteurs ont réellement lu et écrit, prêt à partager (page GitHub préremplie ou texte à copier). Seul le modèle du lecteur est envoyé. Ces témoignages alimentent le tableau de compatibilité des lecteurs.':
+        'Drives page: what your drives have actually read and written, ready to share (pre-filled GitHub page or text to copy). Only the drive model is sent. These reports feed the drive compatibility table.',
+    'Les protections contre la copie expliquées':
+        'Copy protection explained',
+    "Journal et aide → Comprendre les termes : pourquoi une image de secteurs ne reproduit pas une protection, et pourquoi faire une archive flux d'un original du commerce.":
+        'Log and help → Understanding the terms: why a sector image does not reproduce a protection, and why to make a flux archive of a commercial original.',
+    'Deviner le format ?':
+        'Guess the format?',
+    "Vous ne connaissez pas le format de cette archive. GreasED peut le deviner : il essaie les formats courants sur les premières pistes et identifie le contenu (quelques secondes, rien n'est modifié).":
+        "You don't know the format of this archive. GreasED can guess it: it tries the common formats on the first tracks and identifies the content (a few seconds, nothing is modified).",
+    'Deviner le format':
+        'Guess the format',
+    'Récupérer davantage de secteurs ?':
+        'Recover more sectors?',
+    "{0} secteur(s) n'ont pas pu être décodés. GreasED peut redécoder l'archive avec plusieurs réglages de Greaseweazle et garder l'image la plus complète : la disquette n'est pas relue, quelques secondes à une minute par essai. Le gain est réel sur certaines disquettes, nul sur d'autres (secteurs vraiment abîmés).":
+        '{0} sector(s) could not be decoded. GreasED can decode the archive again with several Greaseweazle settings and keep the most complete image: the disk is not read again, a few seconds to a minute per trial. The gain is real on some disks, nil on others (sectors really damaged).',
+    'Essayer plusieurs réglages':
+        'Try several settings',
+    "La disquette avait des secteurs illisibles ? « Essayer plusieurs réglages… », à côté de « Convertir », redécode l'archive avec plusieurs réglages de Greaseweazle et garde l'image la plus complète, sans relire la disquette.":
+        'Did the disk have unreadable sectors? “Try several settings…”, next to “Convert”, decodes the archive again with several Greaseweazle settings and keeps the most complete image, without reading the disk again.',
+    "Greaseweazle retrouve le rythme des données grâce à une « boucle de suivi » (PLL) : réglée souple, elle suit une disquette dont la vitesse varie ; réglée stable, elle ignore les parasites d'un support sale ou moisi. Greaseweazle essaie déjà deux réglages tout seul : chaque essai s'y ajoute. Le gain est réel sur certaines disquettes, nul sur d'autres ; les secteurs vraiment effacés ou rayés ne reviennent pas.":
+        'Greaseweazle recovers the rhythm of the data with a “tracking loop” (PLL): set flexible, it follows a disk whose speed varies; set stable, it ignores the noise of a dirty or mouldy surface. Greaseweazle already tries two settings on its own: each trial adds to them. The gain is real on some disks, nil on others; sectors that are really erased or scratched do not come back.',
+    "Pistes entières illisibles, les autres parfaites : c'est la marque habituelle d'une protection contre la copie, pas d'une disquette sale. Gardez l'archive flux (.scp) : c'est elle qui conserve la protection.":
+        'Whole tracks unreadable, the others perfect: the usual mark of copy protection, not of a dirty disk. Keep the flux archive (.scp): it is what preserves the protection.',
+    "Lecteurs ZIP, Jaz, SuperDisk LS-120, SyQuest… : pas compatibles\n  Greaseweazle se branche sur la nappe 34 broches d'un lecteur de disquettes ordinaire : il reçoit le\n  signal magnétique brut et le décode lui-même. Les lecteurs ZIP, Jaz, LS-120 ou SyQuest décodent tout\n  à l'intérieur et ne livrent que des données (SCSI, port parallèle, IDE ou USB) : rien à brancher sur\n  Greaseweazle.\n  Pour les sauvegarder : branchez le lecteur sur un PC (USB, IDE ou SCSI) et faites une image brute du\n  disque entier avec un outil d'imagerie de disque. Si un lecteur ZIP claque de façon répétée, arrêtez\n  aussitôt : un lecteur abîmé peut endommager le disque, et un disque abîmé le lecteur suivant.\n":
+        'ZIP, Jaz, SuperDisk LS-120, SyQuest… drives: not compatible\n  Greaseweazle connects to the 34-pin cable of an ordinary floppy drive: it receives the raw magnetic\n  signal and decodes it itself. ZIP, Jaz, LS-120 or SyQuest drives decode everything internally and only\n  deliver data (SCSI, parallel port, IDE or USB): nothing to connect to a Greaseweazle.\n  To back them up: connect the drive to a PC (USB, IDE or SCSI) and make a raw image of the whole disk\n  with a disk imaging tool. If a ZIP drive keeps clicking, stop at once: a damaged drive can damage the\n  disk, and a damaged disk the next drive.\n',
+    'Broche':
+        'Pin',
+    'Broche 2 basse (L)':
+        'Pin 2 low (L)',
+    'Broche 2 haute (H)':
+        'Pin 2 high (H)',
+    'Broche 2 haute (H) : {0} tours/min. Broche 2 basse (L) : {1} tours/min.':
+        'Pin 2 high (H): {0} rpm. Pin 2 low (L): {1} rpm.',
+    'Ce test mesure la vitesse du lecteur {0} deux fois : avec la broche 2 (signal de densité) haute, puis basse. Rien n\'est écrit sur la disquette.\n\nÀ quoi ça sert : un lecteur 5¼" haute densité tourne normalement à 300 tours/min pour les disquettes double densité et à 360 pour les 1,2 Mo, selon ce signal. Certains exemplaires sont réglés en vitesse fixe. Le test dit lequel, et quel réglage « Broche 2 » choisir pour lire vos disquettes.\n\nInsérez une disquette (n\'importe laquelle), puis continuez. À la fin, l\'appareil est réinitialisé (gw reset) pour retrouver son état normal.':
+        'This test measures the speed of drive {0} twice: with pin 2 (density signal) high, then low. Nothing is written to the disk.\n\nWhat it is for: a 5¼" high-density drive normally spins at 300 rpm for double-density disks and at 360 for 1.2 MB disks, depending on this signal. Some units are set to a fixed speed. The test tells you which, and which "Pin 2" setting to choose to read your disks.\n\nInsert a disk (any disk), then continue. At the end, the device is reset (gw reset) to return to its normal state.',
+    "Ces vitesses ne correspondent à aucun réglage connu (300 ou 360 tours/min). Faites une mesure longue pour vérifier la régularité, et faites réviser le lecteur si l'écart persiste.":
+        'These speeds match no known setting (300 or 360 rpm). Run a long measurement to check steadiness, and have the drive serviced if the difference persists.',
+    'Double vitesse : ':
+        'Dual speed: ',
+    'Double vitesse ?':
+        'Dual speed?',
+    'Double vitesse ? — résultat':
+        'Dual speed? — result',
+    'Greaseweazle a refusé une étape du test (voir le journal). Un firmware ancien ne permet pas toujours de régler la broche 2 : une mise à jour peut aider.':
+        'Greaseweazle refused a step of the test (see the log). Old firmware cannot always set pin 2: an update may help.',
+    'Indiquez une broche et un niveau H ou L.':
+        'Enter a pin and a level, H or L.',
+    "La vitesse n'a pas pu être mesurée deux fois. Vérifiez qu'une disquette est insérée et que le lecteur choisi est le bon, puis recommencez.":
+        'The speed could not be measured twice. Check that a disk is inserted and that the right drive is selected, then try again.',
+    "Test arrêté. L'appareil a été réinitialisé.":
+        'Test stopped. The device has been reset.',
+    'Vitesse avec la broche 2 basse':
+        'Speed with pin 2 low',
+    'Vitesse avec la broche 2 haute':
+        'Speed with pin 2 high',
+    'Vitesse fixe de 300 tours/min : c\'est normal pour un lecteur 3½" ou un lecteur 5¼" double densité. Un lecteur 5¼" haute densité réglé ainsi ne pourra pas lire ni écrire les disquettes 1,2 Mo.':
+        'Fixed speed of 300 rpm: normal for a 3½" drive or a 5¼" double-density drive. A 5¼" high-density drive set this way cannot read or write 1.2 MB disks.',
+    "Vitesse fixe de 360 tours/min : le lecteur ignore le signal de densité. La lecture reste possible (Greaseweazle mesure le temps réel), mais l'écriture d'une disquette double densité prévue pour 300 tours/min n'est pas garantie : essayez d'abord sur une disquette sans valeur, ou utilisez un autre lecteur. Sur un TEAC FD-55GFR, la double vitesse se règle avec le cavalier « I » (documentation TEAC) : lecteur débranché, posez un cavalier sur I, puis refaites ce test.":
+        'Fixed speed of 360 rpm: the drive ignores the density signal. Reading still works (Greaseweazle measures real time), but writing a double-density disk meant for 300 rpm is not guaranteed: try first on a disk of no value, or use another drive. On a TEAC FD-55GFR, dual speed is set with jumper "I" (TEAC documentation): with the drive unplugged, fit a jumper on I, then run this test again.',
+    '300/360 tr/min':
+        '300/360 rpm',
+    "Double vitesse : le lecteur suit le signal de densité. GreasED s'en souvient pour ce lecteur : Lire et Écrire règlent seuls la broche 2, « Broche 2 = {0} » pour les disquettes double densité (PC 360 Ko, Apple II…, 300 tours/min) et « Broche 2 = {1} » pour les haute densité 1,2 Mo (360 tours/min). Un réglage choisi vous-même dans les options avancées reste prioritaire. Le bilan de santé, lui, mesure la vitesse au repos.":
+        'Dual speed: the drive follows the density signal. GreasED remembers it for this drive: Read and Write set pin 2 by themselves, "Pin 2 = {0}" for double-density disks (PC 360 KB, Apple II…, 300 rpm) and "Pin 2 = {1}" for 1.2 MB high-density disks (360 rpm). A setting you choose yourself in the advanced options takes priority. The health check measures the speed at rest.',
+    'Page Lecteurs : mesure la vitesse avec le signal de densité (broche 2) haut puis bas. Un lecteur 5¼" haute densité réglé en vitesse fixe de 360 tours/min est reconnu, et le test indique quel réglage « Broche 2 » convient aux disquettes double densité. GreasED s\'en souvient : Lire et Écrire règlent ensuite seuls la broche 2 pour ce lecteur.':
+        'Drives page: measures the speed with the density signal (pin 2) high, then low. A 5¼" high-density drive set to a fixed 360 rpm is recognised, and the test tells you which "Pin 2" setting suits double-density disks. GreasED remembers it: Read and Write then set pin 2 by themselves for this drive.',
+    'Lecteur à double vitesse, mesuré au repos. Sa vitesse pour les disquettes double densité : bouton « Double vitesse ? » (page Lecteurs).':
+        'Dual-speed drive, measured at rest. For its speed with double-density disks, use the "Dual speed?" button (Drives page).',
+    'Mesurée comme pour vos disquettes double densité ; le lecteur passe seul à 360 pour les 1,2 Mo (double vitesse).':
+        'Measured as for your double-density disks; the drive switches to 360 by itself for 1.2 MB disks (dual speed).',
+    "Double vitesse attendue, mais le lecteur n'a pas changé de vitesse : refaites « Double vitesse ? » (page Lecteurs).":
+        'Dual speed expected, but the drive did not change speed: run "Dual speed?" again (Drives page).',
+    'Bilan 2/5 : broche 2 remise':
+        'Check 2/5: pin 2 restored',
+    'Bilan 2/5 : vitesse des disquettes double densité':
+        'Check 2/5: double-density disk speed',
+    'Une vitesse fausse ou irrégulière (courroie fatiguée, moteur) rend les lectures fragiles ; aucun top : pas de disquette, levier ouvert ou capteur d\'index en panne. Sur un 5¼" haute densité, GreasED vérifie aussi qu\'il passe à 300 tours/min pour les disquettes double densité.':
+        'A wrong or uneven speed (worn belt, motor) makes reads fragile; no pulse: no disk, lever open or faulty index sensor. On a 5¼" high-density drive, GreasED also checks that it switches to 300 rpm for double-density disks.',
+    'Vitesse fixe : le lecteur reste à 360 même pour les disquettes double densité.':
+        'Fixed speed: the drive stays at 360 even for double-density disks.',
+    'La lecture fonctionne quand même. Pour écrire des disquettes double densité (PC 360 Ko, Apple II…), préférez un autre lecteur, ou réglez celui-ci en double vitesse : sur un TEAC FD-55GFR, un cavalier sur « I » (documentation TEAC), lecteur débranché. Refaites ensuite le bilan.':
+        'Reading still works. To write double-density disks (PC 360 KB, Apple II…), prefer another drive, or set this one to dual speed: on a TEAC FD-55GFR, a jumper on "I" (TEAC documentation), with the drive unplugged. Then run the check again.',
+    'Lecteur 5¼" haute densité : le bilan vérifie aussi la double vitesse (300 tours/min pour les disquettes double densité, 360 pour les 1,2 Mo), sans rien écrire.':
+        '5¼" high-density drive: the check also verifies dual speed (300 rpm for double-density disks, 360 for 1.2 MB disks), without writing anything.',
+    'Bilan 2/5 : broche 2 haute':
+        'Check 2/5: pin 2 high',
+    'Bilan 2/5 : vitesse, broche 2 haute':
+        'Check 2/5: speed, pin 2 high',
+    'Bilan 2/5 : broche 2 basse':
+        'Check 2/5: pin 2 low',
+    'Bilan 2/5 : vitesse, broche 2 basse':
+        'Check 2/5: speed, pin 2 low',
+    'Mesure 1 sur 2 : signal de densité haut.':
+        'Measurement 1 of 2: density signal high.',
+    "Mesure 2 sur 2 : signal de densité bas. S'il a deux vitesses, le lecteur change ici.":
+        'Measurement 2 of 2: density signal low. If the drive has two speeds, it changes here.',
+    "Le lecteur {0} tourne toujours à 360 tours/min (vitesse fixe, vue au bilan), alors que ce format est prévu pour 300. L'écriture peut réussir ici et échouer sur la machine d'origine. Si vous avez un autre lecteur qui tourne à 300, préférez-le ; sinon, essayez d'abord sur une disquette sans valeur.":
+        'Drive {0} always spins at 360 rpm (fixed speed, seen in the health check), while this format is meant for 300. The write may succeed here and fail on the original machine. If you have another drive that spins at 300, prefer it; otherwise, try first on a disk of no value.',
+    'Vitesse : {0} tours/min, comme ce format le demande (broche 2 = {1}, réglée par GreasED : lecteur à double vitesse).':
+        'Speed: {0} rpm, as this format requires (pin 2 = {1}, set by GreasED: dual-speed drive).',
+    'mesuré {0} tr/min (double vitesse)':
+        'measured {0} rpm (dual speed)',
+    '{0} tr/min (double vitesse)':
+        '{0} rpm (dual speed)',
+    'Mesures fausses ?':
+        'Wrong measurements?',
+    "Effacer la vitesse, l'adresse et le bilan notés pour « {0} » ?\n\nÀ faire si ces mesures viennent d'un autre lecteur, par exemple après avoir renommé un lecteur. Les lectures et les écritures testées restent. Le prochain bilan de ce lecteur remettra des mesures justes, et son étiquette avec.":
+        'Erase the speed, address and health check recorded for "{0}"?\n\nDo this if these measurements come from another drive, for example after renaming a drive. Reads and tested writes are kept. The next health check of this drive will record correct measurements, and its label will follow.',
+    'Effacer ces mesures':
+        'Erase these measurements',
+    'Protection contre la copie : pourquoi une image de secteurs ne suffit pas\n  Une piste ne contient pas que les données des secteurs. Autour, il y a des marques de\n  synchronisation, des en-têtes (numéro de piste et de secteur), des sommes de contrôle et des\n  espaces entre les secteurs. Une image de secteurs ne garde que les données : à l\'écriture, tout\n  le reste est recréé « à la norme ».\n  Les protections des logiciels du commerce se cachaient justement dans ce reste : un secteur\n  illisible exprès, deux secteurs portant le même numéro, une piste plus longue que la normale,\n  un délai précis entre deux secteurs, des données placées entre deux pistes (Apple II), des bits\n  « faibles » qui ne se lisent pas pareil à chaque tour. Au démarrage, le programme vérifie que\n  la particularité est là ; une copie « propre » ne l\'a pas, et il refuse de démarrer.\n\nTrois niveaux de copie\n  • Image de secteurs (.img, .st, .do…) : les données seules. Suffit pour les disquettes de travail.\n  • Image de pistes (.hfe, .ipf) : chaque piste telle qu\'elle a été codée. Garde beaucoup de protections.\n  • Archive flux (.scp) : le signal brut lu par la tête, sur plusieurs tours. La copie la plus fidèle.\n  Pour un original du commerce, faites toujours une archive flux (mode archivage), même si l\'image de\n  secteurs paraît complète : 560 secteurs sur 560 n\'empêchent pas un écran noir au démarrage.\n\nLimites à connaître\n  • Une archive flux conserve la disquette ; elle ne garantit pas qu\'un lecteur PC saura en réécrire\n    une copie qui démarre.\n  • Avec un lecteur 80 pistes, une disquette 40 pistes (Apple II, PC 360 Ko…) est lue une piste sur\n    deux : ce qui est écrit entre les pistes n\'est pas encore archivé par GreasED (prévu dans une\n    version suivante). Les quarts de piste de certaines protections Apple II ne sont pas accessibles\n    à un lecteur PC.\n\nProtégez vos originaux en écriture\n  Certains jeux écrivent sur leur propre disquette : sauvegarde de la partie, personnages, scores.\n  Wizardry (Apple II), par exemple, enregistre l\'équipe sur la disquette du jeu. Avec un original,\n  une écriture ratée ou une disquette fatiguée peut le rendre inutilisable.\n  • Avant toute lecture, protégez l\'original : 5¼" : couvrez l\'encoche avec un autocollant ;\n    3½" : ouvrez le taquet (on voit à travers). Greaseweazle ne peut alors rien y écrire, même par\n    erreur.\n  • Jouez sur une copie, jamais sur l\'original, et gardez l\'archive flux de l\'original intacte.\n  • Si le jeu a besoin d\'écrire, laissez la copie de travail non protégée, pas l\'original.\n':
+        'Copy protection: why a sector image is not enough\n  A track holds more than the sector data. Around it there are sync marks, headers (track and\n  sector numbers), checksums and gaps between sectors. A sector image keeps only the data: when it\n  is written, everything else is recreated "by the book".\n  Commercial software hid its protection precisely in that rest: a deliberately unreadable sector,\n  two sectors with the same number, a track longer than normal, a precise delay between two\n  sectors, data placed between two tracks (Apple II), "weak" bits that read differently on each\n  revolution. At start-up the program checks that the peculiarity is there; a "clean" copy lacks\n  it, and the program refuses to start.\n\nThree levels of copy\n  • Sector image (.img, .st, .do…): the data only. Enough for working disks.\n  • Track image (.hfe, .ipf): each track as it was encoded. Keeps many protections.\n  • Flux archive (.scp): the raw signal read by the head, over several revolutions. The most faithful copy.\n  For a commercial original, always make a flux archive (archive mode), even if the sector image looks\n  complete: 560 sectors out of 560 do not prevent a black screen at start-up.\n\nLimits to know\n  • A flux archive preserves the disk; it does not guarantee that a PC drive can write back a copy\n    that boots.\n  • With an 80-track drive, a 40-track disk (Apple II, PC 360 KB…) is read every other track: what is\n    written between the tracks is not archived by GreasED yet (planned for a later version). The\n    quarter tracks used by some Apple II protections are out of reach of a PC drive.\n\nWrite-protect your originals\n  Some games write to their own disk: saved game, characters, scores. Wizardry (Apple II), for\n  example, saves the party on the game disk. With an original, a failed write or a tired disk can\n  make it unusable.\n  • Before any read, write-protect the original: 5¼": cover the notch with a sticker; 3½": open\n    the tab (you can see through it). Greaseweazle then cannot write anything to it, even by\n    mistake.\n  • Play on a copy, never on the original, and keep the original\'s flux archive untouched.\n  • If the game needs to write, leave the working copy unprotected, not the original.\n',
+    'État':
+        'Status',
+    'utilisable':
+        'usable',
+    'non utilisable':
+        'not usable',
+    'Liste de la collection exportée : {0} image(s) dans {1}':
+        'Collection list exported: {0} image(s) to {1}',
+    "{0} image(s) exportée(s) dans :\n{1}\n\nCe sont les images de la liste, avec les filtres choisis. Le fichier ne contient que des noms et des dossiers : aucune image n'est copiée.":
+        '{0} image(s) exported to:\n{1}\n\nThese are the images in the list, with the chosen filters. The file only contains names and folders: no image is copied.',
+    '{0} image(s) — exporté par GreasED le {1}':
+        '{0} image(s) — exported by GreasED on {1}',
+    "L'index n'est pas encore prêt : mettez-le à jour d'abord.":
+        'The index is not ready yet: update it first.',
+    'Aucune image ne correspond aux filtres : rien à exporter.':
+        'No image matches the filters: nothing to export.',
+    'Exporter la liste':
+        'Export the list',
+    'ma-collection':
+        'my-collection',
+    'Ma collection de disquettes':
+        'My floppy disk collection',
+    "Impossible d'enregistrer le fichier : {0}":
+        'Could not save the file: {0}',
+    'Exporter la liste…':
+        'Export the list…',
+    'Page web (à lire ou imprimer)':
+        'Web page (to read or print)',
+    'Tableur (CSV)':
+        'Spreadsheet (CSV)',
+    '{0} et {1} autres':
+        '{0} and {1} more',
+    'Aucune piste à lire.':
+        'No track to read.',
+    "Original du commerce : mode archivage coché, l'archive flux .scp garde les protections.":
+        'Commercial original: archive mode ticked, the .scp flux archive keeps the copy protections.',
+    "Original du commerce : l'archive flux est gardée, avec ses protections. Jouez ensuite sur une copie, jamais sur l'original.":
+        'Commercial original: the flux archive is kept, with its copy protections. Then play on a copy, never on the original.',
+    'Original du commerce (jeu ou logiciel acheté)':
+        'Commercial original (bought game or software)',
+    '→ archive flux gardée, protection en écriture vérifiée avant la lecture':
+        '→ flux archive kept, write protection checked before reading',
+    'Original non protégé en écriture':
+        'Original not write-protected',
+    'La disquette du lecteur {0} n\'est pas protégée en écriture. La lecture ne l\'abîme pas, mais une fausse manœuvre plus tard (mauvais lecteur choisi pour une écriture, jeu qui enregistre sur sa disquette) pourrait effacer l\'original.\n\nProtégez-le avant de continuer : 5¼" : couvrez l\'encoche avec un autocollant ; 3½" : ouvrez le taquet (on voit à travers). Puis « Vérifier à nouveau ».':
+        'The disk in drive {0} is not write-protected. Reading does not harm it, but a later mistake (wrong drive chosen for a write, a game that saves to its disk) could erase the original.\n\nProtect it before continuing: 5¼": cover the notch with a sticker; 3½": open the tab (you can see through it). Then "Check again".',
+    'Lire quand même':
+        'Read anyway',
+    'Pour commencer':
+        'To start with',
+    'Lecteur absent ou muet':
+        'Drive missing or silent',
+    'Vitesse et rotation':
+        'Speed and rotation',
+    'Tête et lecture':
+        'Head and reading',
+    'Disquette inconnue ou illisible':
+        'Unknown or unreadable disk',
+    'Récupérer davantage':
+        'Recover more',
+    'Entretien':
+        'Maintenance',
+    'Premier branchement, ou après avoir changé un câble ou un lecteur.':
+        'First connection, or after changing a cable or a drive.',
+    "Vérifie l'appareil, chaque lecteur branché, la rotation et la lecture d'une piste, avec le schéma de branchement si quelque chose manque.":
+        'Checks the device, each connected drive, the rotation and the reading of a track, with the wiring diagram if something is missing.',
+    'Avant de confier des disquettes précieuses à un lecteur, ou quand les lectures échouent.':
+        'Before trusting a drive with precious disks, or when reads fail.',
+    "Un lecteur branché n'apparaît pas dans la colonne de gauche.":
+        'A connected drive does not appear in the left column.',
+    'Essaie toutes les adresses (A, B, puis 0 à 3), sans écrire.':
+        'Tries every address (A, B, then 0 to 3), without writing.',
+    'Pour savoir quel lecteur répond à une adresse : celui qui bouge.':
+        'To find out which drive answers at an address: the one that moves.',
+    "Envoie la tête au bord du disque ; le voyant du lecteur s'allume.":
+        'Sends the head to the edge of the disk; the drive light comes on.',
+    'Mesurer la vitesse':
+        'Measure the speed',
+    "Vérifier rapidement qu'un disque tourne et à quelle vitesse.":
+        'Quickly check that a disk spins, and how fast.',
+    'Quelques tours, tête immobile.':
+        'A few revolutions, head not moving.',
+    'Lecteur 5¼" haute densité : savoir s\'il passe à 300 tours/min pour les disquettes double densité.':
+        '5¼" high-density drive: find out whether it switches to 300 rpm for double-density disks.',
+    'Deux mesures, signal de densité haut puis bas ; le bilan de santé le fait aussi tout seul.':
+        'Two measurements, density signal high then low; the health check also does it by itself.',
+    'Mesure longue de la vitesse':
+        'Long speed measurement',
+    "Les lectures échouent au hasard, d'une fois sur l'autre.":
+        'Reads fail at random, from one time to the next.',
+    '« Track 0 not found », ou tête qui semble grippée.':
+        '"Track 0 not found", or a head that seems stuck.',
+    'Balayer toute la course':
+        'Sweep the full travel',
+    'Les dernières pistes (vers le centre) échouent, ou la tête fait un bruit irrégulier.':
+        'The last tracks (towards the centre) fail, or the head makes an uneven noise.',
+    'Une face entière ne se lit pas : tête sale ou défectueuse ?':
+        'A whole side does not read: dirty or faulty head?',
+    'Une disquette ne se lit pas et vous ne savez pas qui accuser.':
+        'A disk does not read and you do not know what to blame.',
+    'Examiner la disquette':
+        'Examine the disk',
+    "Vous ne connaissez pas le format d'une disquette.":
+        'You do not know the format of a disk.',
+    "Lit seulement quelques pistes, devine le format et montre le contenu quand c'est possible. Rien n'est enregistré.":
+        'Reads only a few tracks, guesses the format and shows the content when possible. Nothing is saved.',
+    "Deviner le format de l'archive":
+        'Guess the format of the archive',
+    'Vous avez une archive .scp sans savoir quel format elle contient.':
+        'You have a .scp archive without knowing which format it holds.',
+    "Essaie les formats possibles sur l'archive, sans toucher à la disquette.":
+        'Tries the possible formats on the archive, without touching the disk.',
+    "Une archive .scp d'une disquette fragile donne une image incomplète.":
+        'A .scp archive of a fragile disk gives an incomplete image.',
+    "Redécode l'archive avec plusieurs réglages de Greaseweazle et garde l'image la plus complète ; la disquette ne tourne pas une fois de plus.":
+        'Decodes the archive again with several Greaseweazle settings and keeps the most complete image; the disk does not spin one more time.',
+    'Après une disquette moisie ou abîmée, ou quand plusieurs disquettes échouent.':
+        'After a mouldy or damaged disk, or when several disks fail.',
+    'Avec une disquette de nettoyage, jamais abrasive. Fait aller et venir la tête.':
+        'With a cleaning disk, never an abrasive one. Moves the head back and forth.',
+    'Effacer une disquette':
+        'Erase a disk',
+    'Réutiliser une disquette pour un autre système.':
+        'Reuse a disk for another system.',
+    "Efface magnétiquement toutes les pistes. Inutile avant d'écrire une image : l'écriture remplace tout.":
+        'Magnetically erases every track. Not needed before writing an image: writing replaces everything.',
+    'Contribuer au tableau de compatibilité des lecteurs.':
+        'Contribute to the drive compatibility table.',
+    'Ce que vos lecteurs ont réellement lu et écrit ; seul le modèle est envoyé, et vous voyez le texte avant.':
+        'What your drives have actually read and written; only the model is sent, and you see the text first.',
+    'GreasED ne trouve pas la carte Greaseweazle.':
+        'GreasED cannot find the Greaseweazle board.',
+    'Interroge la carte : modèle, firmware, port.':
+        'Asks the board: model, firmware, port.',
+    'Seulement si GreasED ou Greaseweazle signale un firmware trop ancien.':
+        'Only if GreasED or Greaseweazle reports firmware that is too old.',
+    'Remplace le programme de la carte (pas de la disquette) ; confirmation obligatoire.':
+        'Replaces the board program (not the disk); confirmation required.',
+    'sans disquette':
+        'no disk',
+    'avec une disquette':
+        'with a disk',
+    'avec une disquette de nettoyage':
+        'with a cleaning disk',
+    'écrit sur la carte Greaseweazle':
+        'writes to the Greaseweazle board',
+    'écrit sur la disquette':
+        'writes to the disk',
+    'Quel outil ?':
+        'Which tool?',
+    "Tous les outils de GreasED, rangés par problème. Cliquez sur un nom pour aller à sa page. Aucun n'écrit sur une disquette sans vous demander de confirmer.":
+        'All GreasED tools, sorted by problem. Click a name to go to its page. None writes to a disk without asking you to confirm.',
+    'Où : {0} · {1}':
+        'Where: {0} · {1}',
+    'Originaux du commerce':
+        'Commercial originals',
+    "Lire une disquette, étape 3 : cochez « Original du commerce ». L'archive flux est gardée avec ses protections, et GreasED vérifie que la disquette est protégée en écriture avant de la lire.":
+        'Read a disk, step 3: tick "Commercial original". The flux archive is kept with its copy protections, and GreasED checks that the disk is write-protected before reading it.',
+    "Journal et aide → « Quel outil ? » : tous les outils de GreasED rangés par problème, avec où les trouver, ce qu'il leur faut et s'ils écrivent sur la disquette.":
+        'Log and help → "Which tool?": all GreasED tools sorted by problem, with where to find them, what they need and whether they write to the disk.',
+    'Exporter Ma collection':
+        'Export My collection',
+    'Ma collection → « Exporter la liste… » : la liste affichée, avec ses filtres, en page web à lire ou imprimer, ou en tableur (CSV).':
+        'My collection → "Export the list…": the displayed list, with its filters, as a web page to read or print, or as a spreadsheet (CSV).',
+    'Le Z1DE-62A (pièce 3892B531-00) est vendu comme lecteur 1,44 Mo par des revendeurs de pièces HP/Compaq (cpumedics.com, eBay) : sources de revendeurs, pas du fabricant.':
+        'The Z1DE-62A (part 3892B531-00) is sold as a 1.44 MB drive by HP/Compaq parts resellers (cpumedics.com, eBay): reseller sources, not the manufacturer.',
+    'D\'expérience (banc GreasED, déc. 2026, un Z1DE-62A) : écrit sans erreur les formats PC 720 Ko et 1,44 Mo ; échoue dès la piste 0 au format Apple 3½" 800 Ko (mac.800), alors que la même disquette passe dans un Mitsumi D359M3.':
+        'From experience (GreasED test bench, Dec. 2026, one Z1DE-62A): writes the PC 720 KB and 1.44 MB formats without error; fails from track 0 with the Apple 3½" 800 KB format (mac.800), while the same disk passes in a Mitsumi D359M3.',
+    'Vitesse du lecteur à vérifier':
+        'Drive speed to check',
+    'Ce format est prévu pour 300 tours/min. Le lecteur {0} est un 5¼" haute densité : il tourne à 360 pour les disquettes 1,2 Mo, et normalement à 300 pour les disquettes double densité, mais GreasED ne l\'a pas encore vérifié pour ce lecteur.\n\n« Vérifier d\'abord » mesure sa vitesse deux fois (une dizaine de secondes, rien n\'est écrit), retient le résultat, puis reprend l\'écriture à la bonne vitesse. Recommandé : écrite à 360 tours/min, une disquette peut se relire ici et échouer sur la machine d\'origine.':
+        'This format is meant for 300 rpm. Drive {0} is a 5¼" high-density drive: it spins at 360 for 1.2 MB disks, and normally at 300 for double-density disks, but GreasED has not checked it yet for this drive.\n\n"Check first" measures its speed twice (about ten seconds, nothing is written), remembers the result, then resumes the write at the right speed. Recommended: written at 360 rpm, a disk may read back here and fail on the original machine.',
+    'Écrire sans vérifier':
+        'Write without checking',
+    "Vérifier d'abord":
+        'Check first',
+    'Apple II DOS 3.3 — 5¼" 140 Ko (disquette de données vide, 35 pistes)':
+        'Apple II DOS 3.3 — 5¼" 140 KB (empty data disk, 35 tracks)',
+    'Apple II ProDOS — 5¼" 140 Ko (volume vide « GREASED.TEST », 35 pistes)':
+        'Apple II ProDOS — 5¼" 140 KB (empty volume “GREASED.TEST”, 35 tracks)',
+    "Page Lecteurs → « Étiquettes à imprimer… » : une étiquette à coller sur chaque lecteur pour l'identifier (format DYMO 99012, 36 × 89 mm). Elle reprend le modèle indiqué dans « Mes lecteurs », ses caractéristiques, les mesures réalisées (vitesse, bilan de santé) et les formats qu'il a réellement écrits. Un même lecteur ne donne plus qu'une étiquette.":
+        'Drives page → “Labels to print…”: a label to stick on each drive to identify it (DYMO 99012 format, 36 × 89 mm). It shows the model entered in “My drives”, its specifications, the measurements taken (speed, health check) and the formats it has actually written. One drive now gives just one label.',
+    'Disquettes de test Apple II et Commodore 64':
+        'Apple II and Commodore 64 test disks',
+    'Écrire une disquette → « Fabriquer une image de test… » propose aussi l\'Apple II 5¼" (DOS 3.3 et ProDOS) et le Commodore 64 (lecteur 1541) : une disquette vide que l\'ordinateur sait lister (CATALOG sur Apple II, LOAD"$",8 sur C64), pour vérifier qu\'il relit ce que le lecteur du PC a écrit.':
+        'Write a disk → “Make a test image…” now also offers the Apple II 5¼" (DOS 3.3 and ProDOS) and the Commodore 64 (1541 drive): an empty disk the computer can list (CATALOG on Apple II, LOAD"$",8 on C64), to check that it reads back what the PC drive wrote.',
+    'Commodore 64 — 5¼" 170 Ko pour lecteur 1541 (disquette vide « GREASED TEST », 35 pistes)':
+        'Commodore 64 — 5¼" 170 KB for the 1541 drive (empty disk “GREASED TEST”, 35 tracks)',
+    "Imprimer une étiquette d'essai":
+        'Print a test label',
+    'Imprimer les étiquettes cochées':
+        'Print the ticked labels',
+    'Descendre':
+        'Move down',
+    'Monter':
+        'Move up',
+    'Décalage vers le bas :':
+        'Moved down:',
+    'Décalage vers le haut :':
+        'Moved up:',
+    '{0} tr/min fixe':
+        '{0} rpm fixed',
+    'écrire les disquettes à 300 tr/min (PC 360 Ko, Apple II…) : vitesse fixe 360':
+        'writing 300 rpm disks (PC 360 KB, Apple II…): fixed 360 speed',
+    'Sens : tourné (quart de tour)':
+        'Direction: rotated (quarter turn)',
+    'Sens : normal':
+        'Direction: normal',
+    'Vers la gauche':
+        'Move left',
+    'Vers la droite':
+        'Move right',
+    'vers la droite :':
+        'right:',
+    'vers la gauche :':
+        'left:',
+    "Commencez par « Imprimer une étiquette d'essai » : une seule étiquette sort, avec un cadre fin le long de ses bords. Dans la fenêtre d'impression : imprimante DYMO LabelWriter, papier « {0} » ({1} × {2} mm ; « 30321 Large Address » est le même), échelle 100 % (pas « Ajuster »), marges « Aucune », en-têtes et pieds de page décochés (Firefox : Format, Options) ; l'aperçu doit annoncer 1 page par étiquette. Nom coupé en haut : « Descendre » ; bas coupé : « Monter » ; texte coupé à droite : « Vers la gauche » ; à gauche : « Vers la droite ». Refaites un essai ; le réglage est gardé pour la prochaine fois. Étiquette couchée : « Tourner ». Avec Firefox, l'étiquette peut sortir décalée de plusieurs millimètres : GreasED ouvre donc cette page dans Edge quand il est là.":
+        'Start with “Print a test label”: a single label comes out, with a thin frame along its edges. In the print window: DYMO LabelWriter printer, paper “{0}” ({1} × {2} mm; “30321 Large Address” is the same), scale 100% (not “Fit”), margins “None”, headers and footers unticked (Firefox: Format, Options); the preview must show 1 page per label. Name cut off at the top: “Move down”; bottom cut off: “Move up”; text cut off on the right: “Move left”; on the left: “Move right”. Print another test; the setting is kept for next time. Label sideways: “Rotate”. With Firefox the label may come out shifted by several millimetres, so GreasED opens this page in Edge when it is available.',
+    '{0} : terminé, mais aucun signal lu.':
+        '{0}: finished, but no signal read.',
+    "⚠ Commande terminée, mais la tête n'a lu aucun signal sur au moins une piste.":
+        '⚠ Command finished, but the head read no signal on at least one track.',
+    'Lecteur 8 pouces : comment le brancher (pas encore essayé avec GreasED)\n  Un lecteur 8" ne se branche pas directement : son connecteur a 50 broches. Il faut une carte\n  d\'adaptation 50 vers 34 broches, par exemple la FDADAP. Le connecteur 50 broches n\'a souvent pas\n  de détrompeur : repérez la broche 1 de chaque côté avant de brancher.\n  Alimentation : c\'est le point le plus délicat. La plupart des lecteurs 8" ont un moteur branché\n  directement sur le secteur (230 V ou 115 V), et demandent en plus du +24 V et du +5 V, parfois une\n  tension négative (-5 V ou -12 V). Le secteur est dangereux : ne touchez jamais au lecteur branché,\n  capot ouvert.\n  Moteur secteur et 50 Hz : un lecteur américain prévu pour le 60 Hz tourne trop lentement sur le\n  50 Hz européen, sauf à changer sa poulie. Mesurez la vitesse (« Mesurer la vitesse », page Lecteurs) :\n  360 tr/min sont attendus pour la plupart des formats 8". Un lecteur à moteur en courant continu\n  (par exemple le Tandon TM848-02, alimenté en +24 V et +5 V) évite ce problème.\n  Terminaisons : celles des vieux lecteurs 8" peuvent être fortes (jusqu\'à 150 ohms). Gardez-les sur\n  le seul lecteur en bout de nappe.\n  Formats 8" connus de Greaseweazle : dec.rx01 (77 pistes, 26 secteurs de 128 octets, simple\n  densité : la même disposition que les disquettes 8" simple densité standard, celles de CP/M),\n  dec.rx02, xerox.860.ss et xerox.860.dssd, hp.mmfm.9895, datageneral.2f. Pour un autre format :\n  lisez en archive flux (.scp) et gardez-la.\n':
+        '8-inch drive: how to connect it (not yet tried with GreasED)\n  An 8" drive cannot be connected directly: its connector has 50 pins. You need a 50 to 34-pin\n  adapter board, for example the FDADAP. The 50-pin connector is often not keyed: find pin 1 on\n  each side before plugging in.\n  Power: this is the trickiest part. Most 8" drives have a motor wired straight to the mains\n  (230 V or 115 V), and also need +24 V and +5 V, sometimes a negative voltage (-5 V or -12 V).\n  Mains power is dangerous: never touch the drive while it is plugged in with its cover open.\n  Mains motor and 50 Hz: an American drive built for 60 Hz runs too slowly on European 50 Hz,\n  unless its pulley is changed. Measure the speed ("Measure the speed", Drives page): 360 rpm is\n  expected for most 8" formats. A drive with a DC motor (for example the Tandon TM848-02, powered\n  with +24 V and +5 V) avoids this problem.\n  Terminations: on old 8" drives they can be strong (down to 150 ohms). Keep them only on the drive\n  at the end of the cable.\n  8" formats known to Greaseweazle: dec.rx01 (77 tracks, 26 sectors of 128 bytes, single density:\n  the same layout as standard single-density 8" disks, the CP/M ones), dec.rx02, xerox.860.ss and\n  xerox.860.dssd, hp.mmfm.9895, datageneral.2f. For any other format: read a flux archive (.scp)\n  and keep it.\n',
+    'Fiche Toshiba introuvable : vendu comme lecteur 5¼" 1,2 Mo demi-hauteur par des revendeurs (dreamhardware.com, radwell.com). 80 pistes, 2 faces, 96 tpi et 360 tr/min sont les valeurs du format 1,2 Mo ; temps de pas non documenté.':
+        'No Toshiba data sheet found: sold as a 5¼" 1.2 MB half-height drive by resellers (dreamhardware.com, radwell.com). 80 tracks, 2 sides, 96 tpi and 360 rpm are the values of the 1.2 MB format; step time not documented.',
+    'Double vitesse (300 tr/min pour les disquettes double densité) non documentée : vérifiez-la avec « Double vitesse ? » sur la page Lecteurs.':
+        'Dual speed (300 rpm for double-density disks) not documented: check it with “Dual speed?” on the Drives page.',
+    'Vous aviez répondu « {0} pistes » pour le lecteur {1}, mais le modèle indiqué dans « Mes lecteurs » ({2}) est un lecteur {3} pistes.\n\n':
+        'You had answered “{0} tracks” for drive {1}, but the model given in “My drives” ({2}) is a {3}-track drive.\n\n',
+    'Écriture en pas simple (lecteur {0} noté 40 pistes). Si c\'est en fait un lecteur 80 pistes (5¼" 1,2 Mo ou 720 Ko, tous les 3½"), la vérification réussira quand même ici, mais la machine d\'origine ne lira que la piste 0 (« piste 2 » trouvée à la place de la piste 1). Dans le doute, annulez, insérez une disquette d\'origine de ce format et lancez « Examiner la disquette » : GreasED reconnaît alors un lecteur 80 pistes et le retient. Ou indiquez son modèle dans « Mes lecteurs ».':
+        'Single-step writing (drive {0} recorded as 40-track). If it is actually an 80-track drive (5¼" 1.2 MB or 720 KB, all 3½"), verification will still succeed here, but the original machine will only read track 0 (“track 2” found instead of track 1). If in doubt, cancel, insert an original disk of this format and run “Examine the disk”: GreasED then recognises an 80-track drive and remembers it. Or enter its model in “My drives”.',
+    "Lecteur {0} : noté « 40 pistes », mais l'examen montre un lecteur 80 pistes. Réponse corrigée : les formats 40 pistes s'y écriront en double pas.":
+        'Drive {0}: recorded as “40 tracks”, but the examination shows an 80-track drive. Answer corrected: 40-track formats will be written with double stepping.',
+    "Lecteur {0} : lecteur 80 pistes (vu à l'examen), mémorisé.":
+        'Drive {0}: 80-track drive (seen during examination), remembered.',
+    "Lecteur {0} : noté « 40 pistes », mais {1} : c'est un lecteur 80 pistes. Réponse corrigée, double pas utilisé.":
+        'Drive {0}: recorded as “40 tracks”, but {1}: it is an 80-track drive. Answer corrected, double stepping used.',
+    'il tourne à {0} tours/min (lecteur 5¼" 1,2 Mo)':
+        'it spins at {0} rpm (5¼" 1.2 MB drive)',
+    'Le lecteur écrit-il ?':
+        'Does the drive write?',
+    'Une écriture échoue dès la piste 0 (« Verify Failure ») : le lecteur écrit-il vraiment ?':
+        'A write fails from track 0 (“Verify Failure”): does the drive really write?',
+    "Avec une disquette sans valeur, déjà écrite. Lit la piste 0, l'efface, puis la relit : si l'ancien contenu est toujours là, rien n'arrive à la tête (protection, nappe, lecteur ou Greaseweazle). Efface la piste 0 de la face 0, rien d'autre.":
+        'With a worthless disk that has already been written. Reads track 0, erases it, then reads it again: if the old content is still there, nothing reaches the head (protection, ribbon cable, drive or Greaseweazle). Erases track 0 of side 0, nothing else.',
+    '✖ Rien n\'a été écrit : {0} transitions par tour avant l\'effacement, {1} après. L\'ancien contenu est intact.\n\nLa lecture marche, mais l\'ordre d\'écriture n\'arrive pas jusqu\'à la tête. Dans l\'ordre :\n  • disquette protégée ? (5¼" : encoche couverte ; 3½" : taquet ouvert) ;\n  • rebranchez la nappe aux deux bouts, fil rouge sur la broche 1, sans décalage ;\n  • essayez une autre nappe, puis un autre lecteur ;\n  • si rien ne change avec deux lecteurs et deux nappes : c\'est la sortie écriture du Greaseweazle (broche 24). Mettez son firmware à jour, puis contactez le vendeur.':
+        '✖ Nothing was written: {0} transitions per revolution before erasing, {1} after. The old content is intact.\n\nReading works, but the write command does not reach the head. In this order:\n  • is the disk write-protected? (5¼": notch covered; 3½": tab open);\n  • reconnect the ribbon cable at both ends, red wire on pin 1, not offset;\n  • try another ribbon cable, then another drive;\n  • if nothing changes with two drives and two cables: it is the Greaseweazle\'s write output (pin 24). Update its firmware, then contact the seller.',
+    "La piste n'a pas pu être lue : le test n'a pas abouti. Vérifiez qu'une disquette est insérée et qu'elle tourne, puis recommencez.":
+        'The track could not be read: the test did not complete. Check that a disk is inserted and spinning, then try again.',
+    "La piste 0 était déjà vide avant l'effacement : le test ne peut pas conclure. Recommencez avec une disquette déjà écrite (n'importe laquelle, sans valeur).":
+        'Track 0 was already blank before erasing: the test cannot conclude. Try again with a disk that has already been written (any worthless one).',
+    "✔ Le lecteur écrit : la piste 0 portait {0} transitions par tour, il n'en reste que {1} après l'effacement. La commande d'écriture arrive bien jusqu'à la tête.":
+        '✔ The drive writes: track 0 had {0} transitions per revolution, only {1} remain after erasing. The write command does reach the head.',
+    "« No Index » avant la première piste : le disque n'avait sans doute pas fini de prendre sa vitesse. Rien n'a été lu ni écrit ; GreasED réinitialise le Greaseweazle et recommence une fois.":
+        '“No Index” before the first track: the disk had probably not reached full speed yet. Nothing was read or written; GreasED resets the Greaseweazle and tries once more.',
+    'répond aussi en {0} (réglage du lecteur, normal)':
+        'also answers as {0} (drive setting, normal)',
+    '⚠ autre lecteur ? Vérifiez « Mes lecteurs »':
+        '⚠ different drive? Check “My drives”',
+    ' (nouvel essai)':
+        ' (new attempt)',
+    "Le lecteur branché en {0} n'est peut-être plus celui que vous aviez décrit ({1}). Votre réponse « {2} pistes » était pour l'autre.\n\n":
+        'The drive connected as {0} may no longer be the one you described ({1}). Your answer “{2} tracks” was for the other one.\n\n',
+    'Double pas : NON. Juste avec un lecteur 40 pistes (5¼" 360 Ko, Apple II) ; faux avec un lecteur 80 pistes (5¼" 1,2 Mo, 3½") : ce format n\'a que {0} pistes.':
+        'Double stepping: NO. Right with a 40-track drive (5¼" 360 KB, Apple II); wrong with an 80-track drive (5¼" 1.2 MB, 3½"): this format has only {0} tracks.',
+    'Broche 2 (vitesse) : non réglée. Le lecteur tourne à sa vitesse habituelle ; ce format demande {0} tours/min.':
+        'Pin 2 (speed): not set. The drive spins at its usual speed; this format needs {0} rpm.',
+    "Le lecteur {0} n'est peut-être plus celui décrit dans « Mes lecteurs » ({1}). Ses réglages mémorisés ne sont pas appliqués : si vous avez changé de lecteur, indiquez le nouveau dans « Mes lecteurs ».":
+        'Drive {0} may no longer be the one described in “My drives” ({1}). Its remembered settings are not applied: if you changed drives, enter the new one in “My drives”.',
+    "Double pas : OUI (pas de tête {0}). Ce format n'a que {1} pistes et le lecteur en a 80 : la tête saute une piste sur deux, pour les placer là où le lecteur d'origine les lira.":
+        'Double stepping: YES (head step {0}). This format has only {1} tracks and the drive has 80: the head skips every other track, to place them where the original drive will read them.',
+    'Broche 2 (vitesse) : {0}, choisie dans les options avancées.':
+        'Pin 2 (speed): {0}, chosen in the advanced options.',
+    'le {0} tournait à {1} tours/min au repos, le lecteur branché tourne à {2}':
+        'the {0} spun at {1} rpm at rest, the connected drive spins at {2}',
+    "Lecteur {0} : ce n'est peut-être plus le {1} noté dans « Mes lecteurs » ({2}). Si vous avez changé de lecteur, indiquez le nouveau dans « Mes lecteurs ». En attendant, GreasED redemande « 40 ou 80 pistes ? » et ne règle plus la broche 2 à sa place.":
+        'Drive {0}: this may no longer be the {1} recorded in “My drives” ({2}). If you changed drives, enter the new one in “My drives”. Meanwhile, GreasED asks “40 or 80 tracks?” again and no longer sets pin 2 by itself.',
+    "Un seul lecteur, qui répond en A et en B : GreasED l'utilise en {0}. Ce n'est pas une panne : certains lecteurs (Tandon TM50, lecteurs d'ordinateurs anciens) sont réglés ainsi d'usine. Lecture et écriture fonctionnent normalement ; laissez-le seul sur la nappe, sinon il répondrait en même temps que l'autre lecteur.":
+        'A single drive that answers as A and as B: GreasED uses it as {0}. This is not a fault: some drives (Tandon TM50, drives from old computers) are set this way at the factory. Reading and writing work normally; keep it alone on the cable, otherwise it would answer at the same time as the other drive.',
+    "Adresse {0} : c'est le même lecteur qu'en {1}, il répond aux deux (réglage du lecteur, pas une panne).":
+        'Address {0}: it is the same drive as {1}, it answers to both (drive setting, not a fault).',
+    'un {0} tourne à {1} tours/min, le lecteur branché tourne à {2}':
+        'a {0} spins at {1} rpm, the connected drive spins at {2}',
+    'Le lecteur écrit-il ? (1/3 : lecture de la piste 0)':
+        'Does the drive write? (1/3: reading track 0)',
+    '✎  Le lecteur écrit-il ?':
+        '✎  Does the drive write?',
+    "GreasED va lire la piste 0 de la disquette du lecteur {0}, l'effacer, puis la relire. Si l'ancien contenu est encore là, rien n'arrive à la tête.\n\n⚠ La piste 0 (face 0) de cette disquette sera effacée : la disquette ne sera plus lisible. Prenez une disquette sans valeur, déjà écrite, non protégée.":
+        'GreasED will read track 0 of the disk in drive {0}, erase it, then read it again. If the old content is still there, nothing reaches the head.\n\n⚠ Track 0 (side 0) of this disk will be erased: the disk will no longer be readable. Use a worthless disk that has already been written and is not write-protected.',
+    'Le lecteur écrit-il ? (2/3 : effacement de la piste 0)':
+        'Does the drive write? (2/3: erasing track 0)',
+    'Effacer la piste 0 et tester':
+        'Erase track 0 and test',
+    'Le lecteur écrit-il ? — ':
+        'Does the drive write? — ',
+    'Le lecteur écrit-il ? (3/3 : relecture)':
+        'Does the drive write? (3/3: reading again)',
+    "c'est un {0}, lecteur 80 pistes (fiche constructeur)":
+        "it is a {0}, an 80-track drive (manufacturer's data sheet)",
+    "Ce fichier n'a pas l'en-tête « 2IMG » d'une image .2mg.":
+        'This file does not have the “2IMG” header of a .2mg image.',
+    'Cette image .2mg contient des « nibbles » (pistes brutes), que Greaseweazle ne sait pas écrire.':
+        'This .2mg image contains “nibbles” (raw tracks), which Greaseweazle cannot write.',
+    "Format inconnu dans l'en-tête .2mg ({0}).":
+        'Unknown format in the .2mg header ({0}).',
+    'En-tête .2mg incohérent : les données annoncées dépassent la fin du fichier.':
+        'Inconsistent .2mg header: the declared data runs past the end of the file.',
+    'Taille des données {0} octets : ni une disquette Apple II 140 Ko, ni une disquette 3½" 800 Ko.':
+        'Data size {0} bytes: neither a 140 KB Apple II disk nor an 800 KB 3½" disk.',
+    'Image .2mg inutilisable':
+        '.2mg image cannot be used',
+    "Image « {0} » : en-tête .2mg retiré, copie « {1} » utilisée (l'original n'est pas modifié).":
+        'Image “{0}”: .2mg header removed, copy “{1}” used (the original is not modified).',
+    'Images .2mg (Apple II, IIGS)':
+        '.2mg images (Apple II, IIGS)',
+    "Écrire une disquette accepte les .2mg, seuls ou dans un .zip : GreasED retire l'en-tête et écrit une copie .po ou .do (140 Ko ou 800 Ko pour UniDisk 3.5). Le fichier d'origine n'est pas modifié.":
+        'Write a disk now accepts .2mg files, on their own or inside a .zip: GreasED removes the header and writes a .po or .do copy (140 KB, or 800 KB for the UniDisk 3.5). The original file is not modified.',
+    'Apple II, IIGS':
+        'Apple II, IIGS',
+    'ProDOS 3½" — 800 Ko (Apple IIGS, UniDisk 3.5)':
+        'ProDOS 3½" — 800 KB (Apple IIGS, UniDisk 3.5)',
+    'Apple IIGS, et Apple IIe ou IIc avec un lecteur UniDisk 3.5 ou Apple 3.5 Drive':
+        'Apple IIGS, and Apple IIe or IIc with a UniDisk 3.5 or Apple 3.5 Drive',
+    'Disquettes 3½" des Apple II : jeux et logiciels du IIGS (GS/OS, ProDOS 16), ProDOS 8 sur IIe/IIc. Images .po ou .2mg de 800 Ko. Utilisez des disquettes double densité (DD), pas HD, et un lecteur 3½" de PC qui écrit bien ce format (le Mitsumi D359M3 a réussi, un Citizen Z1DE a échoué).':
+        'Apple II 3½" disks: IIGS games and software (GS/OS, ProDOS 16), ProDOS 8 on the IIe/IIc. 800 KB .po or .2mg images. Use double-density (DD) disks, not HD, and a PC 3½" drive that writes this format well (a Mitsumi D359M3 succeeded, a Citizen Z1DE failed).',
+    'D\'expérience (21/12/2026) : image .2mg 800 Ko d\'Apple II DeskTop écrite par GreasED, démarrée sur un Apple //c (ROM 4) avec lecteur 3½" en SmartPort.':
+        'From experience (21/12/2026): an 800 KB .2mg image of Apple II DeskTop written by GreasED boots on an Apple //c (ROM 4) with a SmartPort 3½" drive.',
+    "Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe, .2mg, .zip…).":
+        'Recreate a disk from an image file (.adf, .st, .img, .hfe, .2mg, .zip…).',
+    "Autre tâche : effacer une disquette (sans y écrire d'image)":
+        'Other task: erase a disk (without writing an image)',
+    'Fait aller et venir la tête sur une disquette de nettoyage, dans le lecteur choisi dans « Lecteurs branchés ». À faire si les lectures échouent sur plusieurs disquettes.':
+        'Moves the head back and forth over a cleaning disk, in the drive chosen under “Connected drives”. Do this if reads fail on several disks.',
+    'Tests sans écriture, pour comprendre pourquoi un lecteur ne fonctionne pas. Ils utilisent le lecteur choisi dans « Lecteurs branchés ». Ouvrez « Journal et carte » en bas pour suivre les essais.':
+        'Tests that write nothing, to understand why a drive does not work. They use the drive chosen under “Connected drives”. Open “Log and map” at the bottom to follow the tests.',
+    'Nombre de pistes du lecteur :':
+        'Number of tracks of the drive:',
+    "Choisissez à l'étape 3 un type d'image de secteurs (.img, .st, .adf, .po…) : c'est le nombre de secteurs récupérés qui permet de comparer les réglages.":
+        'Choose a sector image type (.img, .st, .adf, .po…) in step 3: the number of recovered sectors is what compares the settings.',
+    "Choisissez à l'étape 2 le format de la disquette d'origine (ou « Deviner le format »).":
+        'Choose the format of the original disk in step 2 (or “Guess the format”).',
+    "Une disquette PC, Apple II, Apple IIGS ou Commodore 64, fabriquée par GreasED sans aucun logiciel dedans : pour vérifier qu'un lecteur écrit bien, ou comparer deux lecteurs. Sur les modèles PC et IIGS, chaque secteur porte son adresse (« C05 H1 S3 »).":
+        'A PC, Apple II, Apple IIGS or Commodore 64 disk, made by GreasED with no software on it: to check that a drive writes properly, or to compare two drives. On the PC and IIGS models, every sector carries its address (“C05 H1 S3”).',
+    'Copier la dernière erreur':
+        'Copy the last error',
 }

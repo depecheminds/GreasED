@@ -86,7 +86,7 @@ class SchemaNappe(tk.Canvas):
                     GRIS, "w")
         self._texte(14, 306, _("Câble droit (sans torsade) : un lecteur de PC répond en B. Lecteur d'Amiga, d'Atari"),
                     8, False, GRIS, "w")
-        self._texte(14, 322, _("ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Trouver mon lecteur »."),
+        self._texte(14, 322, _("ou réglé sur DS0 : choisissez « 0 ». Dans le doute : « Lecteur pas trouvé ? »."),
                     8, False, GRIS, "w")
 
 
@@ -112,6 +112,8 @@ def fenetre_schema(parent, lecteur_actif=None):
              wraplength=560).pack(fill="x", padx=16, pady=(0, 8))
     tk.Button(f, text=_("Fermer"), command=f.destroy).pack(anchor="e", padx=16, pady=(0, 14))
     f.bind("<Escape>", lambda e: f.destroy())
+    from .composants import placer
+    placer(f, parent)
     return f
 
 

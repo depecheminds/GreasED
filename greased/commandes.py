@@ -12,7 +12,7 @@ import re
 
 from . import formats, profils_perso
 
-# Fichier de profils personnels (--diskdefs), choisi dans « Appareil et outils ». None = aucun.
+# Fichier de profils personnels (--diskdefs), choisi dans « Appareil Greaseweazle ». None = aucun.
 FICHIER_PROFILS_PERSO = None
 
 
@@ -65,7 +65,7 @@ def _profil(valeur, obligatoire=False):
                 raise ErreurParametre(_f("Le fichier des formats de la communauté est introuvable ({0}). "
                                          "Réinstallez GreasED.", profils_perso.FICHIER_COMMUNAUTE))
             raise ErreurParametre(_f("Le profil personnel « {0} » vient d'un fichier de profils qui n'est plus "
-                                     "disponible. Choisissez-le de nouveau dans « Appareil et outils ».", nom))
+                                     "disponible. Choisissez-le de nouveau dans « Appareil Greaseweazle ».", nom))
         return ["--diskdefs", fichier, "--format", nom]
     if not _RE_PROFIL.match(v):
         raise ErreurParametre(_f('Nom de profil invalide : « {0} ».', v))
@@ -312,6 +312,16 @@ def seek(prefixe, drive, cylindre, device=""):
 def broche(prefixe, drive, numero, device=""):
     """gw pin get : niveau d'une broche du lecteur (28 = protection en écriture)."""
     return list(prefixe) + ["pin", "get"] + _device(device) + ["--drive", _drive(drive), str(int(numero))]
+
+
+def regler_broche(prefixe, numero, niveau, device=""):
+    """gw pin set : force le niveau d'une broche de l'interface (2 = choix de densité, donc de vitesse
+    sur un lecteur 5¼" à double vitesse). Le niveau reste en place jusqu'à « gw reset »."""
+    n = _entier(numero, _("Broche"), 1, 34)
+    v = str(niveau).strip().upper()[:1]
+    if n is None or v not in ("H", "L"):
+        raise ErreurParametre(_("Indiquez une broche et un niveau H ou L."))
+    return list(prefixe) + ["pin", "set"] + _device(device) + [str(n), v]
 
 
 def effacer(prefixe, drive, device="", hfreq=False, cylindres="", faces=""):

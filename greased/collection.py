@@ -17,14 +17,13 @@ import time
 import unicodedata
 import zipfile
 
-from . import formats, machine as mach
+from . import formats, langue, machine as mach
 from .langue import _, _f
 
 # Formats de disquette que Greaseweazle 1.23 ne sait pas écrire : montrés en grisé, avec la raison.
 GRISES = {
     ".atr": _("Atari 8 bits : format non géré par Greaseweazle"),
     ".xfd": _("Atari 8 bits : format non géré par Greaseweazle"),
-    ".2mg": _("Apple II / IIGS (.2mg) : à convertir d'abord en .po"),
     ".nib": _("Apple II (.nib) : Greaseweazle ne sait pas l'écrire"),
     ".woz": _("Apple II (.woz) : Greaseweazle ne sait pas l'écrire"),
     ".shk": _("Archive ShrinkIt (Apple II) : à décompresser d'abord"),
@@ -54,7 +53,7 @@ def classer(nom, plateforme=""):
     if ext == ".dsk" and re.search(r"trs.?80", plateforme, re.I):
         # TRS-80 : les .dsk sont des JV1 / JV3 (en-tête propre), que Greaseweazle n'écrit pas
         return GRIS, _("TRS-80 (.dsk JV1 / JV3) : à convertir en .dmk")
-    if ext in formats.EXTENSIONS:
+    if ext in formats.EXTENSIONS or ext == ".2mg":      # .2mg : converti en .po / .do à l'écriture (deux_img)
         return OK, ""
     if ext == ".zip":
         return ZIP, ""
@@ -66,7 +65,7 @@ def classer(nom, plateforme=""):
 def classer_zip(noms):
     """(état, raison, contenu) d'un .zip d'après la liste des fichiers qu'il contient."""
     utiles = [n for n in noms if not n.endswith("/") and "__MACOSX/" not in n
-              and _extension(n) in formats.EXTENSIONS]
+              and (_extension(n) in formats.EXTENSIONS or _extension(n) == ".2mg")]
     if utiles:
         return OK, "", ", ".join(os.path.basename(n) for n in utiles[:20])
     autres = sorted({_extension(n) for n in noms if _extension(n) in GRISES})
@@ -316,10 +315,63 @@ class Index:
             "SELECT f.chemin, f.plateforme, f.nom, f.ext, f.taille, f.mtime, f.etat, f.raison, f.contenu, "
             "COALESCE(c.machine, f.machine), CASE WHEN c.machine IS NOT NULL THEN 2 ELSE f.machine_sure END" +
             source + where +
-            " ORDER BY f.plateforme COLLATE NOCASE, f.nom COLLATE NOCASE LIMIT ?", args + [limite])
+            " ORDER BY f.plateforme COLLATE NOCASE, f.nom COLLATE NOCASE LIMIT ?",
+            args + [-1 if limite is None else limite])          # None : tout (export du catalogue)
         cles = ("chemin", "plateforme", "nom", "ext", "taille", "mtime", "etat", "raison", "contenu", "machine",
                 "machine_sure")
         return [dict(zip(cles, r)) for r in cur], total
+
+
+def _colonnes_export(l):
+    """Une ligne du catalogue exporté : ce qu'on voit dans la liste, plus l'état."""
+    return [l["nom"], l["plateforme"] or "", mach.libelle(l.get("machine"), l.get("machine_sure")),
+            (l["ext"] or "").lstrip(".").upper(), taille_lisible(l["taille"] or 0),
+            _("utilisable") if l["etat"] == OK else (l.get("raison") or _("non utilisable")),
+            os.path.dirname(l["chemin"])]
+
+
+def entetes_export():
+    return [_("Nom"), _("Plateforme"), _("Machine"), _("Type"), _("Taille"), _("État"), _("Dossier")]
+
+
+def exporter_csv(lignes, chemin):
+    """Catalogue en CSV (point-virgule, UTF-8 avec BOM : Excel l'ouvre directement avec les accents)."""
+    import csv
+    with open(chemin, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(entetes_export())
+        for l in lignes:
+            w.writerow(_colonnes_export(l))
+    return len(lignes)
+
+
+def exporter_html(lignes, chemin, titre):
+    """Catalogue en page HTML autonome, lisible et imprimable sans connexion."""
+    import html
+    e = html.escape
+    corps = "\n".join("<tr>" + "".join(f"<td>{e(str(v))}</td>" for v in _colonnes_export(l)) + "</tr>"
+                       for l in lignes)
+    page = f"""<!DOCTYPE html>
+<html lang="{'en' if langue.LANGUE == 'en' else 'fr'}"><head><meta charset="utf-8"><title>{e(titre)}</title>
+<style>
+body {{ font-family: system-ui, sans-serif; margin: 24px; color: #22252b; }}
+h1 {{ font-size: 20px; margin: 0 0 4px; }} p {{ color: #6b7280; margin: 0 0 14px; }}
+table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
+th, td {{ text-align: left; padding: 5px 8px; border-bottom: 1px solid #e5e0d6; vertical-align: top; }}
+th {{ background: #f3efe6; position: sticky; top: 0; }}
+td:last-child {{ color: #6b7280; word-break: break-all; }}
+@media print {{ th {{ position: static; }} }}
+</style></head><body>
+<h1>{e(titre)}</h1>
+<p>{e(_f("{0} image(s) — exporté par GreasED le {1}", len(lignes), time.strftime("%d/%m/%Y")))}</p>
+<table><thead><tr>{"".join(f"<th>{e(t)}</th>" for t in entetes_export())}</tr></thead>
+<tbody>
+{corps}
+</tbody></table></body></html>
+"""
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(page)
+    return len(lignes)
 
 
 def taille_lisible(n):
@@ -355,7 +407,8 @@ class CollectionMixin:
     def _onglet_collection(self):
         import tkinter as tk
         from tkinter import ttk
-        from .interface import explication
+        from .composants import Bouton
+        from .composants import explication
         p = ttk.Frame(self.onglets, padding=(26, 20, 26, 12))
         self.onglets.add(p, text=_("Ma collection"))
         ttk.Label(p, text=_("Ma collection"), style="Page.TLabel").pack(anchor="w")
@@ -367,12 +420,14 @@ class CollectionMixin:
         haut.pack(fill="x")
         self.col_racine = ttk.Label(haut, text="")
         self.col_racine.pack(side="left")
-        ttk.Button(haut, text=_("Changer…"), command=self._col_changer_racine).pack(side="left", padx=(8, 0))
-        self.col_bouton_maj = ttk.Button(haut, text=_("Mettre à jour l'index"), style="Primaire.TButton",
+        Bouton(haut, icone="dossier", text=_("Changer…"), command=self._col_changer_racine).pack(side="left", padx=(8, 0))
+        self.col_bouton_maj = Bouton(haut, icone="actualiser", text=_("Mettre à jour l'index"), style="Primaire.TButton",
                                          command=self.col_mettre_a_jour)
         self.col_bouton_maj.pack(side="right")
-        self.col_etat = ttk.Label(p, text="", style="Aide.TLabel")
+        self.col_etat = ttk.Label(p, text="", style="Aide.TLabel", justify="left")
         self.col_etat.pack(fill="x", pady=(6, 0))
+        from .composants import replier_auto
+        replier_auto(self.col_etat)          # message long coupé à 1240 px sinon (24/12/2026)
         self.col_barre = ttk.Progressbar(p, mode="determinate", maximum=100)
 
         filtres = ttk.Frame(p)
@@ -397,6 +452,8 @@ class CollectionMixin:
                         command=self._col_chercher).pack(side="left")
         ttk.Label(filtres2, text=_("Clic droit sur une image : corriger sa machine."),
                   style="Aide.TLabel").pack(side="left", padx=(18, 0))
+        Bouton(filtres2, icone="exporter", text=_("Exporter la liste…"), command=self._col_exporter).pack(
+            side="right", padx=(12, 0))
         self.col_nombre = ttk.Label(filtres2, text="", style="Aide.TLabel")
         self.col_nombre.pack(side="right")
 
@@ -432,12 +489,12 @@ class CollectionMixin:
         self.col_detail.pack(fill="x")
         boutons = ttk.Frame(fiche)
         boutons.pack(fill="x", pady=(6, 0))
-        self.col_b_ecrire = ttk.Button(boutons, text=_("Écrire sur une disquette…"), style="Primaire.TButton",
+        self.col_b_ecrire = Bouton(boutons, icone="ecrire", text=_("Écrire sur une disquette…"), style="Primaire.TButton",
                                        command=self._col_ecrire)
         self.col_b_ecrire.pack(side="left")
-        self.col_b_conv = ttk.Button(boutons, text=_("⇄  Convertir…"), command=self._col_convertir)
+        self.col_b_conv = Bouton(boutons, text=_("⇄  Convertir…"), command=self._col_convertir)
         self.col_b_conv.pack(side="left", padx=6)
-        self.col_b_dossier = ttk.Button(boutons, text=_("↗  Ouvrir le dossier"), command=self._col_ouvrir)
+        self.col_b_dossier = Bouton(boutons, text=_("↗  Ouvrir le dossier"), command=self._col_ouvrir)
         self.col_b_dossier.pack(side="left")
         for b in (self.col_b_ecrire, self.col_b_conv, self.col_b_dossier):
             b.state(["disabled"])
@@ -501,7 +558,7 @@ class CollectionMixin:
             self._col_travail["arret"] = True       # deuxième clic : arrêter
             return
         prec = int(self._col_index.meta("vus", 0) or 0) if self._col_index else 0
-        from .interface import Dialogue
+        from .composants import Dialogue
         if not prec and not Dialogue(self.racine, _("Créer l'index de la collection"), _f(
                 "GreasED va parcourir tout le dossier :\n{0}\n\n"
                 "Étape 1 — parcours des dossiers : chaque fichier est listé (sans être ouvert) pour repérer les "
@@ -650,6 +707,36 @@ class CollectionMixin:
                                   _f("{0} images — {1} affichées : précisez la recherche", total, len(lignes)))
         self._col_fiche()
 
+    def _col_exporter(self):
+        """La liste affichée (mêmes filtres), en entier, vers un tableur (CSV) ou une page (HTML)."""
+        from tkinter import filedialog
+        from .composants import info
+        if self._col_index is None:
+            return info(self.racine, _("Ma collection"), _("L'index n'est pas encore prêt : mettez-le à jour d'abord."))
+        plat, m = self.col_plat.get(), self.col_mach.get()
+        lignes, _total = self._col_index.chercher(self.col_texte.get(), "" if plat == _("Toutes") else plat,
+                                                  self.col_utiles.get(), limite=None,
+                                                  machine={_("Toutes"): "", _("(inconnue)"): INCONNUE}.get(m, m))
+        if not lignes:
+            return info(self.racine, _("Ma collection"), _("Aucune image ne correspond aux filtres : rien à exporter."))
+        chemin = filedialog.asksaveasfilename(
+            parent=self.racine, title=_("Exporter la liste"), initialfile=_("ma-collection") + ".html",
+            defaultextension=".html", filetypes=[(_("Page web (à lire ou imprimer)"), "*.html"),
+                                                 (_("Tableur (CSV)"), "*.csv")])
+        if not chemin:
+            return
+        try:
+            if chemin.lower().endswith(".csv"):
+                n = exporter_csv(lignes, chemin)
+            else:
+                n = exporter_html(lignes, chemin, _("Ma collection de disquettes"))
+        except OSError as err:
+            return info(self.racine, _("Ma collection"), _f("Impossible d'enregistrer le fichier : {0}", err))
+        self.journaliser(_f("Liste de la collection exportée : {0} image(s) dans {1}", n, chemin), "ok")
+        info(self.racine, _("Ma collection"), _f("{0} image(s) exportée(s) dans :\n{1}\n\nCe sont les images de la "
+                                               "liste, avec les filtres choisis. Le fichier ne contient que des noms "
+                                               "et des dossiers : aucune image n'est copiée.", n, chemin))
+
     def _col_choisie(self):
         sel = self.col_arbre.selection()
         return self._col_lignes.get(sel[0]) if sel else None
@@ -681,7 +768,7 @@ class CollectionMixin:
         ou fichier déplacé. Jamais plus de quelques secondes d'attente."""
         if not l:
             return False
-        from .interface import info
+        from .composants import info
         ok = existe_vite(l["chemin"])
         if ok:
             return True
@@ -770,7 +857,7 @@ class CollectionMixin:
                 return
             self._annuler_serie()
             self.e_fichier.set(f)
-        self.onglets.select(1)
+        self.onglets.select(1)   # PAGE_ECRIRE (module sans tkinter : pas d'import de composants)
         if self.e_profil_cb.get() is not None:
             # La page Écrire lit d'abord l'onglet de protection de la disquette (commande gw) : attendre la fin
             # de cette lecture, sinon « Une opération est déjà en cours » (constaté le 6/12/2026).
@@ -789,14 +876,14 @@ class CollectionMixin:
                                else os.path.expanduser("~"))
             self.c_nom.set(os.path.splitext(os.path.basename(f))[0])
             self._maj_conversion()
-            self.onglets.select(2)
+            self.onglets.select(2)   # PAGE_CONVERTIR
 
     def _col_serie_zip(self, l):
         """Zip contenant plusieurs disquettes : liste à choisir, avec « Écrire les N disquettes à la suite ».
         Renvoie ("serie", [images extraites]), ("une", image extraite), None (zip à une seule image : chemin
         habituel) ou False (annulé)."""
         from . import archives
-        from .interface import ChoixDansListe, info
+        from .composants import ChoixDansListe, info
         try:
             noms = archives.images(l["chemin"])
         except (OSError, zipfile.BadZipFile):
@@ -818,7 +905,7 @@ class CollectionMixin:
             return False
 
     def _col_ouvrir(self):
-        from .interface import ouvrir_dossier
+        from .composants import ouvrir_dossier
         l = self._col_choisie()
         if l and self._col_joignable(l):
             ouvrir_dossier(os.path.dirname(l["chemin"]))
