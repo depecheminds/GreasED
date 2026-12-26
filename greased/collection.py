@@ -24,7 +24,6 @@ from .langue import _, _f
 GRISES = {
     ".atr": _("Atari 8 bits : format non géré par Greaseweazle"),
     ".xfd": _("Atari 8 bits : format non géré par Greaseweazle"),
-    ".2mg": _("Apple II / IIGS (.2mg) : à convertir d'abord en .po"),
     ".nib": _("Apple II (.nib) : Greaseweazle ne sait pas l'écrire"),
     ".woz": _("Apple II (.woz) : Greaseweazle ne sait pas l'écrire"),
     ".shk": _("Archive ShrinkIt (Apple II) : à décompresser d'abord"),
@@ -54,7 +53,7 @@ def classer(nom, plateforme=""):
     if ext == ".dsk" and re.search(r"trs.?80", plateforme, re.I):
         # TRS-80 : les .dsk sont des JV1 / JV3 (en-tête propre), que Greaseweazle n'écrit pas
         return GRIS, _("TRS-80 (.dsk JV1 / JV3) : à convertir en .dmk")
-    if ext in formats.EXTENSIONS:
+    if ext in formats.EXTENSIONS or ext == ".2mg":      # .2mg : converti en .po / .do à l'écriture (deux_img)
         return OK, ""
     if ext == ".zip":
         return ZIP, ""
@@ -66,7 +65,7 @@ def classer(nom, plateforme=""):
 def classer_zip(noms):
     """(état, raison, contenu) d'un .zip d'après la liste des fichiers qu'il contient."""
     utiles = [n for n in noms if not n.endswith("/") and "__MACOSX/" not in n
-              and _extension(n) in formats.EXTENSIONS]
+              and (_extension(n) in formats.EXTENSIONS or _extension(n) == ".2mg")]
     if utiles:
         return OK, "", ", ".join(os.path.basename(n) for n in utiles[:20])
     autres = sorted({_extension(n) for n in noms if _extension(n) in GRISES})

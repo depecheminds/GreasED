@@ -3737,8 +3737,6 @@ EN = {
         'Failed for {0}: {1}',
     'Atari 8 bits : format non géré par Greaseweazle':
         'Atari 8-bit: format not supported by Greaseweazle',
-    "Apple II / IIGS (.2mg) : à convertir d'abord en .po":
-        'Apple II / IIGS (.2mg): convert to .po first',
     "Apple II (.nib) : Greaseweazle ne sait pas l'écrire":
         'Apple II (.nib): Greaseweazle cannot write it',
     "Apple II (.woz) : Greaseweazle ne sait pas l'écrire":
@@ -5365,4 +5363,32 @@ EN = {
         'Does the drive write? (3/3: reading again)',
     "c'est un {0}, lecteur 80 pistes (fiche constructeur)":
         "it is a {0}, an 80-track drive (manufacturer's data sheet)",
+    "Ce fichier n'a pas l'en-tête « 2IMG » d'une image .2mg.":
+        'This file does not have the “2IMG” header of a .2mg image.',
+    'Cette image .2mg contient des « nibbles » (pistes brutes), que Greaseweazle ne sait pas écrire.':
+        'This .2mg image contains “nibbles” (raw tracks), which Greaseweazle cannot write.',
+    "Format inconnu dans l'en-tête .2mg ({0}).":
+        'Unknown format in the .2mg header ({0}).',
+    'En-tête .2mg incohérent : les données annoncées dépassent la fin du fichier.':
+        'Inconsistent .2mg header: the declared data runs past the end of the file.',
+    'Taille des données {0} octets : ni une disquette Apple II 140 Ko, ni une disquette 3½" 800 Ko.':
+        'Data size {0} bytes: neither a 140 KB Apple II disk nor an 800 KB 3½" disk.',
+    'Image .2mg inutilisable':
+        '.2mg image cannot be used',
+    "Image « {0} » : en-tête .2mg retiré, copie « {1} » utilisée (l'original n'est pas modifié).":
+        'Image “{0}”: .2mg header removed, copy “{1}” used (the original is not modified).',
+    'Images .2mg (Apple II, IIGS)':
+        '.2mg images (Apple II, IIGS)',
+    "Écrire une disquette accepte les .2mg, seuls ou dans un .zip : GreasED retire l'en-tête et écrit une copie .po ou .do (140 Ko ou 800 Ko pour UniDisk 3.5). Le fichier d'origine n'est pas modifié.":
+        'Write a disk now accepts .2mg files, on their own or inside a .zip: GreasED removes the header and writes a .po or .do copy (140 KB, or 800 KB for the UniDisk 3.5). The original file is not modified.',
+    'Apple II, IIGS':
+        'Apple II, IIGS',
+    'ProDOS 3½" — 800 Ko (Apple IIGS, UniDisk 3.5)':
+        'ProDOS 3½" — 800 KB (Apple IIGS, UniDisk 3.5)',
+    'Apple IIGS, et Apple IIe ou IIc avec un lecteur UniDisk 3.5 ou Apple 3.5 Drive':
+        'Apple IIGS, and Apple IIe or IIc with a UniDisk 3.5 or Apple 3.5 Drive',
+    'Disquettes 3½" des Apple II : jeux et logiciels du IIGS (GS/OS, ProDOS 16), ProDOS 8 sur IIe/IIc. Images .po ou .2mg de 800 Ko. Utilisez des disquettes double densité (DD), pas HD, et un lecteur 3½" de PC qui écrit bien ce format (le Mitsumi D359M3 a réussi, un Citizen Z1DE a échoué).':
+        'Apple II 3½" disks: IIGS games and software (GS/OS, ProDOS 16), ProDOS 8 on the IIe/IIc. 800 KB .po or .2mg images. Use double-density (DD) disks, not HD, and a PC 3½" drive that writes this format well (a Mitsumi D359M3 succeeded, a Citizen Z1DE failed).',
+    'D\'expérience (21/12/2026) : image .2mg 800 Ko d\'Apple II DeskTop écrite par GreasED, démarrée sur un Apple //c (ROM 4) avec lecteur 3½" en SmartPort.':
+        'From experience (21/12/2026): an 800 KB .2mg image of Apple II DeskTop written by GreasED boots on an Apple //c (ROM 4) with a SmartPort 3½" drive.',
 }

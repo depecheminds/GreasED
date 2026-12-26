@@ -96,7 +96,9 @@ def fiches():
         _fiche("Mitsumi D359M3", ["D359M3", "D359T"], "Mitsumi", "35", 80, 2, "DD / HD", "300", 3,
                DATASHEET_MITSUMI, 15, 135, notes=[
                    _("D'expérience (banc GreasED, déc. 2026) : écrit le format Apple 3½\" 800 Ko (mac.800, Mac et "
-                     "Apple IIGS) : 160 pistes écrites et vérifiées, là où deux autres lecteurs 3½\" échouaient.")]),
+                     "Apple IIGS) : 160 pistes écrites et vérifiées, là où deux autres lecteurs 3½\" échouaient."),
+                   _("D'expérience (21/12/2026) : image .2mg 800 Ko d'Apple II DeskTop écrite par GreasED, démarrée "
+                     "sur un Apple //c (ROM 4) avec lecteur 3½\" en SmartPort.")]),
         _fiche("Panasonic JU-256A", ["JU256A", "JU257A"], "Panasonic (Matsushita)", "35", 80, 2, "DD / HD", "300",
                3, "https://www.farnell.com/datasheets/24468.pdf", tpi=135, notes=[
                    _("Fiche Panasonic : JU-256A « 3 modes » (1,0 / 1,6 / 2,0 Mo non formatés), JU-257A 2 modes "

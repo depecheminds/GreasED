@@ -33,7 +33,8 @@ def images(chemin):
         noms = [i.filename for i in z.infolist()
                 if not i.is_dir() and "__MACOSX/" not in i.filename
                 and not os.path.basename(i.filename).startswith(".")
-                and formats.extension(i.filename).lower() in formats.EXTENSIONS]
+                and (formats.extension(i.filename).lower() in formats.EXTENSIONS
+                     or i.filename.lower().endswith(".2mg"))]
     return sorted(noms, key=ordre_naturel)
 
 

@@ -167,6 +167,8 @@ class EcritureMixin:
             p = self._deviner_profil(self.e_fichier.get())
             if p is not None:
                 self.e_profil_cb.set(p)
+                if p == "mac.800" and formats.extension(self.e_fichier.get()).lower() == ".po":
+                    self.e_profil_cb.restaurer("apple2", p)    # .po 800 Ko : disquette Apple IIGS, pas Mac
                 self._profil_devine = p
         self._maj_fichier_ecriture()
 

@@ -76,6 +76,9 @@ def liste(version, vue=None):
             ("•", _("Exporter Ma collection"),
              _("Ma collection → « Exporter la liste… » : la liste affichée, avec ses filtres, en page web à lire "
                "ou imprimer, ou en tableur (CSV).")),
+            ("•", _("Images .2mg (Apple II, IIGS)"),
+             _("Écrire une disquette accepte les .2mg, seuls ou dans un .zip : GreasED retire l'en-tête et écrit "
+               "une copie .po ou .do (140 Ko ou 800 Ko pour UniDisk 3.5). Le fichier d'origine n'est pas modifié.")),
             ("•", _("Disquettes de test Apple II et Commodore 64"),
              _("Écrire une disquette → « Fabriquer une image de test… » propose aussi l'Apple II 5¼\" (DOS 3.3 et "
                "ProDOS) et le Commodore 64 (lecteur 1541) : une disquette vide que l'ordinateur sait lister "

@@ -2303,3 +2303,57 @@ class TestGardeFousEcriture(unittest.TestCase):
             dlg.return_value.resultat = None
             self.assertFalse(app2._pas_pour_format_40_pistes("B", "apple2.appledos.140", app2.e_pas, app2.e_cyl))
             dlg.assert_called_once()
+
+
+class TestDeuxImg(unittest.TestCase):
+    """.2mg (21/12/2026) : en-tête retiré, données copiées telles quelles, original intact."""
+
+    def _fabriquer(self, donnees, fmt, longueur=None, blocs=0):
+        import struct
+        entete = bytearray(64)
+        entete[:4] = b"2IMG"
+        entete[4:8] = b"GRSD"
+        struct.pack_into("<HH", entete, 8, 64, 1)
+        struct.pack_into("<IIIII", entete, 12, fmt, 0, blocs, 64, len(donnees) if longueur is None else longueur)
+        d = tempfile.mkdtemp()
+        chemin = os.path.join(d, "Jeu disque 1.2mg")
+        with open(chemin, "wb") as f:
+            f.write(bytes(entete) + donnees + b"COMMENTAIRE")
+        return chemin
+
+    def test_prodos_800(self):
+        from greased import deux_img, images_test
+        donnees = images_test.contenu("mac.800")
+        chemin = self._fabriquer(donnees, 1)
+        avant = open(chemin, "rb").read()
+        copie = deux_img.convertir(chemin)
+        self.assertTrue(copie.endswith("Jeu disque 1.po"))
+        self.assertEqual(open(copie, "rb").read(), donnees)
+        self.assertEqual(open(chemin, "rb").read(), avant)          # original intact
+        self.assertEqual(deux_img.convertir(chemin), copie)          # une seule conversion par séance
+
+    def test_prodos_longueur_par_blocs(self):
+        from greased import deux_img, images_test
+        donnees = images_test.contenu("mac.800")
+        copie = deux_img.convertir(self._fabriquer(donnees, 1, longueur=0, blocs=1600))
+        self.assertEqual(os.path.getsize(copie), 819200)
+
+    def test_dos_140(self):
+        from greased import deux_img, formats, images_test
+        donnees = images_test.contenu("apple2.appledos.140")
+        copie = deux_img.convertir(self._fabriquer(donnees, 0))
+        self.assertTrue(copie.endswith(".do"))
+        self.assertEqual(formats.profil_apple(copie), ("apple2.appledos.140", True))
+
+    def test_refus(self):
+        from greased import deux_img
+        with self.assertRaises(deux_img.Erreur2mg):
+            deux_img.convertir(self._fabriquer(bytes(232960), 2))        # nibbles
+        with self.assertRaises(deux_img.Erreur2mg):
+            deux_img.convertir(self._fabriquer(bytes(1000), 1))          # taille inconnue
+        with self.assertRaises(deux_img.Erreur2mg):
+            deux_img.lire_entete(b"PAS UN 2MG" + bytes(80))
+
+    def test_collection(self):
+        from greased import collection
+        self.assertEqual(collection.classer("Karateka.2mg")[0], collection.OK)

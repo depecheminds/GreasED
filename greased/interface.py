@@ -10,7 +10,7 @@ import time
 import zipfile
 import tkinter as tk
 from tkinter import filedialog, ttk
-from . import (accueil, archives, collection, duplication, mises_a_jour, nouveautes, rangement,
+from . import (accueil, archives, collection, deux_img, duplication, mises_a_jour, nouveautes, rangement,
                VERSION, VERSION_GW_REFERENCE, BUILD, langue, analyse, commandes, execution, formats,
                icone, schemas)
 from . import theme as T
@@ -1044,14 +1044,15 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
 
     def _types_fichiers_image(self):
         exts = " ".join("*" + e for e in formats.EXTENSIONS)
-        return [(_("Images de disquette"), exts + " *.zip"), (_("Archives .zip"), "*.zip"),
+        return [(_("Images de disquette"), exts + " *.zip *.2mg"), (_("Archives .zip"), "*.zip"),
                 (_("Tous les fichiers"), "*")]
 
     def _depuis_archive(self, chemin):
         """Un .zip choisi comme image : extraire l'image (en demandant laquelle s'il y en a plusieurs).
-        Renvoie le chemin du fichier extrait, le chemin inchangé si ce n'est pas une archive, ou None."""
+        Renvoie le chemin du fichier extrait, le chemin inchangé si ce n'est pas une archive, ou None.
+        Une image .2mg (seule ou sortie du .zip) est convertie en copie .po ou .do (deux_img)."""
         if not archives.est_archive(chemin):
-            return chemin
+            return self._depuis_2mg(chemin)
         try:
             noms = archives.images(chemin)
         except (OSError, zipfile.BadZipFile) as err:
@@ -1077,7 +1078,21 @@ class Application(pages_lire.LectureMixin, pages_ecrire.EcritureMixin, pages_con
         if len(archives._DEJA) != deja:      # déjà extraite plus tôt : rien de nouveau à signaler
             self.journaliser(_f("Image « {0} » extraite de l'archive « {1} ».", os.path.basename(membre),
                                 os.path.basename(chemin)), "info")
-        return extrait
+        return self._depuis_2mg(extrait)
+
+    def _depuis_2mg(self, chemin):
+        """Image .2mg : copie temporaire .po (ordre ProDOS) ou .do (ordre DOS), que gw sait écrire ; l'original
+        n'est pas touché. Autres fichiers : chemin inchangé. None si le .2mg ne peut pas servir."""
+        if not deux_img.est_2mg(chemin):
+            return chemin
+        try:
+            copie = deux_img.convertir(chemin)
+        except (OSError, deux_img.Erreur2mg) as err:
+            info(self.racine, _("Image .2mg inutilisable"), str(err))
+            return None
+        self.journaliser(_f("Image « {0} » : en-tête .2mg retiré, copie « {1} » utilisée (l'original n'est pas "
+                            "modifié).", os.path.basename(chemin), os.path.basename(copie)), "info")
+        return copie
 
     def _cadre_avance(self, parent, texte=_("Options avancées")):
         """Section repliable : les options avancées n'encombrent pas le parcours principal."""
