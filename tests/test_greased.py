@@ -723,6 +723,175 @@ class TestMisesAJour(unittest.TestCase):
         self.assertFalse(m.a_signaler(None, "0.22.0"))
 
 
+class TestUpdatED(unittest.TestCase):
+    """Recherche et installation par UpdatED (manifeste signé), sans réseau : les téléchargements sont simulés."""
+
+    SECRET = bytes(range(32))
+
+    def setUp(self):
+        from greased import updated
+        self.updated = updated
+        self.publique = updated.cle_publique(self.SECRET).hex()
+        self.fichiers = {}
+        self._vrai_telecharger = updated._telecharger
+        updated._telecharger = self._faux_telecharger
+        self.dossier = tempfile.mkdtemp()
+
+    def tearDown(self):
+        import shutil
+        self.updated._telecharger = self._vrai_telecharger
+        shutil.rmtree(self.dossier, ignore_errors=True)
+
+    def _faux_telecharger(self, url, taille_max=0, delai=0):
+        url = url.split("?")[0]                  # updated.py ajoute ?t=… contre le cache du serveur
+        if url not in self.fichiers:
+            raise self.updated.ErreurMaj("introuvable : " + url)
+        return self.fichiers[url]
+
+    def _publier(self, version, contenu, secret=None):
+        """Comme outils/publier.py d'UpdatED : zip, manifeste et signature, servis à https://exemple.test/."""
+        import hashlib
+        import io
+        import json
+        import zipfile
+        tampon = io.BytesIO()
+        with zipfile.ZipFile(tampon, "w") as z:
+            for nom, donnees in contenu.items():
+                z.writestr(nom, donnees)
+        donnees = tampon.getvalue()
+        m = {"app": "greased", "version": version, "fichier": "greased-%s.zip" % version, "taille": len(donnees),
+             "sha256": hashlib.sha256(donnees).hexdigest(), "notes": {"fr": "Nouveau", "en": "New"}}
+        brut = json.dumps(m).encode("utf-8")
+        base = "https://exemple.test/greased/"
+        self.fichiers[base + "manifeste.json"] = brut
+        self.fichiers[base + "manifeste.sig"] = self.updated.signer(secret or self.SECRET, brut).hex().encode()
+        self.fichiers[base + m["fichier"]] = donnees
+
+    def _outil(self, dossier=None):
+        return self.updated.UpdatED("greased", "0.25.0", self.publique, dossier or self.dossier,
+                                    base="https://exemple.test/")
+
+    def test_cle_publique_d_updated(self):
+        from greased import CLE_UPDATED
+        self.assertEqual(len(bytes.fromhex(CLE_UPDATED)), 32)
+
+    def test_nouvelle_version_signee(self):
+        from greased import mises_a_jour as m
+        self._publier("0.26.0", {"GreasED/GreasED.exe": b"exe"})
+        r = m.derniere_version_updated(self._outil)
+        self.assertEqual((r["version"], r["notes"], r["page"]), ("0.26.0", "Nouveau", m.PAGE_GREASED))
+        self.assertEqual(r["manifeste"]["version"], "0.26.0")
+        self.assertTrue(m.a_signaler(r, "0.25.0"))
+
+    def test_a_jour_et_echecs(self):
+        from greased import VERSION, mises_a_jour as m
+        self._publier(VERSION, {"GreasED/GreasED.exe": b"exe"})
+        r = m.derniere_version_updated(self._outil)
+        self.assertEqual((r["version"], r["manifeste"]), (VERSION, None))
+        self.assertFalse(m.a_signaler(r, VERSION))
+        self._publier("0.26.0", {"GreasED/GreasED.exe": b"exe"}, secret=bytes(32))      # mauvaise clé
+        self.assertIsNone(m.derniere_version_updated(self._outil))
+        self.fichiers.clear()                                                       # pas encore publié
+        self.assertIsNone(m.derniere_version_updated(self._outil))
+        repli = m.derniere_version_greased(self._outil, lecteur=lambda u: {"tag_name": "v0.26.0", "html_url": "p"})
+        self.assertEqual((repli["version"], repli.get("manifeste")), ("0.26.0", None))
+
+    def test_installation_possible(self):
+        from greased import mises_a_jour as m
+        self.assertFalse(m.installation_possible(self.dossier, gele=False, plateforme="win32")[0])
+        self.assertFalse(m.installation_possible(self.dossier, gele=True, plateforme="linux")[0])
+        self.assertTrue(m.installation_possible(self.dossier, gele=True, plateforme="win32")[0])
+        os.mkdir(os.path.join(self.dossier, ".git"))
+        self.assertFalse(m.installation_possible(self.dossier, gele=True, plateforme="win32")[0])
+
+    def _preparer(self, contenu):
+        from greased import mises_a_jour as m
+        self._publier("0.26.0", contenu)
+        release = m.derniere_version_updated(self._outil)
+        return m.preparer_installation(release, self.dossier, outil=self._outil, exe="GreasED.exe")
+
+    def test_preparation_dans_le_dossier_maj(self):
+        script = self._preparer({"GreasED/GreasED.exe": b"exe neuf", "GreasED/_internal/a.dll": b"dll"})
+        neuf = os.path.join(self.dossier, ".maj", "neuf")
+        self.assertEqual(sorted(os.listdir(neuf)), ["GreasED.exe", "_internal"])     # rien d'autre, déballé à part
+        self.assertEqual(open(os.path.join(neuf, "GreasED.exe"), "rb").read(), b"exe neuf")
+        self.assertEqual(os.path.dirname(script), os.path.join(self.dossier, ".maj"))
+        with open(script, "rb") as f:
+            brut = f.read()
+        brut.decode("ascii")
+        self.assertIn(b"\r\n", brut)
+        self.assertEqual(sorted(os.listdir(self.dossier)), [".maj"])                 # GreasED pas encore touché
+
+    def test_archive_sans_exe_refusee(self):
+        with self.assertRaises(self.updated.ErreurMaj):
+            self._preparer({"GreasED/autre.exe": b"x"})
+        self.assertFalse(os.path.exists(os.path.join(self.dossier, ".maj")))
+
+    def test_zip_modifie_refuse(self):
+        self._publier("0.26.0", {"GreasED/GreasED.exe": b"exe"})
+        from greased import mises_a_jour as m
+        release = m.derniere_version_updated(self._outil)
+        self.fichiers["https://exemple.test/greased/greased-0.26.0.zip"] += b"!"
+        with self.assertRaises(self.updated.ErreurMaj):
+            m.preparer_installation(release, self.dossier, outil=self._outil, exe="GreasED.exe")
+        self.assertFalse(os.path.exists(os.path.join(self.dossier, "GreasED.exe")))
+
+    def test_script_sans_bloc_autour_des_chemins(self):
+        # un « ) » dans le chemin (C:\\Program Files (x86)) casserait un bloc ( ) : les chemins restent hors blocs
+        from greased import mises_a_jour as m
+        for ligne in m.SCRIPT_INSTALLATION.splitlines():
+            if "%" in ligne:
+                self.assertNotIn("(", ligne.replace('("%N%\\*")', ""), ligne)
+
+    def test_bilan(self):
+        from greased import mises_a_jour as m
+        self.assertIsNone(m.bilan_installation(self.dossier))
+        os.makedirs(os.path.join(self.dossier, ".maj"))
+        with open(os.path.join(self.dossier, ".maj", "resultat.txt"), "w") as f:
+            f.write("ok 0.26.0 \n")
+        self.assertEqual(m.bilan_installation(self.dossier), ("ok", "0.26.0"))
+        self.assertFalse(os.path.exists(os.path.join(self.dossier, ".maj")))
+
+    @unittest.skipUnless(sys.platform.startswith("win"), "script Windows")
+    def test_script_windows_de_bout_en_bout(self):
+        """Le vrai script : attend la fin du processus, garde l'ancienne version, remplace, relance."""
+        import subprocess
+        from greased import mises_a_jour as m
+        app = os.path.join(self.dossier, "GreasED (essai) é")
+        os.makedirs(os.path.join(app, "_internal"))
+        os.makedirs(os.path.join(app, "journaux"))
+        for rel, txt in (("relance.cmd", "ancien"), ("_internal/a.dll", "ancienne dll"),
+                         ("journaux/j.txt", "journal")):
+            with open(os.path.join(app, *rel.split("/")), "w") as f:
+                f.write(txt)
+        marque = os.path.join(self.dossier, "relance.txt")
+        nouveau = '@echo neuf>"%s"\r\n' % marque
+        self._publier("0.26.0", {"GreasED/relance.cmd": nouveau, "GreasED/_internal/a.dll": "dll neuve",
+                                 "GreasED/_internal/b.dll": "b"})
+        release = m.derniere_version_updated(self._outil)
+        script = m.preparer_installation(release, app, outil=lambda d: self._outil(d), exe="relance.cmd")
+        attente = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(4)"])
+        env = dict(os.environ, GREASED_PID=str(attente.pid), GREASED_APP=app, GREASED_MAJ=os.path.join(app, ".maj"),
+                   GREASED_EXE="relance.cmd", GREASED_VERSION="0.25.0", GREASED_NOUVELLE="0.26.0")
+        subprocess.run([os.path.join(os.environ["SystemRoot"], "System32", "cmd.exe"), "/d", "/c", script],
+                       env=env, cwd=os.path.dirname(script), timeout=120)
+        attente.wait()
+        lire = lambda *c: open(os.path.join(app, *c)).read().strip()
+        self.assertEqual(lire(".maj", "resultat.txt"), "ok 0.26.0", lire(".maj", "installation.txt"))
+        self.assertEqual(lire("_internal", "a.dll"), "dll neuve")
+        self.assertEqual(lire("_internal", "b.dll"), "b")
+        self.assertEqual(lire("journaux", "j.txt"), "journal")
+        self.assertEqual(lire(".ancienne-version", "_internal", "a.dll"), "ancienne dll")
+        self.assertEqual(lire(".ancienne-version", "relance.cmd"), "ancien")
+        self.assertFalse(os.path.exists(os.path.join(app, ".maj", "neuf")))
+        for _i in range(100):
+            if os.path.exists(marque):
+                break
+            time.sleep(0.2)
+        self.assertEqual(open(marque).read().strip(), "neuf")
+        self.assertEqual(m.bilan_installation(app), ("ok", "0.26.0"))
+
+
 class TestNouveautes(unittest.TestCase):
     def test_quoi_de_neuf_une_seule_fois(self):
         from greased import nouveautes as n
@@ -757,7 +926,7 @@ class TestTraduction(unittest.TestCase):
     """Chaque texte balisé _() / _f() des modules traduits doit avoir sa traduction anglaise."""
 
     MODULES = ("interface", "schemas", "carte", "execution", "commandes", "formats", "analyse", "machines",
-               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel", "machine", "mes_lecteurs", "base_lecteurs")
+               "rapport", "identification", "profils_perso", "serie", "bilan_lecteur", "duplication", "accueil", "archives", "mises_a_jour", "nouveautes", "rangement", "collection", "pochette", "bilan_visuel", "machine", "mes_lecteurs", "base_lecteurs", "compatibilite", "inventaire")
     NON_TRADUITS = {"By Emmanuel D.", "Cannot find the Greaseweazle device", "Cascadia Mono", "DejaVu Sans",
                     "DejaVu Sans Mono", "Segoe UI",
                     "import sys; from greaseweazle.cli import main; sys.exit(main())"}
@@ -768,19 +937,25 @@ class TestTraduction(unittest.TestCase):
         from greased.traductions_en import EN
         dossier = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "greased")
         litteraux = set()
-        for nom in os.listdir(dossier):
-            if nom.endswith(".py") and nom != "traductions_en.py":
-                with open(os.path.join(dossier, nom), encoding="utf-8") as f:
-                    for n in ast.walk(ast.parse(f.read())):
-                        if isinstance(n, ast.Constant) and isinstance(n.value, str):
-                            litteraux.add(n.value)
+        for racine, _d, noms in os.walk(dossier):          # greased/ et ses sous-dossiers (pages/, 0.25)
+            for nom in noms:
+                if nom.endswith(".py") and nom != "traductions_en.py":
+                    with open(os.path.join(racine, nom), encoding="utf-8") as f:
+                        for n in ast.walk(ast.parse(f.read())):
+                            if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                                litteraux.add(n.value)
         self.assertEqual([k[:60] for k in EN if k not in litteraux], [])
 
     def test_couverture(self):
         import ast
         from greased.traductions_en import EN
         manquants = []
-        for m in self.MODULES:
+        # tous les modules, pages/ et composants compris (ils échappaient au contrôle depuis le découpage, 16/12)
+        modules = sorted({m for m in self.MODULES} | {
+            os.path.relpath(os.path.join(r, n), os.path.join(RACINE, "greased"))[:-3]
+            for r, _d, ns in os.walk(os.path.join(RACINE, "greased")) for n in ns
+            if n.endswith(".py") and not n.startswith("traductions") and n != "__init__.py"})
+        for m in modules:
             chemin = os.path.join(RACINE, "greased", m + ".py")
             with open(chemin, encoding="utf-8") as f:
                 arbre = ast.parse(f.read())
@@ -1094,6 +1269,124 @@ class TestExtractionUnique(unittest.TestCase):
                          ["disk1.dsk", "Disk2.dsk", "Disk10.dsk"])
 
 
+
+class TestEtiquettes(unittest.TestCase):
+    """Étiquettes DYMO des lecteurs (12/12/2026) : rien d'inventé dans « Bon pour »."""
+
+    def test_toshiba_dd_80(self):
+        from greased import etiquettes as e
+        d = e.donnees("0", "TOSHIBA FDD 5623A0K", "5", "80", "", {"etat": "disquette", "rpm": 293.3})
+        self.assertTrue(any("double pas" in b for b in d["bons"]))
+        self.assertTrue(any("1,2" in n for n in d["non"]))
+        self.assertIn("293,3", d["releve"])
+
+    def test_teac_hd(self):
+        from greased import etiquettes as e
+        d = e.donnees("B", "TEAC FD-55GFR", "", "", "", None)
+        self.assertTrue(any("1,2" in b for b in d["bons"]))
+        self.assertEqual(d["non"], [])
+        self.assertIn("300/360", d["caracteristiques"])
+
+    def test_inconnu_rien_d_invente(self):
+        from greased import etiquettes as e
+        d = e.donnees("1", "", "", "", "", None)
+        self.assertEqual((d["bons"], d["non"], d["caracteristiques"]), ([], [], ""))
+        self.assertTrue(d["vide"])
+
+    def test_page_format_99012(self):
+        from greased import etiquettes as e
+        html = e.page([e.donnees("0", "TOSHIBA FDD 5623A0K", "5", "80", "", None)])
+        self.assertIn("size: 89mm 36mm", html)
+        self.assertIn("TOSHIBA FDD 5623A0K", html)
+
+
+class TestEtiquettesDansEdge(unittest.TestCase):
+    """18/12/2026 : Edge s'ouvrait sur sa page d'accueil, pas sur les étiquettes."""
+
+    def test_le_fichier_est_passe_au_programme(self):
+        from unittest import mock
+        from greased import etiquettes as e
+        with mock.patch.object(e, "chemin_edge", return_value="msedge.exe"), \
+                mock.patch.object(e.subprocess, "Popen") as lance:
+            chemin = e.ouvrir([e.donnees("B", "TANDON TM50-1", "5", "40", "1", None)])
+        exe, url = lance.call_args[0][0]
+        self.assertTrue(exe == "msedge.exe" and url.startswith("file:///") and url.endswith("etiquettes.html"))
+        self.assertTrue(os.path.isfile(chemin))
+
+    @unittest.skipUnless(os.name == "nt", "Windows seulement")
+    def test_edge_trouve_sous_windows(self):
+        from greased import etiquettes as e
+        self.assertTrue(str(e.chemin_edge()).lower().endswith("msedge.exe"))
+
+
+class TestNoteLecteur(unittest.TestCase):
+    def test_note_sur_etiquette_puis_effacee(self):
+        from greased import etiquettes as e, inventaire
+        cfg = {"nom_lecteur": {"B": "TANDON TM50-1"}}
+        inventaire.changer_note(cfg, "TANDON TM50-1", " Vient du TRS-80  Model 4P ")
+        inventaire.depuis_adresse(cfg, "B", {"etat": "disquette", "rpm": 298.0})      # une mesure ne l'efface pas
+        note = inventaire.lecteurs(cfg)["TANDON TM50-1"]["note"]
+        self.assertEqual(note, "Vient du TRS-80 Model 4P")
+        self.assertIn(note, e.page([e.donnees("B", "TANDON TM50-1", "5", "40", "1", None, note=note)]))
+        inventaire.changer_note(cfg, "TANDON TM50-1", "")
+        self.assertNotIn("note", inventaire.lecteurs(cfg)["TANDON TM50-1"])
+
+
+class TestMarquesEnMajuscules(unittest.TestCase):
+    def test_uniforme(self):
+        from greased.base_lecteurs import fiches, uniforme
+        for a, b in (("Tandon TM50-1", "TANDON TM50-1"), ("sony mpf920 (2006)", "SONY mpf920 (2006)"),
+                     ("YE-Data YD-380B", "Y-E DATA YD-380B"), ("Texas Peripherals 10-5355", "TEXAS PERIPHERALS 10-5355"),
+                     ("Lecteur de tonton Gérard", "Lecteur de tonton Gérard"), ("Canonique X", "Canonique X"), ("", "")):
+            self.assertEqual(uniforme(a), b)
+        for f in fiches():
+            self.assertEqual(f["modele"], uniforme(f["modele"]))
+
+    def test_reglages_existants_sans_perte(self):
+        from greased import inventaire
+        cfg = {"nom_lecteur": {"A": "TANDON TM50-1", "B": "Tandon TM50-1"}, "modeles_favoris": ["Sony MPF920"],
+               "double_vitesse": {"B": {"nom": "Teac FD-55GFR"}},
+               "meme_lecteur_ab": {"reponse": "un", "garde": "B", "nom": "Tandon TM50-1", "rpm": 298.0},
+               "inventaire": {"TANDON TM50-1": {"rpm": 298.0, "adresse": "A", "maj": "2026-12-18", "nb_lectures": 1},
+                              "Tandon TM50-1": {"rpm": 297.3, "adresse": "B", "bilan": {"niveau": "ok"}, "nb_lectures": 2,
+                                                "note": "Sorti d'un TRS-80 Model 4P", "maj": "2026-12-18",
+                                                "ecritures": {"ibm.180": {"ok": True}}}}}
+        self.assertEqual(inventaire.uniformiser_noms(cfg), ["TANDON TM50-1"])
+        f = cfg["inventaire"]["TANDON TM50-1"]
+        self.assertEqual((len(cfg["inventaire"]), f["adresse"], f["rpm"], f["note"], f["nb_lectures"]),
+                         (1, "B", 297.3, "Sorti d'un TRS-80 Model 4P", 3))
+        self.assertTrue(f["ecritures"]["ibm.180"]["ok"])
+        self.assertEqual((cfg["nom_lecteur"]["B"], cfg["meme_lecteur_ab"]["nom"], cfg["modeles_favoris"],
+                          cfg["double_vitesse"]["B"]["nom"]),
+                         ("TANDON TM50-1", "TANDON TM50-1", ["SONY MPF920"], "TEAC FD-55GFR"))
+        self.assertEqual(inventaire.uniformiser_noms(cfg), [])            # relancé : plus rien à faire
+
+
+class TestInventaire(unittest.TestCase):
+    """12/12/2026 : neuf lecteurs testés, seuls les deux derniers branchés restaient pour les étiquettes."""
+
+    def test_garde_les_lecteurs_debranches(self):
+        from greased import inventaire
+        cfg = {"nom_lecteur": {"0": "TOSHIBA FDD 5623A0K"}, "format_lecteur": {"0": "5"}, "pistes_lecteur": {"0": "80"}}
+        inventaire.depuis_adresse(cfg, "0", {"etat": "disquette", "rpm": 293.33})
+        cfg["nom_lecteur"]["0"] = "TANDON TM50-1"
+        inventaire.depuis_adresse(cfg, "0", {"etat": "disquette", "rpm": 298.0, "bilan": {"niveau": "ok", "date": "2026-12-12"}})
+        inv = inventaire.lecteurs(cfg)
+        self.assertEqual(set(inv), {"TOSHIBA FDD 5623A0K", "TANDON TM50-1"})
+        self.assertEqual(inv["TOSHIBA FDD 5623A0K"]["rpm"], 293.3)
+        self.assertEqual(inv["TANDON TM50-1"]["bilan"]["niveau"], "ok")
+
+    def test_export_import(self):
+        import tempfile, os
+        from greased import inventaire
+        cfg = {}
+        inventaire.noter(cfg, "SONY MPF920 (2006)", format="35", rpm=300.3, maj="2026-12-12")
+        chemin = os.path.join(tempfile.mkdtemp(), "l.json")
+        self.assertEqual(inventaire.exporter(cfg, chemin), 1)
+        autre = {}
+        self.assertEqual(inventaire.importer(autre, chemin), 1)
+        self.assertEqual(inventaire.lecteurs(autre)["SONY MPF920 (2006)"]["rpm"], 300.3)
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -1132,7 +1425,7 @@ def _ecrire_scp(chemin, pistes):
 
 
 class TestRegulariteSignal(unittest.TestCase):
-    """Tandon TM100-1 simple face (6/12/2026) : la face 1 donnait autant de transitions que la face 0
+    """TANDON TM100-1 simple face (6/12/2026) : la face 1 donnait autant de transitions que la face 0
     (du bruit), et le bilan concluait « les deux têtes fonctionnent »."""
 
     def setUp(self):
@@ -1189,7 +1482,7 @@ class TestRegulariteSignal(unittest.TestCase):
 
 class TestLecteurSimpleFace(unittest.TestCase):
     def test_tandon_simple_face(self):
-        """Tandon TM100-1 (une seule tête), 11/12/2026 : « le lecteur a un problème » sans dire lequel."""
+        """TANDON TM100-1 (une seule tête), 11/12/2026 : « le lecteur a un problème » sans dire lequel."""
         from greased import bilan_lecteur
         surface = "\n".join(f"T{c}.{h}: Raw Flux ({n} flux in 600.00ms)"
                             for c in (0, 20, 39) for h, n in ((0, 111000), (1, 123000)))
@@ -1252,13 +1545,102 @@ class TestMesLecteurs(unittest.TestCase):
         self.assertEqual(ml.lire(config, "A"), ("", "", "", "1"))
         with mock.patch("greased.execution.enregistrer_config"):
             ml.ecrire(config, "B", " Teac FD-55GFR ", "5", "80", "2", classe="360")
-            ml.ecrire(config, "A", "Sony MPF920", "35", "80", "", classe="300")
+            ml.ecrire(config, "A", "SONY MPF920", "35", "80", "", classe="300")
         self.assertEqual(config["format_lecteur"]["B"], "5r")           # « retournable » gardé
         self.assertEqual(config["pistes_lecteur"]["B"], "80@360")
         self.assertEqual(config["faces_lecteur"]["B"], "2@360")
         self.assertNotIn("A", config["faces_lecteur"])
         self.assertEqual(config["pistes_lecteur"]["A"], "80@300")
-        self.assertEqual(ml.lire(config, "B"), ("Teac FD-55GFR", "5", "80", "2"))
+        self.assertEqual(ml.lire(config, "B"), ("TEAC FD-55GFR", "5", "80", "2"))
+
+
+class TestUnSeulLecteurEnAEtB(unittest.TestCase):
+    """TANDON TM50-1 seul sur la nappe, vu en A et en B (18/12/2026)."""
+
+    def _app(self, reponses, noms=None, drive="B"):
+        try:
+            from greased.pages import verification as v
+        except ImportError:
+            self.skipTest("tkinter absent")
+        from unittest import mock
+        classe = next(c for c in vars(v).values() if isinstance(c, type) and "_fusionner_a_et_b" in vars(c))
+
+        class App(classe):
+            def __init__(self):
+                self.racine, self.journal = None, []
+                self.lecteurs = {"A": {"etat": "disquette", "rpm": 297.965}, "B": {"etat": "disquette", "rpm": 297.998}}
+                self.config = {"drive": drive, "nom_lecteur": dict(noms or {}), "pistes_lecteur": {}}
+
+            def journaliser(self, t, *a):
+                self.journal.append(t)
+
+            def _afficher_lecteurs(self):
+                pass
+
+            def utiliser_lecteur(self, c):
+                self.config["drive"] = c
+        self.questions = []
+        reponses = list(reponses)
+
+        def dialogue(parent, titre, *a, **k):
+            self.questions.append(titre)
+            return mock.Mock(resultat=reponses.pop(0))
+        for p in (mock.patch.object(v, "Dialogue", dialogue), mock.patch.object(v.execution, "enregistrer_config")):
+            p.start()
+            self.addCleanup(p.stop)
+        return App()
+
+    def test_un_seul_puis_plus_de_question(self):
+        app = self._app(["un"], {"A": "TANDON TM50-1", "B": "TANDON TM50-1"})
+        app._fusionner_a_et_b()
+        self.assertEqual(list(app.lecteurs), ["B"])
+        self.assertEqual(app.config["nom_lecteur"], {"B": "TANDON TM50-1"})
+        self.assertEqual(app._doublon_affiche("B"), "A")
+        self.assertTrue(app._doublon_connu("A", 298.06))
+        app.lecteurs["A"] = {"etat": "disquette", "rpm": 298.06}
+        app._fusionner_a_et_b()
+        self.assertEqual((list(app.lecteurs), len(self.questions)), (["B"], 1))
+
+    def test_deux_lecteurs_gardes(self):
+        app = self._app(["deux"], {"A": "SONY MPF920", "B": "PANASONIC JU-256A"})
+        app._fusionner_a_et_b()
+        app._fusionner_a_et_b()
+        self.assertEqual((sorted(app.lecteurs), len(self.questions)), (["A", "B"], 1))
+
+    def test_fenetre_fermee_ne_change_rien(self):
+        app = self._app([None], {"A": "X", "B": "Y"})
+        app._fusionner_a_et_b()
+        self.assertEqual(sorted(app.lecteurs), ["A", "B"])
+        self.assertNotIn("meme_lecteur_ab", app.config)
+
+    def test_modele_perime(self):
+        app = self._app(["un", "A"], {"A": "TANDON TM50-1", "B": "Y-E DATA YD-380"})
+        app.config["pistes_lecteur"] = {"A": "40@298", "B": "80@360"}
+        app._fusionner_a_et_b()
+        self.assertEqual(app.config["nom_lecteur"], {"B": "TANDON TM50-1"})
+        self.assertEqual(app.config["pistes_lecteur"], {"B": "40@298"})
+
+    def test_autre_lecteur_ensuite(self):
+        app = self._app(["un", "deux"], {"B": "TANDON TM50-1"})
+        app._fusionner_a_et_b()
+        app.lecteurs["A"] = {"etat": "disquette", "rpm": 300.2}      # un vrai second lecteur
+        app._fusionner_a_et_b()
+        self.assertEqual((sorted(app.lecteurs), len(self.questions)), (["A", "B"], 1))
+        app.config["nom_lecteur"]["B"] = "PANASONIC JU-256A"
+        app.lecteurs["A"]["rpm"] = 298.0
+        self.assertFalse(app._doublon_connu("A", 298.0))
+
+
+class TestAbsenceDeSecteurs(unittest.TestCase):
+    def _sortie(self, flux, trouves):
+        return "".join("T%d.0: IBM MFM (0/9 sectors) from Raw Flux (%s)\n" % (c, flux) for c in range(40)) + \
+            "Found %d sectors of 360 (0%%)" % trouves
+
+    def test_muet_format_ou_partiel(self):
+        self.assertEqual(analyse.absence_de_secteurs(self._sortie("0 flux in 0.00ms", 0)), "muet")
+        self.assertEqual(analyse.absence_de_secteurs(self._sortie("37312 flux in 246.15ms", 0)), "format")
+        self.assertIsNone(analyse.absence_de_secteurs(self._sortie("37312 flux in 246.15ms", 350)))
+        self.assertIsNone(analyse.absence_de_secteurs("T0.0: Raw Flux (0 flux in 0.00ms)"))
 
 
 class TestZonesVides(unittest.TestCase):
@@ -1309,7 +1691,7 @@ class TestPasDeTeteDecale(unittest.TestCase):
 
 
 class TestVitesseDecalee(unittest.TestCase):
-    """Toshiba FDD 5623A0K, 12/12/2026 : 293,3 tr/min à 0,03 % près. Écart constant = réglage, pas frottement."""
+    """TOSHIBA FDD 5623A0K, 12/12/2026 : 293,3 tr/min à 0,03 % près. Écart constant = réglage, pas frottement."""
     SORTIE = ("Rate: 293.254 rpm ; Period: 204.601 ms\nRate: 293.309 rpm ; Period: 204.563 ms\n"
               "Rate: 293.337 rpm ; Period: 204.543 ms\n***\n"
               "FASTEST:  Rate: 293.337 rpm ; Period: 204.543 ms\nAr.Mean:  Rate: 293.300 rpm ; Period: 204.569 ms\n"
@@ -1327,17 +1709,17 @@ class TestBaseLecteurs(unittest.TestCase):
     def test_references_ajoutees(self):
         from greased import base_lecteurs as b
         attendus = {"ALPS DF354H911C": "ALPS DF354H", "DF354H(121F)": "ALPS DF354H",
-                    "ALPS ELECTRIC DF354N120F": "ALPS DF354N", "SFD-321B": "Samsung SFD-321B",
-                    "MITSUMI D353F3": "Mitsumi D353F3", "Nec Fd1231h": "NEC FD1231H",
-                    "Toshiba ND-3561GR": "Toshiba ND-3561GR", "Sony MP-F11W-U0": "Sony MP-F11W"}
+                    "ALPS ELECTRIC DF354N120F": "ALPS DF354N", "SFD-321B": "SAMSUNG SFD-321B",
+                    "MITSUMI D353F3": "MITSUMI D353F3", "Nec Fd1231h": "NEC FD1231H",
+                    "TOSHIBA ND-3561GR": "TOSHIBA ND-3561GR", "SONY MP-F11W-U0": "SONY MP-F11W"}
         for nom, modele in attendus.items():
             self.assertEqual(b.chercher(nom)["modele"], modele, nom)
         self.assertEqual(b.chercher("SFD-321B")["tolerance_pct"], 1.5)
 
     def test_references_525(self):
         from greased import base_lecteurs as b
-        attendus = {"DIGITAL RX50": "DEC RX50", "Canon MD5501": "Canon MD5501", "NEC FD1055": "NEC FD1055",
-                    "NEC FD1157C": "NEC FD1157C", "MITSUBISHI MF504C-312M": "Mitsubishi MF504C"}
+        attendus = {"DIGITAL RX50": "DEC RX50", "CANON MD5501": "CANON MD5501", "NEC FD1055": "NEC FD1055",
+                    "NEC FD1157C": "NEC FD1157C", "MITSUBISHI MF504C-312M": "MITSUBISHI MF504C"}
         for nom, modele in attendus.items():
             self.assertEqual(b.chercher(nom)["modele"], modele, nom)
         self.assertEqual(b.chercher("FD1157C")["tolerance_pct"], 2)
@@ -1348,18 +1730,18 @@ class TestBaseLecteurs(unittest.TestCase):
         """12/12/2026 : étoile pour mettre ses lecteurs en tête de liste."""
         from greased import base_lecteurs as b
         noms = b.modeles()
-        liste = b.avec_favoris(noms, ["Sony MPF920", "TEAC FD-55GFR", "Inconnu"])
-        self.assertEqual(liste[:2], ["★ Sony MPF920", "★ TEAC FD-55GFR"])
+        liste = b.avec_favoris(noms, ["SONY MPF920", "TEAC FD-55GFR", "Inconnu"])
+        self.assertEqual(liste[:2], ["★ SONY MPF920", "★ TEAC FD-55GFR"])
         self.assertEqual(len(liste), len(noms))
         self.assertEqual(b.sans_etoile("★ TEAC FD-55GFR"), "TEAC FD-55GFR")
-        self.assertEqual(b.chercher(b.sans_etoile("★ Sony MPF920"))["modele"], "Sony MPF920")
-        self.assertIn("Sony MPF920", b.suggestions("★ Sony"))
+        self.assertEqual(b.chercher(b.sans_etoile("★ SONY MPF920"))["modele"], "SONY MPF920")
+        self.assertIn("SONY MPF920", b.suggestions("★ Sony"))
 
     def test_cle_pas_debut_de_nombre(self):
         from greased import base_lecteurs as b
         self.assertIsNone(b.chercher("Amstrad FD-10"))       # 5¼" : pas le FD-1 3"
         self.assertIsNotNone(b.chercher("Amstrad FD-1"))
-        self.assertEqual(b.chercher("Panasonic JU-475-3BGM")["modele"], "Panasonic JU-475")   # suffixe après tiret
+        self.assertEqual(b.chercher("PANASONIC JU-475-3BGM")["modele"], "PANASONIC JU-475")   # suffixe après tiret
         self.assertEqual(b.chercher("TEAC FD-55GFR 149-U5")["modele"], "TEAC FD-55GFR")
         self.assertEqual(b.chercher("Ye-Data YD-380B")["tolerance_pct"], 1.5)
 
@@ -1368,9 +1750,9 @@ class TestBaseLecteurs(unittest.TestCase):
         self.assertEqual(bl.chercher("Teac FD-55GFR-149-U")["modele"], "TEAC FD-55GFR")
         self.assertEqual(bl.chercher("fd 55 gfr")["modele"], "TEAC FD-55GFR")       # espaces, minuscules
         self.assertEqual(bl.chercher("FD-55GF")["modele"], "TEAC FD-55GF")
-        self.assertIsNone(bl.chercher("Sony MPF920-Z")["pas_ms"])          # non documenté par la source citée
+        self.assertIsNone(bl.chercher("SONY MPF920-Z")["pas_ms"])          # non documenté par la source citée
         self.assertEqual(bl.chercher("FD-55GFR")["tolerance_pct"], 1.5)
-        self.assertEqual(bl.chercher("Tandon TM100-1")["faces"], 1)
+        self.assertEqual(bl.chercher("TANDON TM100-1")["faces"], 1)
         self.assertEqual(bl.chercher("TM100-2")["faces"], 2)
         self.assertIsNone(bl.chercher("Lecteur inconnu XYZ"))
         self.assertIsNone(bl.chercher("FD"))
@@ -1396,7 +1778,7 @@ class TestBaseLecteurs(unittest.TestCase):
         tandon, teac = bl.chercher("TM100-1"), bl.chercher("FD-55GFR")
         p = bilan_lecteur.point_vitesse(sortie(297.6, 297.7, 297.6), tandon)
         self.assertEqual(p["niveau"], "ok")
-        self.assertIn("dans la tolérance du Tandon TM100-1", p["resume"])
+        self.assertIn("dans la tolérance du TANDON TM100-1", p["resume"])
         p = bilan_lecteur.point_vitesse(sortie(359.6, 359.7, 359.6), tandon)   # 360 alors que la fiche dit 300
         self.assertEqual(p["niveau"], "alerte")
         self.assertIn("prévoit 300", p["resume"])
@@ -1412,7 +1794,7 @@ class TestBaseLecteurs(unittest.TestCase):
     def test_suggestions(self):
         """12/12/2026 : « SONY » tapé ne donnait rien ; « MFP920 » (faute courante) non plus."""
         from greased import base_lecteurs as bl
-        self.assertEqual(bl.suggestions("SONY"), ["Sony MP-F11W", "Sony MPF920"])
+        self.assertEqual(bl.suggestions("SONY"), ["SONY MP-F11W", "SONY MPF920"])
 
     def test_point_a_surveiller_nomme(self):
         """12/12/2026 : « un point est à surveiller… mais lequel ? »"""
@@ -1426,7 +1808,7 @@ class TestBaseLecteurs(unittest.TestCase):
         from greased import bilan_lecteur as b, base_lecteurs as bl, analyse
         sortie = ("Rate: 293.3 rpm ; Period: 204.6 ms\n" * 3 + "***\nFASTEST:  Rate: 293.4 rpm ; Period: 204.5 ms\n"
                   "Median:   Rate: 293.3 rpm ; Period: 204.6 ms\nSLOWEST:  Rate: 293.2 rpm ; Period: 204.7 ms\n")
-        p = b.point_vitesse(sortie, bl.chercher("Toshiba FDD 5623A0K"))
+        p = b.point_vitesse(sortie, bl.chercher("TOSHIBA FDD 5623A0K"))
         self.assertEqual(p["niveau"], b.ALERTE)
         self.assertIn("2,2", p["resume"])
         self.assertIn("lent", p["resume"])
@@ -1438,7 +1820,7 @@ class TestBaseLecteurs(unittest.TestCase):
         """12/12/2026 : une fiche perso « Tandon » masquait la fiche « Tandon TM50-1 »."""
         from greased import base_lecteurs as bl
         perso = {"Tandon": {"format": "5", "pistes": 40}}
-        self.assertEqual(bl.chercher("Tandon TM50-1", perso)["modele"], "Tandon TM50-1")
+        self.assertEqual(bl.chercher("TANDON TM50-1", perso)["modele"], "TANDON TM50-1")
         self.assertEqual(bl.chercher("Tandon", perso)["modele"], "Tandon")
         self.assertEqual(bl.chercher("Mon Tandon bricolé", {"Tandon bricolé": {"pistes": 80}})["modele"],
                          "Tandon bricolé")
@@ -1455,13 +1837,13 @@ class TestBaseLecteurs(unittest.TestCase):
         noms = bl.modeles({"aaa perso": {}})
         self.assertEqual(noms, sorted(noms, key=bl.cle_tri))
         self.assertEqual(noms[0], "aaa perso")
-        fav = bl.avec_favoris(noms, ["TEAC FD-55GFR", "Sony MPF920"])
-        self.assertEqual(fav[:2], ["★ Sony MPF920", "★ TEAC FD-55GFR"])
+        fav = bl.avec_favoris(noms, ["TEAC FD-55GFR", "SONY MPF920"])
+        self.assertEqual(fav[:2], ["★ SONY MPF920", "★ TEAC FD-55GFR"])
         self.assertIn("TEAC FD-55GFR", bl.suggestions("teac"))
         self.assertEqual(len(bl.suggestions("TM100")), 4)
         self.assertEqual(bl.suggestions("S"), [])
-        self.assertEqual(bl.chercher("SONY MFP920")["modele"], "Sony MPF920")
-        self.assertIn("Sony MPF920", bl.modeles())
+        self.assertEqual(bl.chercher("SONY MFP920")["modele"], "SONY MPF920")
+        self.assertIn("SONY MPF920", bl.modeles())
 
     def test_aucune_fiche_sans_source_documentee(self):
         """Règle de la base : chaque valeur chiffrée vient d'une source ; sans source, pas de pas de tête."""
@@ -1661,9 +2043,486 @@ class TestTailleImage(unittest.TestCase):
     def test_images_de_test(self):
         from greased import images_test, formats
         for profil in images_test.GEOMETRIES:
+            if profil == "commodore.1541":
+                continue    # .d64 standard de 35 pistes ; le profil gw en prévoit 40 (test_image_c64)
             donnees = images_test.contenu(profil)
             self.assertEqual(len(donnees), formats.octets_attendus(profil), profil)
         d = images_test.contenu("ibm.720")
         # secteur n° 3 de la face 1 du cylindre 5 : (5 × 2 + 1) × 9 + 2
         self.assertTrue(d[((5 * 2 + 1) * 9 + 2) * 512:].startswith(b"GreasED test 720K  C05 H1 S3 "))
 
+    def test_etiquette_vitesse_fixe(self):
+        from greased import etiquettes
+        d = etiquettes.donnees("B", "TEAC FD-55GFR", "5", "80", "2", mesure={"etat": "disquette", "rpm": 359.0,
+                                                                          "vitesse_fixe": True})
+        self.assertIn("360 tr/min fixe", d["caracteristiques"])
+        self.assertNotIn("300/360", d["caracteristiques"])
+        self.assertTrue(any("vitesse fixe 360" in n for n in d["non"]))
+
+    def test_images_apple2(self):
+        from greased import images_test
+        d = images_test.contenu("apple2.appledos.140")
+        vtoc = d[17 * 16 * 256:]
+        self.assertEqual((vtoc[1], vtoc[2], vtoc[3], vtoc[0x34], vtoc[0x35]), (17, 15, 3, 35, 16))
+        self.assertEqual(vtoc[0x38:0x3C], bytes(4))                  # piste 0 occupée
+        self.assertEqual(vtoc[0x38 + 4 * 17:0x3A + 4 * 17], bytes(2))  # piste 17 (catalogue) occupée
+        self.assertTrue(d[(5 * 16 + 3) * 256:].startswith(b"GreasED test DOS 3.3  piste 05 secteur 03 "))
+        self.assertTrue(images_test.nom_fichier("apple2.appledos.140").endswith(".do"))
+        p = images_test.contenu("apple2.prodos.140")
+        self.assertEqual(p[2 * 512 + 5:2 * 512 + 17], b"GREASED.TEST")
+        self.assertEqual(int.from_bytes(p[2 * 512 + 41:2 * 512 + 43], "little"), 280)
+        self.assertTrue(p[100 * 512:].startswith(b"GreasED test Apple II 140K  bloc 100  piste 12 "))
+
+    def test_image_c64(self):
+        from greased import images_test
+        d = images_test.contenu("commodore.1541")
+        self.assertEqual(len(d), 174848)                        # 683 secteurs de 256 octets
+        bam = d[357 * 256:358 * 256]                            # piste 18, secteur 0
+        self.assertEqual(bam[0:3], bytes([18, 1, 0x41]))
+        self.assertEqual(bam[4 * 18], 17)                       # piste 18 : 19 secteurs, BAM et répertoire pris
+        self.assertEqual(sum(bam[4 * t] for t in range(1, 36) if t != 18), 664)   # « 664 BLOCKS FREE »
+        self.assertEqual(bam[0x90:0x9C], b"GREASED TEST")
+        self.assertTrue(d[(21 + 4) * 256:].startswith(b"GreasED test C64 1541  piste 02 secteur 04 "))
+        self.assertTrue(images_test.nom_fichier("commodore.1541").endswith(".d64"))
+
+
+
+class TestDoubleVitesse(unittest.TestCase):
+    def test_commande_broche(self):
+        self.assertEqual(commandes.regler_broche(["gw"], 2, "h"), ["gw", "pin", "set", "2", "H"])
+        with self.assertRaises(commandes.ErreurParametre):
+            commandes.regler_broche(["gw"], 2, "x")
+
+    def test_verdicts(self):
+        self.assertEqual(analyse.verdict_double_vitesse(300.2, 359.6)[0], "ok")
+        self.assertIn("«\u00a0Broche\u00a02\u00a0=\u00a0H\u00a0»", analyse.verdict_double_vitesse(300.2, 359.6)[1])
+        self.assertIn("=\u00a0L\u00a0» pour les disquettes double", analyse.verdict_double_vitesse(359.6, 300.2)[1])
+        self.assertIn("Vitesse fixe de 360", analyse.verdict_double_vitesse(359.0, 359.1)[1])
+        self.assertIn("Vitesse fixe de 300", analyse.verdict_double_vitesse(300.0, 300.4)[1])
+        self.assertEqual(analyse.verdict_double_vitesse(None, 300)[0], "erreur")
+
+
+class TestBilanDoubleVitesse(unittest.TestCase):
+    def test_note_double_vitesse(self):
+        from greased import bilan_lecteur, base_lecteurs
+        sortie = "\n".join(f"Rate: {359.0 + k * 0.01:.3f} rpm ; Period: 167.1 ms" for k in range(10))
+        p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"))
+        self.assertIn("double vitesse", str(p).lower())
+        p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55G / GR"))
+        self.assertNotIn("Lecteur à double vitesse", str(p))
+
+
+class TestDoubleVitesseMemorisee(unittest.TestCase):
+    def test_vitesse_profil_et_niveaux(self):
+        self.assertEqual(formats.vitesse_profil("ibm.360"), 300)
+        self.assertEqual(formats.vitesse_profil("ibm.1200"), 360)
+        self.assertEqual(formats.vitesse_profil("apple2.appledos.140"), 300)
+        self.assertIsNone(formats.vitesse_profil("inconnu"))
+        self.assertEqual(analyse.niveaux_double_vitesse(359.0, 299.2), {"300": "L", "360": "H"})
+        self.assertIsNone(analyse.niveaux_double_vitesse(359.0, 359.1))
+
+    def test_bilan_dit_la_vitesse_dd(self):
+        from greased import bilan_lecteur, base_lecteurs
+        dv = {"300": "L", "360": "H", "rpm": [359.0, 299.2], "date": "17/12/2026"}
+        sortie = "\n".join(f"Rate: {299.2 + k * 0.01:.3f} rpm ; Period: 200.5 ms" for k in range(10))
+        p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"), dv)
+        self.assertIn("attendu : 300", str(p))
+        self.assertIn("double densité", str(p))
+        self.assertEqual(p["niveau"], "ok")
+        sortie = "\n".join(f"Rate: {359.0 + k * 0.01:.3f} rpm ; Period: 167.1 ms" for k in range(10))
+        self.assertIn("refaites", str(bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"), dv)))
+        p = bilan_lecteur.point_vitesse(sortie, base_lecteurs.chercher("TEAC FD-55GFR"), None, (359.0, 359.1))
+        self.assertIn("Vitesse fixe", p["resume"])
+        self.assertIn("autre lecteur", p["conseil"])
+
+
+class TestDoubleVitesseRenommage(unittest.TestCase):
+    def test_suit_le_meme_modele(self):
+        from greased import inventaire
+        config = {"double_vitesse": {"B": {"300": "L", "360": "H", "nom": "TEAC FD-55GFR (2b)"}}}
+        # même modèle, autre exemplaire possible (deux TEAC FD-55GFR) : oublié aussi
+        inventaire.suivre_double_vitesse(config, "B", "TEAC FD-55GFR (2b)", "TEAC FD-55GFR")
+        self.assertNotIn("B", config["double_vitesse"])
+
+
+class TestInventaireDoubleVitesse(unittest.TestCase):
+    def test_vitesses_et_effacement(self):
+        from greased import inventaire, etiquettes
+        config = {"nom_lecteur": {"B": "TEAC FD-55GFR (2)"}, "format_lecteur": {"B": "5"},
+                  "double_vitesse": {"B": {"300": "L", "360": "H", "nom": "TEAC FD-55GFR (2)"}}}
+        f = inventaire.depuis_adresse(config, "B", {"etat": "disquette", "rpm": 299.2})
+        self.assertEqual(f["vitesses"], "300/360")
+        d = etiquettes.donnees("B", "TEAC FD-55GFR (2)", "5", "80", "2", mesure={"etat": "disquette", "rpm": 299.2,
+                                                                                 "vitesses": "300/360"})
+        self.assertIn("300/360 tr/min (double vitesse)", d["releve"])
+        inventaire.noter_ecriture(config, "B", "ibm.360", True)
+        inventaire.effacer_mesures(config, "TEAC FD-55GFR (2)")
+        f = inventaire.lecteurs(config)["TEAC FD-55GFR (2)"]
+        self.assertNotIn("rpm", f)
+        self.assertNotIn("adresse", f)
+        self.assertIn("ibm.360", f["ecritures"])
+
+
+class TestExportCollection(unittest.TestCase):
+    def test_csv_et_html(self):
+        from greased import collection
+        with tempfile.TemporaryDirectory() as d:
+            idx = collection.Index(os.path.join(d, "c.sqlite"))
+            idx.con.execute("INSERT INTO fichiers (chemin, plateforme, nom, texte, ext, taille, mtime, etat) "
+                            "VALUES (?,?,?,?,?,?,?,?)", (os.path.join(d, "Apple II", "Wizardry <1>.do"), "Apple II",
+                                                       "Wizardry <1>", "wizardry", ".do", 143360, 0, "ok"))
+            lignes, total = idx.chercher(limite=None)
+            self.assertEqual(total, 1)
+            csv_ = os.path.join(d, "a.csv")
+            html_ = os.path.join(d, "a.html")
+            collection.exporter_csv(lignes, csv_)
+            collection.exporter_html(lignes, html_, "Ma collection")
+            texte = open(csv_, encoding="utf-8-sig").read()
+            self.assertIn("Wizardry <1>;Apple II", texte)
+            page = open(html_, encoding="utf-8").read()
+            self.assertIn("Wizardry &lt;1&gt;", page)
+            self.assertNotIn("Wizardry <1>", page)
+            idx.fermer()
+
+
+class TestLectureCiblee(unittest.TestCase):
+    def test_plages_et_commande(self):
+        from greased import lecture_ciblee as lc
+        self.assertEqual(lc.plages([9, 3, 4, 5, 5]), "3-5,9")
+        self.assertEqual(lc.plages([0, 39, 79]), "0,39,79")
+        d = tempfile.gettempdir()            # /tmp n'existe pas sous Windows (build du 17/12/2026)
+        args = lc.commande(["gw"], "B", os.path.join(d, "x.scp"), [0, 39, 79], faces="0", revs="1")
+        self.assertEqual(args[args.index("--tracks") + 1], "c=0,39,79:h=0")
+        self.assertNotIn("--format", args)
+        args = lc.commande_pistes(["gw"], "A", os.path.join(d, "y.scp"), [(3, 0), (4, 1)], pas=2)
+        self.assertIn("c=3-4:h=0-1:step=2", args[args.index("--tracks") + 1])
+        with self.assertRaises(commandes.ErreurParametre):
+            lc.commande(["gw"], "A", os.path.join(d, "z.scp"), [])
+
+    def test_pistes_incompletes(self):
+        from greased import lecture_ciblee as lc
+        sortie = "Cyl-> 0\nH. S: 0123\n0. 0: ..X.\n0. 1: ....\n1. 0: ...X\n1. 1: ....\n"
+        self.assertEqual(lc.pistes_incompletes(sortie), [(2, 0), (3, 1)])
+        self.assertEqual(lc.texte_pistes([(2, 0), (3, 1)]), "2.0, 3.1")
+
+
+class TestEcritureReussieGardee(unittest.TestCase):
+    def test_echec_apres_reussite(self):
+        from greased import inventaire
+        config = {"nom_lecteur": {"A": "MITSUMI D359M3"}, "format_lecteur": {"A": "35"}}
+        inventaire.noter_ecriture(config, "A", "ibm.1440", False)
+        self.assertFalse(inventaire.lecteurs(config)["MITSUMI D359M3"]["ecritures"]["ibm.1440"]["ok"])
+        inventaire.noter_ecriture(config, "A", "ibm.1440", True)
+        inventaire.noter_ecriture(config, "A", "ibm.1440", False)
+        r = inventaire.lecteurs(config)["MITSUMI D359M3"]["ecritures"]["ibm.1440"]
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["echecs"], 1)
+
+
+class TestProtectionProbable(unittest.TestCase):
+    def grille(self, pistes_vides=(), trous=()):
+        lignes = ["Cyl-> 0         1         2         3    ", "H. S: 01234567890123456789012345678901234"]
+        for k in range(16):
+            lignes.append(f"0.{k:2d}: " + "".join("X" if c in pistes_vides or (c, k) in trous else "."
+                                                 for c in range(35)))
+        return "\n".join(lignes)
+
+    def test_pistes_entieres_ou_secteurs_epars(self):
+        self.assertTrue(analyse.protection_probable(self.grille(pistes_vides=range(3, 35))))
+        epars = [(c, (c * 7) % 16) for c in range(0, 35, 2)] + [(c, (c * 3) % 16) for c in range(1, 35, 3)]
+        self.assertFalse(analyse.protection_probable(self.grille(trous=epars)))
+        self.assertFalse(analyse.protection_probable("rien"))
+
+
+class TestCylindresScp(unittest.TestCase):
+    def test_entete(self):
+        import struct
+        d = os.path.join(tempfile.mkdtemp(), "a.scp")
+        tete = bytearray(16 + 4 * 168); tete[:3] = b"SCP"; tete[7] = 79
+        for t in range(80):
+            struct.pack_into("<I", tete, 16 + 4 * t, 1000 + t)
+        open(d, "wb").write(tete)
+        self.assertEqual(formats.cylindres_scp(d), 40)       # PC 360 Ko : 40 cylindres, 2 faces
+        self.assertIsNone(formats.cylindres_scp(__file__))
+
+
+class TestLecturesNotees(unittest.TestCase):
+    def test_lecture_par_format_et_compteur(self):
+        from greased import inventaire
+        config = {"nom_lecteur": {"B": "TEAC FD-55GFR"}}
+        inventaire.noter_lecture(config, "B", "apple2.appledos.140", 560, 560)
+        inventaire.noter_lecture(config, "B", "apple2.appledos.140", 552, 560)
+        inventaire.noter_lecture(config, "B", None)                   # flux brut : compté, sans format
+        inventaire.noter_lecture(config, "A", "ibm.720", 1440, 1440)  # pas de nom à A : rien n'est noté
+        fiche = inventaire.lecteurs(config)["TEAC FD-55GFR"]
+        self.assertEqual(fiche["nb_lectures"], 3)
+        l = fiche["lectures"]["apple2.appledos.140"]
+        self.assertEqual((l["nb"], l["completes"], l["ok"], l["trouves"], l["attendus"]), (2, 1, False, 552, 560))
+        self.assertEqual(len(inventaire.lecteurs(config)), 1)
+
+
+class TestPartageCompatibilite(unittest.TestCase):
+    def test_modele_de_la_base_seulement(self):
+        from greased import inventaire, compatibilite
+        config = {"nom_lecteur": {"A": "MITSUMI D359M3", "B": "Lecteur de tonton Gérard"}}
+        inventaire.noter_ecriture(config, "A", "mac.800", True)
+        inventaire.noter_lecture(config, "B", "ibm.720", 1440, 1440)
+        t = compatibilite.texte(config, "0.25.0", "1.23")
+        self.assertIn("MITSUMI D359M3", t)
+        self.assertIn("`mac.800`", t)
+        self.assertNotIn("Gérard", t)                 # nom saisi librement : jamais envoyé
+        self.assertIn("modèle inconnu", t)
+        self.assertIsNone(compatibilite.texte({}, "0.25.0", "1.23"))
+
+
+class TestEcrituresTestees(unittest.TestCase):
+    def test_resultat_note_puis_etiquette(self):
+        from greased import inventaire, etiquettes
+        config = {"nom_lecteur": {"A": "MITSUMI D359M3"}, "format_lecteur": {"A": "35"}}
+        inventaire.noter_ecriture(config, "A", "mac.800", True)
+        inventaire.noter_ecriture(config, "A", "ibm.1440", False)
+        inventaire.noter_ecriture(config, "B", "ibm.720", True)      # pas de nom à B : rien n'est noté
+        fiche = inventaire.lecteurs(config)["MITSUMI D359M3"]
+        self.assertEqual(set(fiche["ecritures"]), {"mac.800", "ibm.1440"})
+        self.assertEqual(len(inventaire.lecteurs(config)), 1)
+        inventaire.noter(config, "MITSUMI D359M3", ecritures={"ibm.720": {"ok": True, "date": "2026-12-13"}})
+        self.assertEqual(len(inventaire.lecteurs(config)["MITSUMI D359M3"]["ecritures"]), 3)
+        d = etiquettes.donnees("A", "MITSUMI D359M3", "35", "80", "2", ecritures=fiche["ecritures"])
+        self.assertIn("Mac/IIGS 800 Ko", d["ecrit_oui"])
+        self.assertIn("PC 1,44 Mo", d["ecrit_non"])
+        self.assertIn("Écriture testée", etiquettes.page([d]))
+
+
+class TestPasDeTeteEcriture(unittest.TestCase):
+    """21/12/2026 : DiagED (.do) écrit pour un //c, démarrage OK puis « piste 2 » lue à la place de la piste 1 :
+    signature d'un format 40 pistes écrit en pas simple sur un lecteur 80 pistes."""
+
+    def _app(self, memo):
+        try:
+            from greased.pages import ecrire, lire
+        except ImportError:
+            self.skipTest("tkinter absent")
+
+        class Var:
+            def __init__(self, v=""):
+                self.v = v
+
+            def get(self):
+                return self.v
+
+            def set(self, v):
+                self.v = v
+
+        class App(ecrire.EcritureMixin, lire.LectureMixin):
+            pass
+        app = App.__new__(App)
+        app.config = {"pistes_lecteur": {"B": memo}, "nom_lecteur": {"B": "TEAC FD-55GFR"}}
+        app.lecteurs = {}
+        app.journaliser = lambda *a, **k: None
+        app.racine = type("R", (), {"after_idle": lambda self, f: None})()
+        app.prefixe = ["gw"]
+        app.e_drive, app.e_cyl, app.e_faces, app.e_pas = Var("B"), Var(), Var(), Var("1")
+        f = os.path.join(tempfile.mkdtemp(), "diag2.do")
+        with open(f, "wb") as fh:
+            fh.write(bytes(143360))
+        app.e_fichier = Var(f)
+        for nom in ("e_noverify", "e_preerase", "e_eraseempty", "e_reverse", "e_hard"):
+            setattr(app, nom, Var(False))
+        app.e_retries, app.var_device, app.e_densel, app.e_fake = Var(), Var(), Var(), Var()
+        app._densel_effectif = lambda code, nom, v: v
+        app.double_vitesse = lambda code: None
+        app.vitesse_fixe_360 = lambda code: False
+        return app
+
+    def test_pas_garde_apres_remise_a_zero_du_champ(self):
+        from unittest import mock
+        app = self._app("80")
+        app._pistes_confirmees = {"B"}
+        with mock.patch("greased.execution.enregistrer_config"):
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+        pas = app.e_pas.get()
+        app.e_pas.set("")          # ce que fait after_idle pendant la fenêtre de confirmation
+        args = app._commande_ecriture("apple2.appledos.140", pas)
+        self.assertIn("c=0-34:step=2", args)
+        self.assertIn("Double pas : OUI", app._ligne_pas_de_tete("apple2.appledos.140", pas)[0])
+
+    def test_reponse_40_contraire_a_la_fiche_reposee(self):
+        from unittest import mock
+        app = self._app("40")
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            dlg.return_value.resultat = "80"
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+            self.assertIn("80 pistes", dlg.call_args[0][2])     # le nom peut être périmé : on demande
+        self.assertEqual(app.e_pas.get(), "2")
+        self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
+
+    def test_alerte_pas_simple_et_memorisation_80(self):
+        from unittest import mock
+        app = self._app("40")
+        app.config["nom_lecteur"] = {}
+        alerte = app._alerte_pas_simple("apple2.appledos.140", "")
+        self.assertIn("pas simple", alerte)
+        self.assertIsNone(app._alerte_pas_simple("apple2.appledos.140", "2"))
+        self.assertIsNone(app._alerte_pas_simple("ibm.1440", ""))
+        app.config["nom_lecteur"] = {"B": "Tandon TM100-2"}
+        self.assertIsNone(app._alerte_pas_simple("apple2.appledos.140", ""))
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._memoriser_lecteur_80_pistes("B")
+        self.assertEqual(app.config["pistes_lecteur"]["B"], "80")
+
+    def test_360_tr_min_mesure_impose_le_double_pas(self):
+        """21/12/2026 : TEAC noté « 40 pistes » ; relecture de DiagED en pas simple, piste 1 vide."""
+        import datetime
+        from unittest import mock
+        app = self._app("40@300")
+        app.config["nom_lecteur"] = {}
+        app.lecteurs = {"B": {"etat": "ok", "rpm": 359.0,
+                              "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}}
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+            dlg.assert_not_called()
+        self.assertEqual(app.e_pas.get(), "2")
+        self.assertTrue(app.config["pistes_lecteur"]["B"].startswith("80"))
+
+    def test_tandon_a_la_place_du_teac_pas_force(self):
+        """Tandon 40 pistes (300 tr/min) branché en B, où le TEAC était noté : rien n'est forcé en 80."""
+        import datetime
+        app = self._app("40@300")
+        app.double_vitesse = lambda code: {"300": "L", "360": "H"}      # souvenir du TEAC, même nom
+        app.lecteurs = {"B": {"etat": "ok", "rpm": 299.5,
+                              "date": datetime.datetime.now().strftime("%d/%m à %H:%M")}}
+        self.assertIsNone(app._preuve_80_pistes("B"))
+        app.lecteurs["B"] = {"etat": "ok", "rpm": 359.0, "date": "01/01 à 00:01"}   # mesure ancienne
+        self.assertIsNone(app._preuve_80_pistes("B"))
+
+
+class TestGardeFousEcriture(unittest.TestCase):
+    """21/12/2026 : DiagED pour Apple II, TEAC puis Tandon, « Verify Failure » à la piste 0."""
+
+    def test_lecteur_qui_n_ecrit_pas(self):
+        avant = "Reading c=0:h=0 revs=1\nT0.0: Raw Flux (43638 flux in 213.46ms)"
+        niveau, texte = analyse.verdict_ecriture(avant, "T0.0: Raw Flux (81758 flux in 398.50ms)")
+        self.assertEqual(niveau, "erreur")          # deux tours (index manqué) : toujours ~41 000 par tour
+        self.assertIn("Rien n'a été écrit", texte)
+        self.assertIn("broche 24", texte)
+        self.assertEqual(analyse.verdict_ecriture(avant, "T0.0: Raw Flux (212 flux in 200.10ms)")[0], "ok")
+        self.assertEqual(analyse.verdict_ecriture("T0.0: Raw Flux (30 flux in 200.0ms)", avant)[0], "alerte")
+        self.assertEqual(analyse.verdict_ecriture("", avant)[0], "erreur")
+
+    def test_no_index_sans_rien_avoir_fait(self):
+        self.assertTrue(analyse.no_index_avant_toute_piste(
+            "Format apple2.appledos.140\nWriting c=0-34:h=0:step=2\nCommand Failed: GetFluxStatus: No Index"))
+        self.assertTrue(analyse.no_index_avant_toute_piste(
+            "Reading c=0-1,17-18,40:h=0-1 revs=2\nCommand Failed: GetFluxStatus: No Index"))
+        self.assertFalse(analyse.no_index_avant_toute_piste(
+            "T0.0: Writing Track (Flux: 200.0ms period)\nT1.0 -> Drive 2.0: Writing Track\nNo Index"))
+        self.assertFalse(analyse.no_index_avant_toute_piste("T0.0: Verify Failure"))
+
+    def test_outil_au_catalogue(self):
+        from greased import outils
+        o = outils.outil("ecrit")
+        self.assertTrue(o["ecrit"])
+        self.assertIn("piste 0", o["aide"])
+
+    def test_echange_de_lecteur_vu_par_la_vitesse(self):
+        from unittest import mock
+        try:
+            from greased.pages import verification
+        except ImportError:
+            self.skipTest("tkinter absent")
+
+        class App(verification.VerificationMixin):
+            pass
+        app = App.__new__(App)
+        app.config = {"nom_lecteur": {"B": "TEAC FD-55GFR"}}
+        notes = []
+        app.journaliser = lambda t, *a: notes.append(t)
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._controler_modele("B", 359.0)                 # le TEAC au repos : référence notée
+            self.assertNotIn("B", app._modele_douteux)
+            app._controler_modele("B", 298.1)                 # Tandon à sa place, même nom : signalé
+        self.assertIn("B", app._modele_douteux)
+        self.assertIn("Mes lecteurs", notes[-1])
+        app.config["nom_lecteur"]["B"] = "Tandon TM100-2"     # fiche : 300 tr/min
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._controler_modele("B", 298.1)
+        self.assertNotIn("B", app._modele_douteux)
+        with mock.patch("greased.execution.enregistrer_config"):
+            app._controler_modele("B", 359.0)
+        self.assertIn("B", app._modele_douteux)
+
+    def test_modele_80_pistes_verifie_suffit(self):
+        """« Je ne mets pas automatiquement ce réglage ? » (Lyssois, 21/12/2026) : TEAC déclaré et vu à la
+        vérification, le double pas se règle seul, sans question."""
+        from unittest import mock
+        try:
+            from greased.pages import ecrire, lire
+        except ImportError:
+            self.skipTest("tkinter absent")
+        app = TestPasDeTeteEcriture._app(self, "")
+        app.config["vitesse_repos"] = {"B": {"nom": "TEAC FD-55GFR", "classe": "300"}}
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            self.assertTrue(app._pas_pour_format_40_pistes("B", "apple2.appledos.140", app.e_pas, app.e_cyl))
+            dlg.assert_not_called()
+        self.assertEqual(app.e_pas.get(), "2")
+        app2 = TestPasDeTeteEcriture._app(self, "")
+        app2.config["vitesse_repos"] = {"B": {"nom": "TEAC FD-55GFR", "classe": "300"}}
+        app2._modele_douteux = {"B": "autre vitesse"}          # autre lecteur soupçonné : on demande
+        with mock.patch("greased.pages.lire.Dialogue") as dlg, mock.patch("greased.execution.enregistrer_config"):
+            dlg.return_value.resultat = None
+            self.assertFalse(app2._pas_pour_format_40_pistes("B", "apple2.appledos.140", app2.e_pas, app2.e_cyl))
+            dlg.assert_called_once()
+
+
+class TestDeuxImg(unittest.TestCase):
+    """.2mg (21/12/2026) : en-tête retiré, données copiées telles quelles, original intact."""
+
+    def _fabriquer(self, donnees, fmt, longueur=None, blocs=0):
+        import struct
+        entete = bytearray(64)
+        entete[:4] = b"2IMG"
+        entete[4:8] = b"GRSD"
+        struct.pack_into("<HH", entete, 8, 64, 1)
+        struct.pack_into("<IIIII", entete, 12, fmt, 0, blocs, 64, len(donnees) if longueur is None else longueur)
+        d = tempfile.mkdtemp()
+        chemin = os.path.join(d, "Jeu disque 1.2mg")
+        with open(chemin, "wb") as f:
+            f.write(bytes(entete) + donnees + b"COMMENTAIRE")
+        return chemin
+
+    def test_prodos_800(self):
+        from greased import deux_img, images_test
+        donnees = images_test.contenu("mac.800")
+        chemin = self._fabriquer(donnees, 1)
+        avant = open(chemin, "rb").read()
+        copie = deux_img.convertir(chemin)
+        self.assertTrue(copie.endswith("Jeu disque 1.po"))
+        self.assertEqual(open(copie, "rb").read(), donnees)
+        self.assertEqual(open(chemin, "rb").read(), avant)          # original intact
+        self.assertEqual(deux_img.convertir(chemin), copie)          # une seule conversion par séance
+
+    def test_prodos_longueur_par_blocs(self):
+        from greased import deux_img, images_test
+        donnees = images_test.contenu("mac.800")
+        copie = deux_img.convertir(self._fabriquer(donnees, 1, longueur=0, blocs=1600))
+        self.assertEqual(os.path.getsize(copie), 819200)
+
+    def test_dos_140(self):
+        from greased import deux_img, formats, images_test
+        donnees = images_test.contenu("apple2.appledos.140")
+        copie = deux_img.convertir(self._fabriquer(donnees, 0))
+        self.assertTrue(copie.endswith(".do"))
+        self.assertEqual(formats.profil_apple(copie), ("apple2.appledos.140", True))
+
+    def test_refus(self):
+        from greased import deux_img
+        with self.assertRaises(deux_img.Erreur2mg):
+            deux_img.convertir(self._fabriquer(bytes(232960), 2))        # nibbles
+        with self.assertRaises(deux_img.Erreur2mg):
+            deux_img.convertir(self._fabriquer(bytes(1000), 1))          # taille inconnue
+        with self.assertRaises(deux_img.Erreur2mg):
+            deux_img.lire_entete(b"PAS UN 2MG" + bytes(80))
+
+    def test_collection(self):
+        from greased import collection
+        self.assertEqual(collection.classer("Karateka.2mg")[0], collection.OK)

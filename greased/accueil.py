@@ -9,6 +9,7 @@ from tkinter import ttk
 from . import icones
 from . import theme as T
 from .langue import _, _f
+from .composants import PAGE_ECRIRE, PAGE_JOURNAL, PAGE_LECTEURS, PAGE_LIRE, PAGE_VERIFICATION
 
 
 def cartes(app):
@@ -16,22 +17,22 @@ def cartes(app):
     return [
         ("sauvegarder", T.ORANGE, _("Lire une disquette"),
          _("La sauvegarder dans un fichier image, pour la garder ou l'utiliser dans un émulateur."),
-         lambda: app._choisir_page(0)),
+         lambda: app._choisir_page(PAGE_LIRE)),
         ("ecrire", T.BLEU, _("Écrire une disquette"),
-         _("Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe, .zip…)."),
-         lambda: app._choisir_page(1)),
+         _("Recréer une disquette à partir d'un fichier image (.adf, .st, .img, .hfe, .2mg, .zip…)."),
+         lambda: app._choisir_page(PAGE_ECRIRE)),
         ("dupliquer", "#b8860b", _("Dupliquer une disquette"),
          _("Copier une disquette sur une autre, pas à pas, avec vérification de la copie."),
          app.dupliquer_disquette),
         ("bilan", "#16a34a", _("Bilan de santé du lecteur"),
          _("Une minute, sans rien écrire : vert, orange ou rouge, et quoi faire en clair."),
-         lambda: (app._choisir_page(3), app.racine.after(150, app.bilan_lecteur))),
+         lambda: (app._choisir_page(PAGE_LECTEURS), app.racine.after(150, app.bilan_lecteur))),
         ("branchement", T.ACCENT, _("Vérifier l'installation"),
          _("Premier branchement : contrôler l'appareil et le lecteur, voir le schéma de branchement."),
-         lambda: app._choisir_page(5)),
+         lambda: app._choisir_page(PAGE_VERIFICATION)),
         ("aide", T.GRIS, _("Journal et aide"),
          _("Aide et dépannage : les explications des messages d'erreur et les solutions."),
-         lambda: app._choisir_page(4)),
+         lambda: app._choisir_page(PAGE_JOURNAL)),
     ]
 
 
@@ -73,7 +74,7 @@ def construire(app, page):
             w.bind("<Leave>", lambda e, s=survol: s(e, dedans=False))
         # la largeur du texte suit celle de la carte
         def replier(e, t=(tit, txt)):
-            from .interface import doit_rereplier
+            from .composants import doit_rereplier
             largeur = max(e.width - 36, 120)
             for x in t:
                 if doit_rereplier(int(str(x.cget("wraplength")) or 0), largeur):
@@ -109,10 +110,12 @@ def maj_lecteurs(app):
     ligne.pack(fill="x")
     tk.Label(ligne, text=_("Lecteur utilisé :"), font=(P, 10, "bold"), fg=T.ENCRE, bg=T.ETIQUETTE).pack(side="left")
     # « Mes lecteurs » visible dès l'accueil, à côté des lecteurs (introuvable sinon, 12/12/2026)
-    mes = tk.Label(ligne, text=_("⚙  Mes lecteurs : modèle, fiche technique…"), font=(P, 10), fg=T.ENCRE,
-                   bg="white", padx=12, pady=5, cursor="hand2", highlightthickness=1, highlightbackground=T.ORANGE)
+    from .composants import image_bouton
+    app._icone_mes_lecteurs = image_bouton("lecteur", ligne)      # même icône que les boutons « Mes lecteurs »
+    mes = tk.Label(ligne, text="  " + _("Mes lecteurs…"), image=app._icone_mes_lecteurs, compound="left",
+                   font=(P, 10), fg=T.ENCRE, bg="white", padx=12, pady=5, cursor="hand2", highlightthickness=1, highlightbackground=T.ORANGE)
     mes.pack(side="right")
-    mes.bind("<Button-1>", lambda e: app.racine.after_idle(app.mes_lecteurs))
+    mes.bind("<Button-1>", lambda e: app._choisir_page(PAGE_LECTEURS))
     if not presents:
         tk.Label(ligne, text=_f("{0} (aucun lecteur détecté pour l'instant : « Vérifier l'installation »)",
                                 courant), font=(P, 9), fg=T.GRIS, bg=T.ETIQUETTE).pack(side="left", padx=8)

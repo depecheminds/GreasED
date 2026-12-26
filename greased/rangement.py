@@ -328,7 +328,7 @@ class RangementMixin:
         return fichiers, base
 
     def ranger_disquette(self):
-        from .interface import info
+        from .composants import info
         from .langue import _
         fichiers, base = self._fichiers_a_ranger()
         if not fichiers:
@@ -349,7 +349,7 @@ class RangementMixin:
 
     def _choisir_racine_collection(self, ensuite):
         from tkinter import filedialog
-        from .interface import Dialogue
+        from .composants import Dialogue
         from .langue import _, _f
         if Dialogue(self.racine, _("Dossier de votre collection"), _(
                 "Choisissez le dossier qui contient un sous-dossier par plateforme (Apple II, Amiga, "
@@ -382,7 +382,7 @@ class RangementMixin:
     def _fenetre_rangement(self, racine, liste, err, fichiers, base):
         import tkinter as tk
         from tkinter import ttk
-        from .interface import Dialogue, CARTE
+        from .composants import Bouton, Dialogue, CARTE, placer
         from .langue import _, _f
         self.var_statut.set("")
         if err is not None:
@@ -419,7 +419,7 @@ class RangementMixin:
 
         ttk.Label(c, text=_("Collection :")).grid(row=1, column=0, sticky="w", padx=(0, 8))
         ttk.Label(c, text=racine).grid(row=1, column=1, sticky="w")
-        ttk.Button(c, text=_("Changer…"), command=lambda: (fen.destroy(), self._choisir_racine_collection(
+        Bouton(c, icone="dossier", text=_("Changer…"), command=lambda: (fen.destroy(), self._choisir_racine_collection(
             lambda: self.ranger_disquette()))).grid(row=1, column=2, sticky="e")
 
         ttk.Label(c, text=_("Plateforme :")).grid(row=2, column=0, sticky="w", padx=(0, 8), pady=(8, 0))
@@ -455,7 +455,8 @@ class RangementMixin:
         ttk.Checkbutton(c, text=_("Déplacer : supprimer les fichiers de cet ordinateur une fois la copie vérifiée"),
                         variable=v_dep).grid(row=8, column=0, columnspan=3, sticky="w", pady=(10, 0))
 
-        apercu = tk.Text(c, height=6, width=90, wrap="none", relief="flat", background="#f8fafc",
+        # retour à la ligne : un chemin long était coupé à droite (constaté le 13/12/2026)
+        apercu = tk.Text(c, height=6, width=90, wrap="char", relief="flat", background="#f8fafc",
                          font=(getattr(self, "police_mono", "TkFixedFont"), 9))
         apercu.grid(row=9, column=0, columnspan=3, sticky="we", pady=(10, 0))
 
@@ -476,6 +477,14 @@ class RangementMixin:
                 lignes = [_f("Dossier : {0}", dest)] + [f"  {os.path.basename(s)}  →  {os.path.basename(d)}"
                                                         for s, d in et]
                 apercu.insert("1.0", "\n".join(lignes))
+            # hauteur ajustée au texte replié (entre 3 et 12 lignes), pour tout voir sans défiler
+            try:
+                apercu.update_idletasks()
+                n = apercu.count("1.0", "end", "displaylines")
+                n = n[0] if isinstance(n, tuple) else n
+                apercu.configure(height=max(3, min(12, int(n or 6))))
+            except tk.TclError:
+                pass
             apercu.configure(state="disabled")
             b_ok.state(["!disabled"] if dest else ["disabled"])
 
@@ -490,17 +499,14 @@ class RangementMixin:
             ctx["titre_range"] = v_titre.get()
             fen.destroy()
             self._executer_rangement(dest, et, v_dep.get())
-        b_ok = ttk.Button(barre, text=_("Ranger"), style="Primaire.TButton", command=lancer)
+        b_ok = Bouton(barre, icone="collection", text=_("Ranger"), style="Primaire.TButton", command=lancer)
         b_ok.pack(side="right")
         ttk.Button(barre, text=_("Annuler"), command=fen.destroy).pack(side="right", padx=(0, 6))
         for v in (v_plat, v_sous, v_titre):
             v.trace_add("write", maj)
         maj()
         fen.bind("<Escape>", lambda ev: fen.destroy())
-        fen.update_idletasks()
-        x = self.racine.winfo_rootx() + max((self.racine.winfo_width() - fen.winfo_width()) // 2, 0)
-        y = self.racine.winfo_rooty() + max((self.racine.winfo_height() - fen.winfo_height()) // 3, 0)
-        fen.geometry(f"+{x}+{y}")
+        placer(fen, self.racine)
         fen.grab_set()
         e.focus_set()
         e.select_range(0, "end")
@@ -527,7 +533,7 @@ class RangementMixin:
         _en_fond(self.racine, lambda: ranger(etapes, deplacer, signaler), fin)
 
     def _fin_rangement(self, dest, resultats, err, deplacer):
-        from .interface import Dialogue, ouvrir_dossier
+        from .composants import Dialogue, ouvrir_dossier
         from .langue import _, _f
         if err is not None:
             self.var_statut.set(_("Rangement : échec."))

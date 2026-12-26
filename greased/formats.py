@@ -257,6 +257,40 @@ def disquette_auto(profil):
     return ", ".join(morceaux)
 
 
+def vitesse_profil(profil):
+    """300 ou 360 : vitesse de rotation à laquelle ce format est lu et écrit, d'après les définitions
+    Greaseweazle (vitesse donnée, sinon débit : double densité et GCR Apple II / Commodore = 300).
+    None si on ne peut pas le dire (haute densité sans vitesse indiquée, format inconnu)."""
+    det = DETAILS_V123.get(profil)
+    if not det:
+        return None
+    codecs, _secs, _bps, debit, rpm, _octets = det
+    if rpm in (300, 360):
+        return rpm
+    if debit in (125, 250, 260, 261) or (debit is None and any(c in ("apple2.gcr", "c64.gcr") for c in codecs)):
+        return 300
+    return None
+
+
+def cylindres_scp(chemin):
+    """Nombre de cylindres enregistrés dans une archive .scp, lu dans son en-tête (pistes de d[6] à d[7],
+    table d'adresses à partir de 0x10, piste = cylindre × 2 + face) ; None si inconnu. Rien n'est décodé.
+    Sert à départager « Deviner le format » (16/12/2026) ; volontairement pas utilisé pour l'écriture."""
+    try:
+        with open(chemin, "rb") as f:
+            tete = f.read(16 + 4 * 168)
+    except OSError:
+        return None
+    if tete[:3] != b"SCP" or len(tete) < 16:
+        return None
+    faces_seules = tete[9] in (1, 2)
+    pleines = [t for t in range(tete[6], min(tete[7], 167) + 1)
+               if 20 + 4 * t <= len(tete) and int.from_bytes(tete[16 + 4 * t:20 + 4 * t], "little")]
+    if not pleines:
+        return None
+    return pleines[-1] + 1 if faces_seules else pleines[-1] // 2 + 1
+
+
 def cylindres_image(chemin):
     """Nombre de cylindres d'une image qui porte sa propre géométrie (.dmk, .hfe, .imd, .d88), lu dans
     l'en-tête du fichier ; None si inconnu. Sert à régler seul le pas de tête quand on écrit,

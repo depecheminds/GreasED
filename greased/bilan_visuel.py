@@ -6,6 +6,7 @@ from tkinter import ttk
 
 from .langue import _, _f
 from .pochette import FORMATS, NOMS, Pochette, SignalFaces
+from .composants import Bouton, placer
 
 FOND = "#ffffff"
 COULEURS = {"ok": "#3b6d11", "alerte": "#854f0b", "erreur": "#a32d2d", "non_teste": "#5f5e5a", "info": "#185fa5"}
@@ -47,7 +48,9 @@ def explications(f):
                     _("Si rien ne bouge : branchement, alimentation, adresse du lecteur ou capteur de piste 0.")),
         "vitesse": (index,
                     _("Une vitesse fausse ou irrégulière (courroie fatiguée, moteur) rend les lectures fragiles ; "
-                      "aucun top : pas de disquette, levier ouvert ou capteur d'index en panne.")),
+                      "aucun top : pas de disquette, levier ouvert ou capteur d'index en panne. Sur un 5¼\" haute "
+                      "densité, GreasED vérifie aussi qu'il passe à 300 tours/min pour les disquettes double "
+                      "densité.")),
         "course": (_("La tête va jusqu'à la dernière piste, vers le centre, puis revient au bord."),
                    _("Un à-coup ou un retour raté : rails secs ou encrassés, moteur pas à pas fatigué.")),
         "tetes": (_("Chaque tête lit le bord, le milieu et le centre. GreasED dessine la régularité du signal : des pics "
@@ -170,18 +173,14 @@ class FenetreDepartBilan(tk.Toplevel):
             "double face (n'importe laquelle).")).pack(fill="x", pady=(14, 0))
         bas = tk.Frame(cadre, background=FOND)
         bas.pack(fill="x", pady=(16, 0))
-        self.b_go = ttk.Button(bas, text="", style="Primaire.TButton", command=self._ok)
+        self.b_go = Bouton(bas, icone="bilan", text="", style="Primaire.TButton", command=self._ok)
         self.b_go.pack(side="right")
         ttk.Button(bas, text=_("Annuler"), command=self.destroy).pack(side="right", padx=(0, 8))
         self.bind("<Escape>", lambda e: self.destroy())
         self.bind("<Return>", lambda e: self._ok())
         self._choisir_lecteur(self.choisi)
         self._choisir_niveau("rapide")
-        self.update_idletasks()
-        fen = parent.winfo_toplevel()
-        x = fen.winfo_rootx() + max((fen.winfo_width() - self.winfo_reqwidth()) // 2, 0)
-        y = fen.winfo_rooty() + max((fen.winfo_height() - self.winfo_reqheight()) // 4, 0)
-        self.geometry(f"+{x}+{y}")
+        placer(self, parent)
         self.grab_set()
 
     def _surligner(self, cartes, choisi):
@@ -197,7 +196,7 @@ class FenetreDepartBilan(tk.Toplevel):
     def _choisir_lecteur(self, code):
         self.choisi = code
         self._surligner(self.cartes, code)
-        self.b_go.configure(text=_f("Tester le lecteur {0}  →", code))
+        self.b_go.configure(text=" " + _f("Tester le lecteur {0}  →", code))
         memo = (self.formats.get(code) or "").rstrip("r")
         if memo in FORMATS:
             self._choisir_type(memo)
@@ -305,11 +304,11 @@ class FenetreBilanDirect(tk.Toplevel):
         self.l_synthese = tk.Label(bas, text=_("Bilan en cours… rien n'est écrit sur la disquette."),
                                    background=FOND, anchor="w", font=("TkDefaultFont", 10, "bold"))
         self.l_synthese.pack(side="left", fill="x", expand=True)
-        self.b_rapport = ttk.Button(bas, text=_("Compte rendu détaillé"), command=self._ouvrir_rapport,
+        self.b_rapport = Bouton(bas, icone="journal", text=_("Compte rendu détaillé"), command=self._ouvrir_rapport,
                                     state="disabled")
         self.b_rapport.pack(side="right")
         ttk.Button(bas, text=_("Fermer"), command=self.destroy).pack(side="right", padx=(0, 8))
-        self.b_simple = ttk.Button(bas, text=_("Mon lecteur est simple face"))
+        self.b_simple = Bouton(bas, icone="lecteur", text=_("Mon lecteur est simple face"))
         self.bas = bas
         self._pret = True
         self._placer(parent)
@@ -317,11 +316,7 @@ class FenetreBilanDirect(tk.Toplevel):
     def _placer(self, parent):
         """Centrée sur GreasED, dans le haut : le journal et la carte du bas restent visibles
         (elle s'ouvrait au coin supérieur gauche de l'écran — constaté le 11/12/2026)."""
-        fen = parent.winfo_toplevel()
-        self.update_idletasks()
-        x = fen.winfo_rootx() + max((fen.winfo_width() - self.winfo_reqwidth()) // 2, 0)
-        y = fen.winfo_rooty() + max((fen.winfo_height() - self.winfo_reqheight()) // 5, 0)
-        self.geometry(f"+{x}+{y}")
+        placer(self, parent, haut=5)
 
     # -- déroulé -------------------------------------------------------------------------------
     def _changer_format(self):

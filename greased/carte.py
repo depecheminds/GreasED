@@ -496,8 +496,11 @@ class CarteDisque(tk.Canvas):
                 self.itemconfigure("t_courbe", fill="#22c55e" if ecart < 3 else "#f97316")
         if t["rpm"]:
             # mesure de vitesse : la tête ne bouge pas, on explique plutôt l'éclair jaune
-            self.itemconfigure("t_tete", text=_("Point jaune : le trou d'index passe devant le capteur, "
-                                                "une fois par tour (au ralenti)."))
+            # pendant les deux mesures de la double vitesse, la légende remplace l'explication du point jaune
+            # (les deux ensemble débordaient sous le chiffre)
+            self.itemconfigure("t_tete", text=t.get("legende") or
+                               _("Point jaune : le trou d'index passe devant le capteur, une fois par tour "
+                                 "(au ralenti)."))
         else:
             self.itemconfigure("t_tete", text=_f('Tête : piste {0} (position demandée)', round(t["piste"])))
 

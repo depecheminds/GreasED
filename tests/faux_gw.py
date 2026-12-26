@@ -5,7 +5,8 @@ Il imite les messages de Greaseweazle v1.23. Le scénario se choisit avec la
 variable d'environnement FAUX_GW_SCENARIO : « ok » (défaut), « noindex »,
 « absent », « secteurs » (secteurs illisibles), « verify », « track0 » ou
 « lecteur_b » (le lecteur ne répond qu'en B : branché sur le connecteur du milieu),
-« firmware » (une nouvelle version du firmware est signalée).
+« firmware » (une nouvelle version du firmware est signalée), « pll » (archive où le réglage
+--pll change le nombre de secteurs décodés : redécodage, 0.25).
 """
 import os, re
 import sys
@@ -14,6 +15,16 @@ import time
 SCENARIO = os.environ.get("FAUX_GW_SCENARIO", "ok")
 P = lambda *a: print(*a, file=sys.stderr, flush=True)  # gw écrit tout sur stderr
 PAUSE = float(os.environ.get("FAUX_GW_PAUSE", "0.01"))
+FICHIER_BROCHE2 = os.environ.get("FAUX_GW_BROCHE2", os.path.join(os.environ.get("TMPDIR", "/tmp"),
+                                                                 "faux_gw_broche2"))
+
+
+def _broche2():
+    try:
+        with open(FICHIER_BROCHE2) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
 
 
 def fatal(msg):
@@ -163,6 +174,8 @@ def main():
         n = 9 if fmt.endswith("720") else 18
         P(f"Converting c={c0}-{c1}:h=0-1 -> c={c0}-{c1}:h=0-1")
         total_lus = total_att = 0
+        grille_pll = {}
+        pll = option("--pll") or ""
         for c in range(c0, c1 + 1):
             for h in range(2):
                 lus = (n - 3 if SCENARIO == "secteurs" and (c, h) == (1, 1) else n) if bon else 0
@@ -190,9 +203,26 @@ def main():
                     pas2 = open(sys.argv[-2], "rb").read(4) == b"PAS2"
                     lus = (9 if (pas2 or c % 2 == 0) else 0) if fmt == "ibm.360" else 0
                     n = 9 if fmt == "ibm.360" else n
+                if SCENARIO == "pll" and bon:
+                    # pistes 10 à 13 : 4 secteurs perdus avec les réglages de gw, 1 avec « period=1:phase=5 »,
+                    # 2 avec le filtre ; la piste 20.0 n'est lue que par le réglage très souple
+                    manque = 0
+                    if 10 <= c <= 13 and h == 0:
+                        manque = {"period=1:phase=5": 1}.get(pll, 2 if pll.startswith("lowpass") else 4)
+                    if (c, h) == (20, 0):
+                        manque = 0 if pll == "period=10:phase=80" else 3
+                    lus = n - manque
+                    grille_pll[(c, h)] = [k >= manque for k in range(n)]
                 P(f"T{c}.{h}: IBM MFM ({lus}/{n} sectors) from Raw Flux (92519 flux in 400.12ms)")
                 total_lus, total_att = total_lus + lus, total_att + n
-        if total_att and SCENARIO in ("pc360",):
+        if grille_pll:
+            P("Cyl-> " + "".join(str(c // 10) if c % 10 == 0 else " " for c in range(c0, c1 + 1)))
+            P("H. S: " + "".join(str(c % 10) for c in range(c0, c1 + 1)))
+            for h in range(2):
+                for k in range(n):
+                    P(f"{h}.{k:2d}: " + "".join("." if grille_pll.get((c, h), [True] * n)[k] else "X"
+                                              for c in range(c0, c1 + 1)))
+        if total_att and SCENARIO in ("pc360", "pll"):
             P(f"Found {total_lus} sectors of {total_att} ({100 * total_lus // total_att}%)")
         source = os.environ.get("FAUX_GW_IMAGE")
         if source and bon:
@@ -215,6 +245,9 @@ def main():
             # vitesse propre à chaque adresse : FAUX_GW_RPM="A:300.2,B:359.5"
             vitesses = dict(x.split(":") for x in os.environ.get("FAUX_GW_RPM", "").split(",") if ":" in x)
             v = float(vitesses.get(option("--drive") or "A", 299.98)) + ecart
+            # lecteurs à double vitesse : FAUX_GW_DOUBLE="B" → 300 si broche 2 haute, 360 sinon
+            if (option("--drive") or "A") in os.environ.get("FAUX_GW_DOUBLE", "").split(","):
+                v = (300.1 if _broche2() == "H" else 359.4) + ecart
             P(f"Rate: {v:.3f} rpm ; Period: {60000 / v:.3f} ms")
         if int(option("--nr", "1")) > 1:
             P("***")
@@ -239,7 +272,16 @@ def main():
             time.sleep(PAUSE * 20)
             P(f"Pass {p}: 9 0 19 10 29 20 39 30 ")
         return 0
-    if action in ("seek", "reset"):
+    if action == "reset":
+        if os.path.exists(FICHIER_BROCHE2):
+            os.remove(FICHIER_BROCHE2)
+        return 0
+    if action == "seek":
+        return 0
+    if action == "pin" and len(sys.argv) > 2 and sys.argv[2] == "set":
+        with open(FICHIER_BROCHE2, "w") as f:
+            f.write(sys.argv[-1])
+        P(f"Pin {sys.argv[-2]} is set " + ("High (5v)" if sys.argv[-1] == "H" else "Low (0v)"))
         return 0
     if action == "pin":
         # broche 28 = protection : basse (0 V) quand la disquette est protégée

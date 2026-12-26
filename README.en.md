@@ -191,16 +191,20 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 
 ### Updating
 
-- At startup, at most once a day, GreasED checks whether a new version of GreasED or of the Greaseweazle
-  tools exists, and shows it in a banner with a button to the download page. You can also check yourself:
-  *Device and tools* → “Check for updates”, or turn the automatic check off on the same page.
-  **Nothing is downloaded or installed on its own.**
-- To move to the new version: download the zip, extract it **into a new folder**, and run the new
+- At startup, at most once a day, GreasED checks whether a new version of GreasED (in
+  [UpdatED](https://github.com/depecheminds/UpdatED), the public release repository) or of the Greaseweazle
+  tools exists, and shows it in a banner. You can also check yourself: *Greaseweazle* page → “Check for
+  updates”, or turn the automatic check off on the same page. **Nothing is installed without your consent.**
+- **One-click update** (`GreasED.exe`): “Install” downloads the new version, checks its **signature**
+  (Ed25519), size and SHA-256 checksum, then GreasED closes, replaces its files and restarts. The old version
+  is kept in the `.ancienne-version` folder; your settings, logs and disks are not touched. If the GreasED
+  folder is write-protected (Program Files), the banner offers the download instead.
+- Or by hand: download the zip, extract it **into a new folder**, and run the new
   `GreasED.exe`. Your settings are kept, because they are stored separately
   (`%APPDATA%\GreasED\reglages.json`): drives and their names, collection folder, saved settings, drive
   datasheets you created. Once you have tried the new version, the old folder can be deleted.
 - The Greaseweazle **firmware** is updated separately: *Check the setup* offers it when the tools come with
-  a newer version, and *Device and tools* → “Update the firmware…” does it on request. GreasED explains the
+  a newer version, and the *Greaseweazle* page → “Update the firmware…” does it on request. GreasED explains the
   risks and always asks for confirmation first.
 
 ## Features
@@ -251,7 +255,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Write-protect padlock** in “Detected drives”: disk write-protected or not (`gw pin get 28`),
   re-read automatically when opening “Write a disk”, when choosing a drive and before each write
   (a protected disk is flagged before the confirmations), or with one click on the padlock.
-- **Drive troubleshooting tools** (no writing): exercise the head, sweep the full range, long
+- **Drive troubleshooting tools** (Drives page, no writing): exercise the head, sweep the full range, long
   speed measurement, quick surface test of both heads, head step speed (`gw delays --step`).
 - **Live troubleshooting view**: during these tests, the disk view shows what is happening — the
   disk spins at the measured speed (index hole flashing on each turn, steadiness curve), the head
@@ -376,7 +380,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **New versions announced** *(new)*: at startup (at most once a day), GreasED checks GitHub for a newer
   version of GreasED or of the Greaseweazle tools. If there is one, a banner says so, with what's new
   and a button that opens the download page. Nothing is downloaded or installed on its own. Manual
-  check and opt-out in *Device and tools*; without Internet, nothing is shown.
+  check and opt-out on the *Greaseweazle* page; without Internet, nothing is shown.
 
 - **English or French**: **FR | EN** switch at the bottom of the left column (GreasED restarts in
   the chosen language). On first launch, the language follows Windows.
@@ -386,7 +390,7 @@ the download is intact: `Get-FileHash .\GreasED-vX.Y.Z-windows.zip -Algorithm SH
 - **Log saved automatically** in a `journaux` folder next to GreasED (one file per day, one section
   per session, including the raw Greaseweazle output) — handy when asking for help.
 - **Log and help**: plain-language progress, raw `gw` output, copy of error details,
-  troubleshooting cards, glossary.
+  troubleshooting cards, “Which tool?”, glossary.
 
 ## Your feedback
 
@@ -403,8 +407,24 @@ writing TRS-80 `.dmk` images. The **health check**
 needs your results to fine-tune its green, orange and red thresholds: the “Copy the report” button
 is made for that.
 
+### 🤝 Share what your drives can really do
+
+A PC drive can write 1.44 MB perfectly and fail completely with Mac disks: only a real test tells.
+GreasED records, drive by drive, what each one has **actually** read and written (verified writes,
+sectors read out of expected). **Drives** page → **“Share my results…”**:
+
+1. GreasED prepares the text: the drive **model** (never the name you gave it, nor your files or
+   folders), the format, the result and the date. You review it before anything is sent.
+2. **“Open on GitHub”** creates a prefilled report, or **“Copy the text”** for an e-mail or a forum.
+   Nothing is sent on its own.
+3. The reports received feed the **[drive compatibility table](docs/compatibility.md)**.
+
+<p align="center"><img src="docs/captures/en/18-partager.jpg" width="640" alt="Share my results: text prepared by GreasED, with the drive models and their results, Copy the text and Open on GitHub buttons"></p>
+
+<p align="center"><img src="docs/captures/19-partage-github.jpg" width="640" alt="The shared result on GitHub: table of drives, formats and results"></p>
+
 **Which drive should I use?** Drive-by-drive field reports are collected in
-[docs/drives.md](docs/drives.md). Add yours!
+[docs/drives.md](docs/drives.md) and in the [compatibility table](docs/compatibility.md). Add yours!
 
 Good to know: Greaseweazle measures the drive's actual speed and compensates when reading and
 writing. A Japanese 2HD disk (360 rpm) can therefore be read in a 300 rpm drive, as long as the
