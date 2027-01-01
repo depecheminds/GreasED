@@ -221,8 +221,9 @@ Python n'est pas nécessaire et les outils Greaseweazle 1.23 sont inclus. Window
 avertir au premier lancement (programme non signé) : « Informations complémentaires » →
 « Exécuter quand même ».
 
-**Versions de Windows** : Windows 10 et 11, rien d'autre à installer. Windows 8.1 devrait
-fonctionner, mais n'a pas encore été essayé ; il faut d'abord installer le pilote du Greaseweazle avec
+**Versions de Windows** : Windows 10 et 11, rien d'autre à installer. Windows 8.1 :
+**un utilisateur l'a fait fonctionner** (GreasED 0.25 et Greaseweazle 4.1, fin décembre 2026), mais il n'a
+pas été essayé de notre côté ; il faut d'abord installer le pilote du Greaseweazle avec
 Zadig (procédure dans la page « Software Installation » du wiki de Greaseweazle). Windows 7 et
 Windows 8 (sans le .1) ne sont pas pris en charge.
 

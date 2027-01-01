@@ -213,8 +213,9 @@ When the wiring is the problem, a picture is worth a thousand words:
 Python is not needed and the Greaseweazle 1.23 tools are included. Windows SmartScreen may warn
 on first launch (unsigned program): “More info” → “Run anyway”.
 
-**Windows versions**: Windows 10 and 11, nothing else to install. Windows 8.1 should work but has not
-been tried yet; install the Greaseweazle driver with Zadig first (see the “Software Installation” page
+**Windows versions**: Windows 10 and 11, nothing else to install. Windows 8.1: **a user got it
+working** (GreasED 0.25 and Greaseweazle 4.1, late December 2026), but we have not tried it ourselves;
+install the Greaseweazle driver with Zadig first (see the “Software Installation” page
 of the Greaseweazle wiki). Windows 7 and Windows 8 (without the .1) are not supported.
 
 Each release note gives the **SHA-256 checksum** of the zip and of `GreasED.exe`, so you can check
