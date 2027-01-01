@@ -486,6 +486,10 @@ GreasED progresse grâce à vos essais sur du vrai matériel. Le plus simple : b
 Indiquez la machine ou l'instrument d'origine, le lecteur, le profil choisi et le résultat sur
 la vraie machine.
 
+**Questions et retours** : une question, une idée, un essai à partager ? Rendez-vous dans les
+[Discussions](../../discussions), en français ou en anglais. Les tickets ([Issues](../../issues)) restent le
+bon endroit pour un bug qu'on peut reproduire.
+
 **Formats qui attendent encore un premier essai réel** : Akai MPC60 et MPC2000, E-mu SP-1200,
 Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, l'index simulé pour la face B des
 disquettes « flippy », l'outil « Disquette ou lecteur ? »

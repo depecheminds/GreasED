@@ -430,6 +430,10 @@ GreasED improves thanks to your tests on real hardware. The easiest way: the
 the original machine or instrument, the drive, the profile you chose and the result on the real
 machine.
 
+**Questions and feedback**: a question, an idea, a test to share? Head to the
+[Discussions](../../discussions), in French or English. [Issues](../../issues) remain the right
+place for a bug that can be reproduced.
+
 **Formats still waiting for a first real-world test**: Akai MPC60 and MPC2000, E-mu SP-1200,
 Ensoniq ASR-10, Epson PF-10, Sharp X68000, NEC PC-88 / PC-98, the simulated index for side B of
 “flippy” disks, the “Disk or drive?” tool, **disk duplication** (tested with the simulated device;
